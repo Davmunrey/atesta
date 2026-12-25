@@ -7,6 +7,8 @@ import { type Attention, AttentionList } from "@/components/readiness";
 import { framework } from "../fixtures/framework";
 import { renderWithProviders, stubApi } from "./render";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 // The second design pass (design-pass spec).
 beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; });
@@ -22,19 +24,20 @@ it("opens the create form from the header, focuses it, and gives the focus back 
   button.focus();
   fireEvent.click(button);
   expect(screen.getByRole("dialog", { name: "Nueva política" })).toBeTruthy();
-  expect(document.activeElement).toBe(screen.getByLabelText("Nombre de la política"));
+  expect(document.activeElement).toBe(within(screen.getByRole("dialog")).getAllByRole("radio")[0]); // the form's first question
   fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
   expect(screen.queryByLabelText("Nombre de la política")).toBeNull();
   expect(document.activeElement).toBe(button);
   fireEvent.click(button);
   fireEvent.change(screen.getByLabelText("Nombre de la política"), { target: { value: "Uso aceptable" } });
+  fireEvent.click(screen.getByLabelText("En otro sitio, con un enlace"));
   fireEvent.change(screen.getByLabelText("Enlace al documento (https)"), { target: { value: "https://example.test/p" } });
   fireEvent.click(screen.getByRole("button", { name: "Añadir política" }));
   await waitFor(() => expect(screen.queryByLabelText("Nombre de la política")).toBeNull());
 });
 
 it("asks before it closes a form someone has typed in (less-text spec)", async () => {
-  stubApi({ [`GET ${base}/policies`]: [200, []] });
+  stubApi({ [`GET ${base}/policies`]: [200, []], [`GET ${base}/policy-templates`]: [200, []] });
   renderWithProviders(<PoliciesView org={org} />);
   fireEvent.click(await screen.findByRole("button", { name: "Nueva política" }));
   const name = screen.getByLabelText("Nombre de la política") as HTMLInputElement;
@@ -55,7 +58,7 @@ it("keeps the explanation of a page behind its help button (less-text spec)", as
   const help = await screen.findByRole("button", { name: "Ayuda: Políticas" });
   const tip = document.getElementById(help.getAttribute("popovertarget")!)!;
   expect(tip.getAttribute("popover")).toBe("auto");
-  expect(tip.textContent).toContain("Dónde vive cada política");
+  expect(tip.textContent).toContain("Escribe tus políticas a partir de una plantilla");
 });
 
 it("opens each figure of a framework in the side panel, and a link to its corrective actions too (less-text spec)", async () => {
@@ -69,7 +72,7 @@ it("opens each figure of a framework in the side panel, and a link to its correc
   cleanup();
   window.location.hash = "#corrective-actions";
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  expect(within(await screen.findByRole("dialog", { name: "Acciones correctoras" })).getByRole("button", { name: "Añadir acción" })).toBeTruthy();
+  expect(await within(await screen.findByRole("dialog", { name: "Acciones correctoras" })).findByRole("button", { name: "Añadir acción" })).toBeTruthy();
 });
 
 it("says what an empty register is for", async () => {

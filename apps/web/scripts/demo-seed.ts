@@ -11,9 +11,10 @@ import { chromium, type APIRequestContext } from "@playwright/test";
 const base = process.argv[2] ?? "http://localhost:3000";
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) throw new Error("demo-seed only runs against a local stack");
 const demo = JSON.parse(readFileSync(new URL("./demo/es.json", import.meta.url), "utf8"));
+const starter = JSON.parse(readFileSync(new URL("../src/content/supplier-questionnaire-starter.json", import.meta.url), "utf8"));
 const FRAMEWORK = "ens_rd311_2022";
 
-async function call(api: APIRequestContext, method: "GET" | "POST", path: string, data?: unknown, expected = [200, 201]) {
+async function call(api: APIRequestContext, method: "GET" | "POST" | "PUT", path: string, data?: unknown, expected = [200, 201]) {
   const response = await api.fetch(`${base}${path}`, { method, data, headers: { Origin: base } });
   if (!expected.includes(response.status())) throw new Error(`${method} ${path} -> ${response.status()} ${await response.text()}`);
   return response.status() === 204 ? null : response.json();
@@ -22,7 +23,7 @@ async function call(api: APIRequestContext, method: "GET" | "POST", path: string
 // The same override the Playwright configs read, for machines with their own Chromium.
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 const page = await (await browser.newContext()).newPage();
-await page.goto(`${base}/app`);
+await page.goto(`${base}/auth/login?via=email&return_to=/app`);
 await page.locator("input[name=email]").fill(demo.owner);
 await page.locator("input[name=code]").fill("123456");
 await page.getByRole("button").click();
@@ -81,13 +82,69 @@ const incident = await call(api, "POST", `${o}/incidents`, { title: inc.title, a
 await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note", note: inc.note });
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const supplierIds: Record<string, string> = {};
+const { title, intro, questions } = starter.es;
+const questionnaire = await call(api, "POST", `${o}/supplier-questionnaires`, { title, intro, questions });
 for (const s of demo.suppliers) {
   const supplier = await call(api, "POST", `${o}/suppliers`, s.profile);
+  supplierIds[s.profile.name] = supplier.id;
   for (const { starts_days_ago, ends_in_days, ...document } of s.documents) {
-    await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
+    const added = await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
+    if (document.kind === "contract") {
+      const contract = added.documents.find((d: { kind: string }) => d.kind === "contract").id;
+      await call(api, "PUT", `${o}/suppliers/${supplier.id}/processing`, { ...demo.privacy.processing, document_id: contract });
+    }
   }
   if (s.review) await call(api, "POST", `${o}/suppliers/${supplier.id}/reviews`, { ...s.review, reviewed_on: today });
+  const a = s.assessment;
+  const assessment = await call(api, "POST", `${o}/suppliers/${supplier.id}/assessments`, { questionnaire_id: questionnaire.id, answer_by: daysFromNow(a.answer_in_days) });
+  if (!a.answers) continue;
+  await call(api, "POST", "/api/v1/supplier-assessment/answers", { token: new URL(assessment.link).hash.replace("#token=", ""), ...a.respondent, answers: a.answers });
+  await call(api, "POST", `${o}/supplier-assessments/${assessment.id}/evaluations`, { ...a.evaluation, reviewed_on: today });
+  const { due_in_days, ...followup } = a.followup;
+  await call(api, "POST", `${o}/suppliers/${supplier.id}/followups`, { ...followup, assessment_id: assessment.id, due_on: daysFromNow(due_in_days) });
 }
+
+for (const a of demo.audits) {
+  const audit = await call(api, "POST", `${o}/internal-audits`, { ...a.plan, planned_on: daysFromNow(a.planned_in_days), frameworks: [FRAMEWORK] });
+  const url = `${o}/internal-audits/${audit.id}`;
+  for (const { action_in_days, ...finding } of a.findings) {
+    const { findings } = await call(api, "POST", `${url}/findings`, finding);
+    if (action_in_days) await call(api, "POST", `${url}/findings/${findings.at(-1).id}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(action_in_days) });
+  }
+  if (a.report) await call(api, "POST", `${url}/conclude`, { ...a.report, finished_on: today });
+}
+
+for (const c of demo.continuity) {
+  const service = await call(api, "POST", `${o}/continuity`, c.service);
+  if (c.approval) await call(api, "POST", `${o}/continuity/${service.id}/approvals`, { ...c.approval, version_id: service.version_id, approved_on: today });
+  for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
+}
+
+for (const { due_in_days, value, ...goal } of demo.objectives) {
+  const objective = await call(api, "POST", `${o}/objectives`, { ...goal, due_on: daysFromNow(due_in_days), framework_key: goal.source === "manual" ? null : FRAMEWORK });
+  if (value !== undefined) await call(api, "POST", `${o}/objectives/${objective.id}/measurements`, { value, measured_on: today });
+}
+
+const committee = await call(api, "POST", `${o}/committees`, demo.committee);
+const sitting = await call(api, "POST", `${o}/meetings`, { ...demo.management_review, held_on: today, committee_id: committee.id, attendees: demo.committee.members });
+for (const { action_in_days, ...decision } of demo.decisions) {
+  const { decision_rows } = await call(api, "POST", `${o}/meetings/${sitting.id}/decisions`, decision);
+  if (action_in_days) await call(api, "POST", `${o}/meetings/${sitting.id}/decisions/${decision_rows.at(-1).id}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(action_in_days) });
+}
+
+const privacy = demo.privacy;
+await call(api, "PUT", `${o}/privacy/profile`, privacy.profile);
+for (const { suppliers, screening, assessment, ...fields } of privacy.activities) {
+  const activity = await call(api, "POST", `${o}/privacy/activities`, { ...fields, supplier_ids: suppliers.map((name: string) => supplierIds[name]) });
+  if (screening) await call(api, "POST", `${o}/privacy/activities/${activity.id}/impact/screenings`, screening);
+  if (assessment) await call(api, "POST", `${o}/privacy/activities/${activity.id}/impact/assessments`, assessment);
+}
+for (const { received_days_ago, answer, ...fields } of privacy.requests) {
+  const request = await call(api, "POST", `${o}/privacy/requests`, { ...fields, received_on: daysFromNow(-received_days_ago) });
+  if (answer) await call(api, "POST", `${o}/privacy/requests/${request.id}/entries`, { kind: "answered", happened_on: daysFromNow(-answer.days_ago), outcome: answer.outcome, note: answer.note });
+}
+await call(api, "PUT", `${o}/incidents/${incident.id}/breach`, privacy.breach);
 
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });

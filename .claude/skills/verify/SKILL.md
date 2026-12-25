@@ -27,8 +27,11 @@ and the account; any email signs in with code `123456`. Each `up` starts from em
 - **After a change in Python or the catalog:** run `up` again.
 - **After a change in the web:** run the build and then `up`.
 - **Docker is not running:** start it (`dockerd &` in a cloud container).
+- **Docker Hub is not reachable:** set `ATESTA_VERIFY_POSTGRES_IMAGE` to a Postgres image you have.
 - **Playwright finds no browser:** set `PW_CHROMIUM_PATH` to a Chromium, in Claude Code on the
   web `/opt/pw-browsers/chromium`.
+- **Slack and Teams notices:** `up --chat` also starts the worker and a simulator of both platforms
+  (9100). Then `node .claude/skills/verify/chat.mts` connects, receives, links and acknowledges.
 - **Something fails to start:** the logs are in `.atesta-dev/verify/`.
 
 ## 2. The flows that must never break
@@ -38,10 +41,12 @@ node .claude/skills/verify/flows.mts
 ```
 
 1. A measure is assessed in the page, survives a reload, and reaches the dossier and the CSV.
-2. A signed-in member of another organization reads nothing of this one.
-3. A write sent from another origin is refused and stores nothing.
+2. A record made in its page reaches what falls due, the report and the dossier, and settles when done.
+3. A signed-in member of another organization reads nothing of this one.
+4. A write sent from another origin is refused and stores nothing.
 
 It exits 1 if any fails. A failure is a finding: never loosen the check to get past it.
+A new register joins the list of paths in the third flow.
 
 ## 3. The change itself
 

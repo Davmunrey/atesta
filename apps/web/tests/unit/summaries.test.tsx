@@ -5,13 +5,19 @@ import { incidentSummary, policySummary, reviewSummary, tokenSummary, trainingSu
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const today = "2026-11-23";
-const approval = (on: string) => ({ version: "1.0", approver_name: "Comité", approved_on: on, sha256: null, recorded_at: `${on}T00:00:00Z` });
-const policy = (id: string, latest: string | null, next: string | null) => ({ id, title: id, location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: latest ? approval(latest) : null, next_review_on: next });
+const approval = (on: string) => ({ version: "1.0", approver_name: "Comité", approved_on: on, sha256: null, text_number: null, recorded_at: `${on}T00:00:00Z` });
+const policy = (id: string, latest: string | null, next: string | null) => ({ id, title: id, location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", template_key: null, text_number: null, retired: null, latest: latest ? approval(latest) : null, next_review_on: next });
 
 // Executive summary (#240): figures come from the list the page already loads.
 it("counts policies approved and in date, overdue for review and never approved", () => {
   expect(policySummary([policy("a", "2026-01-10", "2027-01-10"), policy("b", "2025-01-10", "2026-01-10"), policy("c", null, null)], today))
-    .toEqual({ total: 3, current: 1, overdue: 1, unapproved: 1 });
+    .toEqual({ total: 3, current: 1, overdue: 1, unapproved: 1, changed: 0 });
+});
+
+it("counts a text newer than the approved one, and never a link or a policy without approval", () => {
+  const approved = policy("a", "2026-01-10", "2027-01-10");
+  const text = (latest: number, inForce: number | null) => ({ ...approved, text_number: latest, latest: { ...approved.latest!, text_number: inForce } });
+  expect(policySummary([text(2, 1), text(1, null), text(3, 3), approved, { ...policy("n", null, null), text_number: 4 }], today).changed).toBe(2);
 });
 
 it("counts open and closed access reviews, accounts still to decide and reviews past their date", () => {

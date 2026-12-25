@@ -1,7 +1,7 @@
 """The delivery log: one row per person, type and dedupe key (notifications spec, PR 1).
 
 A row committed as `queued` is an email that mail could not take yet: a later job claims it again
-and tries, until GIVE_UP_AFTER. Every other outcome is final.
+and tries, until `give_up_after`. Every other outcome is final.
 """
 
 import uuid
@@ -18,8 +18,13 @@ from atesta_api.modules.notifications.models import NotificationDelivery
 from atesta_api.platform.queue import defer
 
 GIVE_UP_AFTER = timedelta(hours=24)
+MONTHLY_GIVE_UP = timedelta(days=3)  # the report is owed until the third day of the month
 FIRST_RETRY = timedelta(minutes=5)
 LONGEST_WAIT = timedelta(hours=4)
+
+
+def give_up_after(kind: Kind) -> timedelta:
+    return MONTHLY_GIVE_UP if kind == Kind.MONTHLY_REPORT else GIVE_UP_AFTER
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,7 +78,8 @@ def retry_in(
             NotificationDelivery.kind == kind.value,
             NotificationDelivery.dedupe_key.in_(keys),
             NotificationDelivery.status == "queued",
-            NotificationDelivery.created_at > now - GIVE_UP_AFTER,  # someone who left stays queued
+            NotificationDelivery.created_at
+            > now - give_up_after(kind),  # someone who left stays queued
         )
     )
     if oldest is None:

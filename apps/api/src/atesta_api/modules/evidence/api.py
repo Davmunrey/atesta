@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import cast
 
 from fastapi import FastAPI
-from sqlalchemy import func, insert, or_, select
+from sqlalchemy import exists, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.api import active_control_keys, control_is_active
@@ -29,7 +29,7 @@ from atesta_api.modules.evidence.malware import (
     parse_scan_result,
     record_file_scan,
 )
-from atesta_api.modules.evidence.models import Evidence, EvidenceControl
+from atesta_api.modules.evidence.models import Evidence, EvidenceControl, EvidenceFileScan
 from atesta_api.modules.evidence.schemas import ScanStatus
 from atesta_api.modules.evidence.store import (
     EvidenceStore,
@@ -58,6 +58,29 @@ def install_evidence(app: FastAPI) -> None:
 def wire_evidence(app: FastAPI) -> None:
     """The file store named by the environment; without one, uploads are disabled."""
     app.state.evidence_store = store_from_env(os.environ)
+
+
+def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> dict[str, datetime]:
+    """The controls this organization has evidence for, and when the first was recorded. A file with
+    malware is none: nobody can open it."""
+    rows = session.execute(
+        select(EvidenceControl.control_key, func.min(Evidence.created_at))
+        .join(
+            Evidence,
+            (Evidence.organization_id == EvidenceControl.organization_id)
+            & (Evidence.id == EvidenceControl.evidence_id),
+        )
+        .where(
+            EvidenceControl.organization_id == organization_id,
+            ~exists().where(
+                EvidenceFileScan.organization_id == organization_id,
+                EvidenceFileScan.evidence_id == Evidence.id,
+                EvidenceFileScan.status == "threats_found",
+            ),
+        )
+        .group_by(EvidenceControl.control_key)
+    )
+    return {control: first for control, first in rows}
 
 
 def statements_in_org(
@@ -196,27 +219,6 @@ def cited_evidence(
     }
 
 
-def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> set[str]:
-    """The controls this organization has evidence for. A file the malware scan blocked does not
-    count: nobody can open it, so it proves nothing."""
-    from atesta_api.modules.evidence.models import EvidenceFileScan
-
-    blocked = select(EvidenceFileScan.evidence_id).where(
-        EvidenceFileScan.organization_id == organization_id,
-        EvidenceFileScan.status == "threats_found",
-    )
-    return set(
-        session.scalars(
-            select(EvidenceControl.control_key)
-            .where(
-                EvidenceControl.organization_id == organization_id,
-                EvidenceControl.evidence_id.not_in(blocked),
-            )
-            .distinct()
-        )
-    )
-
-
 def evidence_count(session: Session, organization_id: uuid.UUID) -> int:
     """Count tenant records without loading document contents or storage metadata."""
     return session.execute(
@@ -257,10 +259,12 @@ def record_attestation(
     reference_url: str | None = None,
     source_type: str = "user",
     source_id: uuid.UUID | None = None,
+    more_controls: Iterable[str] = (),
 ) -> uuid.UUID:
     """A statement written by a recorded routine (recorded-routines spec) or an API token
     (evidence-ingestion-api spec, source "api" naming the token). It is linked to the control
-    when the control is active in the catalog; the statement itself is always kept.
+    when the control is active in the catalog; the statement itself is always kept. A policy may
+    evidence several controls, so `more_controls` are linked under the same rule.
 
     A reference link that carries a credential is refused before anything is written (#256):
     callers validate their input, this is the last barrier."""
@@ -302,12 +306,13 @@ def record_attestation(
             reference_url=reference_url,
         )
     )
-    if control_is_active(session, control_key):
-        session.add(
-            EvidenceControl(
-                organization_id=organization_id, evidence_id=evidence_id, control_key=control_key
+    for key in dict.fromkeys((control_key, *more_controls)):
+        if control_is_active(session, key):
+            session.add(
+                EvidenceControl(
+                    organization_id=organization_id, evidence_id=evidence_id, control_key=key
+                )
             )
-        )
     session.flush()
     return evidence_id
 

@@ -87,3 +87,11 @@ it("does not offer the only owner to remove themself, and offers it with two (is
   show("owner", { [`GET ${PATH}`]: [200, MEMBERS.map((m) => m.user_id === "u-bea" ? { ...m, role: "owner" } : m)] });
   expect((await row("ana@example.com")).getByRole("button", { name: "Quitar" })).toBeTruthy();
 });
+
+it("tells apart two members with the same email by how they sign in", async () => {
+  show("owner", { [`GET ${PATH}`]: [200, [MEMBERS[0], { ...MEMBERS[2], sign_in: "email" }, { ...MEMBERS[2], user_id: "u-cai-2", sign_in: "google" }]] });
+  const [plain, google] = (await screen.findAllByText("cai@example.com")).map((e) => within(e.closest("tr")!));
+  expect(plain!.queryByText("con Google")).toBeNull();
+  fireEvent.click(google!.getByRole("button", { name: "Quitar" }));
+  expect(google!.getByText("¿Quitar a cai@example.com (con Google) de la organización?")).toBeTruthy();
+});

@@ -11,7 +11,11 @@ from atesta_api.modules.compliance.api import include_drafts, install_compliance
 from atesta_api.modules.connections.api import install_connections, wire_connections
 from atesta_api.modules.evidence.api import install_evidence, wire_evidence
 from atesta_api.modules.identity.api import agent_access, install_identity, wire_identity
-from atesta_api.modules.notifications.api import install_notifications
+from atesta_api.modules.notifications.api import (
+    chat_config_from_env,
+    configure_chat,
+    install_notifications,
+)
 from atesta_api.modules.scanning.api import router as scanning_router
 from atesta_api.modules.scanning.api import token_router as scan_results_router
 from atesta_api.platform import db
@@ -33,6 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     with httpx.Client() as client:
         wire_identity(app, client)
         wire_connections(app, client)
+        configure_chat(chat_config_from_env(client))  # without ATESTA_CHAT_KEY chat is off
         async with AsyncExitStack() as stack:
             if run_mcp := getattr(app.state, "mcp_session_manager", None):
                 await stack.enter_async_context(run_mcp())

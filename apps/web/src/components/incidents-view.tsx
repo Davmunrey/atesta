@@ -10,6 +10,7 @@ import { isContributor } from "@/lib/permissions";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentFilePanel } from "./incident-exchange";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
@@ -48,6 +49,7 @@ export function IncidentsView({ org }: { org: Membership }) {
         </table></div>}
     </Panel>
     <IncidentFilePanel org={org} />
+    <AuthorityReportsPanel org={org} incidentId={null} />
   </div>;
 }
 

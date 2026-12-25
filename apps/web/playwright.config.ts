@@ -34,6 +34,7 @@ export default defineConfig({
     locale: "es-ES", // a Spanish browser: the default market; English detection has its own test
     baseURL: "https://localhost:3000",
     trace: "off",
+    screenshot: "only-on-failure", // CI keeps it, so a failure seen once can be explained (#652)
   },
   projects: [
     {
@@ -80,7 +81,7 @@ export default defineConfig({
       url: "https://localhost:3000/",
       reuseExistingServer: false,
       ignoreHTTPSErrors: true,
-      env: { TLS: "1", NO_REFERRER: "/invite,/training,/unsubscribe" },
+      env: { TLS: "1", NO_REFERRER: "/invite,/training,/unsubscribe,/supplier-questionnaire" },
     },
   ],
 });

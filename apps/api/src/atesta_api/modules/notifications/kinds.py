@@ -9,10 +9,13 @@ class Kind(StrEnum):
     CONNECTION_ALERT = "connection_alert"
     EVIDENCE_MALWARE = "evidence_malware"
     INCIDENT_CLOCK = "incident_clock"
+    CONTROL_WORSENED = "control_worsened"
     SCAN_PROBLEM = "scan_problem"
     AUDITOR_QUESTION = "auditor_question"  # at most one a day (auditor-questions spec)
+    LAW_CHANGE = "law_change"
     DUE_DIGEST = "due_digest"
     WEEKLY_SUMMARY = "weekly_summary"
+    MONTHLY_REPORT = "monthly_report"
     SERVICE_NOTICE = "service_notice"  # about the service itself (operator-portal spec)
 
 
@@ -21,6 +24,8 @@ CRITICAL = frozenset({Kind.CONNECTION_ALERT, Kind.EVIDENCE_MALWARE, Kind.INCIDEN
 # Service notices (suspended, reactivated, export requested, closure started by Atesta) are never
 # a preference: nobody can turn them off, and they reach a suspended organization.
 SERVICE = frozenset({Kind.SERVICE_NOTICE})
+# Mail that is still true days later: the daily job tries it again until someone reviews the change.
+UNTIL_DONE = frozenset({Kind.LAW_CHANGE})
 OPTIONAL = frozenset(set(Kind) - CRITICAL - SERVICE)
 
 

@@ -9,52 +9,73 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import Select, select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.audits import AUDIT_CONTROL
+from atesta_api.modules.compliance.continuity import CONTINUITY_CONTROL
 from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.incidents import INCIDENT_CONTROL
 from atesta_api.modules.compliance.models import (
     AccessReview,
+    Committee,
+    ContinuityService,
     Incident,
+    InternalAudit,
     Mapping,
+    Meeting,
+    Objective,
     Policy,
     Requirement,
+    Risk,
+    RiskAnalysis,
     Supplier,
     TrainingCampaign,
 )
-from atesta_api.modules.compliance.routines import ACCESS_CONTROL, POLICY_CONTROL
+from atesta_api.modules.compliance.objectives import GOVERNANCE_CONTROL
+from atesta_api.modules.compliance.policies import POLICY_CONTROL
+from atesta_api.modules.compliance.privacy import PRIVACY_CONTROL
+from atesta_api.modules.compliance.privacy_models import (
+    PrivacyProfile,
+    PrivacyRequest,
+    ProcessingActivity,
+)
+from atesta_api.modules.compliance.risk import RISK_CONTROL
+from atesta_api.modules.compliance.routines import ACCESS_CONTROL
 from atesta_api.modules.compliance.suppliers import SUPPLIER_CONTROL
 from atesta_api.modules.compliance.training import TRAINING_CONTROL
 from atesta_api.modules.identity.api import Member, require_member
-from atesta_api.platform.db import DbSession
+from atesta_api.platform.db import DbSession, TenantMixin
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
-RecordKey = Literal["access_reviews", "policies", "training", "incidents", "suppliers"]
+RecordKey = Literal[
+    "access_reviews",
+    "audits",
+    "continuity",
+    "governance",
+    "incidents",
+    "policies",
+    "privacy",
+    "risks",
+    "suppliers",
+    "training",
+]
+Row = type[TenantMixin]
 
-
-def _records(org: uuid.UUID) -> dict[RecordKey, tuple[str, Select[uuid.UUID]]]:
-    """Each record: its common control, and its rows. A new record adds one line here."""
-    return {
-        "access_reviews": (
-            ACCESS_CONTROL,
-            select(AccessReview.id).where(AccessReview.organization_id == org),
-        ),
-        "policies": (POLICY_CONTROL, select(Policy.id).where(Policy.organization_id == org)),
-        "training": (
-            TRAINING_CONTROL,
-            select(TrainingCampaign.id).where(TrainingCampaign.organization_id == org),
-        ),
-        "incidents": (
-            INCIDENT_CONTROL,
-            select(Incident.id).where(Incident.organization_id == org),
-        ),
-        "suppliers": (
-            SUPPLIER_CONTROL,
-            select(Supplier.id).where(Supplier.organization_id == org),
-        ),
-    }
+# Each record: its common control, and the tables whose rows start one. A new record adds one line.
+RECORDS: dict[RecordKey, tuple[str, tuple[Row, ...]]] = {
+    "access_reviews": (ACCESS_CONTROL, (AccessReview,)),
+    "audits": (AUDIT_CONTROL, (InternalAudit,)),
+    "continuity": (CONTINUITY_CONTROL, (ContinuityService,)),
+    "governance": (GOVERNANCE_CONTROL, (Objective, Committee, Meeting)),
+    "incidents": (INCIDENT_CONTROL, (Incident,)),
+    "policies": (POLICY_CONTROL, (Policy,)),
+    "privacy": (PRIVACY_CONTROL, (PrivacyProfile, ProcessingActivity, PrivacyRequest)),
+    "risks": (RISK_CONTROL, (Risk, RiskAnalysis)),
+    "suppliers": (SUPPLIER_CONTROL, (Supplier,)),
+    "training": (TRAINING_CONTROL, (TrainingCampaign,)),
+}
 
 
 class RecordUse(BaseModel):
@@ -68,15 +89,19 @@ def record_use(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[RecordUse]:
     org = member.organization_id
-    records = _records(org)
-    controls = _mapped_controls(session, org, [control for control, _ in records.values()])
+    controls = _mapped_controls(session, org, [control for control, _ in RECORDS.values()])
     # One query: whether each record holds a row, not how many.
     used = session.execute(
-        select(*(rows.exists().label(key) for key, (_, rows) in records.items()))
+        select(
+            *(
+                or_(*(exists().where(row.organization_id == org) for row in rows)).label(key)
+                for key, (_, rows) in RECORDS.items()
+            )
+        )
     ).one()
     return [
         RecordUse(key=key, needed=control in controls, used=used._mapping[key])
-        for key, (control, _) in records.items()
+        for key, (control, _) in RECORDS.items()
     ]
 
 

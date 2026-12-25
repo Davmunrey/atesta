@@ -18,7 +18,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
-from atesta_api.modules.compliance.coverage import requirements_with_control_evidence
+from atesta_api.modules.compliance.coverage import evidence_since
 from atesta_api.modules.compliance.goals import goals
 from atesta_api.modules.compliance.models import (
     AssessmentReview,
@@ -109,7 +109,7 @@ def organization_readiness(
     )
     goal = goals(session, org)
     scopes = _latest_scopes(session, org, [s.key for s in shapes])
-    evidenced = requirements_with_control_evidence(session, org, [s.key for s in shapes])
+    evidenced = evidence_since(session, org, [s.key for s in shapes])
     return [
         OrganizationReadiness(
             **found.model_dump(),
@@ -202,6 +202,28 @@ def _latest_scopes(
     return {key: values for key, values in rows}
 
 
+def open_dues(session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape]) -> list[date]:
+    """The due dates of the measures of these frameworks still to be done."""
+    keys = [s.key for s in shapes]
+    assessed = _latest_assessments(session, org, keys)
+    assigned = _latest_assignments(session, org, keys)
+    scopes = _latest_scopes(session, org, keys)
+    dues: list[date] = []
+    for shape in shapes:
+        still_open = _open_codes(shape, assessed[shape.key], scopes.get(shape.key))
+        found = assigned[shape.key].items()
+        dues += [a.due_on for code, a in found if code in still_open and a.due_on is not None]
+    return dues
+
+
+def _open_codes(
+    shape: FrameworkShape, assessed: dict[str, _Assessed], scope: dict[str, Any] | None
+) -> set[str]:
+    """What is still to be done: not what the scope excludes and nobody has assessed (issue 621)."""
+    done = {c for c, a in assessed.items() if a.done}
+    return set(shape.codes) - done - (shape.excluded(scope) - assessed.keys())
+
+
 def _latest_assessments(
     session: Session, org: uuid.UUID, keys: Sequence[str]
 ) -> dict[str, dict[str, _Assessed]]:
@@ -276,9 +298,8 @@ def _counts(
         "not_applicable" if a.applicability == "not_applicable" else a.implementation
         for a in assessed.values()
     )
-    done = {c for c, a in assessed.items() if a.done}
     to_confirm = shape.excluded(scope) - assessed.keys()
-    open_codes = shape.codes - done - to_confirm
+    open_codes = _open_codes(shape, assessed, scope)
     owners = Counter(
         owner
         for c in open_codes

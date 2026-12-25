@@ -50,7 +50,7 @@ it("shows an auditor only what they may read, with the end of their access", asy
   window.history.replaceState(null, "", "/app/org?org=primary");
   renderShell("auditor");
   const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
-  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Resumen", "Marcos", "Políticas", "Proveedores", "Incidentes", "Formación", "Revisiones de acceso", "Informe mensual", "Preguntas del auditor"]);
+  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Resumen", "Marcos", "Políticas", "Gobierno", "Privacidad", "Riesgos", "Proveedores", "Continuidad", "Incidentes", "Formación", "Revisiones de acceso", "Auditorías internas", "Informe mensual", "Preguntas del auditor"]);
   expect(screen.getByRole("note").textContent).toBe("Acceso de auditor, para leer y preguntar, hasta el 31 de diciembre de 2026");
 });
 
@@ -87,7 +87,7 @@ it.each(["/app", "/app/new", "/app/members?org=unknown"])("shows no organization
   expect(screen.queryByLabelText("Organización")).toBeNull();
 });
 
-const use = (spare: string[]) => ["access_reviews", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
+const use = (spare: string[]) => ["access_reviews", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
 function renderUse(answer: [number, unknown], url = "/app/org?org=primary") {
   window.history.replaceState(null, "", url);
   stubApi({
@@ -98,12 +98,12 @@ function renderUse(answer: [number, unknown], url = "/app/org?org=primary") {
 }
 
 it("folds the records nobody needs yet, says how many, and drops a section left empty", async () => {
-  renderUse([200, use(["suppliers", "incidents"])]);
-  const summary = await screen.findByText("Más registros (2)");
+  renderUse([200, use(["risks", "suppliers", "continuity", "incidents"])]);
+  const summary = await screen.findByText("Más registros (4)");
   const group = summary.closest("details")!;
   expect(group.open).toBe(false);
-  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Proveedores", "Incidentes"]);
-  expect(screen.queryByText("Riesgos")).toBeNull();
+  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Riesgos", "Proveedores", "Continuidad", "Incidentes"]);
+  expect(screen.getAllByText("Riesgos")).toHaveLength(1); // the entry, without its section
 });
 
 it("keeps the folded group open on the page the person is on", async () => {
@@ -114,11 +114,11 @@ it("keeps the folded group open on the page the person is on", async () => {
 it("folds nothing that has been used, nor anything when the answer fails", async () => {
   renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
   const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
-  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(14));
+  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(19));
   expect(screen.queryByText(/Más registros/)).toBeNull();
   cleanup();
   renderUse([503, {}]);
-  expect(within(await screen.findByRole("navigation", { name: "Secciones de la organización" })).getAllByRole("link")).toHaveLength(14);
+  expect(within(await screen.findByRole("navigation", { name: "Secciones de la organización" })).getAllByRole("link")).toHaveLength(19);
 });
 
 it("provides a skip link to the main content", async () => {

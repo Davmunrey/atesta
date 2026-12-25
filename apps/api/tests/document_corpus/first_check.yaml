@@ -1,0 +1,301 @@
+# Invented documents written before the rules. The published figure is their first run
+# (docs/specs/document-reading.md). The rules were corrected with them afterwards, so they now guard
+# against regressions and measure nothing: a new figure needs new documents.
+- id: h-cert-es-1
+  layout: lines
+  pages:
+    - |
+      # CERTIFICADO
+      El organismo de certificación Garantía Atlántica, S.L.
+      certifica que la empresa
+      SERVIDORES DEL TAJO, S.L.
+      Polígono Imaginario, nave 4, Toledo
+      ha implantado y mantiene un Sistema de Gestión de la Seguridad de la Información para el siguiente ámbito de aplicación:
+      Diseño, desarrollo y operación de servicios gestionados de correo electrónico.
+      Mediante auditoría, informe n.º 5521, se ha comprobado que se cumplen los requisitos de la norma
+      ISO/IEC 27001:2022
+      El certificado es válido desde 2025-02-11 hasta 2028-02-10
+      N.º de registro del certificado: 01 153 0000
+  expect: {kind: certificate, party: "SERVIDORES DEL TAJO, S.L.", issuer: "Garantía Atlántica, S.L.", title: "ISO/IEC 27001", scope: "servicios gestionados de correo", starts_on: "2025-02-11", expires_on: "2028-02-10"}
+- id: h-cert-es-2
+  layout: table
+  pages:
+    - |
+      # Certificado de Gestión de la Continuidad
+      Titular: || Centro de Respaldo Duero, S.A.
+      Referencial: || UNE-EN ISO 22301:2020
+      Actividades certificadas: || Servicios de respaldo y recuperación de sistemas para terceros
+      Emisión: || 08.04.2024
+      Última modificación: || 15.04.2025
+      Caducidad: || 07.04.2027
+      Expedido por: || Contraste Certificación, S.L.
+  expect: {kind: certificate, party: "Centro de Respaldo Duero, S.A.", issuer: "Contraste Certificación, S.L.", title: "ISO 22301", scope: "respaldo y recuperación", starts_on: "2024-04-08", expires_on: "2027-04-07"}
+- id: h-cert-ens-2
+  layout: lines
+  pages:
+    - |
+      # Certificado de Conformidad con el Esquema Nacional de Seguridad
+      Inspección Digital Hispania, S.A. certifica que los sistemas de información de la entidad
+      Firma Remota Ebro, S.L.
+      de categoría ALTA, cumplen lo dispuesto en el Real Decreto 311/2022, de 3 de mayo (BOE de 4 de mayo de 2022).
+      Alcance: Sistemas que soportan los servicios de firma electrónica y custodia de documentos.
+      Certificado n.º IDH-ENS-0098
+      Fecha de emisión: 30 de septiembre de 2025
+      Válido hasta: 30 de septiembre de 2027
+  expect: {kind: certificate, party: "Firma Remota Ebro, S.L.", issuer: "Inspección Digital Hispania, S.A.", title: "Esquema Nacional de Seguridad", scope: "firma electrónica y custodia", starts_on: "2025-09-30", expires_on: "2027-09-30"}
+- id: h-cert-en-1
+  layout: lines
+  pages:
+    - |
+      # CERTIFICATE
+      Harbour Assurance B.V. hereby certifies that the management system of
+      Tidewater Backup GmbH
+      Beispielweg 3, 20095 Hamburg, Germany
+      has been assessed and found to be in accordance with the requirements of
+      ISO/IEC 27001:2022
+      Scope of certification: Operation of managed backup services for business customers
+      Certificate No.: HA-22871
+      Valid from: 12 January 2026
+      Valid until: 11 January 2029
+  expect: {kind: certificate, party: "Tidewater Backup GmbH", issuer: "Harbour Assurance B.V.", title: "ISO/IEC 27001", scope: "managed backup services", starts_on: "2026-01-12", expires_on: "2029-01-11"}
+- id: h-cert-en-2
+  layout: table
+  pages:
+    - |
+      # Certificate of Approval
+      Company || Quill & Fern Payments Inc.
+      Standard || ISO/IEC 27701:2019
+      Scope || Processing of payment data on behalf of merchants
+      Issue Date || Oct 6, 2025
+      Expiration Date || Oct 5, 2028
+      Certification Body || Summit Registrars LLC
+  expect: {kind: certificate, party: "Quill & Fern Payments Inc.", issuer: "Summit Registrars LLC", title: "ISO/IEC 27701", scope: "payment data", starts_on: "2025-10-06", expires_on: "2028-10-05"}
+- id: h-cert-bilingual-2
+  layout: bilingual
+  pages:
+    - |
+      # Certificado de Registro de Empresa / Certificate of Registration
+      La organización || The organization
+      TELECO SIERRA, S.L. || TELECO SIERRA, S.L.
+      dispone de un sistema de gestión conforme con ISO/IEC 27001:2022 || has a management system in accordance with ISO/IEC 27001:2022
+      para las actividades: || for the activities:
+      Provisión de acceso a Internet a empresas || Provision of internet access to companies
+      Primera emisión: 02/07/2019 || First issued on: 02/07/2019
+      Última emisión: 02/07/2025 || Last issued: 02/07/2025
+      Expiración: 01/07/2028 || Expiry: 01/07/2028
+      Certificado por Norma Clara, S.L. || Certified by Norma Clara, S.L.
+  expect: {kind: certificate, party: "TELECO SIERRA, S.L.", issuer: "Norma Clara, S.L.", title: "ISO/IEC 27001", scope: "acceso a Internet", starts_on: "2025-07-02", expires_on: "2028-07-01"}
+- id: h-cert-two-pages
+  layout: lines
+  pages:
+    - |
+      # Certificado de empresa
+      Cotejo Certificación, S.A. ha evaluado el sistema de gestión de
+      ARCHIVOS MONTAÑA, S.L.
+      y declara que es conforme con la norma ISO/IEC 27001:2022.
+      El alcance se detalla en el anexo.
+      Expedido el 17 de octubre de 2024
+      Expira el 16 de octubre de 2027
+    - |
+      # Anexo al certificado
+      Alcance: Custodia, digitalización y destrucción certificada de archivos de clientes.
+      Emplazamientos: León y Ponferrada.
+  expect: {kind: certificate, party: "ARCHIVOS MONTAÑA, S.L.", issuer: "Cotejo Certificación, S.A.", title: "ISO/IEC 27001", scope: "destrucción certificada", starts_on: "2024-10-17", expires_on: "2027-10-16"}
+- id: h-cert-no-expiry
+  layout: docx
+  pages:
+    - |
+      # Certificado de destrucción confidencial
+      Trituradora Segura, S.L. certifica que ha destruido 14 discos duros entregados por Talleres Ficticia, S.L.
+      Fecha: 9 de abril de 2025
+  expect: {kind: certificate, party: null, issuer: "Trituradora Segura, S.L.", title: null, scope: null, starts_on: "2025-04-09", expires_on: null}
+- id: h-contract-es-1
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE SERVICIOS DE CIBERSEGURIDAD GESTIONADA
+      En Bilbao, a 15 de septiembre de 2025.
+      # REUNIDOS
+      De una parte, D.ª Elena Supuesta, en nombre y representación de TALLERES FICTICIA, S.L. (en adelante, "la Empresa").
+      Y de otra, D. Jon Imaginario, en nombre y representación de VIGÍA SEGURIDAD, S.L. (en adelante, "Vigía").
+      # EXPONEN
+      I. Que la Empresa necesita vigilar la seguridad de sus sistemas.
+      # ESTIPULACIONES
+      # Primera.- Objeto del contrato
+      Vigía prestará a la Empresa un servicio de monitorización de eventos de seguridad, las 24 horas del día.
+    - |
+      # Segunda.- Plazo
+      La duración inicial será de doce (12) meses a contar desde la fecha de firma, prorrogable por periodos iguales.
+      # Tercera.- Acuerdo de nivel de servicio
+      Las alertas críticas se atenderán en menos de 30 minutos.
+      # Cuarta.- Comunicación de incidentes
+      Vigía comunicará a la Empresa los incidentes que detecte en un máximo de cuatro horas.
+      # Quinta.- Responsabilidad
+      Vigía responderá frente a la Empresa hasta el importe anual del contrato.
+      # Sexta.- Confidencialidad
+      Las partes guardarán secreto durante cinco años.
+  expect: {kind: contract, party: "VIGÍA SEGURIDAD, S.L.", title: "CONTRATO DE SERVICIOS DE CIBERSEGURIDAD GESTIONADA", scope: "monitorización de eventos", starts_on: "2025-09-15", expires_on: "2026-09-14", terms: [service_levels, responsibilities, incident_notice]}
+- id: h-contract-es-2
+  layout: docx
+  pages:
+    - |
+      # Contrato de prestación de servicios de asesoría
+      Partes:
+      Cliente: Talleres Ficticia, S.L.
+      Proveedor: Asesoría Bahía, S.C.
+      Objeto del contrato: asesoramiento fiscal y contable, y presentación de impuestos.
+      Fecha de inicio: 1 de enero de 2025
+      Fecha de finalización: 31 de diciembre de 2027
+      Medidas de seguridad: el proveedor cifrará los equipos portátiles y limitará el acceso a la documentación.
+      Devolución de la documentación: al terminar, el proveedor entregará toda la documentación al cliente.
+  expect: {kind: contract, party: "Asesoría Bahía, S.C.", title: "Contrato de prestación de servicios de asesoría", scope: "asesoramiento fiscal", starts_on: "2025-01-01", expires_on: "2027-12-31", terms: [security_requirements, exit]}
+- id: h-contract-es-3
+  layout: lines
+  pages:
+    - |
+      # CONDICIONES PARTICULARES DEL CONTRATO DE CENTRO DE DATOS
+      Datos Ribera, S.L., en adelante DATOS RIBERA, y Talleres Ficticia, S.L., en adelante el CLIENTE, suscriben las presentes condiciones con fecha 20 de mayo de 2024.
+      # 1. Objeto
+      Alojamiento de dos armarios del CLIENTE en el centro de datos de Zaragoza.
+      # 2. Duración
+      Estas condiciones estarán vigentes hasta el 19 de mayo de 2027.
+      # 3. Disponibilidad
+      El suministro eléctrico tendrá una disponibilidad del 99,98 % anual.
+      # 4. Continuidad
+      DATOS RIBERA mantendrá un plan de continuidad de negocio y lo probará cada año.
+      # 5. Auditoría
+      El CLIENTE podrá realizar auditorías de las instalaciones, avisando con diez días.
+      # 6. Subcontratistas
+      DATOS RIBERA informará al CLIENTE de los subcontratistas que intervengan.
+  expect: {kind: contract, party: "Datos Ribera, S.L.", title: "CONDICIONES PARTICULARES DEL CONTRATO DE CENTRO DE DATOS", scope: "dos armarios", starts_on: "2024-05-20", expires_on: "2027-05-19", terms: [service_levels, continuity, audit_right, subcontracting]}
+- id: h-contract-es-4
+  layout: lines
+  pages:
+    - |
+      # ACUERDO DE COLABORACIÓN Y PRESTACIÓN DE SERVICIOS
+      REUNIDOS
+      Limpiezas Aurora, S.L., con CIF B22222222, representada por D. Luis Ejemplo, y
+      Talleres Ficticia, S.L., con CIF B00000000, representada por D.ª Ana Muestra.
+      ACUERDAN
+      Que Limpiezas Aurora, S.L. realizará la limpieza de las oficinas de lunes a viernes.
+      El presente acuerdo comenzará el día 02/06/2025 y finalizará el día 01/06/2026.
+      No se garantiza ningún nivel de servicio concreto.
+      Firmado en Sevilla el 28/05/2025.
+  expect: {kind: contract, party: "Limpiezas Aurora, S.L.", title: "ACUERDO DE COLABORACIÓN Y PRESTACIÓN DE SERVICIOS", scope: "limpieza de las oficinas", starts_on: "2025-06-02", expires_on: "2026-06-01", terms: []}
+- id: h-contract-en-1
+  layout: lines
+  pages:
+    - |
+      # SOFTWARE AS A SERVICE AGREEMENT
+      Between: Quill & Fern Payments Inc., a Delaware corporation ("Provider")
+      And: Talleres Ficticia, S.L., a Spanish company ("Client")
+      Effective Date: 1 October 2025
+      # Subscription Term
+      The initial term ends on 30 September 2026 and renews automatically for successive one-year periods.
+      # Service description
+      Provider grants Client access to its payment reconciliation platform.
+      # Availability
+      Provider will use commercially reasonable efforts to make the platform available 99.9% of the time.
+      # Data breach notification
+      Provider will notify Client without undue delay, and in any event within 48 hours, of any security breach affecting Client Data.
+      # Subprocessors
+      Provider may engage subprocessors listed on its website and will give 30 days' notice of changes.
+  expect: {kind: contract, party: "Quill & Fern Payments Inc.", title: "SOFTWARE AS A SERVICE AGREEMENT", scope: "payment reconciliation", starts_on: "2025-10-01", expires_on: "2026-09-30", terms: [service_levels, incident_notice, subcontracting]}
+- id: h-contract-en-2
+  layout: docx
+  pages:
+    - |
+      # Data Processing Agreement
+      This Data Processing Agreement is made on 18 November 2025 between Talleres Ficticia, S.L. (the controller) and Tidewater Backup GmbH (the processor).
+      1. Subject matter. The processor stores encrypted backups on behalf of the controller.
+      2. Duration. This agreement remains in force for as long as the processor holds personal data.
+      3. Security. The processor implements the technical and organisational measures in Annex II.
+      4. Audits. The processor makes available all information necessary to demonstrate compliance and allows for audits.
+      5. Deletion. At the end of the services the processor deletes or returns all personal data.
+  expect: {kind: contract, party: "Tidewater Backup GmbH", title: "Data Processing Agreement", scope: "encrypted backups", starts_on: "2025-11-18", expires_on: null, terms: [security_requirements, audit_right, exit]}
+- id: h-policy-es-1
+  layout: table
+  pages:
+    - |
+      # NORMATIVA DE USO DE DISPOSITIVOS MÓVILES
+      Título || Política de uso de dispositivos móviles
+      Edición || 02
+      Elaborado por || Responsable de Sistemas
+      Revisado por || Responsable de Seguridad
+      Aprobado por || Dirección
+      Fecha de aprobación || 1 de diciembre de 2025
+  expect: {kind: policy, title: "Política de uso de dispositivos móviles", version: "02", approver: "Dirección", approved_on: "2025-12-01"}
+- id: h-policy-es-2
+  layout: lines
+  pages:
+    - |
+      Talleres Ficticia, S.L.
+      # Política de gestión de incidentes de seguridad
+      Rev. 4
+      # Introducción
+      Esta política establece cómo se detectan, comunican y resuelven los incidentes de seguridad.
+      # Responsabilidades
+      Todo el personal comunica los incidentes que detecte.
+    - |
+      # Vigencia
+      La presente política fue aprobada por el Consejo de Administración en su reunión de 23 de octubre de 2025 y entra en vigor al día siguiente.
+  expect: {kind: policy, title: "Política de gestión de incidentes de seguridad", version: "4", approver: "Consejo de Administración", approved_on: "2025-10-23"}
+- id: h-policy-es-3
+  layout: docx
+  pages:
+    - |
+      # Política de proveedores
+      Versión: v1.2 | Fecha: 14/02/2025 | Autor: Oficina técnica
+      # Objeto
+      Regular la contratación de proveedores con acceso a información.
+      # Firma
+      Aprobado: Rosa Inventada (Gerente)
+      Fecha: 17/02/2025
+  expect: {kind: policy, title: "Política de proveedores", version: "1.2", approver: "Rosa Inventada (Gerente)", approved_on: "2025-02-17"}
+- id: h-policy-en-1
+  layout: table
+  pages:
+    - |
+      # Information Security Policy
+      Document owner || Head of IT
+      Revision || 5.0
+      Approved by || Board of Directors
+      Approved on || 2025-06-30
+      Next review || 2026-06-30
+  expect: {kind: policy, title: "Information Security Policy", version: "5.0", approver: "Board of Directors", approved_on: "2025-06-30"}
+- id: h-policy-en-2
+  layout: lines
+  pages:
+    - |
+      # Backup and Recovery Policy
+      v2.3 - last updated 3 March 2025
+      # Policy statement
+      Backups are taken daily and restored in a test every quarter.
+      # Approval
+      This policy was approved by the Management Committee on 10 March 2025.
+  expect: {kind: policy, title: "Backup and Recovery Policy", version: "2.3", approver: "Management Committee", approved_on: "2025-03-10"}
+- id: h-other-offer
+  layout: lines
+  pages:
+    - |
+      # Oferta comercial de servicios de copia de seguridad
+      Presentada a Talleres Ficticia, S.L. por Nube Clara Hosting, S.L.
+      Precio: 90 euros al mes. Oferta válida hasta el 30 de junio de 2025.
+      Contamos con el certificado ISO/IEC 27001.
+  expect: {kind: null}
+- id: h-other-manual
+  layout: lines
+  pages:
+    - |
+      # Manual de usuario del portal de empleados
+      Versión 7. Actualizado el 2 de mayo de 2025.
+      Para entrar en el portal, escribe tu correo y tu contraseña.
+  expect: {kind: null}
+- id: h-other-cv
+  layout: docx
+  pages:
+    - |
+      # Curriculum vitae
+      Experiencia: técnica de sistemas en Datos Ribera, S.L. desde 2019.
+      Formación: certificado profesional de redes, 2018.
+  expect: {kind: null}

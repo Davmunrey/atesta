@@ -324,9 +324,10 @@ amendment be written as accepted.
   all organizations; the outbox holds only what the operator itself queued, and the operator
   cannot read even that.
 
-## Amendment 13 (proposed 2026-12-24, ADR-018, api-integrators spec, issues 579 and 580)
+## Amendment 13 (accepted 2026-12-24, ADR-018, api-integrators spec, issues 579 and 580)
 
-Status: proposed. Accepting it is the owner's decision.
+Status: accepted. The owner answered "Si" on 2026-12-24, in the project chat, when asked whether to
+accept the security rules already in use, among them what each API key may read and the webhooks.
 
 - **Keys may read more.** Amendment 6 named two read scopes. Five join them: `evidence:read`,
   `routines:read`, `reports:read`, `scans:read` and `activity:read`. How a key enters its
@@ -336,3 +337,43 @@ Status: proposed. Accepting it is the owner's decision.
   - `webhook_deliveries`: SELECT, INSERT and UPDATE. Ids, times and states, no customer content.
 - **No new named policy, setting or context reason.** The worker delivers in the organization's
   context, with the reason `job`, and its job arguments are ids.
+
+## Amendment 14 (accepted 2026-12-24, ADR-020, chat-notices spec, issues 629 and 630)
+
+Status: accepted. The owner was shown a table of the chat apps' permissions, one of them recording
+"Enterado" from the chat ("dejar constancia sin entrar en Atesta"), with a recommendation to accept
+it, and answered "Adelante" (project chat, 2026-12-24).
+
+- **New context reason `chat_action`.** A press of a button in Slack or Teams has no session. The
+  request enters an organization only after two checks: the platform's signature over the request,
+  and an AES-GCM value made by Atesta that names the organization and the message. It then writes one
+  acknowledgement and its audit event.
+- **New tenant tables, standard policy only:**
+  - `chat_destinations`: SELECT, INSERT and UPDATE. Slack's credentials are stored sealed under a key
+    that is not in the database, and are erased when the channel is removed;
+  - `chat_deliveries`: SELECT, INSERT and UPDATE. Ids, times and states, no text;
+  - `chat_acknowledgements`: append-only, SELECT and INSERT.
+- **No table from workspace to organization.** It would have to be read without a tenant context.
+  What arrives from a platform carries its organization sealed, or is not acted on.
+- **No new named policy or setting.** The worker sends in the organization's context, with the
+  reason `job`, and its job arguments are ids.
+
+## Amendment 15 (accepted by the owner 2026-12-24, supplier-assessment spec, issue 601)
+
+Status: accepted. The coordinator asked the owner whether to accept four security rules, one of
+them the questionnaire answered through a link, and the owner answered "Si" on 2026-12-24. The
+coordinator relayed that answer to the session that built it.
+
+- **New named read policy:** `supplier_assessments` gets `assessment_token_read`, `FOR SELECT` on
+  `token_sha256 = app_setting_text('app.assessment_token_sha256')`. It works like
+  `training_token_read` (amendment 4): someone with a secret link reads that one row, and only to
+  learn its organization.
+- **New setting:** `app.assessment_token_sha256`, set only by
+  `identity.api.enter_assessment_link_context()`. The token travels in the URL fragment and in
+  request bodies, and the database keeps only its SHA-256.
+- **New reason to enter an organization's context:** `assessment_link`, after an assessment was
+  read through that policy. Under it the API reads the questionnaire and the organization's name,
+  and inserts one response and its audit event.
+- **The response is append-only** for `atesta_app`, so what a supplier declared cannot be changed.
+- **Why not a user context:** a supplier's staff are not Atesta users, and an account would give
+  them more than one page.

@@ -3,7 +3,8 @@
 - Issues: #543 (schema and console), #544 (ISO/IEC 27001:2022), #545 (SOC 2), #546 (mappings of the
   NIS2 Implementing Regulation and the DORA RTS)
 - Builds on: `content-model-v2.md`, ADR-011, rules 9 and 10
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

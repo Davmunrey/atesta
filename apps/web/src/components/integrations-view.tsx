@@ -11,6 +11,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { SidePanel } from "@atesta/ui/overlay";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ChatChannels } from "./chat-panel";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { SecretOnce } from "./secret-once";
@@ -44,6 +45,7 @@ export function IntegrationsView({ org }: { org: Membership }) {
         </table></div>}
     </Panel>
     <Templates />
+    <ChatChannels orgId={org.organization_id} />
     <WebhooksPanel orgId={org.organization_id} />
   </div>;
 }

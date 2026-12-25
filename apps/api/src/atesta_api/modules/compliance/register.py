@@ -31,7 +31,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.coverage import requirements_with_control_evidence
+from atesta_api.modules.compliance.coverage import evidence_since
 from atesta_api.modules.compliance.models import (
     AssessmentReview,
     Framework,
@@ -571,8 +571,8 @@ def evidenced_codes(
     assessments: dict[str, AssessmentOut],
 ) -> set[str]:
     """The measures with evidence: on one of their controls, or cited by their assessment."""
-    found = requirements_with_control_evidence(session, org, [framework_key])[framework_key]
-    return found | {code for code, a in assessments.items() if a.evidence_statement_ids}
+    found = evidence_since(session, org, [framework_key])[framework_key]
+    return set(found) | {code for code, a in assessments.items() if a.evidence_statement_ids}
 
 
 @router.get("/register")

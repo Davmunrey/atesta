@@ -6,7 +6,6 @@ catalog/plans.yaml, so selling a new pack or level needs no code change (MF-03, 
 Routes enforce them with the require_* checks (billing-entitlements spec).
 """
 
-import os
 import uuid
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
@@ -30,6 +29,7 @@ from atesta_api.modules.billing.profiles import (
     billing_summaries,
     set_billing_profile,
 )
+from atesta_api.platform.content import catalog_dir
 
 
 class Plan(StrEnum):
@@ -68,7 +68,6 @@ DEFAULT_PLAN = Plan.BUSINESS
 
 FrameworkGrants = Mapping[str, str | frozenset[str]]
 Grants = Mapping[str, FrameworkGrants | Literal["all"]]
-_REPO = Path(__file__).resolve().parents[6]
 
 
 def has_feature(plan: Plan, feature: Feature, addons: frozenset[Feature] = frozenset()) -> bool:
@@ -112,10 +111,6 @@ def parse_grants(raw: Any, known_frameworks: frozenset[str]) -> tuple[Grants, Gr
     return plans, section(raw.get("addons", {}), "addons")
 
 
-def _catalog() -> Path:
-    return Path(os.environ.get("ATESTA_CATALOG_DIR", _REPO / "catalog"))
-
-
 def known_frameworks(catalog: Path) -> frozenset[str]:
     packs = (catalog / "frameworks").glob("*/pack.yaml")
     return frozenset(
@@ -125,7 +120,7 @@ def known_frameworks(catalog: Path) -> frozenset[str]:
 
 @cache
 def _grants() -> tuple[Grants, Grants]:
-    catalog = _catalog()
+    catalog = catalog_dir()
     raw = yaml.safe_load((catalog / "plans.yaml").read_text())
     return parse_grants(raw, known_frameworks(catalog))
 
@@ -246,7 +241,7 @@ class FrameworkGrant:
 def _pack_names() -> Mapping[str, str]:
     packs = [
         yaml.safe_load(p.read_text())
-        for p in (_catalog() / "frameworks").glob("*/pack.yaml")
+        for p in (catalog_dir() / "frameworks").glob("*/pack.yaml")
         if p.parent.name != "_template"
     ]
     return {str(p["id"]): str(p["name"]) for p in sorted(packs, key=lambda p: str(p["name"]))}

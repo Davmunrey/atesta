@@ -3,9 +3,16 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
+import type { AuditSummary } from "@/lib/api/audits";
+import type { ContinuitySummary } from "@/lib/api/continuity";
+import type { MeetingSummary, ObjectiveSummary } from "@/lib/api/governance";
+import type { PrivacyRequestSummary, ProcessingRegister } from "@/lib/api/privacy";
+import type { RiskAnalysisSummary } from "@/lib/api/risk";
+import type { RiskRegister } from "@/lib/api/risk-register";
 import type { SupplierSummary } from "@/lib/api/suppliers";
-import { incidentSummary, lastClosed, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
+import { auditSummary, continuitySummary, governanceSummary, incidentSummary, lastClosed, overdueTrainings, policySummary, privacySummary, registerSummary, reviewSummary, riskSummary, sentenceCase, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
+import { isoToday } from "./supplier-form";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
  *  `late` when something is past its date; `clock` is the soonest running legal deadline, when one
@@ -17,12 +24,12 @@ export function useRecordStates() {
   const t = useTranslations("summary");
   const format = useFormatter();
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   const some = (...parts: (string | false)[]) => parts.filter((p): p is string => Boolean(p));
   return {
     policies: (list: Policy[]): RecordState => {
       const s = policySummary(list, today);
-      return { needs: some(s.overdue > 0 && t("policies.overdue", { count: s.overdue }), s.unapproved > 0 && t("policies.unapproved", { count: s.unapproved })), late: s.overdue > 0, calm: t("policies.calm") };
+      return { needs: some(s.overdue > 0 && t("policies.overdue", { count: s.overdue }), s.unapproved > 0 && t("policies.unapproved", { count: s.unapproved }), s.changed > 0 && t("policies.changed", { count: s.changed })), late: s.overdue > 0, calm: t("policies.calm") };
     },
     access: (list: AccessReviewSummary[]): RecordState => {
       const s = reviewSummary(list, today);
@@ -44,6 +51,40 @@ export function useRecordStates() {
         s.unreviewed > 0 && t("suppliers.unreviewed", { count: s.unreviewed }), s.uncovered > 0 && t("suppliers.uncovered", { count: s.uncovered })), late: s.overdue > 0 || s.expired > 0,
         calm: t(s.active === 0 ? "suppliers.calmNone" : "suppliers.calm") };
     },
+    lawChanges: (pending: number): RecordState => ({ needs: some(pending > 0 && t("lawChanges.pending", { count: pending })), late: false, calm: t("lawChanges.calm") }),
+    audits: (list: AuditSummary[]): RecordState => {
+      const s = auditSummary(list, today);
+      return { needs: some(s.overdue > 0 && t("audits.overdue", { count: s.overdue }), s.unanswered > 0 && t("audits.unanswered", { count: s.unanswered })), late: s.overdue > 0,
+        calm: t(s.planned === 0 ? "audits.calmNone" : "audits.calm") };
+    },
+    continuity: (list: ContinuitySummary[]): RecordState => {
+      const s = continuitySummary(list, today);
+      return { needs: some(s.unapproved > 0 && t("continuity.unapproved", { count: s.unapproved }), s.reviews > 0 && t("continuity.reviews", { count: s.reviews }),
+        s.untested > 0 && t("continuity.untested", { count: s.untested }), s.tests > 0 && t("continuity.tests", { count: s.tests }),
+        s.failed > 0 && t("continuity.failed", { count: s.failed }), s.problems > 0 && t("continuity.problems", { count: s.problems })), late: s.reviews > 0 || s.tests > 0,
+        calm: t(s.active === 0 ? "continuity.calmNone" : "continuity.calm") };
+    },
+    risks: (list: RiskAnalysisSummary[]): RecordState => {
+      const s = riskSummary(list, today);
+      return { needs: some(s.overdue > 0 && t("risks.overdue", { count: s.overdue }), s.open > 0 && t("risks.open", { count: s.open })), late: s.overdue > 0, calm: t("risks.calm") };
+    },
+    register: (r: RiskRegister): RecordState => {
+      const s = registerSummary(r);
+      return { needs: some(s.overdue > 0 && t("register.overdue", { count: s.overdue }), s.above > 0 && t("register.above", { count: s.above }),
+        s.unevaluated > 0 && t("register.unevaluated", { count: s.unevaluated })), late: s.overdue > 0, calm: t("register.calm") };
+    },
+    governance: (objectives: ObjectiveSummary[], meetings: MeetingSummary[]): RecordState => {
+      const s = governanceSummary(objectives, meetings, today);
+      return { needs: some(s.late > 0 && t("governance.late", { count: s.late }), s.offTarget > 0 && t("governance.offTarget", { count: s.offTarget }), s.unmeasured > 0 && t("governance.unmeasured", { count: s.unmeasured }),
+        s.unapproved > 0 && t("governance.unapproved", { count: s.unapproved })), late: s.late > 0, calm: t("governance.calm") };
+    },
+    privacy: (register: ProcessingRegister, requests: PrivacyRequestSummary[]): RecordState => {
+      const s = privacySummary(register, requests, today);
+      return { needs: some(s.overdue > 0 && t("privacy.overdue", { count: s.overdue }), s.confirmationOverdue && t("privacy.confirmationOverdue"),
+        s.unconfirmed && t("privacy.unconfirmed"), s.incomplete > 0 && t("privacy.incomplete", { count: s.incomplete }),
+        s.held > 0 && t("privacy.held", { count: s.held }), s.reviewOverdue > 0 && t("privacy.reviewOverdue", { count: s.reviewOverdue })), late: s.overdue > 0 || s.confirmationOverdue || s.reviewOverdue > 0,
+        calm: s.open > 0 ? t("privacy.calmOpen", { count: s.open }) : t("privacy.calm") };
+    },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());
       return { needs: some(s.active === 0 && t("tokens.none")), late: false, calm: t("tokens.calm") };
@@ -63,7 +104,7 @@ export function RecordBadge({ state }: { state: RecordState }) {
 export function useRecordSentence() {
   const t = useTranslations("summary");
   const format = useFormatter();
-  return (state: RecordState) => state.needs.length > 0 ? t("needs", { list: format.list(state.needs, { type: "conjunction" }) }) : state.calm;
+  return (state: RecordState) => state.needs.length > 0 ? sentenceCase(t("needs", { list: format.list(state.needs, { type: "conjunction" }) })) : state.calm;
 }
 
 /** The records-page pattern (DESIGN.md): one sentence with only what needs action, then the register. */

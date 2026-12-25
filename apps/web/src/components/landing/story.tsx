@@ -43,7 +43,7 @@ export function Story({ catalog, category, onCategory, mail }: {
   </section>;
 
   return <div ref={root} className="story">
-    <div className="story-rail" aria-hidden="true"><div className="story-stage">
+    <div className="story-rail" aria-hidden="true"><div className="story-stage" data-moving="true">
       {story.groups.map((g) => <p key={g.prefix} className="story-group" lang="es">{g.title}</p>)}
       {story.measures.map((m) => <span key={m.code} className="story-tile"><span>{m.code}</span></span>)}
       <MeasureCard measure={measure} />

@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from atesta_api.modules.compliance.api import active_control_checks
+from atesta_api.modules.compliance.routines import due_items
 from atesta_api.modules.connections.api import create_connection, disconnect_connection
 from atesta_api.modules.evidence.api import ScanOutputFile, register_scan_output
 from atesta_api.modules.identity.api import ContextReason, enter_org_context
+from atesta_api.modules.scanning import regressions as scan_regressions
 from atesta_api.modules.scanning.api import (
     FixtureRunner,
     LocalScanStore,
@@ -82,7 +85,12 @@ INSERT INTO control_checks (control_key, engine, check_id, retired_at) VALUES
 INSERT INTO requirements (framework_key, code, title_es, source) VALUES
  ('fw_scan', 'S-1', 't', 's'), ('fw_scan', 'S-2', 't', 's'), ('fw_scan', 'S-3', 't', 's'),
  ('fw_scan', 'S-4', 't', 's'), ('fw_scan', 'S-5', 't', 's'), ('fw_scan', 'S-6', 't', 's');
+INSERT INTO frameworks (key, name, version, jurisdiction, source, license_notes, status,
+  catalog_version) VALUES ('fw_scan_own', 'O', '1', 'EU', 'src', 'test', 'released', 'r1');
+INSERT INTO requirements (framework_key, code, title_es, source) VALUES
+ ('fw_scan_own', 'Z-1', 't', 's'), ('fw_scan_own', 'Z-2', 't', 's');
 INSERT INTO mappings (framework_key, requirement_code, control_key, rationale, source) VALUES
+ ('fw_scan_own', 'Z-1', 'scan.mfa', 'r', 's'), ('fw_scan_own', 'Z-2', 'scan.mfa', 'r', 's'),
  ('fw_scan', 'S-1', 'scan.mfa', 'r', 's'), ('fw_scan', 'S-2', 'scan.cloud', 'r', 's'),
  ('fw_scan', 'S-3', 'scan.mixed', 'r', 's'), ('fw_scan', 'S-4', 'scan.reviews', 'r', 's'),
  ('fw_scan', 'S-5', 'scan.google', 'r', 's'), ('fw_scan', 'S-6', 'scan.paper', 'r', 's');
@@ -91,6 +99,11 @@ SCAN = text(
     "INSERT INTO scans (id, organization_id, connection_id, provider, trigger, status, engine,"
     " engine_version, output_prefix, attempts) VALUES (:id, :org, :conn, :provider, 'user',"
     " 'collected', 'prowler', '5.52.0', :prefix, 1)"
+)
+NOT_APPLICABLE = text(
+    "INSERT INTO requirement_assessments (id, organization_id, framework_key, requirement_code,"
+    " applicability, implementation, regularly_reviewed, recorded_by) VALUES (:id, :org,"
+    " 'fw_scan_own', 'Z-1', 'not_applicable', 'not_implemented', false, :by)"
 )
 M365_CONNECTION = uuid.UUID("cccccccc-0000-4000-8000-000000000365")
 GOOGLE_CONNECTION = uuid.UUID("cccccccc-0000-4000-8000-0000000000aa")
@@ -134,6 +147,8 @@ def ingested(
     at: datetime,
     ocsf: bytes | None = None,
     scan_id: uuid.UUID | None = None,
+    listed: list[str] | None = None,
+    excluded: dict[str, str] | None = None,
 ) -> uuid.UUID:
     """An ingested scan; at is its ingested_at, since one test transaction has one now()."""
     scan_id = scan_id or uuid.uuid4()
@@ -152,8 +167,8 @@ def ingested(
         scan_id,
         store=store,
         tenant=TENANT[provider],
-        listed=LISTED[provider],
-        excluded={},
+        listed=listed or LISTED[provider],
+        excluded=excluded or {},
     )
     assert status in ("succeeded", "partial")
     session.execute(
@@ -382,7 +397,7 @@ def test_rescoring_after_a_review_corrects_the_latest_scans_snapshot(
     snapshot_scores(tx, latest)
     review(tx, "pass", T0 + timedelta(hours=1))
     created = rescore_reviews(tx, ORG_A, as_of=T0 + timedelta(hours=2))
-    assert set(created) == {"fw_scan"}
+    assert set(created) == {"fw_scan", "fw_scan_own"}
     (original, _, before), (correction, supersedes, after) = chain(tx, latest)
     assert (before, after, supersedes, correction) == (
         "manual",
@@ -453,3 +468,174 @@ def test_a_connection_not_yet_active_still_counts(tx: Session, store: LocalScanS
     later = ingested(tx, store, "google_workspace", google, T0 + timedelta(hours=1))
     snapshot_scores(tx, later)
     assert snapshot(tx, later)["requirements"]["S-1"] == "pass"
+
+
+# --- controls that stop passing (control-regressions spec, #615) -----------------------------
+
+
+def ocsf(**statuses: str) -> bytes:
+    """The m365 fixture with some checks changed; "none" leaves a check without any finding."""
+    findings = json.loads((FIXTURES / "m365" / "scan.ocsf.json").read_bytes())
+    for f in findings:
+        f["status_code"] = statuses.get(f["metadata"]["event_code"], f["status_code"])
+    return json.dumps([f for f in findings if f["status_code"] != "none"]).encode()
+
+
+def mfa(status: str) -> bytes:
+    return ocsf(entra_admin_users_mfa_enabled=status)
+
+
+def regressions(session: Session) -> list[tuple[str, str | None]]:
+    query = text("SELECT control_key, outcome FROM control_regressions ORDER BY detected_at, 1")
+    return [tuple(r) for r in session.execute(query)]
+
+
+def worsened(session: Session) -> list[str]:
+    return [i.title for i in due_items(session, ORG_A) if i.kind == "control_worsened"]
+
+
+def notices(session: Session) -> list[dict[str, Any]]:
+    query = text("SELECT metadata FROM audit_events WHERE action = 'scan.controls_worsened'")
+    return list(session.scalars(query))
+
+
+def test_a_control_that_stops_passing_is_raised_once_until_it_passes(
+    tx: Session, store: LocalScanStore
+) -> None:
+    m365 = _connection(tx, "m365")
+    ingested(tx, store, "m365", m365, T0)
+    assert (regressions(tx), worsened(tx)) == ([], [])
+    for day in (1, 2):  # still failing the next day: nothing new
+        ingested(tx, store, "m365", m365, T0 + timedelta(days=day), mfa("FAIL"))
+        assert [r for r in regressions(tx) if r[0] == "scan.mfa"] == [("scan.mfa", None)]
+        [event] = notices(tx)
+    # scan.mixed had no result (one of its checks was never evaluated), and scan.cloud failed.
+    assert event == {"provider": "m365", "connection_id": str(m365), "controls": 1}
+    queued = text("SELECT count(*) FROM procrastinate_jobs WHERE task_name LIKE '%notify_event'")
+    assert tx.scalar(queued) == 1
+    [item] = [i for i in due_items(tx, ORG_A) if i.kind == "control_worsened"]
+    assert (item.framework_key, item.requirement_code) == ("fw_scan", "S-1")
+    assert (item.title, item.title_en, item.due_on, item.overdue) == ("t", "t", None, False)
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=3))
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", "passed")], [])
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=4), mfa("FAIL"))
+    assert len(regressions(tx)) == len(notices(tx)) == 2
+
+
+def test_a_first_scan_and_a_control_that_already_failed_raise_nothing(
+    tx: Session, store: LocalScanStore
+) -> None:
+    m365 = _connection(tx, "m365")
+    ingested(tx, store, "m365", m365, T0, mfa("FAIL"))
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=1), mfa("FAIL"))
+    second = _connection(tx, "m365")  # another tenant, whose first scan fails what passes here
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=2))
+    ingested(tx, store, "m365", second, T0 + timedelta(days=3), mfa("FAIL"))
+    assert (regressions(tx), notices(tx)) == ([], [])
+
+
+def test_a_scan_that_could_not_look_neither_hides_nor_ends_it(
+    tx: Session, store: LocalScanStore
+) -> None:
+    m365 = _connection(tx, "m365")
+    ingested(tx, store, "m365", m365, T0)
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=1), mfa("none"))
+    assert regressions(tx) == []
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=2), mfa("FAIL"))
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=3), mfa("none"))
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", None)], ["t"])
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=4), mfa("MANUAL"))
+    assert regressions(tx) == [("scan.mfa", "manual")]
+
+
+def test_a_disconnected_connection_ends_what_it_raised(tx: Session, store: LocalScanStore) -> None:
+    old = _connection(tx, "m365")
+    ingested(tx, store, "m365", old, T0)
+    ingested(tx, store, "m365", old, T0 + timedelta(days=1), mfa("FAIL"))
+    disconnect_connection(tx, old)
+    assert worsened(tx) == []  # gone at once; the record closes with the next scan
+    ingested(tx, store, "google_workspace", _connection(tx, "google_workspace"), T0)
+    assert regressions(tx) == [("scan.mfa", "disconnected")]
+
+
+def test_it_stays_while_another_live_connection_fails_it(
+    tx: Session, store: LocalScanStore
+) -> None:
+    a, b = _connection(tx, "m365"), _connection(tx, "m365")
+    for connection in (a, b):
+        ingested(tx, store, "m365", connection, T0)
+    for connection in (a, b):
+        ingested(tx, store, "m365", connection, T0 + timedelta(days=1), mfa("FAIL"))
+    disconnect_connection(tx, a)
+    assert worsened(tx) == ["t"]
+    ingested(tx, store, "m365", b, T0 + timedelta(days=2), mfa("FAIL"))
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", None)], ["t"])
+    ingested(tx, store, "m365", b, T0 + timedelta(days=3))
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", "disconnected")], [])
+
+
+def test_access_that_comes_back_raises_what_still_fails(tx: Session, store: LocalScanStore) -> None:
+    a, b = _connection(tx, "m365"), _connection(tx, "m365")
+    status = text("UPDATE connections SET status = :s WHERE id = :id")
+    ingested(tx, store, "m365", a, T0)
+    ingested(tx, store, "m365", a, T0 + timedelta(days=1), mfa("FAIL"))
+    tx.execute(status, {"s": "revoked", "id": a})
+    ingested(tx, store, "m365", b, T0 + timedelta(days=2))
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", "disconnected")], [])
+    tx.execute(status, {"s": "pending_setup", "id": a})
+    ingested(tx, store, "m365", a, T0 + timedelta(days=3), mfa("FAIL"))
+    assert (len(regressions(tx)), worsened(tx)) == (2, ["t"])
+
+
+@pytest.mark.parametrize("gone", ["excluded", "unlisted", "retired"])
+def test_a_control_nothing_checks_any_more_is_left_to_a_person(
+    tx: Session, store: LocalScanStore, monkeypatch: pytest.MonkeyPatch, gone: str
+) -> None:
+    m365 = _connection(tx, "m365")
+    ingested(tx, store, "m365", m365, T0)
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=1), mfa("FAIL"))
+    checks = ["entra_admin_users_mfa_enabled", "entra_admin_consent_workflow_enabled"]
+    listed, output = LISTED["m365"], mfa("FAIL")
+    excluded: dict[str, str] = {}
+    if gone == "retired":
+        left = {k: v for k, v in active_control_checks(tx).items() if k != "scan.mfa"}
+        monkeypatch.setattr(scan_regressions, "active_control_checks", lambda _: left)
+        assert worsened(tx) == []  # hidden at once
+    else:
+        output = ocsf(**dict.fromkeys(checks, "none"))
+        excluded = dict.fromkeys(checks, "excluded") if gone == "excluded" else {}
+        listed = [c for c in listed if gone == "excluded" or c not in checks]
+    ingested(
+        tx, store, "m365", m365, T0 + timedelta(days=2), output, listed=listed, excluded=excluded
+    )
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", "manual")], [])
+
+
+def test_a_check_new_to_the_scanner_raises_nothing(tx: Session, store: LocalScanStore) -> None:
+    m365, new = _connection(tx, "m365"), "exchange_mailbox_audit_bypass_disabled"
+    known = [c for c in LISTED["m365"] if c != new]
+    ingested(tx, store, "m365", m365, T0, ocsf(**{new: "none"}), listed=known)
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=1), ocsf(**{new: "FAIL"}))
+    assert (regressions(tx), notices(tx)) == ([], [])  # scan.reviews passed, and now fails
+
+
+def test_the_task_links_to_a_measure_the_organization_works_on(
+    tx: Session, store: LocalScanStore
+) -> None:
+    m365 = _connection(tx, "m365")
+    ingested(tx, store, "m365", m365, T0)
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=1), mfa("FAIL"))
+
+    def place() -> tuple[str | None, str | None]:
+        [item] = [i for i in due_items(tx, ORG_A) if i.kind == "control_worsened"]
+        return item.framework_key, item.requirement_code
+
+    assert place() == ("fw_scan", "S-1")
+    tx.execute(NOT_APPLICABLE, {"id": uuid.uuid4(), "org": ORG_A, "by": uuid.uuid4()})
+    assert place() == ("fw_scan_own", "Z-2")  # it works on this framework, and Z-1 is not its own
+
+
+def test_the_application_closes_a_regression_and_never_deletes_it(superuser: Engine) -> None:
+    query = text("SELECT has_table_privilege('atesta_app', 'control_regressions', :p)")
+    with superuser.connect() as conn:
+        assert [conn.scalar(query, {"p": p}) for p in ("UPDATE", "DELETE")] == [True, False]

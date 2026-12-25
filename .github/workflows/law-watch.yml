@@ -1,0 +1,28 @@
+name: law-watch
+
+# Asks the BOE each Monday whether an act behind a framework was amended (law-watch spec, #602).
+# It fails when there is a draft to review or an answer it cannot read: the failed run is the
+# notice to the owner. It is not a required check, never runs on a pull request and writes nothing.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  law-watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+      - name: Install
+        run: uv sync --all-packages --locked
+      - name: Amendments published since the last check
+        run: uv run python -m apps.api.devtools.law_watch

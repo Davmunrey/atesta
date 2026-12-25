@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
-import { dossier } from "./fixtures";
+import { axeFaults, dossier } from "./fixtures";
 
 test("the auditor dossier reads well on a phone and a laptop", async ({ page }) => {
   await page.goto("/app");
@@ -22,8 +21,7 @@ test("the auditor dossier reads well on a phone and a laptop", async ({ page }) 
     await page.emulateMedia({ colorScheme });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `dossier ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `dossier ${width}`).toEqual([]);
+    expect(await axeFaults(page), `dossier ${width}`).toEqual([]);
   }
   for (const format of ["docx", "xlsx", "md", "csv"]) {
     await page.getByLabel("Formato").selectOption(format);

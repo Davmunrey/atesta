@@ -15,7 +15,7 @@ const org = (role: "owner" | "member" | "auditor") => ({ organization_id: "prima
 const base = "/api/v1/orgs/primary/suppliers";
 const summary = (over: Partial<SupplierSummary> = {}): SupplierSummary => ({
   id: "s1", name: "Nube Ejemplo", service: "Correo", criticality: "critical", cloud: true, personal_data: false, data_location: "", subcontractors: "", security_contact: "",
-  review_months: 12, ended_on: null, created_at: "2026-01-01T00:00:00Z", last_review: null, next_review_on: null, contracts: 0, certificates: 0, expired: 0, next_expiry_on: null, ...over,
+  review_months: 12, ended_on: null, created_at: "2026-01-01T00:00:00Z", last_review: null, next_review_on: null, contracts: 0, certificates: 0, expired: 0, next_expiry_on: null, risk: null, risk_outdated: false, ...over,
 });
 const profile = { name: "Nube Ejemplo", service: "Correo", criticality: "critical" as const, cloud: true, personal_data: false, data_location: "", subcontractors: "", security_contact: "", review_months: 12, ended_on: null };
 const contract = { id: "d1", kind: "contract" as const, title: "Contrato marco", scope: "", issuer: "", location_url: "https://example.test/c", starts_on: "2025-01-01", expires_on: "2026-12-01", terms: ["service_levels" as const], recorded_at: "2025-01-01T00:00:00Z", withdrawn_at: null };

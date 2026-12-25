@@ -9,11 +9,12 @@ import { retryQuery } from "@atesta/ui/api-error";
 import { renderWithProviders, stubApi } from "./render";
 
 // Loading, error and empty states (ui-polish spec, #283).
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 
 it("offers a retry when a list fails to load, and the retry refetches", async () => {
-  const requests = stubApi({ "GET /api/v1/orgs/primary/policies": [[500, { error: { code: "internal" } }], [200, []]] });
+  const requests = stubApi({ "GET /api/v1/orgs/primary/policy-templates": [200, []], "GET /api/v1/orgs/primary/policies": [[500, { error: { code: "internal" } }], [200, []]] });
   renderWithProviders(<PoliciesView org={owner} />);
   expect(await screen.findByRole("alert")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));

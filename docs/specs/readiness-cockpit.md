@@ -1,7 +1,8 @@
 # Spec: the organization dashboard as a readiness cockpit
 
 - Issue: #161. Builds on `dashboard-overview.md`, `requirement-register.md`, `insights.md`, `rbac.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 In the first viewport, the dashboard answers three questions: how are we doing, what needs
 attention now, and who has to do what. Every figure comes from recorded rows: the organization's

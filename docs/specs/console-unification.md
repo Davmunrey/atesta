@@ -4,7 +4,8 @@
   (part 3, consistency and Spanish). Each part has its own pull request, stacked in that order.
 - Builds on `console-shell.md`, `readiness-cockpit.md`, `ui-polish.md`, `insights.md`,
   `recorded-routines.md` and DESIGN.md.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 - Owner decisions, 2026-11-24:
   - top rule: "que la app no sea un frankenstein". The console is one product with one way of
     doing each thing;

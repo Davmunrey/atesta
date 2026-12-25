@@ -7,6 +7,7 @@ from atesta_api.modules.billing.api import (
     has_framework,
     parse_grants,
 )
+from atesta_api.platform.content import catalog_dir
 
 KNOWN = frozenset({"fw_a", "fw_b"})  # synthetic pack ids (rule 10)
 RAW = {
@@ -93,7 +94,7 @@ def test_repository_grants_follow_the_accepted_hypothesis() -> None:
     from atesta_api.modules.billing import api
 
     api._grants.cache_clear()
-    packs = api.known_frameworks(api._catalog())
+    packs = api.known_frameworks(catalog_dir())
     assert "ens_rd311_2022" in packs
     assert all(has_framework(Plan.BUSINESS, p) for p in packs | {"synthetic_alpha"})
     assert has_framework(Plan.PRO, "ens_rd311_2022")

@@ -82,7 +82,7 @@ framework reaches it through the evidence each review leaves on the common contr
 
 - The DORA register of information in its official templates (Implementing Regulation (EU)
   2024/2956). This register does not hold every field those templates need.
-- Questionnaires sent to suppliers, and scores of any kind.
+- Questionnaires sent to suppliers, and scores of any kind (added later by `supplier-assessment.md`).
 - Writing suppliers through API keys or the MCP server.
 - Attaching files to a supplier. Evidence files are attached to the control.
 

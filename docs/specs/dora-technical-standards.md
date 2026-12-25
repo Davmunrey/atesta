@@ -3,7 +3,8 @@
 - Issues: #561 (official text without repeated points), #562 (ICT supplier contracts, subcontracting
   and register of information), #563 (major incident reports), #564 (threat-led penetration testing)
 - Builds on: `content-model-v2.md`, `reference-packs.md`, ADR-011, rules 9 and 10
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 
@@ -57,8 +58,8 @@ The Publications Office lists twelve acts based on Regulation (EU) 2022/2554 (SP
 
 ## Out of scope
 
-- Filling in, validating or exporting the register templates or the incident report templates.
-- Article 10 of 2024/1772 (significant cyber threats): the incident form has no threat record.
+- Filling in, validating or exporting the incident report templates. The register's are in `official-forms.md` and the incident reports' in `incident-reports.md`.
+- Article 10 of 2024/1772 (significant cyber threats): the incident form has no threat record. Its notification can be prepared since `incident-reports.md`.
 - Reviewing or releasing any pack, and scoring (a qualified person and the owner decide).
 
 ## Design notes

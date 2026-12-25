@@ -9,7 +9,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from starlette.types import ASGIApp
 
-from atesta_api.modules.identity.activity import can_contribute, is_member, person
+from atesta_api.modules.identity.activity import can_contribute, current_emails, is_member, person
 from atesta_api.modules.identity.activity_feed import feed_router
 from atesta_api.modules.identity.agent_oauth import (
     METADATA_PATH,
@@ -49,9 +49,12 @@ from atesta_api.modules.identity.cognito import (
     TokenVerifier,
     jwks_fetcher,
 )
+from atesta_api.modules.identity.company_routes import router as company_router
+from atesta_api.modules.identity.company_sign_in import company_sign_ins
 from atesta_api.modules.identity.context import (
     ContextReason,
     ensure_dev_organization,
+    enter_assessment_link_context,
     enter_invitation_context,
     enter_org_context,
     enter_training_link_context,
@@ -107,6 +110,7 @@ from atesta_api.modules.identity.models import Role
 from atesta_api.modules.identity.org_profile import (
     OrganizationProfile,
     Recipient,
+    organization_created_at,
     organization_profile,
     recipients,
 )
@@ -135,6 +139,7 @@ def wire_identity(app: FastAPI, client: httpx.Client) -> None:
     app.state.web_origin = web_origin
     app.state.session_crypto = SessionCrypto(base64.b64decode(os.environ["ATESTA_SESSION_KEY"]))
     app.state.oauth = CognitoOAuth(settings, client, verifier, web_origin)
+    app.state.company_sign_in = company_sign_ins(client, web_origin)
     app.state.agent_oauth = AgentOAuth.from_env(os.environ, settings.issuer, settings.app_client_id)
 
 
@@ -190,6 +195,7 @@ def install_identity(app: FastAPI) -> None:
     app.include_router(key_router)
     app.include_router(feed_router)
     app.include_router(auth_router)
+    app.include_router(company_router)
     app.add_exception_handler(SessionEndedError, session_ended_handler)
     # Outside the web app's contract: MCP clients read it, the console never does.
     for path in (METADATA_PATH, METADATA_PATH + "/{rest:path}"):
@@ -269,6 +275,7 @@ __all__ = [
     "ensure_dev_organization",
     "enter_invitation_context",
     "enter_org_context",
+    "enter_assessment_link_context",
     "enter_training_link_context",
     "enter_user_context",
     "expire_key_usage",
@@ -279,10 +286,12 @@ __all__ = [
     "require_scope",
     "install_identity",
     "can_contribute",
+    "current_emails",
     "is_member",
     "is_suspended",
     "member_read",
     "normalize_email",
+    "organization_created_at",
     "organization_profile",
     "own_organizations",
     "person",

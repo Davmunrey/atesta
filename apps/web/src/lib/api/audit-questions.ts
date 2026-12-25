@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
+import { useMutation } from "./use-mutation";
 import { unwrap } from "@atesta/ui/api-error";
 
 export type AuditQuestion = components["schemas"]["AuditQuestionOut"];

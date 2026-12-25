@@ -31,6 +31,9 @@ export function renderWithProviders(ui: ReactNode, locale: "es" | "en" = "es") {
   );
 }
 
+/** The buttons that do something: not the "?" that opens an explanation (less-text spec). */
+export const actions = () => screen.queryAllByRole("button").filter((b) => !b.classList.contains("help-button"));
+
 type Reply = [status: number, body: unknown];
 
 /**

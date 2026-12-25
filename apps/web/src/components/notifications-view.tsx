@@ -6,6 +6,7 @@ import { type Kind, type Preference, useChangePreference, usePreferences } from 
 import { type Membership, orgHome } from "@/lib/org";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ChatMine } from "./chat-panel";
 
 /** A person's email notices in one organization (notifications spec PR 1, issue 379). */
 export function NotificationsView({ org }: { org: Membership }) {
@@ -22,6 +23,7 @@ export function NotificationsView({ org }: { org: Membership }) {
           <Row key={p.kind} preference={p} busy={change.isPending} onChange={(enabled) => change.mutate({ kind: p.kind, enabled })} />)}</ul>}
       {change.isError ? <ErrorMessage error={change.error} /> : null}
     </Panel>
+    <ChatMine org={org} />
   </div>;
 }
 

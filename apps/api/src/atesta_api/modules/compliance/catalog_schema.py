@@ -5,6 +5,10 @@ from datetime import date
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
+from atesta_core.filing import Package
+from atesta_core.forms import Column, Table
+from atesta_core.reports import Field as ReportField
+from atesta_core.reports import Group
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -596,6 +600,199 @@ class Crosswalk(Content):
         return self
 
 
+class OptionItem(Content):
+    """A code of a closed list. Countries and currencies have no name here: they are ISO codes."""
+
+    code: Text
+    es: Text | None = None
+    en: Text | None = None
+
+
+class FormSource(Content):
+    title: Text
+    url: Link
+    sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+
+class BroughtRow(Content):
+    """A row made from a recorded supplier or contract: `values` copies its fields, `links` points
+    to the row made from the same record, or to the only row of that table."""
+
+    table: Text
+    values: dict[str, Literal["name", "starts_on", "expires_on"]] = Field(default_factory=dict)
+    links: dict[str, Text] = Field(default_factory=dict)
+    fixed: dict[str, Text] = Field(default_factory=dict)
+
+
+class BringIn(Content):
+    supplier: list[BroughtRow]
+    contract: list[BroughtRow]
+
+
+class FormTitle(BaseModel):
+    """What a framework's page says of its form: that there is one, and its name."""
+
+    title_es: str
+    title_en: str
+
+
+class OfficialForm(Content):
+    """Tables an organization fills in and exports in the authority's format (official-forms
+    spec). The definition is content; atesta_core.forms gives it its meaning."""
+
+    id: Text
+    title_es: Text
+    title_en: Text
+    sources: list[FormSource] = Field(min_length=1)
+    package: Package
+    bring_in: BringIn
+    options: dict[str, list[OptionItem]]
+    tables: list[Table] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def coherent(self) -> Self:
+        tables = {t.code: t for t in self.tables}
+        if len(tables) != len(self.tables):
+            raise ValueError("duplicate form table")
+        columns = {(t.code, c.code): c for t in self.tables for c in t.columns}
+        if len(columns) != sum(len(t.columns) for t in self.tables):
+            raise ValueError("duplicate form column")
+        for (table, _), column in columns.items():
+            self._check_column(columns, table, column)
+        for t in self.tables:
+            for listing in t.listed_in:
+                for mine, theirs in listing.columns.items():
+                    if (t.code, mine) not in columns or (listing.table, theirs) not in columns:
+                        raise ValueError("a listing names an unknown column")
+        if any(len({o.code for o in items}) != len(items) for items in self.options.values()):
+            raise ValueError("duplicate option")
+        p = self.package
+        for code in (p.entity_code, p.entity_country):
+            named_by = columns.get((p.entity_table, code))
+            if named_by is None or not named_by.essential:
+                raise ValueError("the reporting entity's code and country are essential columns")
+        if not (tables[p.entity_table].single and tables[p.entity_table].at_least_one):
+            raise ValueError("the reporting entity is exactly one row")
+        for made in (*self.bring_in.supplier, *self.bring_in.contract):
+            named = {(made.table, c) for c in (*made.values, *made.links, *made.fixed)}
+            links = {columns.get((made.table, c)) for c in made.links}
+            if made.table not in tables or not named <= set(columns):
+                raise ValueError("a brought-in row names an unknown column")
+            if any(c is None or c.type != "reference" for c in links):
+                raise ValueError("a brought-in link is not a reference")
+        return self
+
+    def _check_column(
+        self, columns: dict[tuple[str, str], Column], table: str, column: Column
+    ) -> None:
+        """References end in one step at a stored column, so reading a value always finishes."""
+        if (column.type == "choice") != (column.options is not None):
+            raise ValueError("a choice column, and only a choice column, names its options")
+        if column.options is not None and column.options not in self.options:
+            raise ValueError("unknown option list")
+        source = table if column.via is None else ""
+        if column.via is not None:
+            through = columns.get((table, column.via))
+            if through is None or through.type != "reference" or through.table is None:
+                raise ValueError("a copied column reads through a reference")
+            source = through.table
+        elif column.type == "reference":
+            source = column.table or ""
+        else:
+            if column.table or column.field:
+                raise ValueError("only a reference names a table")
+            return
+        read = columns.get((source, column.field or ""))
+        if read is None or read.type == "reference" or read.via is not None:
+            raise ValueError("a reference reads a stored column")
+
+
+class ReportOption(OptionItem):
+    """`written` is the option as the authority's workbook spells it, when it is not `en`."""
+
+    written: Text | None = None
+
+
+class ReportWorkbook(Content):
+    """The authority's own file, which the person downloads there: Atesta does not serve it."""
+
+    authority: Text
+    title: Text
+    url: Link
+    sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    code_row: int = Field(ge=1)  # the row that holds each field's code
+    first_row: int = Field(ge=2)  # and the first one to fill in
+
+
+class AuthorityReport(Content):
+    """One report, filled in stage by stage. `stage_field` is the choice that says which stage it
+    is; a report without it has a single stage."""
+
+    id: Text
+    about: Literal["incident", "threat"]
+    title_es: Text
+    title_en: Text
+    stages: list[Text] = Field(min_length=1)
+    stage_field: Text | None = None
+    workbook: ReportWorkbook
+    groups: list[Group] = Field(min_length=1)
+
+    @property
+    def fields(self) -> list[ReportField]:
+        return [f for g in self.groups for f in g.fields]
+
+
+class ReportTitles(BaseModel):
+    """What a framework's page says of its reports: their names."""
+
+    reports: list[FormTitle]
+
+
+class ReportSet(Content):
+    """The reports a framework asks for (incident-reports spec). The definition is content;
+    atesta_core.reports gives it its meaning."""
+
+    reports: list[AuthorityReport] = Field(min_length=1)
+    options: dict[str, list[ReportOption]]
+
+    @model_validator(mode="after")
+    def coherent(self) -> Self:
+        if len({r.id for r in self.reports}) != len(self.reports):
+            raise ValueError("duplicate report")
+        if any(len({o.code for o in items}) != len(items) for items in self.options.values()):
+            raise ValueError("duplicate option")
+        for report in self.reports:
+            self._check_report(report)
+        return self
+
+    def _check_report(self, report: AuthorityReport) -> None:
+        fields = {f.code: f for f in report.fields}
+        if len(fields) != len(report.fields):
+            raise ValueError("duplicate report field")
+        if len({(f.sheet, f.column) for f in report.fields}) != len(fields):
+            raise ValueError("two report fields share a column")
+        if (report.stage_field is None) != (len(report.stages) == 1):
+            raise ValueError("a report with several stages names the field that tells them apart")
+        if report.stage_field is not None:
+            stage = fields.get(report.stage_field)
+            if stage is None or self._codes(stage) != set(report.stages):
+                raise ValueError("the stages are the options of the stage field")
+        for field in report.fields:
+            if (field.type in ("choice", "choices")) != (field.options in self.options):
+                raise ValueError("a choice, and only a choice, names an option list")
+            if set(field.required_in) - set(report.stages):
+                raise ValueError("unknown stage")
+            if (field.note_es is None) != (field.note_en is None):
+                raise ValueError("a note is in both languages")
+            for condition in field.when:
+                other = fields.get(condition.field)
+                if other is None or set(condition.values) - self._codes(other):
+                    raise ValueError("a condition names an unknown field or option")
+
+    def _codes(self, field: ReportField) -> set[str]:
+        return {o.code for o in self.options.get(field.options or "", [])}
+
+
 class Pack(Content):
     metadata: PackMetadata
     requirements: list[RequirementContent]
@@ -603,3 +800,5 @@ class Pack(Content):
     coverage: Coverage | None = None
     transposition: Transposition | None = None
     crosswalks: list[Crosswalk] = Field(default_factory=list)
+    form: OfficialForm | None = None
+    reports: ReportSet | None = None

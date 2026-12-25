@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId } from "react";
+import { Children, type ReactNode, useId } from "react";
 import { ErrorMessage } from "./error-message";
 import { HelpTip } from "./overlay";
 
@@ -41,7 +41,7 @@ export function Panel({ title, description, help, actions, children, className }
       <div><div className="title-with-help"><h2 id={id} className="panel-title">{title}</h2>{help ? <HelpTip title={String(title)}>{help}</HelpTip> : null}</div>{description ? <p className="panel-description">{description}</p> : null}</div>
       {actions ? <div className="panel-actions">{actions}</div> : null}
     </header> : null}
-    <div className="panel-body">{children}</div>
+    {Children.toArray(children).length > 0 ? <div className="panel-body">{children}</div> : null}
   </section>;
 }
 

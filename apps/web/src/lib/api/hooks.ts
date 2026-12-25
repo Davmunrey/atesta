@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { expectOk, unwrap } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
 import type { Role } from "@/lib/permissions";
 import { api } from "./client";
+import { useMutation } from "./use-mutation";
 
 export const ME = ["me"] as const;
 const members = (orgId: string) => ["members", orgId] as const;
@@ -10,6 +11,11 @@ const invitations = (orgId: string) => ["invitations", orgId] as const;
 
 export function useMeQuery() {
   return useQuery({ queryKey: ME, queryFn: () => unwrap(api.GET("/api/v1/me")), retry: false });
+}
+
+/** Which company sign-ins this environment offers (company-sign-in spec); public. */
+export function useSignInProviders() {
+  return useQuery({ queryKey: ["sign-in-providers"], queryFn: () => unwrap(api.GET("/auth/providers")), retry: false });
 }
 
 export function useCreateOrg() {

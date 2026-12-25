@@ -1,14 +1,14 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, orderGroups, toConfirm, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
-import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
+import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgForm, orgFramework, orgFrameworks, orgHome, orgIncidents } from "@/lib/org";
+import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
 import { MeasureQuestions } from "./audit-questions";
 import { BulkAssign } from "./bulk-assign";
@@ -82,6 +82,14 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         </div> : register ? null : <p className="framework-notice">{t("unassessed")}</p>}
         {query.data.snapshot && !query.data.catalog_matches_snapshot ? <p className="framework-notice">{t("catalogChanged")}</p> : null}
         {register ? <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} role={role} userId={userId} /> : null}
+        {/* What the authority asks for has its own screen, so it stays in sight above the register. */}
+        {query.data.form ? <Panel title={locale === "en" ? query.data.form.title_en : query.data.form.title_es} help={t("formHelp")}>
+          <Link className="dashboard-button" href={orgForm(orgId, frameworkKey)}>{t(isContributor(role) ? "formOpen" : "formRead")}</Link>
+        </Panel> : null}
+        {query.data.reports ? <Panel title={t("reports")} help={t("reportsHelp")}>
+          <ul className="report-names">{query.data.reports.reports.map((r) => <li key={r.title_es}>{locale === "en" ? r.title_en : r.title_es}</li>)}</ul>
+          <Link className="dashboard-button" href={orgIncidents(orgId)}>{t("reportsOpen")}</Link>
+        </Panel> : null}
         {/* The register is the work, so it follows the steps; figures and sources come after it (console-redesign spec). */}
         {register ? requirements : null}
         {register ? <div className="insights-grid">

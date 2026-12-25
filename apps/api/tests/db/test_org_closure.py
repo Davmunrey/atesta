@@ -4,11 +4,15 @@ Export and the closure request run as the app; erasure runs as atesta_owner, as 
 """
 
 import json
+import re
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.modules.identity.closure import EXCLUDED
+from atesta_api.platform.db import Base
+from atesta_api.platform.tables import TENANT
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine, Uuid, column, func, select, table, text
 from sqlalchemy.exc import ProgrammingError
@@ -58,6 +62,17 @@ def test_the_owner_exports_only_their_organization_without_secrets(
         for m in client.get(f"/api/v1/orgs/{org}/members", headers=auth(subs["owner"])).json()
     }
     assert events(superuser, org, "organization.exported") == 1
+
+
+def test_no_hash_of_a_token_nor_a_credential_is_exported() -> None:
+    secret = {
+        (name, column.name)
+        for name in TENANT
+        for column in Base.metadata.tables[name].columns
+        if re.search("token|credential", column.name) and not column.name.endswith("_id")
+    }
+    assert {("supplier_assessments", "token_sha256"), ("chat_destinations", "credential")} <= secret
+    assert {(n, c) for n, c in secret if c not in EXCLUDED.get(n, set())} == set()
 
 
 @pytest.mark.parametrize("role", ["admin", "member", "auditor"])

@@ -51,10 +51,13 @@ def tokens(key: bytes = KEY) -> UnsubscribeTokens:
 def test_kinds_split_into_critical_and_optional() -> None:
     assert {Kind.CONNECTION_ALERT, Kind.EVIDENCE_MALWARE, Kind.INCIDENT_CLOCK} == CRITICAL
     assert {
+        Kind.CONTROL_WORSENED,
         Kind.SCAN_PROBLEM,
         Kind.AUDITOR_QUESTION,
+        Kind.LAW_CHANGE,
         Kind.DUE_DIGEST,
         Kind.WEEKLY_SUMMARY,
+        Kind.MONTHLY_REPORT,
     } == OPTIONAL
 
 

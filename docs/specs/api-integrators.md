@@ -2,8 +2,9 @@
 
 - Issues: #579 (scopes), #580 (webhooks), #581 (versioning), #582 (consultancies, assessment only).
   Extends `api-keys-v2.md` and `public-api-docs.md`. Decision records: ADR-018 and ADR-012
-  amendment 13, both proposed.
-- Status: draft
+  amendment 13, both accepted.
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). Part D (#582) is an assessment only and stays open.
 
 ## Problem
 

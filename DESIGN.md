@@ -223,6 +223,8 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 **Facts (`Facts`, `Fact`).** Recorded fields read as label and value rows: the label muted at 14px in a 8–12rem column, the value beside it, one column below 28rem of the panel's own width. The owner's billing details in the console and every metadata group in the operator portal use it; no screen draws its own definition list.
 
+**Written documents (`PolicyDocument`, `.policy-columns`).** A document written in Atesta is read in a panel at most 72 characters wide, with its approval and its versions in a narrower column beside it from 75rem and below it on smaller screens. A missing detail is marked with the highlighter, and a form above the text asks for each one once. A change is named in words ("Añadido", "Quitado"), never by colour alone. On paper only the text prints, with its version and SHA-256.
+
 **Forms (`FormField`, `.form-grid`).** A form that records something sits in a panel as a grid of labelled fields, two columns from 48rem, long fields and checkbox groups across both. The label is above the field (`.field`), the hint below it in muted 13px text; a field the API refuses (`{"detail": {"code", "field"}}`, read by `ApiError.field`) gets a danger border, its error text in place of the hint, and focus, while the general message shows above the actions. A required reason that only the operations log keeps says so in its hint. Checkboxes are 18px (24px on touch) with the link colour, beside their label in a `.checkbox-row`. The primary action ends the form and stays disabled until the required fields are filled. A destructive action that names an organization asks for its exact name (`TypedName`: "Escribe «…» para confirmar"), and its danger button stays disabled until the name matches; the API checks it again. Panels that hold destructive actions carry the danger border (`.panel.danger-zone`), and each action opens in place from a bordered button, with "Cancelar" beside the action.
 
 **Lists (`FilterBar`, `Pagination`).** A long list's filters sit above it in one wrapping row inside its panel: labelled fields (`.field`), a search submitted with its own button, and toggles as bordered buttons that show the highlighter pair when pressed (`aria-pressed`). Below the list, `Pagination` states the range ("1–50 de 53") and offers Anterior and Siguiente; it is absent when everything fits on one page. A filtered list that comes back empty says so and offers to clear the search and filters. A row with actions of its own (the portal's team) opens them below itself in a `row-detail` row, from a bordered "Gestionar" button with `aria-expanded`.
@@ -260,10 +262,14 @@ Otherwise a muted sentence or the table stands in for it.
 | `pending` | clock | muted | "Pendiente", a date, or the state | housekeeping, not late |
 | `done` | circle check | success | "Hecho", "Nada pendiente" or the state | recorded and current |
 
+An official form's tables and rows (official-forms spec) use it too: `overdue` when something stops the file, `missing` when a mandatory datum is empty or odd, `done` when complete, `pending` with no rows. A report to an authority (incident-reports spec) uses `missing` while its stage lacks a mandatory answer and `done` when it lacks none.
+
 A running clock is never `pending`, and nothing that has a running clock reads "Nada pendiente". Countdowns
 read the deadline the API computed; hours below 72 h, days from there.
 
 The operator portal uses the same table (operator-portal spec): an organization that is active is `done`, suspended `overdue`, closing `missing`; its connections' health is `done` when healthy, `missing` when one needs attention, `pending` while being set up or when there is none; complete billing details are `done`, incomplete `missing`.
+
+Supplier assessments use the same table (supplier-assessment spec). A questionnaire sent is `pending` while it waits, `overdue` past its date, `missing` once answered and not evaluated, and `done` when evaluated. A risk level is `done` when low, `pending` medium, `missing` high and `overdue` very high. A level never stands alone: its page shows both factors and each answer behind it.
 
 An uploaded evidence file's malware scan uses the same table (evidence-malware-scanning spec):
 - being scanned: `pending` ("En análisis");
@@ -272,15 +278,21 @@ An uploaded evidence file's malware scan uses the same table (evidence-malware-s
 - no threats found: `done`.
 Only `done` and the development store's "Sin analizar" offer "Descargar".
 
-A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`.
+A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`. A Slack or Teams channel or account (chat-notices spec) uses it too: one that works is `done`, one paused `overdue`.
 
-**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
+**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers, internal audits, continuity, privacy, governance and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
 - **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Nada pendiente"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
 - **Order:** the register panel follows the sentence and is the page; creation forms come last. No sentence while the list loads, fails or is empty.
 
 The home's "Registros" reads each register with the same function (`useRecordStates`), so its badge and sentence match the page's.
+
+**Risk register (risk-register spec, #603).** One "Riesgos" entry holds the register and the system analyses. Its page is a records page: the sentence, the register, the analyses, the limit, then the form.
+- **Map:** residual impact by likelihood, a table whose every cell writes its level. The top level takes the danger ground and the next one the warning ground, so the tint only repeats the word. A cell with risks holds a button that filters the list. A phone shows only the cells that hold a risk.
+- **State:** `missing` without an evaluation or when accepted above the limit, `overdue` above the limit or past its review, `done` within the limit, `pending` when its category has no limit. "No limit" is never shown as acceptable.
+
+**Long records and official text (privacy-register spec).** A record with many written fields (`.record-facts`) is a list of label and value rows, one per line, with "Sin registrar" for what is empty. Its form groups the fields under short headings (`.form-group`) and never asks for what the chosen role does not need. An official text sits one disclosure away from the option it explains (`OfficialText`), with its citation, and is marked `lang="es"` when it is published only in Spanish. A page that explains the law carries `LegalNotice`, which says whether a qualified person has reviewed the explanation.
 
 **Home (console-unification spec, owner decision 2026-11-24: "Lista de tareas").** The organization's home answers "what do I do now":
 1. the page header, with the organization name and the refresh action, and no summary sentence;
@@ -291,7 +303,7 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Nada pendiente" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nada pendiente". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Each row links to its page, writes its state as a badge ("Requiere acción", "Nada pendiente" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nada pendiente". A row that is loading or failed says so and claims no state.
 
 **Landing (landing-legal A6, #588).** One story, told by 73 tiles, one per ENS measure, on the public content column. Light only.
 - **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.

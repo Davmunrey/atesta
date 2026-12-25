@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
@@ -198,7 +199,7 @@ function Routines({ d }: { d: Dossier }) {
     {text.records(d.routines).map(({ heading, none, entries }) => <div key={heading}>
       <h3>{heading}</h3>
       {entries.length === 0 ? <p className="text-muted">{none}</p>
-        : <ul className="dossier-list">{entries.map(({ id, entry: [title, detail] }) => <li key={id}><strong>{title}</strong>: {detail}</li>)}</ul>}
+        : <ul className="dossier-list">{entries.map(({ id, entry: [title, detail] }) => <li key={id}><strong>{title}</strong>: <span className="typed-lines">{detail}</span></li>)}</ul>}
     </div>)}
   </section>;
 }

@@ -8,9 +8,12 @@ RAG corpus (ADR-010).
 
 ```text
 catalog/
+  law_watch.yaml            Spanish acts Atesta watches and their recorded amendments (facts only)
   controls/                 Common Atesta controls, one YAML per control
   frameworks/<pack>/
     pack.yaml               Framework metadata and version
+    form.yaml               Optional: tables to fill in for an authority (official-forms spec)
+    reports.yaml            Optional: reports to an authority, filled in by stages (incident-reports spec)
     requirements.yaml       Requirements copied from the official text
     mappings.yaml           Requirement -> control mappings
     review_notes.yaml       Atesta's case for each unsigned mapping, for the qualified reviewer
@@ -52,8 +55,8 @@ have one pack each (`docs/specs/dora-technical-standards.md`). Official EU text 
 `apps/api/devtools/eu_act.py`.
 
 `ens_rd311_2022` contains the 73 Annex II measures from the official BOE publication, with
-category/dimension tables and application clauses. Its 78 mappings and 26 common-control
-guides are candidates awaiting qualified review. Read the pack's `SOURCES.md` for provenance,
+category/dimension tables and application clauses. Most of its mappings and guides are
+candidates awaiting qualified review; `docs/status/dashboard-readiness.md` counts them per pack. Read the pack's `SOURCES.md` for provenance,
 technical limits and missing scope. No draft is a certification or a customer assessment.
 
 Run `uv run python -m apps.api.devtools.preview_catalog` to validate all repository packs.

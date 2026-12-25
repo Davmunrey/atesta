@@ -18,3 +18,16 @@ uv run uvicorn atesta_api.main:app --port 8000 --no-access-log
 
 Sign in at http://localhost:3000/auth/login once the web shell runs (its dev server rewrites
 `/api` and `/auth` to port 8000). Any email and any 6 digits are accepted.
+
+## Slack and Teams without accounts
+
+`fake_chat.py` stands in for both platforms on port 9100 and signs what it sends as they do. Its
+page shows the messages, with buttons that press what a person would press.
+
+```bash
+eval "$(uv run python apps/api/devtools/fake_chat.py --env)"   # throwaway keys, this shell only
+uv run python apps/api/devtools/fake_chat.py
+```
+
+Start the API and the worker from the same shell. Or let the verify skill do it all:
+`.claude/skills/verify/stack.sh up --chat`.

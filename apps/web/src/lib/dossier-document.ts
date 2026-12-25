@@ -1,15 +1,14 @@
 import { useFormatter, useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useGuideReference } from "@/components/expected-evidence";
+import { useSpan } from "@/components/duration";
 import type { Dossier } from "@/lib/api/dossier";
 import type { Block, Cell, DocumentFile, Item, Table } from "@/lib/document";
 import { localDay } from "@/lib/document/dates";
+import { type Entry, useManagementText } from "@/lib/management-text";
 
 type Requirement = Dossier["requirements"][number];
 type Control = Requirement["controls"][number];
 type Routines = Dossier["routines"];
-/** What a record is called, and what it says. */
-export type Entry = [title: string, detail: string];
-
 /** The words of the dossier, shared by the page and by the files made from it. */
 export function useDossierText() {
   const t = useTranslations("dossier");
@@ -18,6 +17,12 @@ export function useDossierText() {
   const states = useTranslations("register.states");
   const actions = useTranslations("correctiveActions");
   const supplier = useTranslations("routines.suppliers");
+  const audit = useTranslations("routines.audits");
+  const service = useTranslations("routines.continuity");
+  const risk = useTranslations("risks");
+  const privacy = useTranslations("privacy");
+  const span = useSpan();
+  const management = useManagementText();
   const format = useFormatter();
   const english = useLocale() === "en";
   const day = (v: string, dateStyle: "medium" | "long" = "medium") =>
@@ -34,6 +39,13 @@ export function useDossierText() {
       ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue],
       ["trainingsUnclosed", r.trainings_unclosed], ["incidentClocksOverdue", r.incident_clocks_overdue],
       ["suppliersDue", r.suppliers_due], ["suppliersUnreviewed", r.suppliers_unreviewed], ["supplierDocumentsDue", r.supplier_documents_due],
+      ["auditsDue", r.audits_due], ["auditFindingsWithoutAction", r.audit_findings_without_action],
+      ["continuityUnapproved", r.continuity_unapproved], ["continuityReviewsDue", r.continuity_reviews_due],
+      ["continuityUntested", r.continuity_untested], ["continuityTestsDue", r.continuity_tests_due], ["riskReviewsDue", r.risk_reviews_due],
+      ["registerRisksDue", r.register_risks_due], ["registerRisksUnevaluated", r.register_risks_unevaluated],
+      ["privacyRequestsOverdue", r.privacy_requests_overdue], ["privacyRegisterDue", r.privacy_register_due],
+      ["impactAssessmentsUndecided", r.impact_assessments_undecided], ["breachesUndocumented", r.breaches_undocumented],
+      ["supplierAssessmentsPending", r.supplier_assessments_pending], ["supplierFollowupsDue", r.supplier_followups_due],
     ] as const).filter(([, n]) => n > 0).map(([k, n]) => t(`pending.${k}`, { count: n })),
     action: (a: Dossier["summary"]["corrective_actions"][number]): Entry => [a.title, [actions(`status.${a.status}`), a.requirement_code,
       a.due_on ? `${actions("due")}: ${day(a.due_on, "long")}` : null].filter(Boolean).join(" · ")],
@@ -61,7 +73,7 @@ export function useDossierText() {
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
     /** Every kind of record, in the page's order, with its entries. */
-    records: ({ policies, access_reviews, trainings, incidents, suppliers }: Routines): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
+    records: ({ policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risks, risk_analyses, processing_activities, privacy_requests, objectives, meetings }: Routines): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
       { heading: t("policies"), none: t("none"), entries: policies.map((p) => ({ id: p.id, entry: [p.title,
         (p.latest ? t("policyApproved", { version: p.latest.version, approver: p.latest.approver_name, date: day(p.latest.approved_on) }) : t("policyUnapproved")) + next(p.next_review_on)] })) },
       { heading: t("accessReviews"), none: t("none"), entries: access_reviews.map((r) => ({ id: r.id, entry: [`${r.title} (${r.system})`,
@@ -73,6 +85,31 @@ export function useDossierText() {
         x.expired > 0 ? supplier("expiredCount", { count: x.expired }) : null,
         x.last_review ? t("supplierReviewed", { date: day(x.last_review.reviewed_on), outcome: supplier(`outcomes.${x.last_review.outcome}`) }) : supplier("unreviewed"),
       ].filter(Boolean).join(" · ") + next(x.next_review_on)] })) },
+      { heading: t("audits"), none: t("noAudits"), entries: audits.map((x) => ({ id: x.id, entry: [`${x.title} (${x.scope})`, x.report ? [
+        t("auditConcluded", { date: day(x.report.finished_on), auditor: x.report.auditor }), t("auditIndependence", { text: x.report.independence }),
+        audit("findingCounts", { major: x.major, minor: x.minor, observations: x.observations }), x.without_action > 0 ? audit("withoutAction", { count: x.without_action }) : null,
+      ].filter(Boolean).join(" · ") + `\n${x.report.conclusion}` : audit("plannedFor", { date: day(x.planned_on) })] })) },
+      { heading: t("continuity"), none: t("noContinuity"), entries: continuity.map((x) => ({ id: x.id, entry: [`${x.name} (${x.purpose})`, [
+        service("objectives", { rto: span(x.rto_minutes), rpo: span(x.rpo_minutes) }),
+        x.approval ? service("approvedBy", { name: x.approval.approver_name, date: day(x.approval.approved_on) }) : service("unapproved"),
+        x.last_test ? service("testedOn", { date: day(x.last_test.tested_on), outcome: service(`outcomes.${x.last_test.outcome}`) }) : service("untested"),
+        x.last_test && x.last_test.recovery_minutes !== null ? service("measuredRecovery", { time: span(x.last_test.recovery_minutes) }) : null,
+        x.last_test && x.last_test.data_loss_minutes !== null ? service("measuredLoss", { time: span(x.last_test.data_loss_minutes) }) : null,
+      ].filter(Boolean).join(" · ")] })) },
+      { heading: t("risks"), none: t("none"), entries: risks.map((x) => ({ id: x.id, entry: [`${x.title} (${risk(`categories.${x.category}`)})`, x.evaluation ? [
+        t("riskEvaluated", { treatment: risk(`evaluation.treatments.${x.evaluation.treatment}`), date: day(x.evaluation.evaluated_on) }),
+        x.above_appetite === null ? null : t(x.above_appetite ? "riskAbove" : "riskWithin"),
+      ].filter(Boolean).join(" · ") + next(x.evaluation.review_on) : risk("states.unevaluated")] })) },
+      { heading: t("riskAnalyses"), none: t("none"), entries: risk_analyses.map((x) => ({ id: x.id, entry: [`${x.title} (${x.method_name})`,
+        t("riskAccepted", { threats: x.threats, approver: x.acceptance!.approver_name, date: day(x.acceptance!.accepted_on) }) + next(x.acceptance!.review_on)] })) },
+      { heading: t("processingActivities"), none: t("none"), entries: processing_activities.map((x) => ({ id: x.id, entry: [`${x.name} (${privacy(`roles.${x.role}`)})`,
+        [x.purpose, privacy(`impactStates.${x.impact.state}`), x.missing.length > 0 ? privacy("missingCount", { count: x.missing.length }) : privacy("nothingMissing")].join(" · ")] })) },
+      { heading: t("privacyRequests"), none: t("none"), entries: privacy_requests.map((x) => ({ id: x.id, entry: [x.reference,
+        t(x.late ? "privacyRequestLate" : "privacyRequestAnswered", { received: day(x.received_on), answered: day(x.answered_on!), due: day(x.due_on) })] })) },
+      // Governance is optional: its headings appear once there is something under them (governance spec).
+      ...(objectives.length > 0 ? [{ heading: t("objectives"), none: "", entries: objectives.map((x) => ({ id: x.id, entry: management.objective(x) })) }] : []),
+      ...(meetings.length > 0 ? [{ heading: t("meetings"), none: "", entries: meetings.map((x) => ({ id: x.id, entry: [`${x.title} (${day(x.held_on)})`,
+        `${t("meetingApproved", { approver: x.approval!.approver_name, date: day(x.approval!.approved_on) })} · ${t("meetingDecisions", { count: x.decisions })}`] as Entry })) }] : []),
     ],
   };
 }

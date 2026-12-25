@@ -18,6 +18,9 @@ dependencies = [
     "procrastinate==3.12.0",
     "python-multipart>=0.0.20",  # evidence file uploads (multipart/form-data)
     "boto3>=1.40",  # S3 evidence store (evidence-file-uploads spec)
+    "pypdf>=7.3",  # document reading (docs/specs/document-reading.md)
+    "openpyxl>=3.1",  # spreadsheet import (docs/specs/spreadsheet-import.md)
+    "defusedxml>=0.7.1",  # openpyxl uses it when present: no XML entities in uploaded files
 ]
 
 [tool.uv.sources]

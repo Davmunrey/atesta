@@ -48,12 +48,13 @@ pnpm check-licenses
 ```
 
 **e2e** (from `apps/web`, after `pnpm build`; a Postgres superuser URL in
-`ATESTA_E2E_ADMIN_URL`). CI runs the ENS journey in Safari's engine and Firefox too, in its `web`
-job; that needs `pnpm exec playwright install webkit firefox` once:
+`ATESTA_E2E_ADMIN_URL`). CI runs the ENS journey in Safari's engine too, in its `web` job, and in
+Firefox, in its `images` job; that needs `pnpm exec playwright install webkit firefox` once:
 
 ```bash
 pnpm exec playwright test --trace off --project=chromium
-pnpm exec playwright test --trace off --project=webkit --project=firefox
+pnpm exec playwright test --trace off --project=webkit
+pnpm exec playwright test --trace off --project=firefox
 ```
 
 **scanner** (from the repository root):

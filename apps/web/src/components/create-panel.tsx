@@ -16,6 +16,11 @@ export function CreateButton({ panel, secondary = false, children }: { panel: Cr
   return <button type="button" className={secondary ? "dashboard-button" : "button-primary"} aria-haspopup="dialog" onClick={panel.show}>{children}</button>;
 }
 
+/** Other ways to start the same record, above its form: from a document, or from a file. */
+export function CreateFrom({ children }: { children: ReactNode }) {
+  return <p className="create-from">{children}</p>;
+}
+
 /** The form in the side panel, only while it is open: the list stays where it was. */
 export function CreatePanel({ panel, title, description, children }: { panel: CreateState; title: string; description?: ReactNode; children: ReactNode }) {
   return panel.open ? <SidePanel title={title} description={description} onClose={panel.close}>{children}</SidePanel> : null;

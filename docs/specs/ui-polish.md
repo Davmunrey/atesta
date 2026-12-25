@@ -6,7 +6,8 @@
   #301 (public pages), #330 (the brand in the console), #345 (polish from the #305 and #315 reviews), #374 (polish from the #342, #349 and #361 reviews).
 - Builds on `console-shell.md`, `insights.md`, `recorded-routines.md` and DESIGN.md. Operate mode:
   refinement of the console, not a new visual world.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 - Evidence: the audit of 2026-11-23 covered 26 pages at 375 and 1280 px, light and dark, plus print,
   with axe on each. Its screenshots are kept outside the repository. The checks also draw on the
   vendored `impeccable` craft floor and `modern-web-guidance` (`responsive-table`), plus two

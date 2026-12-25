@@ -93,7 +93,7 @@ so it is bought (Cognito, Architecture tab "Build vs buy").
 
 - Invitation email via SES: the inviting admin gets a copy-once link. SES comes with the
   notifications spec.
-- SSO SAML/OIDC (FR-22, v2), MSP console (FR-15, v2), read-only auditor role, passkeys.
+- SAML (FR-22, v2; Microsoft and Google are in `company-sign-in.md`), MSP console (FR-15, v2), read-only auditor role, passkeys.
 - Self-service MFA recovery. Support runbook: confirm the request through a channel other than
   the account email (another owner or admin of the org, or the contract contact), then call
   `AdminUserGlobalSignOut`, `AdminResetUserPassword`, `AdminDeleteSoftwareToken`, in that order.

@@ -19,22 +19,22 @@ Two loose entries and five sections. A piece adds one entry at most, in the sect
 | (none) | Mi trabajo | | built |
 | Cumplimiento | Marcos (regulatory changes inside) | | built |
 | Cumplimiento | Políticas | `ctl.security_governance` | built |
-| Cumplimiento | Gobierno | its thread names it | planned |
-| Cumplimiento | Privacidad | its thread names it | planned |
-| Riesgos | Riesgos (analysis and company-wide register) | its thread names it | planned |
+| Cumplimiento | Gobierno | `ctl.security_governance` | built |
+| Cumplimiento | Privacidad | `ctl.privacy_management` | built |
+| Riesgos | Riesgos (analysis and company-wide register) | `ctl.risk_analysis` | built |
 | Riesgos | Proveedores | `ctl.supplier_cloud_review` | built |
-| Riesgos | Continuidad | its thread names it | planned |
+| Riesgos | Continuidad | `ctl.continuity_restore` | built |
 | Riesgos | Incidentes | `ctl.incident_response` | built |
 | Personas | Miembros (invitations inside) | | built |
 | Personas | Formación | `ctl.people_awareness` | built |
 | Personas | Revisiones de acceso | `ctl.access_review` | built |
-| Auditoría | Auditorías | its thread names it | planned |
+| Auditoría | Auditorías | `ctl.internal_audit_review` | built |
 | Auditoría | Informe mensual | | built |
 | Auditoría | Preguntas del auditor (for the rest, once there is a question) | | built |
 | Auditoría | Actividad | | built |
 | Organización | Conexiones, Integraciones, Ajustes | | built |
 
-To add an entry: one line in `useSections` (`console-shell.tsx`), one in `_records` (`compliance/records.py`) when it
+To add an entry: one line in `useSections` (`console-shell.tsx`), one in `RECORDS` (`compliance/records.py`) when it
 keeps records, and this table.
 
 ## Acceptance criteria

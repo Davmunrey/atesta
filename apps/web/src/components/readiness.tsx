@@ -7,7 +7,7 @@ import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgAuditQuestions, orgDossier, orgFramework, orgIncident, orgMeasure, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -19,7 +19,7 @@ export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export";
  * One task on the home (console-unification spec). `group` orders the list: 0 running legal
  * clocks, 1 overdue, 2 my measures due this week, 3 the rest; `due` (epoch ms) orders a group.
  */
-type Area = "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people";
+type Area = "frameworks" | "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people" | "audits" | "continuity" | "risks" | "governance" | "privacy";
 export type Attention = {
   key: string; severity: "clock" | "overdue" | "missing" | "pending"; text: ReactNode; href: string;
   group: 0 | 1 | 2 | 3; due: number; dueAt?: string; label?: string;
@@ -55,6 +55,9 @@ export function orderTasks(items: Attention[]): Attention[] {
 
 export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
 
+/** Due items with no date, because nobody has done them yet. */
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
+
 /** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
 export function useRoutineTasks(id: string): Attention[] {
   const t = useTranslations("cockpit.attention");
@@ -63,16 +66,38 @@ export function useRoutineTasks(id: string): Attention[] {
   const due = useRoutinesDue(id);
   const items: Attention[] = [];
   const hrefs = {
-    policy_review: () => orgPolicies(id), policy_unapproved: () => orgPolicies(id),
+    policy_review: (d: string) => orgPolicy(id, d), policy_unapproved: (d: string) => orgPolicy(id, d),
     access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
+    law_change: () => orgLawChanges(id),
+    supplier_assessment: (d: string, item: string) => orgSupplierAssessment(id, item), supplier_evaluation: (d: string, item: string) => orgSupplierAssessment(id, item),
+    supplier_followup: (d: string) => `${orgSupplier(id, d)}#followups`,
+    internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
+    continuity_unapproved: (d: string) => orgContinuityService(id, d), continuity_review: (d: string) => orgContinuityService(id, d),
+    continuity_untested: (d: string) => orgContinuityService(id, d), continuity_test: (d: string) => orgContinuityService(id, d),
+    risk_review: (d: string) => orgRiskAnalysis(id, d),
+    register_risk_review: (d: string) => orgRisk(id, d), register_risk_unevaluated: (d: string) => orgRisk(id, d),
+    objective: (d: string) => orgObjective(id, d), objective_check: (d: string) => orgObjective(id, d), meeting: (d: string) => orgMeeting(id, d),
+    privacy_request: (d: string) => orgPrivacyRequest(id, d), privacy_register_review: () => orgPrivacy(id),
+    impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
   } as const;
   const areas = { policy_review: "policies", policy_unapproved: "policies", access_review_overdue: "access", training_unclosed: "training",
-    incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers" } as const;
+    incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
+    supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks",
+    internal_audit: "audits", audit_finding: "audits", continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
+    risk_review: "risks", register_risk_review: "risks", register_risk_unevaluated: "risks", objective: "governance", objective_check: "governance", meeting: "governance",
+    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy" } as const satisfies Record<keyof typeof hrefs, Area>;
   for (const d of due.data ?? []) {
+    if (d.kind === "control_worsened") {
+      const title = english ? d.title_en ?? d.title : d.title;
+      const place = d.framework_key && d.requirement_code ? orgMeasure(id, d.framework_key, d.requirement_code) : orgFrameworks(id);
+      items.push({ key: `due:${d.kind}:${d.id}`, severity: "overdue", label: t("worsened"), group: 1, due: LATER, href: place,
+        text: t("due.control_worsened", { title, date: d.detected_on ? format.dateTime(new Date(`${d.detected_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : "" }) });
+      continue;
+    }
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
-    const href = hrefs[d.kind](d.id);
+    const href = hrefs[d.kind](d.id, d.item_id ?? d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {
       const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
       items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, severity: d.overdue ? "overdue" : "clock", group: 0,
@@ -80,9 +105,10 @@ export function useRoutineTasks(id: string): Attention[] {
         text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
-    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "policy_unapproved" ? "missing" : "pending";
+    const unconfirmed = d.kind === "privacy_register_review" && !d.due_on;
+    const severity = d.overdue ? "overdue" : unconfirmed || NEVER_DONE.has(d.kind) ? "missing" : "pending";
     items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, area: areas[d.kind], group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
-      text: t(`due.${d.kind}`, { title: d.title, date }), href });
+      text: t(unconfirmed ? "due.privacy_register_unconfirmed" : `due.${d.kind}`, { title: d.title, date }), href });
   }
   return items;
 }

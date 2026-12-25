@@ -1,36 +1,46 @@
 """Due dates for email notices (notifications spec PR 3; issue 388).
 
-The same rules as Rutinas (policies, access reviews and suppliers), Mi trabajo (assigned
-measures) and manual control reviews (valid_until), read once for the daily digest and the
-weekly summary.
+The same rules as Rutinas (policies, access reviews, suppliers, internal audits, continuity and
+governance), Mi trabajo (assigned measures) and manual control reviews (valid_until), read once for
+the daily digest and the weekly summary.
 Customer titles are returned as typed; catalog titles come in both languages.
 """
 
 import uuid
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from urllib.parse import quote
 
 from atesta_core.dates import add_months
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
 from atesta_api.modules.compliance.goals import followed_frameworks, not_followed
+from atesta_api.modules.compliance.law_catalog import law_watch
+from atesta_api.modules.compliance.law_changes import pending_law_changes
+from atesta_api.modules.compliance.meetings import meeting_dues
 from atesta_api.modules.compliance.models import (
     AccessReview,
     Control,
     ControlReview,
     Framework,
-    Policy,
-    PolicyApproval,
     Requirement,
     RequirementAssignment,
 )
+from atesta_api.modules.compliance.objectives import objective_dues
 from atesta_api.modules.compliance.overview import latest_snapshots
+from atesta_api.modules.compliance.policies import active_policies, latest_approvals
+from atesta_api.modules.compliance.privacy import privacy_dues
+from atesta_api.modules.compliance.privacy_requests import request_dues
 from atesta_api.modules.compliance.readiness import awaiting_confirmation
+from atesta_api.modules.compliance.risk import current_reviews
+from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import supplier_dues
-from atesta_api.modules.notifications.api import DueItem
+from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, LawNotice
 
 SOON_DAYS = 7
 
@@ -74,21 +84,9 @@ def _control_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 
 def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
-    approvals = {
-        a.policy_id: a
-        for a in session.scalars(
-            select(PolicyApproval)
-            .where(PolicyApproval.organization_id == org)
-            .ext(distinct_on(PolicyApproval.policy_id))
-            .order_by(
-                PolicyApproval.policy_id,
-                PolicyApproval.approved_on.desc(),
-                PolicyApproval.recorded_at.desc(),
-            )
-        )
-    }
+    approvals = latest_approvals(session, org)
     items: list[DueItem] = []
-    for policy in session.scalars(select(Policy).where(Policy.organization_id == org)):
+    for policy in active_policies(session, org):
         approval = approvals.get(policy.id)
         if approval is not None:
             items.append(
@@ -98,7 +96,7 @@ def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
                     title_en=None,
                     due_on=add_months(approval.approved_on, policy.review_months),
                     owner_user_id=None,
-                    path=f"/app/policies?org={org}",
+                    path=f"/app/policy?org={org}&id={policy.id}",
                 )
             )
     return items
@@ -126,7 +124,38 @@ def _access_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
-def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
+def _risk_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="risk_review",
+            title_es=analysis.title,
+            title_en=None,
+            due_on=review_on,
+            owner_user_id=None,
+            path=f"/app/risk-analysis?org={org}&id={analysis.id}",
+        )
+        for analysis, review_on in current_reviews(session, org)
+    ]
+
+
+def _register_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="register_risk_review",
+            title_es=d.title,
+            title_en=None,
+            due_on=d.due_on,
+            owner_user_id=d.owner_user_id,
+            path=f"/app/risk?org={org}&id={d.risk_id}",
+        )
+        for d in risk_dues(session, org)
+        if d.due_on is not None
+    ]
+
+
+def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAssignment]:
+    """Who owns each measure now. A measure nobody owns is left out, and so is what asks for no
+    work: a framework not followed, or a measure the scope excludes and nobody has assessed."""
     latest = session.scalars(
         select(RequirementAssignment)
         .where(RequirementAssignment.organization_id == org)
@@ -138,17 +167,21 @@ def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
             RequirementAssignment.requirement_code,
             RequirementAssignment.assigned_at.desc(),
         )
-    ).all()
+    )
     hidden = not_followed(session, org)
-    owned = [
-        a
-        for a in latest
-        if a.owner_user_id is not None and a.due_on is not None and a.framework_key not in hidden
-    ]
+    owned = [a for a in latest if a.owner_user_id is not None and a.framework_key not in hidden]
     if not owned:
         return []
     waiting = awaiting_confirmation(session, org, followed_frameworks(session, org))
-    owned = [a for a in owned if a.requirement_code not in waiting.get(a.framework_key, ())]
+    return [a for a in owned if a.requirement_code not in waiting.get(a.framework_key, ())]
+
+
+def _titled(
+    session: Session, owned: list[RequirementAssignment]
+) -> list[tuple[RequirementAssignment, str, str | None]]:
+    """Each measure's name in Spanish and, when the catalog has it, in English."""
+    if not owned:
+        return []
     names = {f.key: f.name for f in session.scalars(select(Framework))}
     titles = {
         (r.framework_key, r.code): (r.title_es, r.title_en)
@@ -158,23 +191,53 @@ def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
             )
         )
     }
-    items: list[DueItem] = []
+    named = []
     for a in owned:
         name = names.get(a.framework_key, a.framework_key)
         found = titles.get((a.framework_key, a.requirement_code))
         es = f"{name} {a.requirement_code}" + (f": {found[0]}" if found else "")
         en = f"{name} {a.requirement_code}: {found[1]}" if found and found[1] else None
-        items.append(
-            DueItem(
-                kind="assignment",
-                title_es=es,
-                title_en=en,
-                due_on=a.due_on,  # type: ignore[arg-type]  # filtered above
-                owner_user_id=a.owner_user_id,
-                path=f"/app/my-work?org={org}",
-            )
+        named.append((a, es, en))
+    return named
+
+
+def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
+    owned = [a for a in _latest_assignments(session, org) if a.due_on is not None]
+    return [
+        DueItem(
+            kind="assignment",
+            title_es=es,
+            title_en=en,
+            due_on=a.due_on,  # type: ignore[arg-type]  # filtered above
+            owner_user_id=a.owner_user_id,
+            path=f"/app/my-work?org={org}",
         )
-    return items
+        for a, es, en in _titled(session, owned)
+    ]
+
+
+def assigned_measures(
+    session: Session, org: uuid.UUID, user_id: uuid.UUID, since: datetime, until: datetime
+) -> list[AssignedMeasure]:
+    """What somebody else assigned to this person in that time and is still theirs
+    (chat-notices spec): the current row of each measure, so one passed on is not told."""
+    mine = [
+        a
+        for a in _latest_assignments(session, org)
+        if a.owner_user_id == user_id
+        and a.assigned_by != user_id
+        and since < a.assigned_at <= until
+    ]
+    return [
+        AssignedMeasure(
+            title_es=es,
+            title_en=en,
+            due_on=a.due_on,
+            path=f"/app/framework?org={org}&framework={quote(a.framework_key, safe='')}"
+            f"&measure={quote(a.requirement_code, safe='')}",
+        )
+        for a, es, en in _titled(session, mine)
+    ]
 
 
 def _corrective_actions(session: Session, org: uuid.UUID) -> list[DueItem]:
@@ -199,11 +262,103 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
             title_es=d.title,
             title_en=None,
             due_on=d.due_on,
-            owner_user_id=None,
+            owner_user_id=d.owner_user_id,
             path=f"/app/supplier?org={org}&id={d.supplier_id}",
         )
         for d in supplier_dues(session, org)
-        if d.kind != "supplier_unreviewed" and d.due_on is not None
+        if d.kind != "supplier_unreviewed"
+        and d.kind != "supplier_evaluation"
+        and d.due_on is not None
+    ]
+
+
+def law_notices(session: Session, org: uuid.UUID) -> list[LawNotice]:
+    acts = {a.id: a.title for a in law_watch().acts}
+    return [
+        LawNotice(id=c.id, act=acts[c.act], amended_by=c.title, published_on=c.published_on)
+        for c in pending_law_changes(session, org)
+    ]
+
+
+def _internal_audits(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="internal_audit",
+            title_es=a.title,
+            title_en=None,
+            due_on=a.due_on,
+            owner_user_id=None,
+            path=f"/app/audit?org={org}&id={a.audit_id}",
+        )
+        for a in audit_dues(session, org)
+        if a.due_on is not None
+    ]
+
+
+def _continuity(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind=c.kind,
+            title_es=c.name,
+            title_en=None,
+            due_on=c.due_on,
+            owner_user_id=None,
+            path=f"/app/continuity-service?org={org}&id={c.service_id}",
+        )
+        for c in continuity_dues(session, org)
+        if c.kind in ("continuity_review", "continuity_test") and c.due_on is not None
+    ]
+
+
+def _governance(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind=o.kind,
+            title_es=o.title,
+            title_en=None,
+            due_on=o.due_on,
+            owner_user_id=o.owner_user_id,
+            path=f"/app/objective?org={org}&id={o.objective_id}",
+        )
+        for o in objective_dues(session, org)
+    ] + [
+        DueItem(
+            kind="meeting",
+            title_es=m.title,
+            title_en=None,
+            due_on=m.due_on,
+            owner_user_id=None,
+            path=f"/app/meeting?org={org}&id={m.meeting_id}",
+        )
+        for m in meeting_dues(session, org)
+    ]
+
+
+def _privacy(session: Session, org: uuid.UUID) -> list[DueItem]:
+    requests = [
+        DueItem(
+            kind="privacy_request",
+            title_es=r.title,
+            title_en=None,
+            due_on=r.due_on,
+            owner_user_id=None,
+            path=f"/app/privacy-request?org={org}&id={r.request_id}",
+        )
+        for r in request_dues(session, org)
+    ]
+    return requests + [
+        DueItem(
+            kind=p.kind,
+            title_es=p.title,
+            title_en=None,
+            due_on=p.due_on,
+            owner_user_id=None,
+            path=f"/app/processing-activity?org={org}&id={p.id}"
+            if p.kind == "impact_review"
+            else f"/app/privacy?org={org}",
+        )
+        for p in privacy_dues(session, org)
+        if p.kind != "impact_assessment" and p.due_on is not None
     ]
 
 
@@ -212,9 +367,15 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_control_reviews(session, org),
         *_policies(session, org),
         *_access_reviews(session, org),
+        *_risk_reviews(session, org),
+        *_register_reviews(session, org),
         *_assignments(session, org),
         *_corrective_actions(session, org),
         *_suppliers(session, org),
+        *_internal_audits(session, org),
+        *_continuity(session, org),
+        *_governance(session, org),
+        *_privacy(session, org),
     ]
 
 

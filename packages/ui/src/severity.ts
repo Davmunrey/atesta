@@ -5,16 +5,41 @@
 export type Severity = "clock" | "overdue" | "missing" | "pending" | "done";
 
 export const STATE_SEVERITY = {
-  policyUnapproved: "missing", policyReviewOverdue: "overdue", policyCurrent: "done",
+  policyUnapproved: "missing", policyReviewOverdue: "overdue", policyCurrent: "done", policyChanges: "pending", policyRetired: "pending",
   reviewOpen: "pending", reviewLate: "overdue", reviewClosed: "done",
   trainingOpen: "pending", trainingEnded: "overdue", trainingClosed: "done",
   incidentOverdue: "overdue", incidentClosed: "done",
   // Supplier register (supplier-register spec): the review of a supplier, and each of its documents.
   supplierUnreviewed: "missing", supplierReviewOverdue: "overdue", supplierRejected: "missing", supplierCurrent: "done", supplierEnded: "pending",
   supplierDocumentCurrent: "done", supplierDocumentExpired: "overdue", supplierDocumentUpcoming: "pending", supplierDocumentWithdrawn: "pending",
+  // Internal audits (internal-audits spec): the audit, and each finding by the kind a person gave it.
+  auditPlanned: "pending", auditOverdue: "overdue", auditConcluded: "done", auditCancelled: "pending", auditUnanswered: "missing",
+  findingMajor: "overdue", findingMinor: "missing", findingObservation: "pending", findingWithdrawn: "pending",
+  // Business continuity (business-continuity spec): the service, and each test by the outcome a person chose.
+  continuityUnapproved: "missing", continuityReviewOverdue: "overdue", continuityUntested: "missing", continuityTestOverdue: "overdue", continuityCurrent: "done", continuityEnded: "pending",
+  testWorked: "done", testProblems: "missing", testFailed: "overdue", objectiveMet: "done", objectiveMissed: "overdue",
+  // Governance (governance spec): an objective against its target, and a meeting until its minutes are approved.
+  objectiveOnTarget: "done", objectiveOffTarget: "missing", objectiveUnmeasured: "pending", objectiveOverdue: "overdue",
+  objectiveAchieved: "done", objectiveNotAchieved: "missing", objectiveDropped: "pending",
+  meetingPlanned: "pending", meetingUnapproved: "overdue", meetingApproved: "done", meetingCancelled: "pending", decisionWithdrawn: "pending",
+  // Privacy registers (privacy-register spec): facts still to record are "missing", never a verdict.
+  activityComplete: "done", activityIncomplete: "missing", activityEnded: "pending",
+  impactNotScreened: "missing", impactNotNeeded: "done", impactUndecided: "missing", impactDecided: "done", impactConsult: "missing", impactStop: "overdue",
+  requestOpen: "pending", requestOverdue: "overdue", requestAnswered: "done", requestAnsweredLate: "overdue",
+  processorCovered: "done", processorUncovered: "missing", breachDocumented: "done", breachUndocumented: "missing",
+  // Official forms (official-forms spec): a table or a row; what blocks stops the file.
+  formBlocked: "overdue", formIncomplete: "missing", formComplete: "done", formEmpty: "pending",
+  // Supplier assessments (supplier-assessment spec): a questionnaire sent, and the risk evaluated from it.
+  assessmentWaiting: "pending", assessmentLate: "overdue", assessmentAnswered: "missing", assessmentEvaluated: "done", assessmentCancelled: "pending",
+  riskLow: "done", riskMedium: "pending", riskHigh: "missing", riskVeryHigh: "overdue",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
+  // Risk analysis (risk-analysis spec): open, accepted until its review, overdue, or replaced.
+  riskOpen: "pending", riskAccepted: "done", riskReviewOverdue: "overdue", riskReplaced: "pending", riskUnfinished: "missing",
+  // Risk register (risk-register spec): what a risk needs, against the limit management accepts.
+  riskUnevaluated: "missing", riskAboveLimit: "overdue", riskAcceptedAbove: "missing", riskNoLimit: "pending", riskWithinLimit: "done", riskClosed: "pending",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
   webhookActive: "done", webhookFailing: "missing", webhookPaused: "overdue",
+  chatActive: "done", chatPaused: "overdue",
   deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",
   measureOverdue: "overdue",
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",

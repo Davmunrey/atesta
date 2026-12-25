@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { orgDossier } from "@/lib/org";
+import { orgDossier, orgImport } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useCorrectiveActions } from "@/lib/api/corrective-actions";
@@ -14,7 +14,7 @@ import { announce } from "@atesta/ui/announcer";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { focusIsLost, useFormFocus } from "@atesta/ui/focus";
 import { useGuideReference } from "./expected-evidence";
-import type { Role } from "@/lib/permissions";
+import { type Role, isContributor } from "@/lib/permissions";
 import { CorrectiveActions } from "./corrective-actions";
 import { AssessmentFields, AssessmentIntro, AssessmentState } from "./measure-sheet";
 import { ConfirmExclusions } from "./confirm-exclusions";
@@ -54,7 +54,8 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
       {register.scope ? step("scope", typeof level === "string" ? term(level).text : t("step.scoped"), true) : null}
       <li><div className="step-figure"><span className="step-label">{t("step.assess")}</span>
         <span className="step-value">{t("step.ofMeasures", { rated: progress.assessed, count: progress.total })}</span>
-        <progress max={progress.total} value={progress.assessed} aria-label={t("progressLabel")} /></div></li>
+        <progress max={progress.total} value={progress.assessed} aria-label={t("progressLabel")} />
+        {isContributor(role) ? <Link className="text-link underline text-sm" href={orgImport(ctx.orgId, ctx.frameworkKey)}>{t("import")}</Link> : null}</div></li>
       {step("review", register.review ? format.dateTime(new Date(register.review.reviewed_on), { dateStyle: "medium" }) : t("step.notReviewed"), Boolean(register.review))}
       {register.maturity_scale ? step("maturity", !maturity ? "—" : maturity.rated < maturity.total || maturity.value === null
         ? t("step.ofMeasures", { rated: maturity.rated, count: maturity.total }) : percent(locale, maturity.value)) : null}

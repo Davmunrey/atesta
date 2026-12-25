@@ -1,7 +1,8 @@
 # Spec: console-style workspace
 
 - Issue: #163. Builds on `readiness-cockpit.md`, `organization-shell-design.md`, `rbac.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 - Owner decision (2026-11-23): "Algo estilo Microsoft, AWS, etc."; option chosen: console structure with
   Atesta's brand, for the whole authenticated app. DESIGN.md records the change.
 

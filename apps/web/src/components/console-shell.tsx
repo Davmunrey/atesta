@@ -9,7 +9,7 @@ import { useOverview, useTrial } from "@/lib/api/hooks";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgConnections, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMeasure, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPolicies, orgPrivacy, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -22,13 +22,31 @@ import { legalEntity } from "@/content/legal-entity";
 const DETAIL_PAGES: Record<string, string> = {
   "/app/framework": "/app/frameworks",
   "/app/dossier": "/app/frameworks",
+  "/app/law-changes": "/app/frameworks",
+  "/app/form": "/app/frameworks",
   "/app/access-review": "/app/access-reviews",
   "/app/training-campaign": "/app/training-campaigns",
   "/app/incident": "/app/incidents",
+  "/app/authority-report": "/app/incidents",
   "/app/supplier": "/app/suppliers",
   "/app/invitations": "/app/members", // reached from Miembros
+  "/app/read-document": "/app/suppliers",
+  "/app/policy": "/app/policies",
+  "/app/audit": "/app/audits",
+  "/app/continuity-service": "/app/continuity",
+  "/app/risk": "/app/risks",
+  "/app/risk-analyses": "/app/risks",
+  "/app/risk-analysis": "/app/risks",
+  "/app/supplier-questionnaires": "/app/suppliers",
+  "/app/supplier-questionnaire": "/app/suppliers",
+  "/app/supplier-assessment": "/app/suppliers",
+  "/app/objective": "/app/governance",
+  "/app/meeting": "/app/governance",
+  "/app/processing-activity": "/app/privacy",
+  "/app/privacy-request": "/app/privacy",
+  "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/suppliers", "/app/supplier", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
 type Section = NavItem & { record?: RecordKey };
 
 /** The menu (console-navigation spec, which keeps the table of entries): two loose entries, five
@@ -52,9 +70,13 @@ export function useSections(org: Membership | null): NavGroup[] {
     { group: c("groups.compliance"), items: [
       { key: "/app/frameworks", label: c("frameworks"), href: orgFrameworks(id), icon: "frameworks" },
       { key: "/app/policies", label: c("policies"), href: orgPolicies(id), icon: "policies", record: "policies" },
+      { key: "/app/governance", label: c("governance"), href: orgGovernance(id), icon: "governance", record: "governance" },
+      { key: "/app/privacy", label: c("privacy"), href: orgPrivacy(id), icon: "privacy", record: "privacy" },
     ] },
     { group: c("groups.risks"), items: [
+      { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks", record: "risks" },
       { key: "/app/suppliers", label: c("suppliers"), href: orgSuppliers(id), icon: "suppliers", record: "suppliers" },
+      { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity", record: "continuity" },
       { key: "/app/incidents", label: c("incidents"), href: orgIncidents(id), icon: "incidents", record: "incidents" },
     ] },
     { group: c("groups.people"), items: [
@@ -63,6 +85,7 @@ export function useSections(org: Membership | null): NavGroup[] {
       { key: "/app/access-reviews", label: c("accessReviews"), href: orgAccessReviews(id), icon: "reviews", record: "access_reviews" },
     ] },
     { group: c("groups.audit"), items: [
+      { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits", record: "audits" },
       { key: "/app/report", label: c("report"), href: orgReport(id), icon: "report" },
       ...(asked ? [{ key: "/app/audit-questions", label: c("auditQuestions"), href: orgAuditQuestions(id), icon: "assistant" }] : []),
       ...(admin ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" }] : []),
@@ -90,7 +113,10 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const a = useTranslations("app");
   const { memberships, email } = useMe();
   const pathname = usePathname();
-  const org = selectOrg(memberships, useSearchParams().get("org"));
+  const params = useSearchParams();
+  const org = selectOrg(memberships, params.get("org"));
+  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : "/app/suppliers")
+    : pathname === "/app/read-document" && params.get("for") === "policy" ? "/app/policies" : DETAIL_PAGES[pathname] ?? pathname;
   const inOrg = org !== null && ORG_PAGES.includes(pathname);
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.
@@ -99,7 +125,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
   const account = org && navigable && isContributor(org.role) ? org : null;
-  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={DETAIL_PAGES[pathname] ?? pathname}
+  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={current}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
     end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL}>

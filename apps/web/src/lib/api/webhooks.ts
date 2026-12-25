@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { expectOk, unwrap } from "@atesta/ui/api-error";
 import { api } from "./client";
 import type { components } from "./schema";
+import { useMutation } from "./use-mutation";
 
 export type Webhook = components["schemas"]["WebhookOut"];
 export type WebhookDelivery = components["schemas"]["DeliveryOut"];

@@ -51,6 +51,7 @@
     "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
     "policy_title": "Aprobación de política: {title}",
     "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {email}.",
+    "policy_text": " Texto guardado en Atesta, número {number}.",
     "policy_hash": " Huella SHA-256 del documento: {sha256}.",
     "training_title": "Formación: {title}",
     "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {email}.",
@@ -76,6 +77,13 @@
       "acceptable": "aceptable",
       "with_measures": "aceptable con medidas",
       "not_acceptable": "no aceptable"
+    },
+    "risk": "Cuestionario «{questionnaire}». Riesgo {level}: {score} de 16, exposición {exposure} de 4 por carencia {gap_level} de 4 ({gap} % sin cubrir). Respuestas corregidas en la revisión: {corrections}.",
+    "risk_level": {
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto",
+      "very_high": "muy alto"
     }
   },
   "api_token": {
@@ -103,6 +111,10 @@
       "webhook": {
         "subject": "Atesta: avisos a otro sistema en pausa",
         "body": "{org}: Atesta ha dejado de enviar avisos (webhooks) a {host} porque esa dirección no los acepta. Los cambios que ocurran mientras tanto no se enviarán. Revisa la dirección y reactívala en Integraciones."
+      },
+      "chat": {
+        "subject": "Atesta: avisos en {platform} en pausa",
+        "body": "{org}: Atesta ha dejado de escribir en un canal de {platform} porque ya no existe o no tiene permiso. Los avisos por correo siguen llegando. Vuelve a conectar el canal en Integraciones."
       }
     },
     "evidence_malware": {
@@ -136,7 +148,20 @@
       "assignment": "Medida {title}: fecha límite el {date}",
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
-      "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
+      "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
+      "supplier_assessment": "Cuestionario de proveedor «{title}»: responde hasta el {date}",
+      "supplier_followup": "Pendiente de proveedor «{title}»: plazo el {date}",
+      "risk_review": "Análisis de riesgos «{title}»: revisión el {date}",
+      "register_risk_review": "Riesgo «{title}»: revisión el {date}",
+      "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",
+      "continuity_review": "Continuidad de «{title}»: revisión el {date}",
+      "continuity_test": "Continuidad de «{title}»: prueba el {date}",
+      "privacy_request": "Solicitud de derechos «{title}»: plazo hasta el {date}",
+      "privacy_register_review": "Registro de actividades de tratamiento: confirmarlo antes del {date}",
+      "impact_review": "Evaluación de impacto de «{title}»: revisión el {date}",
+      "objective": "Objetivo «{title}»: su plazo termina el {date}",
+      "objective_check": "Objetivo «{title}»: toca registrar un valor el {date}",
+      "meeting": "Reunión «{title}»: prevista para el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",
@@ -147,8 +172,7 @@
       "not_an_assessment": "Nota: no es una evaluación de conformidad.",
       "scans": "Escaneos de los últimos 7 días: {ok} terminados, {problems} con problemas.",
       "connections": "Conexiones que no están activas: {count}.",
-      "due": "Vencimientos en los próximos 7 días: {soon}. Vencidos: {overdue}.",
-      "report": "El informe mensual ya está disponible: {url}"
+      "due": "Vencimientos en los próximos 7 días: {soon}. Vencidos: {overdue}."
     },
     "service": {
       "organization_suspended": {
@@ -167,10 +191,382 @@
         "subject": "Atesta: se ha iniciado el cierre de {org}",
         "body": "Atesta ha iniciado el cierre de {org}. Los datos se borrarán a partir del {date}; hasta entonces puedes exportarlos en Ajustes. Si no esperabas este cierre, escribe a {email}."
       }
+    },
+    "control_worsened": {
+      "subject": "Atesta: hay controles que han empeorado",
+      "body": {
+        "one": "{org}: en el último escaneo de {provider}, 1 control que pasaba la comprobación ha dejado de pasarla. En «Ahora» está cuál es y qué medida depende de él.",
+        "many": "{org}: en el último escaneo de {provider}, {count} controles que pasaban la comprobación han dejado de pasarla. En «Ahora» están cuáles son y qué medidas dependen de ellos."
+      }
+    },
+    "law_change": {
+      "subject": "Atesta: ha cambiado una norma de tus marcos",
+      "body": "{org}: se ha modificado una norma que está detrás de alguno de tus marcos: {act}.",
+      "amended_by": "La modifica: {title}. Publicada el {date}.",
+      "limits": "En Atesta puedes ver qué preceptos cambian y qué medidas pueden verse afectadas. Este aviso informa del cambio: no lo interpreta y no cambia ninguna evaluación."
+    },
+    "chat": {
+      "due": "{org}: vencimientos próximos ({count})",
+      "clock": "{org}: plazos de notificación de un incidente en marcha",
+      "assigned": "{org}: medidas asignadas a ti ({count})",
+      "assigned_line": "{title}: fecha límite el {date}",
+      "more": "Y {count} más en Atesta.",
+      "open": "Abrir en Atesta",
+      "ack": "Enterado",
+      "acknowledged": "Enterado: {names}",
+      "test": "{org}: mensaje de prueba",
+      "test_body": "Si lees esto, los avisos de Atesta llegan bien aquí.",
+      "connect": "Conectar con Atesta",
+      "link_first": "Para dejar constancia de que lo has visto, vincula primero tu cuenta con Atesta. El enlace es solo para ti y dura una hora.",
+      "link_button": "Vincular mi cuenta",
+      "connect_here": "Abre Atesta para terminar de conectar. El enlace es solo para ti y dura una hora.",
+      "unavailable": "Atesta no puede anotarlo: este aviso ya no está activo. Abre Atesta para ver el estado actual.",
+      "recorded": "Anotado en Atesta que lo has visto. La tarea sigue pendiente hasta que la cierres en Atesta.",
+      "welcome": {
+        "title": "Atesta",
+        "channel": "Escribiré aquí los vencimientos de cumplimiento y los plazos de notificación de incidentes. Para empezar, una persona propietaria o administradora de Atesta tiene que conectar este canal con su organización.",
+        "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
+        "limits": "Solo envío avisos: no leo conversaciones, archivos ni la lista de personas."
+      }
+    },
+    "monthly": {
+      "subject": "Atesta: informe de {month}",
+      "intro": "{org}: así fue {month}.",
+      "framework": "- {name}: {implemented} de {total} medidas implantadas ({change}) y {assessed} evaluadas, al cierre del mes.",
+      "more": "{count} más que el mes anterior",
+      "fewer": "{count} menos que el mes anterior",
+      "same": "igual que el mes anterior",
+      "done": "Actividad registrada en el mes: {count} (el mes anterior, {previous}).",
+      "actions": "Acciones correctoras: {open} abiertas, {overdue} vencidas y {closed} cerradas en el mes.",
+      "register": "Riesgos: {open} abiertos y {above} por encima del límite aceptable.",
+      "risks": "Análisis de riesgos: {current} en vigor y {overdue} con la revisión vencida.",
+      "objectives": "Objetivos: {on} de {total} están en su meta con el último valor registrado.",
+      "due": "Vencimientos en los próximos 30 días: {soon}. Vencidos: {overdue}. Pendientes sin fecha: {undated}.",
+      "not_an_assessment": "Son recuentos de lo registrado en Atesta, no una evaluación de conformidad.",
+      "open": "Abre el informe completo: {url}"
     }
   },
   "standing": {
     "organization_suspended": "Esta organización está suspendida.",
     "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan."
+  },
+  "internal_audits": {
+    "title": "Auditoría interna: {title}",
+    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
+    "scope": "Alcance: {text}",
+    "criteria": "Criterios: {text}",
+    "auditor": "Auditoría realizada por {name}. Independencia: {independence}",
+    "findings": "No conformidades mayores: {major}; no conformidades menores: {minor}; observaciones: {observations}.",
+    "conclusion": "Conclusión: {text}"
+  },
+  "continuity": {
+    "approval_title": "Continuidad: análisis y plan de {name}",
+    "test_title": "Continuidad: prueba de {name}",
+    "approved": "Análisis de impacto y plan de continuidad de «{name}», aprobados por {approver} el {date}; registrado por {email}.",
+    "objectives": "Interrupción máxima tolerada: {tolerated}. Tiempo de recuperación objetivo: {rto}. Pérdida de datos máxima: {rpo}.",
+    "leader": "Dirige el plan: {text}",
+    "tested": "Prueba del plan de continuidad de «{name}» el {date}; registrada por {email}. Tipo: {kind}. Resultado: {outcome}.",
+    "scenario": "Qué se probó: {text}",
+    "recovery": "Tiempo de recuperación medido: {real} (objetivo: {goal}).",
+    "data_loss": "Pérdida de datos medida: {real} (objetivo: {goal}).",
+    "improvements": "Qué hay que mejorar: {text}",
+    "restore": "restauración de una copia",
+    "switch": "paso a medios alternativos",
+    "desk": "ejercicio de mesa",
+    "worked": "funcionó",
+    "with_problems": "funcionó con problemas",
+    "failed": "no funcionó"
+  },
+  "risk": {
+    "title": "Análisis de riesgos: {title}",
+    "accepted": "Análisis de riesgos «{title}» ({method}). Activos: {assets}; amenazas valoradas: {threats}. Riesgo residual por amenaza: {levels}. Riesgo residual aceptado por {approver} el {date}. Próxima revisión: {review}. Registrado por {email}.",
+    "treatments": {
+      "mitigate": "Mitigar",
+      "avoid": "Eliminar",
+      "share": "Compartir",
+      "finance": "Financiar",
+      "accept": "Aceptar"
+    },
+    "columns": {
+      "asset": "Activo",
+      "asset_type": "Tipo",
+      "owner": "Propietario",
+      "value": "Valor acumulado",
+      "threat": "Amenaza",
+      "threat_title": "Título de la amenaza",
+      "likelihood": "Probabilidad",
+      "degradation": "Degradación",
+      "risk": "Riesgo potencial",
+      "safeguards": "Salvaguardas",
+      "controls": "Controles",
+      "residual_likelihood": "Probabilidad residual",
+      "residual_degradation": "Degradación residual",
+      "residual_risk": "Riesgo residual",
+      "treatment": "Tratamiento",
+      "action": "Acción",
+      "responsible": "Responsable",
+      "due_on": "Fecha límite"
+    }
+  },
+  "risk_register": {
+    "columns": {
+      "title": "Riesgo",
+      "description": "Descripción",
+      "category": "Categoría",
+      "status": "Estado",
+      "owner": "Responsable",
+      "supplier": "Proveedor",
+      "controls": "Controles",
+      "impact": "Impacto",
+      "likelihood": "Probabilidad",
+      "level": "Nivel inherente",
+      "residual_impact": "Impacto residual",
+      "residual_likelihood": "Probabilidad residual",
+      "residual_level": "Nivel residual",
+      "limit": "Límite aceptable",
+      "above_appetite": "Supera el límite",
+      "treatment": "Tratamiento",
+      "rationale": "Motivo",
+      "accepted_by": "Aceptado por",
+      "evaluated_on": "Fecha de valoración",
+      "review_on": "Próxima revisión"
+    },
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financiero",
+      "operational": "Operativo",
+      "technology": "Tecnológico"
+    },
+    "statuses": {
+      "open": "Abierto",
+      "closed": "Cerrado"
+    },
+    "above": {
+      "yes": "Sí",
+      "no": "No",
+      "unknown": "Sin límite o sin valorar"
+    }
+  },
+  "import": {
+    "values": {
+      "yes": "Sí",
+      "yes_names": "S|Yes|Y|X|True|Verdadero|1|OK",
+      "no": "No",
+      "no_names": "N|False|Falso|0",
+      "applies": "Aplica",
+      "applies_names": "Sí|Sí aplica|Aplicable|S|X|Yes|Applies|Applicable|True|Verdadero|1",
+      "not_applicable": "No aplica",
+      "not_applicable_names": "No|N/A|NA|N.A.|No aplicable|Excluida|Excluido|N|Not applicable|Does not apply|False|Falso|0",
+      "implemented": "Implantada",
+      "implemented_names": "Implantado|Implementada|Implementado|Completa|Completo|Completada|Completado|Cumple|Conforme|Hecho|Hecha|Total|Sí|S|100%|Finalizada|Finalizado|Terminada|Terminado",
+      "partially_implemented": "Implantada en parte",
+      "partially_implemented_names": "Parcial|Parcialmente|Parcialmente implantada|Parcialmente implantado|Parcialmente implementada|Parcialmente implementado|Implantación parcial|En parte|Cumple parcialmente|Cumplimiento parcial|En curso|En proceso|En progreso|50%",
+      "not_implemented": "No implantada",
+      "not_implemented_names": "No implantado|No implementada|No implementado|No cumple|No conforme|No|N|0%|Sin implantar|Sin implementar|No iniciada|No iniciado",
+      "undecided": "Sin decidir",
+      "undecided_names": "Pendiente|Sin evaluar|Por evaluar|Por decidir|-|Undecided|Pending|To do|TBD",
+      "low": "Baja",
+      "low_names": "Bajo|Baja criticidad|No crítico|Low",
+      "important": "Importante",
+      "important_names": "Media|Medio|Alta|Alto|Important|Medium|High",
+      "critical": "Crítica",
+      "critical_names": "Crítico|Muy alta|Muy alto|Critical|Very high",
+      "monthly": "1",
+      "monthly_names": "Mensual|Mensualmente|Cada mes|1 mes",
+      "quarterly": "3",
+      "quarterly_names": "Trimestral|Trimestralmente|Cada 3 meses|3 meses",
+      "half_yearly": "6",
+      "half_yearly_names": "Semestral|Semestralmente|Cada 6 meses|6 meses",
+      "yearly": "12",
+      "yearly_names": "Anual|Anualmente|Cada año|1 año|12 meses|Cada 12 meses",
+      "two_yearly": "24",
+      "two_yearly_names": "Bienal|Cada 2 años|2 años|24 meses|Cada 24 meses"
+    },
+    "register": {
+      "code": "Código",
+      "code_names": "Código de la medida|Código medida|Cód.|Cod|ID|Id. medida|Referencia|Ref.|Control|Medida|Requisito|Medida de seguridad",
+      "applicability": "Aplicabilidad",
+      "applicability_names": "Aplica|¿Aplica?|Decisión|Es aplicable|Aplicable|¿Es aplicable?",
+      "implementation": "Nivel de implantación",
+      "implementation_names": "Implantación|Implementación|Estado|Estado de implantación|Estado de implementación|Nivel de implementación|Implantada|Implantado|Implementado|¿Implantada?|Cumplimiento|Grado de implantación|Grado de cumplimiento|Situación",
+      "regularly_reviewed": "Se revisa con regularidad",
+      "regularly_reviewed_names": "Se revisa|Revisada|Revisado|Revisión periódica|¿Se revisa?|Revisada con regularidad",
+      "justification": "Justificación",
+      "justification_names": "Motivo|Motivo de exclusión|Motivo exclusión|Motivo de la exclusión|Motivo de no aplicación|Razón|Justificación de la exclusión|Justificación de la aplicabilidad|Causa de exclusión",
+      "performed_by": "Evaluada por",
+      "performed_by_names": "Evaluado por|Evaluador|Evaluadora|Quién la evaluó|Realizado por|Realizada por|Auditor",
+      "performed_on": "Fecha de evaluación",
+      "performed_on_names": "Fecha|Fecha de la evaluación|Evaluada el|Fecha de revisión|Última revisión",
+      "notes": "Notas",
+      "notes_names": "Observaciones|Comentarios|Comentario|Nota|Descripción de la implantación|Cómo se cumple|Evidencias|Detalle",
+      "maturity": "Nivel de madurez",
+      "maturity_names": "Madurez|Nivel madurez|CMM|Nivel CMM|L"
+    },
+    "supplier": {
+      "name": "Nombre del proveedor",
+      "name_names": "Proveedor|Nombre|Razón social|Empresa|Tercero",
+      "service": "Servicio que presta",
+      "service_names": "Servicio|Servicios|Servicio prestado|Descripción|Descripción del servicio|Producto|Objeto",
+      "criticality": "Criticidad",
+      "criticality_names": "Nivel de criticidad|Importancia|Nivel de riesgo|Riesgo|Prioridad",
+      "cloud": "Es un servicio en la nube",
+      "cloud_names": "Nube|Cloud|¿Es nube?|Servicio en la nube|En la nube|SaaS",
+      "personal_data": "Trata datos personales",
+      "personal_data_names": "Datos personales|¿Trata datos personales?|Encargado de tratamiento|Encargado del tratamiento|RGPD|Accede a datos personales",
+      "data_location": "Dónde están los datos",
+      "data_location_names": "Ubicación de los datos|Ubicación|Localización de los datos|País|Región|Localización",
+      "subcontractors": "Subcontratistas",
+      "subcontractors_names": "Subencargados|Subcontratas|Subcontratación|Subproveedores",
+      "security_contact": "Contacto de seguridad",
+      "security_contact_names": "Contacto|Correo|Email|Correo electrónico|Persona de contacto|E-mail",
+      "review_months": "Meses entre revisiones",
+      "review_months_names": "Periodo de revisión|Periodicidad|Frecuencia de revisión|Frecuencia|Revisión cada (meses)|Periodicidad de revisión",
+      "ended_on": "Fecha de fin de la relación",
+      "ended_on_names": "Fecha de fin|Fin de la relación|Fecha de baja|Baja|Finalizado el"
+    },
+    "problems": {
+      "missing": "Falta «{field}».",
+      "unknown_value": "En «{field}», no sabemos qué significa «{value}».",
+      "number": "«{field}» debe ser un número entero de {low} a {high}.",
+      "date": "«{field}» no es una fecha que reconozcamos. Escríbela como 31/12/2026.",
+      "future": "«{field}» no puede ser una fecha futura.",
+      "too_long": "«{field}» tiene más de {max} caracteres.",
+      "formula": "«{field}» es una fórmula sin resultado guardado. Abre el fichero en Excel, guárdalo y vuelve a subirlo.",
+      "excel_error": "«{field}» tiene un error de Excel.",
+      "repeated": "Está repetido en el fichero (fila {rows}). Deja solo una.",
+      "invalid": "El valor de «{field}» no es válido.",
+      "measure_unknown": "Este marco no tiene ninguna medida con ese código.",
+      "not_owner": "Esta medida no está asignada a ti. Pide a un administrador que la importe.",
+      "justification_required": "Falta la justificación: hace falta cuando la medida no aplica o la decisión no coincide con la propuesta de Atesta.",
+      "contradiction": "La aplicabilidad y el nivel de implantación se contradicen.",
+      "maturity_not_applicable": "Una medida que no aplica no tiene nivel de madurez.",
+      "supplier_ambiguous": "Hay varios proveedores registrados con este nombre. Cámbialo en su ficha.",
+      "evidence_gone": "Una evidencia enlazada a esta medida ya no existe. Actualiza la medida en su ficha."
+    },
+    "template": {
+      "sheet": "Datos",
+      "guide": "Ayuda",
+      "column": "Columna",
+      "rule": "¿Obligatoria?",
+      "allowed": "Valores admitidos",
+      "required": "Obligatoria",
+      "optional": "Opcional",
+      "empty_cells": "Una celda vacía no borra lo que ya está registrado en Atesta.",
+      "title": "Medida (título oficial)",
+      "register_file": "autoevaluacion",
+      "supplier_file": "proveedores"
+    }
+  },
+  "privacy": {
+    "confirmed_title": "Registro de actividades de tratamiento confirmado",
+    "confirmed": "Registro de actividades de tratamiento confirmado como vigente el {date} por {email}. Actividades vigentes: {activities}; con datos por completar: {incomplete}.",
+    "notes": "Notas: {text}",
+    "reasons": "Motivos: {text}",
+    "impact_title": "Evaluación de impacto: {name}",
+    "impact_decided": "Evaluación de impacto de la actividad «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {email}.",
+    "impact_risks": "Riesgos evaluados: {total}; con un riesgo alto tras las medidas: {high}.",
+    "impact_outcome": {
+      "proceed": "seguir adelante",
+      "consult": "consultar antes a la autoridad de control",
+      "stop": "no seguir adelante"
+    },
+    "request_title": "Solicitud de derechos: {reference}",
+    "request_answered": "Solicitud «{reference}», derecho: {right}. Recibida el {received}; plazo hasta el {due}; respondida el {answered}, {timing}. Resultado: {outcome}. Registrado por {email}.",
+    "on_time": "dentro de plazo",
+    "late": "fuera de plazo",
+    "request_outcome": {
+      "granted": "atendida",
+      "partial": "atendida en parte",
+      "refused": "denegada con motivos",
+      "no_data": "no se tratan datos de la persona",
+      "forwarded": "trasladada al responsable del tratamiento"
+    },
+    "breach": {
+      "closed": "Brecha de datos personales. Papel de la organización: {role}. Afecta a: {nature}. Riesgo para las personas: {risk}. {told}",
+      "role": {
+        "controller": "responsable del tratamiento",
+        "processor": "encargado del tratamiento"
+      },
+      "nature": {
+        "confidentiality": "confidencialidad",
+        "integrity": "integridad",
+        "availability": "disponibilidad"
+      },
+      "risk": {
+        "unlikely": "improbable",
+        "likely": "probable",
+        "high": "alto",
+        "not_assessed": "sin evaluar"
+      },
+      "people_told": "Comunicada a las personas afectadas el {date}.",
+      "controller_told": "Comunicada al responsable del tratamiento el {date}.",
+      "excepted": "No se avisó a las personas: {title} ({cite}).",
+      "nobody_told": "Sin comunicación registrada a las personas ni al responsable."
+    },
+    "csv": {
+      "controller": "Organización",
+      "contact": "Contacto",
+      "representative": "Representante",
+      "officer": "Delegado de protección de datos",
+      "officer_contact": "Contacto del delegado",
+      "yes": "sí",
+      "no": "no",
+      "role": {
+        "controller": "responsable",
+        "joint": "corresponsable",
+        "processor": "encargado"
+      },
+      "columns": {
+        "name": "Actividad",
+        "role": "Papel",
+        "others": "Corresponsables o responsables por cuya cuenta actúa",
+        "purpose": "Fines",
+        "people": "Categorías de interesados",
+        "data": "Categorías de datos",
+        "special_data": "Categorías especiales",
+        "criminal_data": "Condenas e infracciones penales",
+        "legal_basis": "Base jurídica",
+        "basis_detail": "Detalle de la base jurídica",
+        "special_basis": "Condición para categorías especiales",
+        "recipients": "Destinatarios",
+        "processors": "Encargados del tratamiento",
+        "transfers": "Transferencias internacionales",
+        "safeguard": "Garantía de la transferencia",
+        "retention": "Plazos de supresión",
+        "security": "Medidas de seguridad",
+        "updated_at": "Actualizada el",
+        "ended_on": "Terminó el"
+      }
+    }
+  },
+  "law_changes": {
+    "action": "Cambio normativo: {title}"
+  },
+  "objectives": {
+    "title": "Objetivo: {title}",
+    "closed": {
+      "achieved": "Objetivo «{title}» cerrado como alcanzado el {date}; registrado por {email}.",
+      "not_achieved": "Objetivo «{title}» cerrado como no alcanzado el {date}; registrado por {email}."
+    },
+    "target": {
+      "at_least": "Indicador: {indicator}. Meta: al menos {target} {unit} antes del {date}.",
+      "at_most": "Indicador: {indicator}. Meta: como máximo {target} {unit} antes del {date}."
+    },
+    "last": "Último valor: {value} {unit}, del {date}.",
+    "note": "Valoración: {text}"
+  },
+  "meetings": {
+    "title": {
+      "meeting": "Acta de reunión: {title}",
+      "management_review": "Revisión por la dirección: {title}"
+    },
+    "approved": {
+      "meeting": "Reunión «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {email}.",
+      "management_review": "Revisión por la dirección «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {email}."
+    },
+    "committee": "Comité: {name}.",
+    "attendees": "Asistentes: {text}.",
+    "decisions": "Decisiones: {text}.",
+    "no_decisions": "No se registraron decisiones."
   }
 }

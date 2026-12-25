@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
 import { axeFaults } from "./fixtures";
@@ -44,6 +46,7 @@ test("an access review is decided and closed, and a policy approved, through the
 
   await page.goto(`/app/policies?org=${org}`);
   await page.getByRole("button", { name: "Nueva política", exact: true }).click();
+  await page.getByLabel("En otro sitio, con un enlace").check();
   await page.getByLabel("Nombre de la política").fill("Política de seguridad");
   await page.getByLabel("Enlace al documento (https)").fill("https://example.test/politica.pdf");
   await page.getByRole("button", { name: "Añadir política" }).click();
@@ -54,6 +57,47 @@ test("an access review is decided and closed, and a policy approved, through the
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
   await expect(page.getByText(/^Versión 1.0, aprobada por Comité de seguridad/)).toBeVisible();
   await expectSound(page, "policies");
+});
+
+test("a policy goes from a template to an approved version, then changes and is retired", async ({ page }) => {
+  const org = await createOrganization(page);
+  await page.goto(`/app/policies?org=${org}`);
+  await page.getByRole("button", { name: "Usar plantilla «Política de control de acceso»" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Política de control de acceso");
+  await expect(page.getByText("Se aplica a todas las cuentas y sistemas de Organización con rutinas")).toBeVisible();
+  await expect(page.getByText("Completa los datos que faltan antes de aprobar.")).toBeVisible();
+  await expectSound(page, "policy with gaps");
+  const gaps = page.getByRole("region", { name: /Faltan \d+ datos por completar/ });
+  for (const field of await gaps.getByRole("textbox").all()) await field.fill("Marta Gil");
+  await gaps.getByRole("button", { name: "Completar el texto" }).click();
+  await expect(gaps).toBeHidden();
+
+  await page.getByRole("button", { name: "Aprobar", exact: true }).click();
+  await page.getByLabel("Aprobada por").fill("Dirección");
+  await page.getByLabel(/He leído este texto/).check();
+  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await expect(page.getByText("En vigor")).toBeVisible();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar texto" }).click()]);
+  const bytes = readFileSync(await file.path());
+  await expect(page.getByText(`SHA-256 ${createHash("sha256").update(bytes).digest("hex")}`)).toBeVisible();
+
+  await page.getByRole("button", { name: "Editar" }).click();
+  const area = page.getByLabel("Texto de la política");
+  await area.fill(`${await area.inputValue()}\n## Anexo\n\nTexto nuevo.\n`);
+  await expectSound(page, "policy editor");
+  await page.getByRole("button", { name: "Guardar texto" }).click();
+  await expect(page.getByText(/^La versión 1.0 sigue en vigor/)).toBeVisible();
+  await page.getByRole("button", { name: "Ver qué cambia" }).click();
+  await expect(page.getByRole("region", { name: "Cambios desde la versión 1.0" }).getByText("Texto nuevo.")).toBeVisible();
+  await expectSound(page, "policy changes");
+
+  await page.getByRole("button", { name: "Retirar la política" }).click();
+  await page.getByLabel("Motivo").fill("La sustituye otra");
+  await page.getByRole("button", { name: "Retirar", exact: true }).click();
+  await expect(page.getByText(/Motivo: La sustituye otra/)).toBeVisible();
+  await page.goto(`/app/policies?org=${org}`);
+  await expect(page.getByText("Aún no hay políticas registradas.")).toBeVisible();
+  await expect(page.getByText("Retiradas (1)")).toBeVisible();
 });
 
 test("a training link is confirmed without an account, and an incident is recorded and closed", async ({ page, browser }) => {

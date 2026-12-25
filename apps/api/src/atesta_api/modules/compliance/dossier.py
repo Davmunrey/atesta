@@ -11,13 +11,23 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from atesta_api.modules.billing.api import Feature, require_feature
+from atesta_api.modules.compliance.audits import InternalAuditSummary, list_internal_audits
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
-from atesta_api.modules.compliance.corrective import CorrectiveActionOut, corrective_actions
+from atesta_api.modules.compliance.continuity import ContinuitySummary, list_continuity
+from atesta_api.modules.compliance.corrective import CorrectiveActionOut, Parent, corrective_actions
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
 from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
+from atesta_api.modules.compliance.meetings import MeetingSummary, meetings
+from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
+from atesta_api.modules.compliance.policies import PolicyOut, list_policies
+from atesta_api.modules.compliance.privacy import ActivityOut, read_processing_register
+from atesta_api.modules.compliance.privacy_requests import (
+    PrivacyRequestSummary,
+    privacy_request_summaries,
+)
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import (
     NOT_A_CERTIFICATION,
@@ -32,11 +42,11 @@ from atesta_api.modules.compliance.register import (
     evidenced_codes,
 )
 from atesta_api.modules.compliance.reviews import ReviewOut
+from atesta_api.modules.compliance.risk import AnalysisSummary, analyses
+from atesta_api.modules.compliance.risk_register import RiskSummary, risks
 from atesta_api.modules.compliance.routines import (
     AccessReviewSummary,
-    PolicyOut,
     list_access_reviews,
-    list_policies,
     routines_due,
 )
 from atesta_api.modules.compliance.scoring import active_frameworks
@@ -61,10 +71,25 @@ class RoutineState(BaseModel):
     policies_unapproved: int
     access_reviews_overdue: int
     trainings_unclosed: int
+    risk_reviews_due: int
+    register_risks_due: int
+    register_risks_unevaluated: int
     incident_clocks_overdue: int
     suppliers_due: int
     suppliers_unreviewed: int
     supplier_documents_due: int
+    audits_due: int
+    audit_findings_without_action: int
+    continuity_unapproved: int
+    continuity_reviews_due: int
+    continuity_untested: int
+    continuity_tests_due: int
+    privacy_requests_overdue: int
+    privacy_register_due: int
+    impact_assessments_undecided: int
+    breaches_undocumented: int
+    supplier_assessments_pending: int  # unanswered past the date, or not evaluated
+    supplier_followups_due: int
 
 
 class DossierSummary(BaseModel):
@@ -116,7 +141,17 @@ class DossierRoutines(BaseModel):
     access_reviews: list[AccessReviewSummary]
     trainings: list[CampaignOut]
     incidents: list[IncidentSummary]
+    processing_activities: list[ActivityOut]  # current ones, by name
+    privacy_requests: list[PrivacyRequestSummary]  # answered lately
     suppliers: list[SupplierSummary]  # current ones; an ended supplier stays in the register
+    objectives: list[ObjectiveSummary]  # open ones
+    meetings: list[MeetingSummary]  # approved in the last year
+    audits: list[
+        InternalAuditSummary
+    ]  # covering this framework or naming none: planned, concluded lately or still unanswered
+    continuity: list[ContinuitySummary]  # services that have not ended
+    risk_analyses: list[AnalysisSummary]  # accepted and not replaced by a later one
+    risks: list[RiskSummary]  # the open ones of the register
 
 
 class Dossier(BaseModel):
@@ -148,8 +183,23 @@ def dossier(
     )
     counts = next(iter(framework_counts(session, org, shapes, today)), None)
     due_items = routines_due(member, session)
-    due = Counter(item.kind for item in due_items)
+    # Audits of this framework, or of none in particular: the counts and the list speak of the same.
+    audits = [
+        a
+        for a in list_internal_audits(member, session)
+        if not a.frameworks or framework_key in a.frameworks
+    ]
+    covering = {a.id for a in audits}
+    due = Counter(
+        item.kind
+        for item in due_items
+        if item.kind not in ("internal_audit", "audit_finding") or item.id in covering
+    )
     clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
+    requests_overdue = sum(1 for i in due_items if i.kind == "privacy_request" and i.overdue)
+    assessments_pending = due["supplier_evaluation"] + sum(
+        1 for i in due_items if i.kind == "supplier_assessment" and i.overdue
+    )
     keys = {c.key for r in detail.requirements for c in r.controls}
     evidence = evidence_by_control(session, org, keys)
     rows = {row.code: row for row in statement.rows}
@@ -204,16 +254,31 @@ def dossier(
         summary=DossierSummary(
             counts=counts,
             review=_review(session, org, framework_key),
-            corrective_actions=corrective_actions(session, org, framework_key),
+            corrective_actions=corrective_actions(session, org, Parent(framework_key)),
             routines=RoutineState(
                 policies_due=due["policy_review"],
                 policies_unapproved=due["policy_unapproved"],
                 access_reviews_overdue=due["access_review_overdue"],
                 trainings_unclosed=due["training_unclosed"],
+                risk_reviews_due=due["risk_review"],
+                register_risks_due=due["register_risk_review"],
+                register_risks_unevaluated=due["register_risk_unevaluated"],
                 incident_clocks_overdue=clocks_overdue,
                 suppliers_due=due["supplier_review"],
                 suppliers_unreviewed=due["supplier_unreviewed"],
                 supplier_documents_due=due["supplier_document"],
+                audits_due=due["internal_audit"],
+                audit_findings_without_action=due["audit_finding"],
+                continuity_unapproved=due["continuity_unapproved"],
+                continuity_reviews_due=due["continuity_review"],
+                continuity_untested=due["continuity_untested"],
+                continuity_tests_due=due["continuity_test"],
+                privacy_requests_overdue=requests_overdue,
+                privacy_register_due=due["privacy_register_review"],
+                impact_assessments_undecided=due["impact_assessment"],
+                breaches_undocumented=due["incident_breach"],
+                supplier_assessments_pending=assessments_pending,
+                supplier_followups_due=due["supplier_followup"],
             ),
         ),
         applicability=statement.rows,
@@ -232,6 +297,34 @@ def dossier(
             incidents=[
                 i for i in list_incidents(member, session) if i.closed_at and i.closed_at >= since
             ],
+            processing_activities=[
+                a
+                for a in read_processing_register(member, session).activities
+                if a.ended_on is None
+            ],
+            privacy_requests=[
+                r
+                for r in privacy_request_summaries(session, org)
+                if r.answered_on and r.answered_on >= since.date()
+            ],
             suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
+            objectives=[o for o in objectives(session, org) if o.outcome is None],
+            meetings=[
+                m
+                for m in meetings(session, org)
+                if m.approval and m.approval.approved_on >= since.date()
+            ],
+            audits=[
+                a
+                for a in audits
+                if (
+                    a.report.finished_on >= since.date() or a.without_action > 0
+                    if a.report
+                    else not a.cancelled_reason
+                )
+            ],
+            continuity=[s for s in list_continuity(member, session) if s.ended_on is None],
+            risk_analyses=[a for a in analyses(session, org) if a.acceptance and not a.superseded],
+            risks=[r for r in risks(session, org) if r.status == "open"],
         ),
     )

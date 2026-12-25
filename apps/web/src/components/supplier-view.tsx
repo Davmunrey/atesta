@@ -3,15 +3,19 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { OUTCOMES, type Supplier, type SupplierDocument, type SupplierDocumentInput, type SupplierReviewInput, TERMS, useAddSupplierDocument, useReviewSupplier, useSupplier, useUpdateSupplier, useWithdrawSupplierDocument } from "@/lib/api/suppliers";
-import { type Membership, orgHome, orgSuppliers } from "@/lib/org";
+import { type Membership, orgHome, orgReadDocument, orgSuppliers } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { announce } from "@atesta/ui/announcer";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { useFormFocus } from "@atesta/ui/focus";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
-import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { ReadDocumentLink } from "./document-reader";
+import { SupplierAssessments } from "./supplier-assessments";
+import { SupplierFollowups } from "./supplier-followups";
+import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { SupplierForm, isoToday } from "./supplier-form";
+import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
 
 function useDay() {
@@ -36,11 +40,14 @@ export function SupplierView({ org, supplierId }: { org: Membership; supplierId:
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: s.name }]} title={s.name} description={s.service} actions={<SupplierStatus supplier={s} />} />
     <Profile supplier={s} orgId={orgId} canEdit={isContributor(org.role)} />
+    <SupplierAssessments supplier={s} org={org} />
+    <SupplierFollowups supplierId={s.id} org={org} open={open} />
     <Panel title={t("documents")} help={t("documentsHelp")} actions={canAdd ? <CreateButton panel={adding} secondary>{t("addDocument")}</CreateButton> : null}>
       {s.documents.length === 0 ? <p className="text-muted">{t("noDocuments")}</p>
         : <ul className="policy-list">{s.documents.map((d) => <DocumentRow key={d.id} document={d} supplierId={s.id} orgId={orgId} canAct={isContributor(org.role)} />)}</ul>}
     </Panel>
     {canAdd && adding.open ? <AddDocument supplier={s} orgId={orgId} panel={adding} /> : null}
+    <SupplierProcessingPanel supplier={s} org={org} />
     <Panel title={t("reviews")} help={t("reviewsHelp")} actions={canReview ? <CreateButton panel={reviewing}>{t("addReview")}</CreateButton> : null}>
       {s.reviews.length === 0 ? <p className="text-muted">{t("noReviews")}</p> : <Reviews supplier={s} />}
     </Panel>
@@ -62,7 +69,7 @@ function Profile({ supplier: s, orgId, canEdit }: { supplier: Supplier; orgId: s
     {editing ? <SupplierForm supplier={s} pending={update.isPending} error={update.error} submitLabel={t("save")}
       onSubmit={(body) => update.mutate(body, { onSuccess: () => { setEditing(false); announce(t("saved")); } })}
       cancel={<button type="button" className="dashboard-button" onClick={() => { update.reset(); setEditing(false); }}>{t("cancel")}</button>} />
-      : <dl className="dossier-facts supplier-facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>}
+      : <dl className="dossier-facts record-facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>}
   </Panel></div>;
 }
 
@@ -126,6 +133,7 @@ function AddDocument({ supplier, orgId, panel }: { supplier: Supplier; orgId: st
     }, { onSuccess: () => { form.reset(); panel.close(); } });
   }
   return <CreatePanel panel={panel} title={t("addDocument")} description={t("addDocumentHelp")}>
+    <CreateFrom><ReadDocumentLink href={orgReadDocument(orgId, { supplier: supplier.id })}>{t("fillFromDocument")}</ReadDocumentLink></CreateFrom>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-kind`}>{t("kind")}</label>
         <select id={`${id}-kind`} value={kind} onChange={(e) => setKind(e.target.value as SupplierDocumentInput["kind"])}>
@@ -141,7 +149,7 @@ function AddDocument({ supplier, orgId, panel }: { supplier: Supplier; orgId: st
       <span className="routine-form-wide"><label htmlFor={`${id}-scope`}>{t("scope")}</label><input id={`${id}-scope`} name="scope" maxLength={1000} /></span>
       {kind === "contract" ? <fieldset className="routine-form-wide" aria-describedby={`${id}-terms-help`}><legend>{t("termsLegend")}</legend>
         <p id={`${id}-terms-help`} className="text-sm text-muted">{t("termsHelp")}</p>
-        <div className="supplier-terms">{TERMS.map((k) => <span key={k} className="checkbox-row"><input id={`${id}-${k}`} name="terms" value={k} type="checkbox" /><label htmlFor={`${id}-${k}`}>{t(`termLabels.${k}`)}</label></span>)}</div>
+        <div className="choice-grid">{TERMS.map((k) => <span key={k} className="checkbox-row"><input id={`${id}-${k}`} name="terms" value={k} type="checkbox" /><label htmlFor={`${id}-${k}`}>{t(`termLabels.${k}`)}</label></span>)}</div>
       </fieldset> : null}
       <div className="form-actions"><button type="submit" className="button-primary" disabled={add.isPending}>{t("addDocumentAction")}</button></div>
       {add.isError ? <ErrorMessage error={add.error} /> : null}
@@ -160,30 +168,44 @@ function Reviews({ supplier }: { supplier: Supplier }) {
   </li>)}</ol>;
 }
 
+type ReviewOutcome = SupplierReviewInput["outcome"] | "";
+
+/** What a person records in a review: here, or when evaluating a questionnaire (one act, one evidence). */
+export function ReviewFields({ outcome, onOutcome }: { outcome: ReviewOutcome; onOutcome: (outcome: ReviewOutcome) => void }) {
+  const t = useTranslations("routines.suppliers");
+  const id = useId();
+  const needed = outcome === "with_measures" || outcome === "not_acceptable";
+  return <>
+    <span><label htmlFor={`${id}-on`}>{t("reviewedOn")}</label><input id={`${id}-on`} name="reviewed_on" type="date" required max={isoToday()} defaultValue={isoToday()} /></span>
+    <span><label htmlFor={`${id}-outcome`}>{t("outcome")}</label>
+      <select id={`${id}-outcome`} required value={outcome} onChange={(e) => onOutcome(e.target.value as ReviewOutcome)}>
+        <option value="" disabled>{t("choose")}</option>
+        {OUTCOMES.map((o) => <option key={o} value={o}>{t(`outcomes.${o}`)}</option>)}
+      </select></span>
+    <span className="routine-form-wide"><label htmlFor={`${id}-impact`}>{t("impact")}</label><textarea id={`${id}-impact`} name="impact" rows={3} required maxLength={2000} /></span>
+    <span className="routine-form-wide"><label htmlFor={`${id}-measures`}>{t(needed ? "measures" : "measuresOptional")}</label><textarea id={`${id}-measures`} name="measures" rows={3} required={needed} maxLength={2000} /></span>
+  </>;
+}
+
+/** The review a form with `ReviewFields` holds. */
+export function reviewOf(form: HTMLFormElement, outcome: SupplierReviewInput["outcome"]): SupplierReviewInput {
+  const text = (name: string) => String(new FormData(form).get(name) ?? "");
+  return { reviewed_on: text("reviewed_on"), outcome, impact: text("impact"), measures: text("measures") };
+}
+
 function AddReview({ supplierId, orgId, panel }: { supplierId: string; orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.suppliers");
   const review = useReviewSupplier(orgId, supplierId);
-  const id = useId();
-  const [outcome, setOutcome] = useState<SupplierReviewInput["outcome"] | "">("");
-  const needed = outcome === "with_measures" || outcome === "not_acceptable";
+  const [outcome, setOutcome] = useState<ReviewOutcome>("");
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!outcome) return;
     const form = e.currentTarget;
-    const data = new FormData(form);
-    review.mutate({ reviewed_on: String(data.get("reviewed_on") ?? ""), outcome, impact: String(data.get("impact") ?? ""), measures: String(data.get("measures") ?? "") },
-      { onSuccess: () => { form.reset(); panel.close(); } });
+    review.mutate(reviewOf(form, outcome), { onSuccess: () => { form.reset(); panel.close(); } });
   }
   return <CreatePanel panel={panel} title={t("addReview")} description={t("addReviewHelp")}>
     <form onSubmit={submit} className="routine-form">
-      <span><label htmlFor={`${id}-on`}>{t("reviewedOn")}</label><input id={`${id}-on`} name="reviewed_on" type="date" required max={isoToday()} defaultValue={isoToday()} /></span>
-      <span><label htmlFor={`${id}-outcome`}>{t("outcome")}</label>
-        <select id={`${id}-outcome`} required value={outcome} onChange={(e) => setOutcome(e.target.value as SupplierReviewInput["outcome"])}>
-          <option value="" disabled>{t("choose")}</option>
-          {OUTCOMES.map((o) => <option key={o} value={o}>{t(`outcomes.${o}`)}</option>)}
-        </select></span>
-      <span className="routine-form-wide"><label htmlFor={`${id}-impact`}>{t("impact")}</label><textarea id={`${id}-impact`} name="impact" rows={3} required maxLength={2000} /></span>
-      <span className="routine-form-wide"><label htmlFor={`${id}-measures`}>{t(needed ? "measures" : "measuresOptional")}</label><textarea id={`${id}-measures`} name="measures" rows={3} required={needed} maxLength={2000} /></span>
+      <ReviewFields outcome={outcome} onOutcome={setOutcome} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={review.isPending}>{t("recordReview")}</button></div>
       {review.isError ? <ErrorMessage error={review.error} /> : null}
     </form>

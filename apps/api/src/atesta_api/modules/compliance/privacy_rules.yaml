@@ -1,0 +1,1475 @@
+# Privacy rules: the lists, time limits and official texts the privacy registers read (privacy-register spec).
+# Every text_es and text_en is copied from the source named in `sources`, whitespace aside, never written
+# from memory (rule 10). The titles are Atesta's own short labels. `reviewed_by` names the qualified person
+# who reviewed the labels and the selection; until then the app says it is pending legal review.
+reviewed_by: null
+verified_on: '2026-12-24'
+sources:
+- name_es: Reglamento (UE) 2016/679 (RGPD), texto consolidado de 4.5.2016
+  name_en: Regulation (EU) 2016/679 (GDPR), consolidated text of 4.5.2016
+  url: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:02016R0679-20160504
+  sha256:
+  - a23521b339f218febb2d6d0c1c5178433b4f3aad13c7cc3a8ad89df881ff3d40
+  - a681ff22f32f125749af6e96947224369efc132edb8a95b12637e357df1056de
+- name_es: Ley Orgánica 3/2018 (LOPDGDD), texto consolidado del BOE
+  name_en: Organic Law 3/2018 (LOPDGDD), BOE consolidated text, in Spanish only
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673
+  sha256:
+  - 18144157087656060bd9210224675d22f3c77c3e180d57ea66436fc195ef54a7
+- name_es: AEPD, lista de tratamientos que requieren evaluación de impacto (art. 35.4 RGPD)
+  name_en: AEPD, list of processing that requires an impact assessment (Art. 35(4) GDPR)
+  url: https://www.aepd.es/documento/listas-dpia-es-35-4.pdf
+  sha256:
+  - 06d0386e20f2731ec03985ca00e43058471847cd1e166da37e53ae69c42e38ee
+  - 2dfdb2418b0c0fd98ff46b109718947fc93ba35b44b8efe5a03d5c01aae0ab7a
+rights:
+- key: access
+  title_es: Acceso
+  title_en: Access
+  cite_es: art. 15 RGPD
+  cite_en: Art. 15 GDPR
+  text_es: '1. El interesado tendrá derecho a obtener del responsable del tratamiento confirmación de
+    si se están tratando o no datos personales que le conciernen y, en tal caso, derecho de acceso a los
+    datos personales y a la siguiente información:
+
+
+    a) los fines del tratamiento;
+
+
+    b) las categorías de datos personales de que se trate;
+
+
+    c) los destinatarios o las categorías de destinatarios a los que se comunicaron o serán comunicados
+    los datos personales, en particular destinatarios en terceros países u organizaciones internacionales;
+
+
+    d) de ser posible, el plazo previsto de conservación de los datos personales o, de no ser posible,
+    los criterios utilizados para determinar este plazo;
+
+
+    e) la existencia del derecho a solicitar del responsable la rectificación o supresión de datos personales
+    o la limitación del tratamiento de datos personales relativos al interesado, o a oponerse a dicho
+    tratamiento;
+
+
+    f) el derecho a presentar una reclamación ante una autoridad de control;
+
+
+    g) cuando los datos personales no se hayan obtenido del interesado, cualquier información disponible
+    sobre su origen;
+
+
+    h) la existencia de decisiones automatizadas, incluida la elaboración de perfiles, a que se refiere
+    el artículo 22, apartados 1 y 4, y, al menos en tales casos, información significativa sobre la lógica
+    aplicada, así como la importancia y las consecuencias previstas de dicho tratamiento para el interesado.
+
+
+    2. Cuando se transfieran datos personales a un tercer país o a una organización internacional, el
+    interesado tendrá derecho a ser informado de las garantías adecuadas en virtud del artículo 46 relativas
+    a la transferencia.
+
+
+    3. El responsable del tratamiento facilitará una copia de los datos personales objeto de tratamiento.
+    El responsable podrá percibir por cualquier otra copia solicitada por el interesado un canon razonable
+    basado en los costes administrativos. Cuando el interesado presente la solicitud por medios electrónicos,
+    y a menos que este solicite que se facilite de otro modo, la información se facilitará en un formato
+    electrónico de uso común.
+
+
+    4. El derecho a obtener copia mencionado en el apartado 3 no afectará negativamente a los derechos
+    y libertades de otros.'
+  text_en: '1. The data subject shall have the right to obtain from the controller confirmation as to
+    whether or not personal data concerning him or her are being processed, and, where that is the case,
+    access to the personal data and the following information:
+
+
+    (a) the purposes of the processing;
+
+
+    (b) the categories of personal data concerned;
+
+
+    (c) the recipients or categories of recipient to whom the personal data have been or will be disclosed,
+    in particular recipients in third countries or international organisations;
+
+
+    (d) where possible, the envisaged period for which the personal data will be stored, or, if not possible,
+    the criteria used to determine that period;
+
+
+    (e) the existence of the right to request from the controller rectification or erasure of personal
+    data or restriction of processing of personal data concerning the data subject or to object to such
+    processing;
+
+
+    (f) the right to lodge a complaint with a supervisory authority;
+
+
+    (g) where the personal data are not collected from the data subject, any available information as
+    to their source;
+
+
+    (h) the existence of automated decision-making, including profiling, referred to in Article 22(1)
+    and (4) and, at least in those cases, meaningful information about the logic involved, as well as
+    the significance and the envisaged consequences of such processing for the data subject.
+
+
+    2. Where personal data are transferred to a third country or to an international organisation, the
+    data subject shall have the right to be informed of the appropriate safeguards pursuant to Article
+    46 relating to the transfer.
+
+
+    3. The controller shall provide a copy of the personal data undergoing processing. For any further
+    copies requested by the data subject, the controller may charge a reasonable fee based on administrative
+    costs. Where the data subject makes the request by electronic means, and unless otherwise requested
+    by the data subject, the information shall be provided in a commonly used electronic form.
+
+
+    4. The right to obtain a copy referred to in paragraph 3 shall not adversely affect the rights and
+    freedoms of others.'
+- key: rectification
+  title_es: Rectificación
+  title_en: Rectification
+  cite_es: art. 16 RGPD
+  cite_en: Art. 16 GDPR
+  text_es: El interesado tendrá derecho a obtener sin dilación indebida del responsable del tratamiento
+    la rectificación de los datos personales inexactos que le conciernan. Teniendo en cuenta los fines
+    del tratamiento, el interesado tendrá derecho a que se completen los datos personales que sean incompletos,
+    inclusive mediante una declaración adicional.
+  text_en: The data subject shall have the right to obtain from the controller without undue delay the
+    rectification of inaccurate personal data concerning him or her. Taking into account the purposes
+    of the processing, the data subject shall have the right to have incomplete personal data completed,
+    including by means of providing a supplementary statement.
+- key: erasure
+  title_es: Supresión
+  title_en: Erasure
+  cite_es: art. 17 RGPD
+  cite_en: Art. 17 GDPR
+  text_es: '1. El interesado tendrá derecho a obtener sin dilación indebida del responsable del tratamiento
+    la supresión de los datos personales que le conciernan, el cual estará obligado a suprimir sin dilación
+    indebida los datos personales cuando concurra alguna de las circunstancias siguientes:
+
+
+    a) los datos personales ya no sean necesarios en relación con los fines para los que fueron recogidos
+    o tratados de otro modo;
+
+
+    b) el interesado retire el consentimiento en que se basa el tratamiento de conformidad con el artículo
+    6, apartado 1, letra a), o el artículo 9, apartado 2, letra a), y este no se base en otro fundamento
+    jurídico;
+
+
+    c) el interesado se oponga al tratamiento con arreglo al artículo 21, apartado 1, y no prevalezcan
+    otros motivos legítimos para el tratamiento, o el interesado se oponga al tratamiento con arreglo
+    al artículo 21, apartado 2;
+
+
+    d) los datos personales hayan sido tratados ilícitamente;
+
+
+    e) los datos personales deban suprimirse para el cumplimiento de una obligación legal establecida
+    en el Derecho de la Unión o de los Estados miembros que se aplique al responsable del tratamiento;
+
+
+    f) los datos personales se hayan obtenido en relación con la oferta de servicios de la sociedad de
+    la información mencionados en el artículo 8, apartado 1.
+
+
+    2. Cuando haya hecho públicos los datos personales y esté obligado, en virtud de lo dispuesto en el
+    apartado 1, a suprimir dichos datos, el responsable del tratamiento, teniendo en cuenta la tecnología
+    disponible y el coste de su aplicación, adoptará medidas razonables, incluidas medidas técnicas, con
+    miras a informar a los responsables que estén tratando los datos personales de la solicitud del interesado
+    de supresión de cualquier enlace a esos datos personales, o cualquier copia o réplica de los mismos.
+
+
+    3. Los apartados 1 y 2 no se aplicarán cuando el tratamiento sea necesario:
+
+
+    a) para ejercer el derecho a la libertad de expresión e información;
+
+
+    b) para el cumplimiento de una obligación legal que requiera el tratamiento de datos impuesta por
+    el Derecho de la Unión o de los Estados miembros que se aplique al responsable del tratamiento, o
+    para el cumplimiento de una misión realizada en interés público o en el ejercicio de poderes públicos
+    conferidos al responsable;
+
+
+    c) por razones de interés público en el ámbito de la salud pública de conformidad con el artículo
+    9, apartado 2, letras h) e i), y apartado 3;
+
+
+    d) con fines de archivo en interés público, fines de investigación científica o histórica o fines
+    estadísticos, de conformidad con el artículo 89, apartado 1, en la medida en que el derecho indicado
+    en el apartado 1 pudiera hacer imposible u obstaculizar gravemente el logro de los objetivos de dicho
+    tratamiento, o
+
+
+    e) para la formulación, el ejercicio o la defensa de reclamaciones.'
+  text_en: '1. The data subject shall have the right to obtain from the controller the erasure of personal
+    data concerning him or her without undue delay and the controller shall have the obligation to erase
+    personal data without undue delay where one of the following grounds applies:
+
+
+    (a) the personal data are no longer necessary in relation to the purposes for which they were collected
+    or otherwise processed;
+
+
+    (b) the data subject withdraws consent on which the processing is based according to point (a) of
+    Article 6(1), or point (a) of Article 9(2), and where there is no other legal ground for the processing;
+
+
+    (c) the data subject objects to the processing pursuant to Article 21(1) and there are no overriding
+    legitimate grounds for the processing, or the data subject objects to the processing pursuant to Article
+    21(2);
+
+
+    (d) the personal data have been unlawfully processed;
+
+
+    (e) the personal data have to be erased for compliance with a legal obligation in Union or Member
+    State law to which the controller is subject;
+
+
+    (f) the personal data have been collected in relation to the offer of information society services
+    referred to in Article 8(1).
+
+
+    2. Where the controller has made the personal data public and is obliged pursuant to paragraph 1 to
+    erase the personal data, the controller, taking account of available technology and the cost of implementation,
+    shall take reasonable steps, including technical measures, to inform controllers which are processing
+    the personal data that the data subject has requested the erasure by such controllers of any links
+    to, or copy or replication of, those personal data.
+
+
+    3. Paragraphs 1 and 2 shall not apply to the extent that processing is necessary:
+
+
+    (a) for exercising the right of freedom of expression and information;
+
+
+    (b) for compliance with a legal obligation which requires processing by Union or Member State law
+    to which the controller is subject or for the performance of a task carried out in the public interest
+    or in the exercise of official authority vested in the controller;
+
+
+    (c) for reasons of public interest in the area of public health in accordance with points (h) and
+    (i) of Article 9(2) as well as Article 9(3);
+
+
+    (d) for archiving purposes in the public interest, scientific or historical research purposes or statistical
+    purposes in accordance with Article 89(1) in so far as the right referred to in paragraph 1 is likely
+    to render impossible or seriously impair the achievement of the objectives of that processing; or
+
+
+    (e) for the establishment, exercise or defence of legal claims.'
+- key: restriction
+  title_es: Limitación del tratamiento
+  title_en: Restriction of processing
+  cite_es: art. 18 RGPD
+  cite_en: Art. 18 GDPR
+  text_es: '1. El interesado tendrá derecho a obtener del responsable del tratamiento la limitación del
+    tratamiento de los datos cuando se cumpla alguna de las condiciones siguientes:
+
+
+    a) el interesado impugne la exactitud de los datos personales en un plazo que permita al responsable
+    verificar la exactitud de los mismos;
+
+
+    b) el tratamiento sea ilícito y el interesado se oponga a la supresión de los datos personales y solicite
+    en su lugar la limitación de su uso;
+
+
+    c) el responsable ya no necesite los datos personales para los fines del tratamiento, pero el interesado
+    los necesite para la formulación, el ejercicio o la defensa de reclamaciones;
+
+
+    d) el interesado se haya opuesto al tratamiento en virtud del artículo 21, apartado 1, mientras se
+    verifica si los motivos legítimos del responsable prevalecen sobre los del interesado.
+
+
+    2. Cuando el tratamiento de datos personales se haya limitado en virtud del apartado 1, dichos datos
+    solo podrán ser objeto de tratamiento, con excepción de su conservación, con el consentimiento del
+    interesado o para la formulación, el ejercicio o la defensa de reclamaciones, o con miras a la protección
+    de los derechos de otra persona física o jurídica o por razones de interés público importante de la
+    Unión o de un determinado Estado miembro.
+
+
+    3. Todo interesado que haya obtenido la limitación del tratamiento con arreglo al apartado 1 será
+    informado por el responsable antes del levantamiento de dicha limitación.'
+  text_en: '1. The data subject shall have the right to obtain from the controller restriction of processing
+    where one of the following applies:
+
+
+    (a) the accuracy of the personal data is contested by the data subject, for a period enabling the
+    controller to verify the accuracy of the personal data;
+
+
+    (b) the processing is unlawful and the data subject opposes the erasure of the personal data and requests
+    the restriction of their use instead;
+
+
+    (c) the controller no longer needs the personal data for the purposes of the processing, but they
+    are required by the data subject for the establishment, exercise or defence of legal claims;
+
+
+    (d) the data subject has objected to processing pursuant to Article 21(1) pending the verification
+    whether the legitimate grounds of the controller override those of the data subject.
+
+
+    2. Where processing has been restricted under paragraph 1, such personal data shall, with the exception
+    of storage, only be processed with the data subject''s consent or for the establishment, exercise
+    or defence of legal claims or for the protection of the rights of another natural or legal person
+    or for reasons of important public interest of the Union or of a Member State.
+
+
+    3. A data subject who has obtained restriction of processing pursuant to paragraph 1 shall be informed
+    by the controller before the restriction of processing is lifted.'
+- key: portability
+  title_es: Portabilidad
+  title_en: Data portability
+  cite_es: art. 20 RGPD
+  cite_en: Art. 20 GDPR
+  text_es: '1. El interesado tendrá derecho a recibir los datos personales que le incumban, que haya facilitado
+    a un responsable del tratamiento, en un formato estructurado, de uso común y lectura mecánica, y a
+    transmitirlos a otro responsable del tratamiento sin que lo impida el responsable al que se los hubiera
+    facilitado, cuando:
+
+
+    a) el tratamiento esté basado en el consentimiento con arreglo al artículo 6, apartado 1, letra a),
+    o el artículo 9, apartado 2, letra a), o en un contrato con arreglo al artículo 6, apartado 1, letra
+    b), y
+
+
+    b) el tratamiento se efectúe por medios automatizados.
+
+
+    2. Al ejercer su derecho a la portabilidad de los datos de acuerdo con el apartado 1, el interesado
+    tendrá derecho a que los datos personales se transmitan directamente de responsable a responsable
+    cuando sea técnicamente posible.
+
+
+    3. El ejercicio del derecho mencionado en el apartado 1 del presente artículo se entenderá sin perjuicio
+    del artículo 17. Tal derecho no se aplicará al tratamiento que sea necesario para el cumplimiento
+    de una misión realizada en interés público o en el ejercicio de poderes públicos conferidos al responsable
+    del tratamiento.
+
+
+    4. El derecho mencionado en el apartado 1 no afectará negativamente a los derechos y libertades de
+    otros.'
+  text_en: '1. The data subject shall have the right to receive the personal data concerning him or her,
+    which he or she has provided to a controller, in a structured, commonly used and machine-readable
+    format and have the right to transmit those data to another controller without hindrance from the
+    controller to which the personal data have been provided, where:
+
+
+    (a) the processing is based on consent pursuant to point (a) of Article 6(1) or point (a) of Article
+    9(2) or on a contract pursuant to point (b) of Article 6(1); and
+
+
+    (b) the processing is carried out by automated means.
+
+
+    2. In exercising his or her right to data portability pursuant to paragraph 1, the data subject shall
+    have the right to have the personal data transmitted directly from one controller to another, where
+    technically feasible.
+
+
+    3. The exercise of the right referred to in paragraph 1 of this Article shall be without prejudice
+    to Article 17. That right shall not apply to processing necessary for the performance of a task carried
+    out in the public interest or in the exercise of official authority vested in the controller.
+
+
+    4. The right referred to in paragraph 1 shall not adversely affect the rights and freedoms of others.'
+- key: objection
+  title_es: Oposición
+  title_en: Objection
+  cite_es: art. 21 RGPD
+  cite_en: Art. 21 GDPR
+  text_es: '1. El interesado tendrá derecho a oponerse en cualquier momento, por motivos relacionados
+    con su situación particular, a que datos personales que le conciernan sean objeto de un tratamiento
+    basado en lo dispuesto en el artículo 6, apartado 1, letras e) o f), incluida la elaboración de perfiles
+    sobre la base de dichas disposiciones. El responsable del tratamiento dejará de tratar los datos personales,
+    salvo que acredite motivos legítimos imperiosos para el tratamiento que prevalezcan sobre los intereses,
+    los derechos y las libertades del interesado, o para la formulación, el ejercicio o la defensa de
+    reclamaciones.
+
+
+    2. Cuando el tratamiento de datos personales tenga por objeto la mercadotecnia directa, el interesado
+    tendrá derecho a oponerse en todo momento al tratamiento de los datos personales que le conciernan,
+    incluida la elaboración de perfiles en la medida en que esté relacionada con la citada mercadotecnia.
+
+
+    3. Cuando el interesado se oponga al tratamiento con fines de mercadotecnia directa, los datos personales
+    dejarán de ser tratados para dichos fines.
+
+
+    4. A más tardar en el momento de la primera comunicación con el interesado, el derecho indicado en
+    los apartados 1 y 2 será mencionado explícitamente al interesado y será presentado claramente y al
+    margen de cualquier otra información.
+
+
+    5. En el contexto de la utilización de servicios de la sociedad de la información, y no obstante lo
+    dispuesto en la Directiva 2002/58/CE, el interesado podrá ejercer su derecho a oponerse por medios
+    automatizados que apliquen especificaciones técnicas.
+
+
+    6. Cuando los datos personales se traten con fines de investigación científica o histórica o fines
+    estadísticos de conformidad con el artículo 89, apartado 1, el interesado tendrá derecho, por motivos
+    relacionados con su situación particular, a oponerse al tratamiento de datos personales que le conciernan,
+    salvo que sea necesario para el cumplimiento de una misión realizada por razones de interés público.'
+  text_en: '1. The data subject shall have the right to object, on grounds relating to his or her particular
+    situation, at any time to processing of personal data concerning him or her which is based on point
+    (e) or (f) of Article 6(1), including profiling based on those provisions. The controller shall no
+    longer process the personal data unless the controller demonstrates compelling legitimate grounds
+    for the processing which override the interests, rights and freedoms of the data subject or for the
+    establishment, exercise or defence of legal claims.
+
+
+    2. Where personal data are processed for direct marketing purposes, the data subject shall have the
+    right to object at any time to processing of personal data concerning him or her for such marketing,
+    which includes profiling to the extent that it is related to such direct marketing.
+
+
+    3. Where the data subject objects to processing for direct marketing purposes, the personal data shall
+    no longer be processed for such purposes.
+
+
+    4. At the latest at the time of the first communication with the data subject, the right referred
+    to in paragraphs 1 and 2 shall be explicitly brought to the attention of the data subject and shall
+    be presented clearly and separately from any other information.
+
+
+    5. In the context of the use of information society services, and notwithstanding Directive 2002/58/EC,
+    the data subject may exercise his or her right to object by automated means using technical specifications.
+
+
+    6. Where personal data are processed for scientific or historical research purposes or statistical
+    purposes pursuant to Article 89(1), the data subject, on grounds relating to his or her particular
+    situation, shall have the right to object to processing of personal data concerning him or her, unless
+    the processing is necessary for the performance of a task carried out for reasons of public interest.'
+- key: automated
+  title_es: No ser objeto de decisiones automatizadas
+  title_en: Not being subject to automated decisions
+  cite_es: art. 22 RGPD
+  cite_en: Art. 22 GDPR
+  text_es: '1. Todo interesado tendrá derecho a no ser objeto de una decisión basada únicamente en el
+    tratamiento automatizado, incluida la elaboración de perfiles, que produzca efectos jurídicos en él
+    o le afecte significativamente de modo similar.
+
+
+    2. El apartado 1 no se aplicará si la decisión:
+
+
+    a) es necesaria para la celebración o la ejecución de un contrato entre el interesado y un responsable
+    del tratamiento;
+
+
+    b) está autorizada por el Derecho de la Unión o de los Estados miembros que se aplique al responsable
+    del tratamiento y que establezca asimismo medidas adecuadas para salvaguardar los derechos y libertades
+    y los intereses legítimos del interesado, o
+
+
+    c) se basa en el consentimiento explícito del interesado.
+
+
+    3. En los casos a que se refiere el apartado 2, letras a) y c), el responsable del tratamiento adoptará
+    las medidas adecuadas para salvaguardar los derechos y libertades y los intereses legítimos del interesado,
+    como mínimo el derecho a obtener intervención humana por parte del responsable, a expresar su punto
+    de vista y a impugnar la decisión.
+
+
+    4. Las decisiones a que se refiere el apartado 2 no se basarán en las categorías especiales de datos
+    personales contempladas en el artículo 9, apartado 1, salvo que se aplique el artículo 9, apartado
+    2, letra a) o g), y se hayan tomado medidas adecuadas para salvaguardar los derechos y libertades
+    y los intereses legítimos del interesado.'
+  text_en: '1. The data subject shall have the right not to be subject to a decision based solely on automated
+    processing, including profiling, which produces legal effects concerning him or her or similarly significantly
+    affects him or her.
+
+
+    2. Paragraph 1 shall not apply if the decision:
+
+
+    (a) is necessary for entering into, or performance of, a contract between the data subject and a data
+    controller;
+
+
+    (b) is authorised by Union or Member State law to which the controller is subject and which also lays
+    down suitable measures to safeguard the data subject''s rights and freedoms and legitimate interests;
+    or
+
+
+    (c) is based on the data subject''s explicit consent.
+
+
+    3. In the cases referred to in points (a) and (c) of paragraph 2, the data controller shall implement
+    suitable measures to safeguard the data subject''s rights and freedoms and legitimate interests, at
+    least the right to obtain human intervention on the part of the controller, to express his or her
+    point of view and to contest the decision.
+
+
+    4. Decisions referred to in paragraph 2 shall not be based on special categories of personal data
+    referred to in Article 9(1), unless point (a) or (g) of Article 9(2) applies and suitable measures
+    to safeguard the data subject''s rights and freedoms and legitimate interests are in place.'
+response:
+  months: 1
+  extension_months: 2
+  rule:
+    key: response
+    title_es: Plazo de respuesta
+    title_en: Time limit for the response
+    cite_es: art. 12.3 RGPD
+    cite_en: Art. 12(3) GDPR
+    text_es: 3. El responsable del tratamiento facilitará al interesado información relativa a sus actuaciones
+      sobre la base de una solicitud con arreglo a los artículos 15 a 22, sin dilación indebida y, en
+      cualquier caso, en el plazo de un mes a partir de la recepción de la solicitud. Dicho plazo podrá
+      prorrogarse otros dos meses en caso necesario, teniendo en cuenta la complejidad y el número de
+      solicitudes. El responsable informará al interesado de cualquiera de dichas prórrogas en el plazo
+      de un mes a partir de la recepción de la solicitud, indicando los motivos de la dilación. Cuando
+      el interesado presente la solicitud por medios electrónicos, la información se facilitará por medios
+      electrónicos cuando sea posible, a menos que el interesado solicite que se facilite de otro modo.
+    text_en: 3. The controller shall provide information on action taken on a request under Articles 15
+      to 22 to the data subject without undue delay and in any event within one month of receipt of the
+      request. That period may be extended by two further months where necessary, taking into account
+      the complexity and number of the requests. The controller shall inform the data subject of any such
+      extension within one month of receipt of the request, together with the reasons for the delay. Where
+      the data subject makes the request by electronic form means, the information shall be provided by
+      electronic means where possible, unless otherwise requested by the data subject.
+  refusal:
+    key: refusal
+    title_es: Si no se da curso a la solicitud
+    title_en: If no action is taken on the request
+    cite_es: art. 12.4 RGPD
+    cite_en: Art. 12(4) GDPR
+    text_es: 4. Si el responsable del tratamiento no da curso a la solicitud del interesado, le informará
+      sin dilación, y a más tardar transcurrido un mes de la recepción de la solicitud, de las razones
+      de su no actuación y de la posibilidad de presentar una reclamación ante una autoridad de control
+      y de ejercitar acciones judiciales.
+    text_en: 4. If the controller does not take action on the request of the data subject, the controller
+      shall inform the data subject without delay and at the latest within one month of receipt of the
+      request of the reasons for not taking action and on the possibility of lodging a complaint with
+      a supervisory authority and seeking a judicial remedy.
+legal_bases:
+- key: art6_a
+  title_es: Consentimiento
+  title_en: Consent
+  cite_es: art. 6.1.a RGPD
+  cite_en: Art. 6(1)(a) GDPR
+  text_es: el interesado dio su consentimiento para el tratamiento de sus datos personales para uno o
+    varios fines específicos;
+  text_en: the data subject has given consent to the processing of his or her personal data for one or
+    more specific purposes;
+- key: art6_b
+  title_es: Contrato
+  title_en: Contract
+  cite_es: art. 6.1.b RGPD
+  cite_en: Art. 6(1)(b) GDPR
+  text_es: el tratamiento es necesario para la ejecución de un contrato en el que el interesado es parte
+    o para la aplicación a petición de este de medidas precontractuales;
+  text_en: processing is necessary for the performance of a contract to which the data subject is party
+    or in order to take steps at the request of the data subject prior to entering into a contract;
+- key: art6_c
+  title_es: Obligación legal
+  title_en: Legal obligation
+  cite_es: art. 6.1.c RGPD
+  cite_en: Art. 6(1)(c) GDPR
+  text_es: el tratamiento es necesario para el cumplimiento de una obligación legal aplicable al responsable
+    del tratamiento;
+  text_en: processing is necessary for compliance with a legal obligation to which the controller is subject;
+- key: art6_d
+  title_es: Intereses vitales
+  title_en: Vital interests
+  cite_es: art. 6.1.d RGPD
+  cite_en: Art. 6(1)(d) GDPR
+  text_es: el tratamiento es necesario para proteger intereses vitales del interesado o de otra persona
+    física;
+  text_en: processing is necessary in order to protect the vital interests of the data subject or of another
+    natural person;
+- key: art6_e
+  title_es: Interés público o poderes públicos
+  title_en: Public interest or official authority
+  cite_es: art. 6.1.e RGPD
+  cite_en: Art. 6(1)(e) GDPR
+  text_es: el tratamiento es necesario para el cumplimiento de una misión realizada en interés público
+    o en el ejercicio de poderes públicos conferidos al responsable del tratamiento;
+  text_en: processing is necessary for the performance of a task carried out in the public interest or
+    in the exercise of official authority vested in the controller;
+- key: art6_f
+  title_es: Interés legítimo
+  title_en: Legitimate interests
+  cite_es: art. 6.1.f RGPD
+  cite_en: Art. 6(1)(f) GDPR
+  text_es: el tratamiento es necesario para la satisfacción de intereses legítimos perseguidos por el
+    responsable del tratamiento o por un tercero, siempre que sobre dichos intereses no prevalezcan los
+    intereses o los derechos y libertades fundamentales del interesado que requieran la protección de
+    datos personales, en particular cuando el interesado sea un niño.
+  text_en: processing is necessary for the purposes of the legitimate interests pursued by the controller
+    or by a third party, except where such interests are overridden by the interests or fundamental rights
+    and freedoms of the data subject which require protection of personal data, in particular where the
+    data subject is a child.
+special_bases:
+- key: art9_a
+  title_es: Consentimiento explícito
+  title_en: Explicit consent
+  cite_es: art. 9.2.a RGPD
+  cite_en: Art. 9(2)(a) GDPR
+  text_es: el interesado dio su consentimiento explícito para el tratamiento de dichos datos personales
+    con uno o más de los fines especificados, excepto cuando el Derecho de la Unión o de los Estados miembros
+    establezca que la prohibición mencionada en el apartado 1 no puede ser levantada por el interesado;
+  text_en: the data subject has given explicit consent to the processing of those personal data for one
+    or more specified purposes, except where Union or Member State law provide that the prohibition referred
+    to in paragraph 1 may not be lifted by the data subject;
+- key: art9_b
+  title_es: Derecho laboral y protección social
+  title_en: Employment and social protection law
+  cite_es: art. 9.2.b RGPD
+  cite_en: Art. 9(2)(b) GDPR
+  text_es: el tratamiento es necesario para el cumplimiento de obligaciones y el ejercicio de derechos
+    específicos del responsable del tratamiento o del interesado en el ámbito del Derecho laboral y de
+    la seguridad y protección social, en la medida en que así lo autorice el Derecho de la Unión o de
+    los Estados miembros o un convenio colectivo con arreglo al Derecho de los Estados miembros que establezca
+    garantías adecuadas del respeto de los derechos fundamentales y de los intereses del interesado;
+  text_en: processing is necessary for the purposes of carrying out the obligations and exercising specific
+    rights of the controller or of the data subject in the field of employment and social security and
+    social protection law in so far as it is authorised by Union or Member State law or a collective agreement
+    pursuant to Member State law providing for appropriate safeguards for the fundamental rights and the
+    interests of the data subject;
+- key: art9_c
+  title_es: Intereses vitales
+  title_en: Vital interests
+  cite_es: art. 9.2.c RGPD
+  cite_en: Art. 9(2)(c) GDPR
+  text_es: el tratamiento es necesario para proteger intereses vitales del interesado o de otra persona
+    física, en el supuesto de que el interesado no esté capacitado, física o jurídicamente, para dar su
+    consentimiento;
+  text_en: processing is necessary to protect the vital interests of the data subject or of another natural
+    person where the data subject is physically or legally incapable of giving consent;
+- key: art9_d
+  title_es: Entidad sin ánimo de lucro, sobre sus miembros
+  title_en: Not-for-profit body, about its members
+  cite_es: art. 9.2.d RGPD
+  cite_en: Art. 9(2)(d) GDPR
+  text_es: el tratamiento es efectuado, en el ámbito de sus actividades legítimas y con las debidas garantías,
+    por una fundación, una asociación o cualquier otro organismo sin ánimo de lucro, cuya finalidad sea
+    política, filosófica, religiosa o sindical, siempre que el tratamiento se refiera exclusivamente a
+    los miembros actuales o antiguos de tales organismos o a personas que mantengan contactos regulares
+    con ellos en relación con sus fines y siempre que los datos personales no se comuniquen fuera de ellos
+    sin el consentimiento de los interesados;
+  text_en: processing is carried out in the course of its legitimate activities with appropriate safeguards
+    by a foundation, association or any other not-for-profit body with a political, philosophical, religious
+    or trade union aim and on condition that the processing relates solely to the members or to former
+    members of the body or to persons who have regular contact with it in connection with its purposes
+    and that the personal data are not disclosed outside that body without the consent of the data subjects;
+- key: art9_e
+  title_es: Datos que la persona ha hecho públicos
+  title_en: Data the person has made public
+  cite_es: art. 9.2.e RGPD
+  cite_en: Art. 9(2)(e) GDPR
+  text_es: el tratamiento se refiere a datos personales que el interesado ha hecho manifiestamente públicos;
+  text_en: processing relates to personal data which are manifestly made public by the data subject;
+- key: art9_f
+  title_es: Reclamaciones y tribunales
+  title_en: Legal claims and courts
+  cite_es: art. 9.2.f RGPD
+  cite_en: Art. 9(2)(f) GDPR
+  text_es: el tratamiento es necesario para la formulación, el ejercicio o la defensa de reclamaciones
+    o cuando los tribunales actúen en ejercicio de su función judicial;
+  text_en: processing is necessary for the establishment, exercise or defence of legal claims or whenever
+    courts are acting in their judicial capacity;
+- key: art9_g
+  title_es: Interés público esencial
+  title_en: Substantial public interest
+  cite_es: art. 9.2.g RGPD
+  cite_en: Art. 9(2)(g) GDPR
+  text_es: el tratamiento es necesario por razones de un interés público esencial, sobre la base del Derecho
+    de la Unión o de los Estados miembros, que debe ser proporcional al objetivo perseguido, respetar
+    en lo esencial el derecho a la protección de datos y establecer medidas adecuadas y específicas para
+    proteger los intereses y derechos fundamentales del interesado;
+  text_en: processing is necessary for reasons of substantial public interest, on the basis of Union or
+    Member State law which shall be proportionate to the aim pursued, respect the essence of the right
+    to data protection and provide for suitable and specific measures to safeguard the fundamental rights
+    and the interests of the data subject;
+- key: art9_h
+  title_es: Medicina preventiva, laboral y asistencia sanitaria
+  title_en: Preventive or occupational medicine and health care
+  cite_es: art. 9.2.h RGPD
+  cite_en: Art. 9(2)(h) GDPR
+  text_es: el tratamiento es necesario para fines de medicina preventiva o laboral, evaluación de la capacidad
+    laboral del trabajador, diagnóstico médico, prestación de asistencia o tratamiento de tipo sanitario
+    o social, o gestión de los sistemas y servicios de asistencia sanitaria y social, sobre la base del
+    Derecho de la Unión o de los Estados miembros o en virtud de un contrato con un profesional sanitario
+    y sin perjuicio de las condiciones y garantías contempladas en el apartado 3;
+  text_en: processing is necessary for the purposes of preventive or occupational medicine, for the assessment
+    of the working capacity of the employee, medical diagnosis, the provision of health or social care
+    or treatment or the management of health or social care systems and services on the basis of Union
+    or Member State law or pursuant to contract with a health professional and subject to the conditions
+    and safeguards referred to in paragraph 3;
+- key: art9_i
+  title_es: Salud pública
+  title_en: Public health
+  cite_es: art. 9.2.i RGPD
+  cite_en: Art. 9(2)(i) GDPR
+  text_es: el tratamiento es necesario por razones de interés público en el ámbito de la salud pública,
+    como la protección frente a amenazas transfronterizas graves para la salud, o para garantizar elevados
+    niveles de calidad y de seguridad de la asistencia sanitaria y de los medicamentos o productos sanitarios,
+    sobre la base del Derecho de la Unión o de los Estados miembros que establezca medidas adecuadas y
+    específicas para proteger los derechos y libertades del interesado, en particular el secreto profesional,
+  text_en: processing is necessary for reasons of public interest in the area of public health, such as
+    protecting against serious cross-border threats to health or ensuring high standards of quality and
+    safety of health care and of medicinal products or medical devices, on the basis of Union or Member
+    State law which provides for suitable and specific measures to safeguard the rights and freedoms of
+    the data subject, in particular professional secrecy;
+- key: art9_j
+  title_es: Archivo, investigación y estadística
+  title_en: Archiving, research and statistics
+  cite_es: art. 9.2.j RGPD
+  cite_en: Art. 9(2)(j) GDPR
+  text_es: el tratamiento es necesario con fines de archivo en interés público, fines de investigación
+    científica o histórica o fines estadísticos, de conformidad con el artículo 89, apartado 1, sobre
+    la base del Derecho de la Unión o de los Estados miembros, que debe ser proporcional al objetivo perseguido,
+    respetar en lo esencial el derecho a la protección de datos y establecer medidas adecuadas y específicas
+    para proteger los intereses y derechos fundamentales del interesado.
+  text_en: processing is necessary for archiving purposes in the public interest, scientific or historical
+    research purposes or statistical purposes in accordance with Article 89(1) based on Union or Member
+    State law which shall be proportionate to the aim pursued, respect the essence of the right to data
+    protection and provide for suitable and specific measures to safeguard the fundamental rights and
+    the interests of the data subject.
+safeguards:
+- key: art45
+  title_es: Decisión de adecuación
+  title_en: Adequacy decision
+  cite_es: art. 45.1 RGPD
+  cite_en: Art. 45(1) GDPR
+  text_es: 1. Podrá realizarse una transferencia de datos personales a un tercer país u organización internacional
+    cuando la Comisión haya decidido que el tercer país, un territorio o uno o varios sectores específicos
+    de ese tercer país, o la organización internacional de que se trate garantizan un nivel de protección
+    adecuado. Dicha transferencia no requerirá ninguna autorización específica.
+  text_en: 1. A transfer of personal data to a third country or an international organisation may take
+    place where the Commission has decided that the third country, a territory or one or more specified
+    sectors within that third country, or the international organisation in question ensures an adequate
+    level of protection. Such a transfer shall not require any specific authorisation.
+- key: art46_2a
+  title_es: Instrumento entre autoridades públicas
+  title_en: Instrument between public authorities
+  cite_es: art. 46.2.a RGPD
+  cite_en: Art. 46(2)(a) GDPR
+  text_es: un instrumento jurídicamente vinculante y exigible entre las autoridades u organismos públicos;
+  text_en: a legally binding and enforceable instrument between public authorities or bodies;
+- key: art46_2b
+  title_es: Normas corporativas vinculantes
+  title_en: Binding corporate rules
+  cite_es: art. 46.2.b RGPD
+  cite_en: Art. 46(2)(b) GDPR
+  text_es: normas corporativas vinculantes de conformidad con el artículo 47;
+  text_en: binding corporate rules in accordance with Article 47;
+- key: art46_2c
+  title_es: Cláusulas tipo de la Comisión
+  title_en: Standard clauses adopted by the Commission
+  cite_es: art. 46.2.c RGPD
+  cite_en: Art. 46(2)(c) GDPR
+  text_es: cláusulas tipo de protección de datos adoptadas por la Comisión de conformidad con el procedimiento
+    de examen a que se refiere el artículo 93, apartado 2;
+  text_en: standard data protection clauses adopted by the Commission in accordance with the examination
+    procedure referred to in Article 93(2);
+- key: art46_2d
+  title_es: Cláusulas tipo de una autoridad de control
+  title_en: Standard clauses adopted by a supervisory authority
+  cite_es: art. 46.2.d RGPD
+  cite_en: Art. 46(2)(d) GDPR
+  text_es: cláusulas tipo de protección de datos adoptadas por una autoridad de control y aprobadas por
+    la Comisión con arreglo al procedimiento de examen a que se refiere en el artículo 93, apartado 2;
+  text_en: standard data protection clauses adopted by a supervisory authority and approved by the Commission
+    pursuant to the examination procedure referred to in Article 93(2);
+- key: art46_2e
+  title_es: Código de conducta
+  title_en: Code of conduct
+  cite_es: art. 46.2.e RGPD
+  cite_en: Art. 46(2)(e) GDPR
+  text_es: un código de conducta aprobado con arreglo al artículo 40, junto con compromisos vinculantes
+    y exigibles del responsable o el encargado del tratamiento en el tercer país de aplicar garantías
+    adecuadas, incluidas la relativas a los derechos de los interesados, o
+  text_en: an approved code of conduct pursuant to Article 40 together with binding and enforceable commitments
+    of the controller or processor in the third country to apply the appropriate safeguards, including
+    as regards data subjects' rights; or
+- key: art46_2f
+  title_es: Certificación
+  title_en: Certification
+  cite_es: art. 46.2.f RGPD
+  cite_en: Art. 46(2)(f) GDPR
+  text_es: un mecanismo de certificación aprobado con arreglo al artículo 42, junto con compromisos vinculantes
+    y exigibles del responsable o el encargado del tratamiento en el tercer país de aplicar garantías
+    adecuadas, incluidas la relativas a los derechos de los interesados.
+  text_en: an approved certification mechanism pursuant to Article 42 together with binding and enforceable
+    commitments of the controller or processor in the third country to apply the appropriate safeguards,
+    including as regards data subjects' rights.
+- key: art46_3
+  title_es: Garantías autorizadas por la autoridad de control
+  title_en: Safeguards authorised by the supervisory authority
+  cite_es: art. 46.3 RGPD
+  cite_en: Art. 46(3) GDPR
+  text_es: '3. Siempre que exista autorización de la autoridad de control competente, las garantías adecuadas
+    contempladas en el apartado 1 podrán igualmente ser aportadas, en particular, mediante:
+
+
+    a) cláusulas contractuales entre el responsable o el encargado y el responsable, encargado o destinatario
+    de los datos personales en el tercer país u organización internacional, o
+
+
+    b) disposiciones que se incorporen en acuerdos administrativos entre las autoridades u organismos
+    públicos que incluyan derechos efectivos y exigibles para los interesados.'
+  text_en: '3. Subject to the authorisation from the competent supervisory authority, the appropriate
+    safeguards referred to in paragraph 1 may also be provided for, in particular, by:
+
+
+    (a) contractual clauses between the controller or processor and the controller, processor or the recipient
+    of the personal data in the third country or international organisation; or
+
+
+    (b) provisions to be inserted into administrative arrangements between public authorities or bodies
+    which include enforceable and effective data subject rights.'
+- key: art49
+  title_es: Excepción para una situación específica
+  title_en: Derogation for a specific situation
+  cite_es: art. 49.1 RGPD
+  cite_en: Art. 49(1) GDPR
+  text_es: '1. En ausencia de una decisión de adecuación de conformidad con el artículo 45, apartado 3,
+    o de garantías adecuadas de conformidad con el artículo 46, incluidas las normas corporativas vinculantes,
+    una transferencia o un conjunto de transferencias de datos personales a un tercer país u organización
+    internacional únicamente se realizará si se cumple alguna de las condiciones siguientes:
+
+
+    a) el interesado haya dado explícitamente su consentimiento a la transferencia propuesta, tras haber
+    sido informado de los posibles riesgos para él de dichas transferencias debido a la ausencia de una
+    decisión de adecuación y de garantías adecuadas;
+
+
+    b) la transferencia sea necesaria para la ejecución de un contrato entre el interesado y el responsable
+    del tratamiento o para la ejecución de medidas precontractuales adoptadas a solicitud del interesado;
+
+
+    c) la transferencia sea necesaria para la celebración o ejecución de un contrato, en interés del interesado,
+    entre el responsable del tratamiento y otra persona física o jurídica;
+
+
+    d) la transferencia sea necesaria por razones importantes de interés público;
+
+
+    e) la transferencia sea necesaria para la formulación, el ejercicio o la defensa de reclamaciones;
+
+
+    f) la transferencia sea necesaria para proteger los intereses vitales del interesado o de otras personas,
+    cuando el interesado esté física o jurídicamente incapacitado para dar su consentimiento;
+
+
+    g) la transferencia se realice desde un registro público que, con arreglo al Derecho de la Unión o
+    de los Estados miembros, tenga por objeto facilitar información al público y esté abierto a la consulta
+    del público en general o de cualquier persona que pueda acreditar un interés legítimo, pero sólo en
+    la medida en que se cumplan, en cada caso particular, las condiciones que establece el Derecho de
+    la Unión o de los Estados miembros para la consulta.
+
+
+    Cuando una transferencia no pueda basarse en disposiciones de los artículos 45 o 46, incluidas las
+    disposiciones sobre normas corporativas vinculantes, y no sea aplicable ninguna de las excepciones
+    para situaciones específicas a que se refiere el párrafo primero del presente apartado, solo se podrá
+    llevar a cabo si no es repetitiva, afecta solo a un número limitado de interesados, es necesaria a
+    los fines de intereses legítimos imperiosos perseguidos por el responsable del tratamiento sobre los
+    que no prevalezcan los intereses o derechos y libertades del interesado, y el responsable del tratamiento
+    evaluó todas las circunstancias concurrentes en la transferencia de datos y, basándose en esta evaluación,
+    ofreció garantías apropiadas con respecto a la protección de datos personales. El responsable del
+    tratamiento informará a la autoridad de control de la transferencia. Además de la información a que
+    hacen referencia los artículos 13 y 14, el responsable del tratamiento informará al interesado de
+    la transferencia y de los intereses legítimos imperiosos perseguidos.'
+  text_en: '1. In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards
+    pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal
+    data to a third country or an international organisation shall take place only on one of the following
+    conditions:
+
+
+    (a) the data subject has explicitly consented to the proposed transfer, after having been informed
+    of the possible risks of such transfers for the data subject due to the absence of an adequacy decision
+    and appropriate safeguards;
+
+
+    (b) the transfer is necessary for the performance of a contract between the data subject and the controller
+    or the implementation of pre-contractual measures taken at the data subject''s request;
+
+
+    (c) the transfer is necessary for the conclusion or performance of a contract concluded in the interest
+    of the data subject between the controller and another natural or legal person;
+
+
+    (d) the transfer is necessary for important reasons of public interest;
+
+
+    (e) the transfer is necessary for the establishment, exercise or defence of legal claims;
+
+
+    (f) the transfer is necessary in order to protect the vital interests of the data subject or of other
+    persons, where the data subject is physically or legally incapable of giving consent;
+
+
+    (g) the transfer is made from a register which according to Union or Member State law is intended
+    to provide information to the public and which is open to consultation either by the public in general
+    or by any person who can demonstrate a legitimate interest, but only to the extent that the conditions
+    laid down by Union or Member State law for consultation are fulfilled in the particular case.
+
+
+    Where a transfer could not be based on a provision in Article 45 or 46, including the provisions on
+    binding corporate rules, and none of the derogations for a specific situation referred to in the first
+    subparagraph of this paragraph is applicable, a transfer to a third country or an international organisation
+    may take place only if the transfer is not repetitive, concerns only a limited number of data subjects,
+    is necessary for the purposes of compelling legitimate interests pursued by the controller which are
+    not overridden by the interests or rights and freedoms of the data subject, and the controller has
+    assessed all the circumstances surrounding the data transfer and has on the basis of that assessment
+    provided suitable safeguards with regard to the protection of personal data. The controller shall
+    inform the supervisory authority of the transfer. The controller shall, in addition to providing the
+    information referred to in Articles 13 and 14, inform the data subject of the transfer and on the
+    compelling legitimate interests pursued.'
+processor_terms:
+- key: art28_3a
+  title_es: Trata los datos solo con instrucciones documentadas
+  title_en: Processes the data only on documented instructions
+  cite_es: art. 28.3.a RGPD
+  cite_en: Art. 28(3)(a) GDPR
+  text_es: tratará los datos personales únicamente siguiendo instrucciones documentadas del responsable,
+    inclusive con respecto a las transferencias de datos personales a un tercer país o una organización
+    internacional, salvo que esté obligado a ello en virtud del Derecho de la Unión o de los Estados miembros
+    que se aplique al encargado; en tal caso, el encargado informará al responsable de esa exigencia legal
+    previa al tratamiento, salvo que tal Derecho lo prohíba por razones importantes de interés público;
+  text_en: processes the personal data only on documented instructions from the controller, including
+    with regard to transfers of personal data to a third country or an international organisation, unless
+    required to do so by Union or Member State law to which the processor is subject; in such a case,
+    the processor shall inform the controller of that legal requirement before processing, unless that
+    law prohibits such information on important grounds of public interest;
+- key: art28_3b
+  title_es: Compromiso de confidencialidad del personal
+  title_en: Confidentiality commitment of its staff
+  cite_es: art. 28.3.b RGPD
+  cite_en: Art. 28(3)(b) GDPR
+  text_es: garantizará que las personas autorizadas para tratar datos personales se hayan comprometido
+    a respetar la confidencialidad o estén sujetas a una obligación de confidencialidad de naturaleza
+    legal;
+  text_en: ensures that persons authorised to process the personal data have committed themselves to confidentiality
+    or are under an appropriate statutory obligation of confidentiality;
+- key: art28_3c
+  title_es: Medidas de seguridad del artículo 32
+  title_en: Security measures under Article 32
+  cite_es: art. 28.3.c RGPD
+  cite_en: Art. 28(3)(c) GDPR
+  text_es: tomará todas las medidas necesarias de conformidad con el artículo 32;
+  text_en: takes all measures required pursuant to Article 32;
+- key: art28_3d
+  title_es: Condiciones para subcontratar a otro encargado
+  title_en: Conditions for engaging another processor
+  cite_es: art. 28.3.d RGPD
+  cite_en: Art. 28(3)(d) GDPR
+  text_es: respetará las condiciones indicadas en los apartados 2 y 4 para recurrir a otro encargado del
+    tratamiento;
+  text_en: respects the conditions referred to in paragraphs 2 and 4 for engaging another processor;
+- key: art28_3e
+  title_es: Ayuda con las solicitudes de derechos
+  title_en: Assistance with rights requests
+  cite_es: art. 28.3.e RGPD
+  cite_en: Art. 28(3)(e) GDPR
+  text_es: asistirá al responsable, teniendo en cuenta la naturaleza del tratamiento, a través de medidas
+    técnicas y organizativas apropiadas, siempre que sea posible, para que este pueda cumplir con su obligación
+    de responder a las solicitudes que tengan por objeto el ejercicio de los derechos de los interesados
+    establecidos en el capítulo III;
+  text_en: taking into account the nature of the processing, assists the controller by appropriate technical
+    and organisational measures, insofar as this is possible, for the fulfilment of the controller's obligation
+    to respond to requests for exercising the data subject's rights laid down in Chapter III;
+- key: art28_3f
+  title_es: Ayuda con la seguridad, las brechas y las evaluaciones
+  title_en: Assistance with security, breaches and assessments
+  cite_es: art. 28.3.f RGPD
+  cite_en: Art. 28(3)(f) GDPR
+  text_es: ayudará al responsable a garantizar el cumplimiento de las obligaciones establecidas en los
+    artículos 32 a 36, teniendo en cuenta la naturaleza del tratamiento y la información a disposición
+    del encargado;
+  text_en: assists the controller in ensuring compliance with the obligations pursuant to Articles 32
+    to 36 taking into account the nature of processing and the information available to the processor;
+- key: art28_3g
+  title_es: Devolución o supresión de los datos al terminar
+  title_en: Return or deletion of the data at the end
+  cite_es: art. 28.3.g RGPD
+  cite_en: Art. 28(3)(g) GDPR
+  text_es: a elección del responsable, suprimirá o devolverá todos los datos personales una vez finalice
+    la prestación de los servicios de tratamiento, y suprimirá las copias existentes a menos que se requiera
+    la conservación de los datos personales en virtud del Derecho de la Unión o de los Estados miembros;
+  text_en: at the choice of the controller, deletes or returns all the personal data to the controller
+    after the end of the provision of services relating to processing, and deletes existing copies unless
+    Union or Member State law requires storage of the personal data;
+- key: art28_3h
+  title_es: Información para demostrar el cumplimiento y auditorías
+  title_en: Information to demonstrate compliance, and audits
+  cite_es: art. 28.3.h RGPD
+  cite_en: Art. 28(3)(h) GDPR
+  text_es: pondrá a disposición del responsable toda la información necesaria para demostrar el cumplimiento
+    de las obligaciones establecidas en el presente artículo, así como para permitir y contribuir a la
+    realización de auditorías, incluidas inspecciones, por parte del responsable o de otro auditor autorizado
+    por dicho responsable.
+  text_en: makes available to the controller all information necessary to demonstrate compliance with
+    the obligations laid down in this Article and allow for and contribute to audits, including inspections,
+    conducted by the controller or another auditor mandated by the controller.
+breach_exceptions:
+- key: art34_3a
+  title_es: Los datos eran ininteligibles, por ejemplo cifrados
+  title_en: The data was unintelligible, for example encrypted
+  cite_es: art. 34.3.a RGPD
+  cite_en: Art. 34(3)(a) GDPR
+  text_es: el responsable del tratamiento ha adoptado medidas de protección técnicas y organizativas apropiadas
+    y estas medidas se han aplicado a los datos personales afectados por la violación de la seguridad
+    de los datos personales, en particular aquellas que hagan ininteligibles los datos personales para
+    cualquier persona que no esté autorizada a acceder a ellos, como el cifrado;
+  text_en: the controller has implemented appropriate technical and organisational protection measures,
+    and those measures were applied to the personal data affected by the personal data breach, in particular
+    those that render the personal data unintelligible to any person who is not authorised to access it,
+    such as encryption;
+- key: art34_3b
+  title_es: Medidas posteriores han eliminado el alto riesgo
+  title_en: Later measures have removed the high risk
+  cite_es: art. 34.3.b RGPD
+  cite_en: Art. 34(3)(b) GDPR
+  text_es: el responsable del tratamiento ha tomado medidas ulteriores que garanticen que ya no exista
+    la probabilidad de que se concretice el alto riesgo para los derechos y libertades del interesado
+    a que se refiere el apartado 1;
+  text_en: the controller has taken subsequent measures which ensure that the high risk to the rights
+    and freedoms of data subjects referred to in paragraph 1 is no longer likely to materialise;
+- key: art34_3c
+  title_es: 'Esfuerzo desproporcionado: comunicación pública'
+  title_en: 'Disproportionate effort: public communication'
+  cite_es: art. 34.3.c RGPD
+  cite_en: Art. 34(3)(c) GDPR
+  text_es: suponga un esfuerzo desproporcionado. En este caso, se optará en su lugar por una comunicación
+    pública o una medida semejante por la que se informe de manera igualmente efectiva a los interesados.
+  text_en: it would involve disproportionate effort. In such a case, there shall instead be a public communication
+    or similar measure whereby the data subjects are informed in an equally effective manner.
+impact_criteria:
+- key: art35_3a
+  title_es: Evaluación automatizada con efectos sobre las personas
+  title_en: Automated evaluation with effects on people
+  cite_es: art. 35.3.a RGPD
+  cite_en: Art. 35(3)(a) GDPR
+  text_es: evaluación sistemática y exhaustiva de aspectos personales de personas físicas que se base
+    en un tratamiento automatizado, como la elaboración de perfiles, y sobre cuya base se tomen decisiones
+    que produzcan efectos jurídicos para las personas físicas o que les afecten significativamente de
+    modo similar;
+  text_en: a systematic and extensive evaluation of personal aspects relating to natural persons which
+    is based on automated processing, including profiling, and on which decisions are based that produce
+    legal effects concerning the natural person or similarly significantly affect the natural person;
+  group: required
+- key: art35_3b
+  title_es: Datos sensibles o penales a gran escala
+  title_en: Sensitive or criminal data on a large scale
+  cite_es: art. 35.3.b RGPD
+  cite_en: Art. 35(3)(b) GDPR
+  text_es: tratamiento a gran escala de las categorías especiales de datos a que se refiere el artículo
+    9, apartado 1, o de los datos personales relativos a condenas e infracciones penales a que se refiere
+    el artículo 10, o
+  text_en: processing on a large scale of special categories of data referred to in Article 9(1), or of
+    personal data relating to criminal convictions and offences referred to in Article 10; or
+  group: required
+- key: art35_3c
+  title_es: Observación a gran escala de zonas públicas
+  title_en: Large-scale monitoring of public areas
+  cite_es: art. 35.3.c RGPD
+  cite_en: Art. 35(3)(c) GDPR
+  text_es: observación sistemática a gran escala de una zona de acceso público.
+  text_en: a systematic monitoring of a publicly accessible area on a large scale.
+  group: required
+- key: aepd_1
+  title_es: Perfilado o valoración de personas
+  title_en: Profiling or evaluation of people
+  cite_es: Lista de la AEPD, criterio 1
+  cite_en: AEPD list, criterion 1
+  text_es: Tratamientos que impliquen perfilado o valoración de sujetos, incluida la recogida de datos
+    del sujeto en múltiples ámbitos de su vida (desempeño en el trabajo, personalidad y comportamiento),
+    que cubran varios aspectos de su personalidad o sobre sobre sus hábitos.
+  text_en: Processing that involves profiling or the evaluation of subjects, including the collection
+    of the subject’s data in multiple areas of his/her life (work performance, personality, and behaviour),
+    covering various aspects of his/her personality or habits.
+  group: list
+- key: aepd_2
+  title_es: Decisiones automatizadas
+  title_en: Automated decisions
+  cite_es: Lista de la AEPD, criterio 2
+  cite_en: AEPD list, criterion 2
+  text_es: Tratamientos que impliquen la toma de decisiones automatizadas o que contribuyan en gran medida
+    a la toma de tales decisiones, incluyendo cualquier tipo de decisión que impida a un interesado el
+    ejercicio de un derecho o el acceso a un bien o un servicio o formar parte de un contrato.
+  text_en: Processing that involves automated decision-making or that makes a significant contribution
+    to such decision-making, including any kind of decision that prevents data subjects from exercising
+    a right or accessing a product or service or forming part of a contract.
+  group: list
+- key: aepd_3
+  title_es: Observación o geolocalización sistemática
+  title_en: Systematic monitoring or geo-location
+  cite_es: Lista de la AEPD, criterio 3
+  cite_en: AEPD list, criterion 3
+  text_es: Tratamientos que impliquen la observación, monitorización, supervisión, geolocalización o control
+    del interesado de forma sistemática y exhaustiva, incluida la recogida de datos y metadatos a través
+    de redes, aplicaciones o en zonas de acceso público, así como el procesamiento de identificadores
+    únicos que permitan la identificación de usuarios de servicios de la sociedad de la información como
+    pueden ser los servicios web, TV interactiva, aplicaciones móviles, etc.
+  text_en: Processing that involves the observation, monitoring, supervision, geo-location, or control
+    of the interested party in a systematic and extensive manner, including the collection of data and
+    metadata via networks, applications, or in publicly accessible areas, as well as the processing of
+    unique identifiers that allow the identification of users of services of the information society,
+    such as web services, interactive TV, mobile applications, etc.
+  group: list
+- key: aepd_4
+  title_es: Categorías especiales, penales o de solvencia
+  title_en: Special category, criminal or solvency data
+  cite_es: Lista de la AEPD, criterio 4
+  cite_en: AEPD list, criterion 4
+  text_es: Tratamientos que impliquen el uso de categorías especiales de datos a las que se refiere el
+    artículo 9.1 del RGPD, datos relativos a condenas o infracciones penales a los que se refiere el artículo
+    10 del RGPD o datos que permitan determinar la situación financiera o de solvencia patrimonial o deducir
+    información sobre las personas relacionada con categorías especiales de datos.
+  text_en: Processing that involves the use of special categories of data as referred to in article 9.1
+    of the GDPR; data concerning criminal convictions and offences as referred to in article 10 of the
+    GDPR, or data that allow the financial situation or solvency to be determined, or that allow personal
+    information in relation to special categories of data to be determined or deduced.
+  group: list
+- key: aepd_5
+  title_es: Biometría para identificar
+  title_en: Biometrics to identify people
+  cite_es: Lista de la AEPD, criterio 5
+  cite_en: AEPD list, criterion 5
+  text_es: Tratamientos que impliquen el uso de datos biométricos con el propósito de identificar de manera
+    única a una persona física.
+  text_en: Processing that involves the use of biometric data for the purpose of uniquely identifying
+    a natural person.
+  group: list
+- key: aepd_6
+  title_es: Datos genéticos
+  title_en: Genetic data
+  cite_es: Lista de la AEPD, criterio 6
+  cite_en: AEPD list, criterion 6
+  text_es: Tratamientos que impliquen el uso de datos genéticos para cualquier fin.
+  text_en: Processing that involves the use of genetic data for any purpose.
+  group: list
+- key: aepd_7
+  title_es: Gran escala
+  title_en: Large scale
+  cite_es: Lista de la AEPD, criterio 7
+  cite_en: AEPD list, criterion 7
+  text_es: Tratamientos que impliquen el uso de datos a gran escala. Para determinar si un tratamiento
+    se puede considerar a gran escala se considerarán los criterios establecidos en la guía WP243 “Directrices
+    sobre los delegados de protección de datos (DPD)” del Grupo de Trabajo del Artículo 29.
+  text_en: Processing that involves the use of data on a large scale. In order to determine whether processing
+    can be considered to be on a large scale, the criteria laid down in guide WP243, ‘Guidelines on Data
+    Protection Officers (DPOs)’ of the Article 29 Working Party shall be taken into account.
+  group: list
+- key: aepd_8
+  title_es: Cruce de bases de datos
+  title_en: Combining databases
+  cite_es: Lista de la AEPD, criterio 8
+  cite_en: AEPD list, criterion 8
+  text_es: Tratamientos que impliquen la asociación, combinación o enlace de registros de bases de datos
+    de dos o más tratamientos con finalidades diferentes o por responsables distintos.
+  text_en: Processing that involves the association, combination, or linking of records in databases from
+    two or more data-processing events with different aims or by different controllers.
+  group: list
+- key: aepd_9
+  title_es: Personas vulnerables
+  title_en: Vulnerable people
+  cite_es: Lista de la AEPD, criterio 9
+  cite_en: AEPD list, criterion 9
+  text_es: Tratamientos de datos de sujetos vulnerables o en riesgo de exclusión social, incluyendo datos
+    de menores de 14 años, mayores con algún grado de discapacidad, discapacitados, personas que acceden
+    a servicios sociales y víctimas de violencia de género, así como sus descendientes y personas que
+    estén bajo su guardia y custodia.
+  text_en: Data processing regarding vulnerable subjects or those who are at risk of social exclusion,
+    including the data of persons aged under 14, older people with any kind of disability, the disabled,
+    persons who access social services, and the victims of gender-related violence, as well as their descendants
+    and persons who are in their guardianship or custody.
+  group: list
+- key: aepd_10
+  title_es: Tecnología nueva o uso innovador
+  title_en: New technology or innovative use
+  cite_es: Lista de la AEPD, criterio 10
+  cite_en: AEPD list, criterion 10
+  text_es: Tratamientos que impliquen la utilización de nuevas tecnologías o un uso innovador de tecnologías
+    consolidadas, incluyendo la utilización de tecnologías a una nueva escala, con un nuevo objetivo o
+    combinadas con otras, de forma que suponga nuevas formas de recogida y utilización de datos con riesgo
+    para los derechos y libertades de las personas.
+  text_en: Processing that involves the use of new technologies or an innovative use of consolidated technologies,
+    including the use of technologies on a new scale, for a new purpose, or in combination with others,
+    in a manner that entails new forms of data collection and usage that represents a risk to people’s
+    rights and freedoms.
+  group: list
+- key: aepd_11
+  title_es: Impide ejercer derechos o usar un servicio
+  title_en: Prevents people from using a right or a service
+  cite_es: Lista de la AEPD, criterio 11
+  cite_en: AEPD list, criterion 11
+  text_es: Tratamientos de datos que impidan a los interesados ejercer sus derechos, utilizar un servicio
+    o ejecutar un contrato, como por ejemplo tratamientos en los que los datos han sido recopilados por
+    un responsable distinto al que los va a tratar y aplica alguna de las excepciones sobre la información
+    que debe proporcionarse a los interesados según el artículo 14.5 (b,c,d) del RGPD.
+  text_en: Data processing that prevents interested parties from exercising their rights, using a service,
+    or executing a contract, such as for example processing where data have been compiled by a controller
+    distinct from the controller who is to process them, and any of the exceptions regarding the information
+    that ought to be provided to the interested parties under article 14.5 (b,c,d) of the GDPR apply.
+  group: list
+impact_contents:
+  key: impact_contents
+  title_es: Contenido mínimo de la evaluación
+  title_en: Minimum contents of the assessment
+  cite_es: art. 35.7 RGPD
+  cite_en: Art. 35(7) GDPR
+  text_es: '7. La evaluación deberá incluir como mínimo:
+
+
+    a) una descripción sistemática de las operaciones de tratamiento previstas y de los fines del tratamiento,
+    inclusive, cuando proceda, el interés legítimo perseguido por el responsable del tratamiento;
+
+
+    b) una evaluación de la necesidad y la proporcionalidad de las operaciones de tratamiento con respecto
+    a su finalidad;
+
+
+    c) una evaluación de los riesgos para los derechos y libertades de los interesados a que se refiere
+    el apartado 1, y
+
+
+    d) las medidas previstas para afrontar los riesgos, incluidas garantías, medidas de seguridad y mecanismos
+    que garanticen la protección de datos personales, y a demostrar la conformidad con el presente Reglamento,
+    teniendo en cuenta los derechos e intereses legítimos de los interesados y de otras personas afectadas.'
+  text_en: '7. The assessment shall contain at least:
+
+
+    (a) a systematic description of the envisaged processing operations and the purposes of the processing,
+    including, where applicable, the legitimate interest pursued by the controller;
+
+
+    (b) an assessment of the necessity and proportionality of the processing operations in relation to
+    the purposes;
+
+
+    (c) an assessment of the risks to the rights and freedoms of data subjects referred to in paragraph
+    1; and
+
+
+    (d) the measures envisaged to address the risks, including safeguards, security measures and mechanisms
+    to ensure the protection of personal data and to demonstrate compliance with this Regulation taking
+    into account the rights and legitimate interests of data subjects and other persons concerned.'
+prior_consultation:
+  key: prior_consultation
+  title_es: Consulta previa a la autoridad de control
+  title_en: Prior consultation of the supervisory authority
+  cite_es: art. 36.1 RGPD
+  cite_en: Art. 36(1) GDPR
+  text_es: 1. El responsable consultará a la autoridad de control antes de proceder al tratamiento cuando
+    una evaluación de impacto relativa a la protección de los datos en virtud del artículo 35 muestre
+    que el tratamiento entrañaría un alto riesgo si el responsable no toma medidas para mitigarlo.
+  text_en: 1. The controller shall consult the supervisory authority prior to processing where a data
+    protection impact assessment under Article 35 indicates that the processing would result in a high
+    risk in the absence of measures taken by the controller to mitigate the risk.
+register_controller:
+  key: register_controller
+  title_es: Registro del responsable
+  title_en: Controller's record
+  cite_es: art. 30.1 RGPD
+  cite_en: Art. 30(1) GDPR
+  text_es: '1. Cada responsable y, en su caso, su representante llevarán un registro de las actividades
+    de tratamiento efectuadas bajo su responsabilidad. Dicho registro deberá contener toda la información
+    indicada a continuación:
+
+
+    a) el nombre y los datos de contacto del responsable y, en su caso, del corresponsable, del representante
+    del responsable, y del delegado de protección de datos;
+
+
+    b) los fines del tratamiento;
+
+
+    c) una descripción de las categorías de interesados y de las categorías de datos personales;
+
+
+    d) las categorías de destinatarios a quienes se comunicaron o comunicarán los datos personales, incluidos
+    los destinatarios en terceros países u organizaciones internacionales;
+
+
+    e) en su caso, las transferencias de datos personales a un tercer país o una organización internacional,
+    incluida la identificación de dicho tercer país u organización internacional y, en el caso de las
+    transferencias indicadas en el artículo 49, apartado 1, párrafo segundo, la documentación de garantías
+    adecuadas;
+
+
+    f) cuando sea posible, los plazos previstos para la supresión de las diferentes categorías de datos;
+
+
+    g) cuando sea posible, una descripción general de las medidas técnicas y organizativas de seguridad
+    a que se refiere el artículo 32, apartado 1.'
+  text_en: '1. Each controller and, where applicable, the controller''s representative, shall maintain
+    a record of processing activities under its responsibility. That record shall contain all of the following
+    information:
+
+
+    (a) the name and contact details of the controller and, where applicable, the joint controller, the
+    controller''s representative and the data protection officer;
+
+
+    (b) the purposes of the processing;
+
+
+    (c) a description of the categories of data subjects and of the categories of personal data;
+
+
+    (d) the categories of recipients to whom the personal data have been or will be disclosed including
+    recipients in third countries or international organisations;
+
+
+    (e) where applicable, transfers of personal data to a third country or an international organisation,
+    including the identification of that third country or international organisation and, in the case
+    of transfers referred to in the second subparagraph of Article 49(1), the documentation of suitable
+    safeguards;
+
+
+    (f) where possible, the envisaged time limits for erasure of the different categories of data;
+
+
+    (g) where possible, a general description of the technical and organisational security measures referred
+    to in Article 32(1).'
+register_processor:
+  key: register_processor
+  title_es: Registro del encargado
+  title_en: Processor's record
+  cite_es: art. 30.2 RGPD
+  cite_en: Art. 30(2) GDPR
+  text_es: '2. Cada encargado y, en su caso, el representante del encargado, llevará un registro de todas
+    las categorías de actividades de tratamiento efectuadas por cuenta de un responsable que contenga:
+
+
+    a) el nombre y los datos de contacto del encargado o encargados y de cada responsable por cuenta del
+    cual actúe el encargado, y, en su caso, del representante del responsable o del encargado, y del delegado
+    de protección de datos;
+
+
+    b) las categorías de tratamientos efectuados por cuenta de cada responsable;
+
+
+    c) en su caso, las transferencias de datos personales a un tercer país u organización internacional,
+    incluida la identificación de dicho tercer país u organización internacional y, en el caso de las
+    transferencias indicadas en el artículo 49, apartado 1, párrafo segundo, la documentación de garantías
+    adecuadas;
+
+
+    d) cuando sea posible, una descripción general de las medidas técnicas y organizativas de seguridad
+    a que se refiere el artículo 30, apartado 1.'
+  text_en: '2. Each processor and, where applicable, the processor''s representative shall maintain a
+    record of all categories of processing activities carried out on behalf of a controller, containing:
+
+
+    (a) the name and contact details of the processor or processors and of each controller on behalf of
+    which the processor is acting, and, where applicable, of the controller''s or the processor''s representative,
+    and the data protection officer;
+
+
+    (b) the categories of processing carried out on behalf of each controller;
+
+
+    (c) where applicable, transfers of personal data to a third country or an international organisation,
+    including the identification of that third country or international organisation and, in the case
+    of transfers referred to in the second subparagraph of Article 49(1), the documentation of suitable
+    safeguards;
+
+
+    (d) where possible, a general description of the technical and organisational security measures referred
+    to in Article 32(1).'
+national_notes:
+- key: register
+  title_es: Registro de actividades y delegado de protección de datos
+  title_en: Record of processing and the data protection officer
+  cite_es: art. 31.1 LOPDGDD
+  cite_en: Art. 31(1) LOPDGDD (Spain)
+  text_es: '1. Los responsables y encargados del tratamiento o, en su caso, sus representantes deberán
+    mantener el registro de actividades de tratamiento al que se refiere el artículo 30 del Reglamento
+    (UE) 2016/679, salvo que sea de aplicación la excepción prevista en su apartado 5.
+
+
+    El registro, que podrá organizarse en torno a conjuntos estructurados de datos, deberá especificar,
+    según sus finalidades, las actividades de tratamiento llevadas a cabo y las demás circunstancias establecidas
+    en el citado reglamento.
+
+
+    Cuando el responsable o el encargado del tratamiento hubieran designado un delegado de protección
+    de datos deberán comunicarle cualquier adición, modificación o exclusión en el contenido del registro.'
+- key: blocking
+  title_es: Bloqueo de los datos al rectificar o suprimir
+  title_en: Blocking of data on rectification or erasure
+  cite_es: art. 32 LOPDGDD
+  cite_en: Art. 32 LOPDGDD (Spain)
+  text_es: '1. El responsable del tratamiento estará obligado a bloquear los datos cuando proceda a su
+    rectificación o supresión.
+
+
+    2. El bloqueo de los datos consiste en la identificación y reserva de los mismos, adoptando medidas
+    técnicas y organizativas, para impedir su tratamiento, incluyendo su visualización, excepto para la
+    puesta a disposición de los datos a los jueces y tribunales, el Ministerio Fiscal o las Administraciones
+    Públicas competentes, en particular de las autoridades de protección de datos, para la exigencia de
+    posibles responsabilidades derivadas del tratamiento y solo por el plazo de prescripción de las mismas.
+
+
+    Transcurrido ese plazo deberá procederse a la destrucción de los datos.
+
+
+    3. Los datos bloqueados no podrán ser tratados para ninguna finalidad distinta de la señalada en el
+    apartado anterior.'
+- key: repetitive_access
+  title_es: Acceso repetitivo
+  title_en: Repetitive access requests
+  cite_es: art. 13.3 LOPDGDD
+  cite_en: Art. 13(3) LOPDGDD (Spain)
+  text_es: 3. A los efectos establecidos en el artículo 12.5 del Reglamento (UE) 2016/679 se podrá considerar
+    repetitivo el ejercicio del derecho de acceso en más de una ocasión durante el plazo de seis meses,
+    a menos que exista causa legítima para ello.
+- key: greater_risk
+  title_es: Supuestos de mayor riesgo
+  title_en: Cases of greater risk
+  cite_es: art. 28.2 LOPDGDD
+  cite_en: Art. 28(2) LOPDGDD (Spain)
+  text_es: '2. Para la adopción de las medidas a que se refiere el apartado anterior los responsables
+    y encargados del tratamiento tendrán en cuenta, en particular, los mayores riesgos que podrían producirse
+    en los siguientes supuestos:
+
+
+    a) Cuando el tratamiento pudiera generar situaciones de discriminación, usurpación de identidad o
+    fraude, pérdidas financieras, daño para la reputación, pérdida de confidencialidad de datos sujetos
+    al secreto profesional, reversión no autorizada de la seudonimización o cualquier otro perjuicio económico,
+    moral o social significativo para los afectados.
+
+
+    b) Cuando el tratamiento pudiese privar a los afectados de sus derechos y libertades o pudiera impedirles
+    el ejercicio del control sobre sus datos personales.
+
+
+    c) Cuando se produjese el tratamiento no meramente incidental o accesorio de las categorías especiales
+    de datos a las que se refieren los artículos 9 y 10 del Reglamento (UE) 2016/679 y 9 y 10 de esta
+    ley orgánica o de los datos relacionados con la comisión de infracciones administrativas.
+
+
+    d) Cuando el tratamiento implicase una evaluación de aspectos personales de los afectados con el fin
+    de crear o utilizar perfiles personales de los mismos, en particular mediante el análisis o la predicción
+    de aspectos referidos a su rendimiento en el trabajo, su situación económica, su salud, sus preferencias
+    o intereses personales, su fiabilidad o comportamiento, su solvencia financiera, su localización o
+    sus movimientos.
+
+
+    e) Cuando se lleve a cabo el tratamiento de datos de grupos de afectados en situación de especial
+    vulnerabilidad y, en particular, de menores de edad y personas con discapacidad.
+
+
+    f) Cuando se produzca un tratamiento masivo que implique a un gran número de afectados o conlleve
+    la recogida de una gran cantidad de datos personales.
+
+
+    g) Cuando los datos personales fuesen a ser objeto de transferencia, con carácter habitual, a terceros
+    Estados u organizaciones internacionales respecto de los que no se hubiese declarado un nivel adecuado
+    de protección.
+
+
+    h) Cualesquiera otros que a juicio del responsable o del encargado pudieran tener relevancia y en
+    particular aquellos previstos en códigos de conducta y estándares definidos por esquemas de certificación.'

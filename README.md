@@ -20,13 +20,16 @@ organizational measures and exports an auditor-ready evidence pack.
 apps/
   api/        FastAPI service (modular monolith)
   worker/     Background jobs: schedule, ingest, report
-  web/        Next.js + TypeScript UI
+  web/        Next.js + TypeScript UI: the console and the public site
+  operator/, operator-web/  The Atesta team's portal: API and UI (metadata only)
+  mcp/        MCP server for AI agents
 scanner/      Container image: pinned Prowler + Atesta custom checks
 packages/
   core/       Pure domain logic: scoring, diff
   ui/         Shared web UI (@atesta/ui): tokens, fonts, shared components, CSP build step
 catalog/      Common controls and framework packs (YAML): ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001, SOC 2
 infra/        OpenTofu (AWS eu-south-2)
+docs/         Start at docs/README.md: requirements, architecture, data model, tests
 docs/adr/     Architecture decision records
 docs/specs/   One spec per feature, written before code
 ```
@@ -47,9 +50,12 @@ The API needs a migrated database, a session key and the local sign-in server be
 
 ## Source of truth
 
-Product, business and technical plan: the "Atesta" project doc (Roadmap, Business plan,
-Requirements, Architecture, Code plan, Infrastructure). Decisions that change architecture get an
-ADR in `docs/adr/`.
+- **What it must do:** [docs/prd.md](docs/prd.md). **What works today:**
+  [docs/status/dashboard-readiness.md](docs/status/dashboard-readiness.md).
+- **How it is built:** [docs/architecture.md](docs/architecture.md). Decisions that change it get an
+  ADR in `docs/adr/`.
+- **Everything else:** [docs/README.md](docs/README.md). The business plan stays outside the repository
+  (ADR-015).
 
 ## License
 

@@ -7,6 +7,7 @@ import { useMe } from "@/components/auth-gate";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FrameworkChoice } from "@/components/framework-choice";
 import { FrameworkLedger } from "@/components/framework-ledger";
+import { LawChangesPanel } from "@/components/law-changes-view";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { ScanHistory } from "@/components/scan-history";
 import { ApiError } from "@atesta/ui/api-error";
@@ -36,6 +37,7 @@ function Frameworks() {
         <FrameworkLedger frameworks={overview.data.frameworks.filter((f) => !hidden.has(f.key))} orgId={org.organization_id} readiness={readiness.data ?? []} headless />
         {hidden.size > 0 ? <details className="templates-fold"><summary>{t("unfollowed", { count: hidden.size })}</summary>
           <FrameworkLedger frameworks={overview.data.frameworks.filter((f) => hidden.has(f.key))} orgId={org.organization_id} readiness={readiness.data ?? []} headless /></details> : null}
+        <LawChangesPanel orgId={org.organization_id} />
         {/* The latest scans moved here from the home (console-unification spec). */}
         {overview.data.scans.length > 0 || overview.data.evidence_count > 0 ? <ScanHistory scans={overview.data.scans} evidenceCount={overview.data.evidence_count} /> : null}
       </div>

@@ -28,13 +28,18 @@ it("says when the last one closed when nothing is open, and claims no more than 
   expect(row("Formación")).toContain("Nada pendienteNo hay formaciones abiertas. La última se cerró el 2 nov 2026.");
 });
 
-it("lists policies, access reviews, training, incidents and suppliers in order, each with a written state and its summary", async () => {
+it("lists policies, access reviews, training, incidents, suppliers, audits, continuity, risks and privacy in order, each with a written state and its summary", async () => {
   stubApi({
     [`GET ${base}/policies`]: [200, [{ id: "p", title: "p", location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: null, next_review_on: null }]],
     [`GET ${base}/access-reviews`]: [200, []],
     [`GET ${base}/training-campaigns`]: [200, [campaign("t", "2999-01-01", false)]],
     [`GET ${base}/incidents`]: [500, { error: { code: "internal" } }],
     [`GET ${base}/suppliers`]: [200, []],
+    [`GET ${base}/internal-audits`]: [200, []],
+    [`GET ${base}/continuity`]: [200, []],
+    [`GET ${base}/risks`]: [200, { risks: [], analyses: [], appetite: null }],
+    [`GET ${base}/privacy/register`]: [200, { profile: null, activities: [], reviews: [], next_review_on: null, processors: [] }],
+    [`GET ${base}/privacy/requests`]: [200, []],
   });
   renderWithProviders(<RecordsGlance org={owner} />);
   const table = await screen.findByRole("table", { name: "Registros" });
@@ -46,6 +51,10 @@ it("lists policies, access reviews, training, incidents and suppliers in order, 
     ["Formación", "Nada pendiente", "Las formaciones abiertas están en plazo."],
     ["Incidentes", "—", "No se pudo cargar."],
     ["Proveedores", "Sin registros", "Aún no hay proveedores registrados."],
+    ["Auditorías internas", "Sin registros", "Aún no hay auditorías planificadas."],
+    ["Continuidad de negocio", "Sin registros", "Aún no hay servicios registrados."],
+    ["Riesgos", "Sin registros", "Aún no hay riesgos registrados."],
+    ["Privacidad", "Sin registros", "Aún no hay actividades de tratamiento ni solicitudes."],
   ]);
   expect(within(table).getByRole("link", { name: "Políticas" }).getAttribute("href")).toBe("/app/policies?org=primary");
   expect(within(table).getByRole("link", { name: "Incidentes" }).getAttribute("href")).toBe("/app/incidents?org=primary");
