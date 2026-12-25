@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import { usePlan } from "@/lib/api/plan";
 import { type Membership, orgHome } from "@/lib/org";
+import { usePageShown } from "@/lib/late-answers";
 import { ONLY, type Group, type Milestone, type Only, type PlanItem, type PlanLine, type Span, at, byMonth, byPerson, fits, isFor, isLate, markOf, spanOf, titleOf } from "@/lib/plan";
 import { Badge } from "@atesta/ui/badge";
 import { FilterBar } from "@atesta/ui/lists";
@@ -26,6 +27,7 @@ export function PlanView({ org, task }: { org: Membership; task: string | null }
   const query = usePlan(id);
   const create = useCreatePanel();
   const [opened, setOpened] = useState<Opened | null>(task ? { task } : null);
+  const pageShown = usePageShown();
   const auditor = org.role === "auditor";
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(id) }, { label: t("title") }]} title={t("title")} help={t("help")}
@@ -36,7 +38,7 @@ export function PlanView({ org, task }: { org: Membership; task: string | null }
       : <Schedule orgId={id} items={query.data.items} milestones={query.data.milestones} today={query.data.today} onOpen={(line) => setOpened({ line })} />}
     <CreatePanel panel={create} title={t("add")}>
       <AddAction orgId={id} parent={{ task: true }} label={t("add")} whatLabel={t("what")} close={create.close} /></CreatePanel>
-    {opened ? <PlanPanel org={org} opened={opened} close={() => setOpened(null)} /> : null}
+    {opened && pageShown ? <PlanPanel org={org} opened={opened} close={() => setOpened(null)} /> : null}
   </>;
 }
 

@@ -1,5 +1,6 @@
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
+import { FOR_FRAME } from "@/lib/late-answers";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
 import { useMutation } from "./use-mutation";
@@ -215,7 +216,7 @@ export type RecordKey = components["schemas"]["RecordUse"]["key"];
 /** Which records a followed framework asks for, and which hold something (console-navigation spec). */
 export function useRecordUse(orgId: string, enabled: boolean) {
   return useQuery({
-    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000,
+    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000, ...FOR_FRAME,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/record-use", { params: { path: { org_id: orgId } } })),
   });
 }
@@ -237,7 +238,7 @@ export function useSetGoal(orgId: string) {
 /** Global search over the catalog's requirements (console-shell spec); 2 characters or more. */
 export function useSearch(orgId: string, q: string) {
   return useQuery({
-    queryKey: ["search", orgId, q], retry: false, enabled: q.length >= 2, staleTime: 60_000,
+    queryKey: ["search", orgId, q], retry: false, enabled: q.length >= 2, staleTime: 60_000, ...FOR_FRAME,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/search", { params: { path: { org_id: orgId }, query: { q } } })),
   });
 }

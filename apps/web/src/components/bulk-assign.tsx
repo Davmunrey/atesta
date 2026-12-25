@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import { isSettled, type RegisterItem, useRecordAssignments } from "@/lib/api/register-hooks";
+import { usePageShown } from "@/lib/late-answers";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { SidePanel } from "@atesta/ui/overlay";
 
@@ -27,6 +28,7 @@ export function BulkAssign({ orgId, frameworkKey, groups, items, startOpen = fal
   const [replace, setReplace] = useState(false);
   const [assigned, setAssigned] = useState<number | null>(null);
   const ids = { group: useId(), owner: useId(), due: useId(), replace: useId() };
+  const shown = usePageShown();
   const close = (count: number | null) => { setOpen(false); setAssigned(count); };
   const targets = groups.filter((g) => !group || g.prefix === group).flatMap((g) => g.codes)
     .filter((code) => { const item = items.get(code); return item && !isSettled(item); });
@@ -40,7 +42,7 @@ export function BulkAssign({ orgId, frameworkKey, groups, items, startOpen = fal
   return <div className="bulk-assign">
     <button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => { setAssigned(null); setOpen(true); }}>{t("open")}</button>
     <span role="status">{assigned === null ? null : t("done", { count: assigned })}</span>
-    {open ? <SidePanel title={t("title")} onClose={() => close(null)}><form onSubmit={submit} className="register-form" aria-label={t("title")}>
+    {open && shown ? <SidePanel title={t("title")} onClose={() => close(null)}><form onSubmit={submit} className="register-form" aria-label={t("title")}>
       <span><label htmlFor={ids.group}>{t("which")}</label>
         <select id={ids.group} value={group} onChange={(e) => setGroup(e.target.value)}>
           <option value="">{t("shown")}</option>

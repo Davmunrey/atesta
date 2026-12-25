@@ -11,6 +11,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Fact, Facts } from "@atesta/ui/facts";
 import { FormField } from "@atesta/ui/form";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { usePageShown } from "@/lib/late-answers";
 import { useMe } from "./auth-gate";
 import { ActionList } from "./corrective-actions";
 import { useTerm } from "./risk-forms";
@@ -76,9 +77,10 @@ function Tasks({ orgId, risk, canEdit, org }: Section & { canEdit: boolean; org:
   const t = useTranslations("risks.tasks");
   const { id } = useMe();
   const top = useRef<HTMLDivElement>(null);
+  const shown = usePageShown();
   useEffect(() => { // a link from Mi trabajo lands here once the panels above have their height
-    if (window.location.hash === "#tasks") top.current?.scrollIntoView({ block: "start" });
-  }, []);
+    if (shown && window.location.hash === "#tasks") top.current?.scrollIntoView({ block: "start" });
+  }, [shown]);
   return <Panel title={t("title")} help={t("help")}>
     <div ref={top} id="tasks" className="risk-tasks"><ActionList actions={risk.actions} empty={t("empty")} addLabel={t("add")} whatLabel={t("what")} orgId={orgId} parent={{ risk: risk.id }} canEdit={canEdit} role={org.role} userId={id} /></div>
   </Panel>;
