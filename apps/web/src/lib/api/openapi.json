@@ -8414,6 +8414,47 @@
         ],
         "type": "string"
       },
+      "DismissIn": {
+        "properties": {
+          "continuity_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuity Test Id"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "DocumentKind": {
         "enum": [
           "contract",
@@ -15329,6 +15370,10 @@
             ],
             "title": "Framework Name"
           },
+          "from_failure": {
+            "title": "From Failure",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -15380,6 +15425,7 @@
           "risk_id",
           "risk_title",
           "requirement_code",
+          "from_failure",
           "title",
           "due_on"
         ],
@@ -26238,6 +26284,76 @@
       "TaskDetail": {
         "description": "A task or an action, with what it belongs to: the plan opens any of them.",
         "properties": {
+          "control_framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Framework Key"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "control_now": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fails",
+                  "passes"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Now"
+          },
+          "control_requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Requirement Code"
+          },
+          "control_title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Title En"
+          },
+          "control_title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Title Es"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -26344,6 +26460,29 @@
             ],
             "title": "Risk Title"
           },
+          "service_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "service_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Name"
+          },
           "starts_on": {
             "anyOf": [
               {
@@ -26436,6 +26575,132 @@
           "title"
         ],
         "title": "TaskIn",
+        "type": "object"
+      },
+      "TaskProposal": {
+        "properties": {
+          "again": {
+            "default": false,
+            "title": "Again",
+            "type": "boolean"
+          },
+          "continuity_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuity Test Id"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "improvements": {
+            "default": "",
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "control",
+              "continuity_test"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "with_problems",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          },
+          "worsened": {
+            "default": false,
+            "title": "Worsened",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "title_es",
+          "since"
+        ],
+        "title": "TaskProposal",
         "type": "object"
       },
       "Term": {
@@ -27863,6 +28128,84 @@
           "not_acceptable"
         ],
         "type": "string"
+      },
+      "atesta_api__modules__compliance__task_proposals__AcceptIn": {
+        "description": "The task as the person leaves it.",
+        "properties": {
+          "continuity_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuity Test Id"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "AcceptIn",
+        "type": "object"
       },
       "atesta_api__modules__identity__invitations__AcceptIn": {
         "properties": {
@@ -45669,6 +46012,173 @@
         "summary": "Solve Support",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/task-proposals": {
+      "get": {
+        "operationId": "list_task_proposals_api_v1_orgs__org_id__task_proposals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TaskProposal"
+                  },
+                  "title": "Response List Task Proposals Api V1 Orgs  Org Id  Task Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Task Proposals",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "accept_task_proposal_api_v1_orgs__org_id__task_proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/atesta_api__modules__compliance__task_proposals__AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Task Proposal",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/task-proposals/dismissals": {
+      "post": {
+        "description": "There is nothing to do about it: an action closed as dropped keeps the reason.",
+        "operationId": "dismiss_task_proposal_api_v1_orgs__org_id__task_proposals_dismissals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Task Proposal",
+        "tags": [
+          "compliance"
         ]
       }
     },

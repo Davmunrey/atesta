@@ -497,15 +497,19 @@ class RequirementAssignment(TenantMixin, Base):
 
 class CorrectiveAction(TenantMixin, Base):
     """What a review asks to be corrected (requirement-register spec, "Corrective actions"), what
-    is to be done about a risk (risk-register spec), or, with neither, a task given to a person
-    (work-plan spec). Fixed once written; its state is the latest CorrectiveActionUpdate."""
+    is to be done about a risk (risk-register spec), about a control that fails or a test that went
+    wrong (linked-records spec), or, with none of them, a task given to a person (work-plan spec).
+    Fixed once written; its state is the latest CorrectiveActionUpdate."""
 
     __tablename__ = "corrective_actions"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
         CheckConstraint("char_length(title) BETWEEN 1 AND 200", name="title"),
         CheckConstraint("char_length(detail) <= 2000", name="detail"),
-        CheckConstraint("num_nonnulls(framework_key, risk_id) <= 1", name="one_parent"),
+        CheckConstraint(
+            "num_nonnulls(framework_key, risk_id, control_key, continuity_test_id) <= 1",
+            name="one_parent",
+        ),
         CheckConstraint(
             "requirement_code IS NULL OR framework_key IS NOT NULL", name="code_of_framework"
         ),
@@ -514,13 +518,22 @@ class CorrectiveAction(TenantMixin, Base):
             ["risks.organization_id", "risks.id"],
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "continuity_test_id"],
+            ["continuity_tests.organization_id", "continuity_tests.id"],
+            ondelete="RESTRICT",
+        ),
         Index("ix_corrective_actions_framework", "organization_id", "framework_key"),
         Index("ix_corrective_actions_risk", "organization_id", "risk_id"),
+        Index("ix_corrective_actions_control", "organization_id", "control_key"),
+        Index("ix_corrective_actions_test", "organization_id", "continuity_test_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     framework_key: Mapped[str | None] = mapped_column(Text)
     risk_id: Mapped[uuid.UUID | None]
+    control_key: Mapped[str | None] = mapped_column(Text)  # the control that failed
+    continuity_test_id: Mapped[uuid.UUID | None]  # the test that did not work
     requirement_code: Mapped[str | None] = mapped_column(Text)
     title: Mapped[str] = mapped_column(Text)
     detail: Mapped[str] = mapped_column(Text, server_default="")
@@ -1574,6 +1587,124 @@ class ContinuityTest(TenantMixin, Base):
     recovery_minutes: Mapped[int | None]
     data_loss_minutes: Mapped[int | None]
     improvements: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+# --- The asset inventory and the links between records (linked-records spec). Append-only.
+
+# From what depends on it, or is about it, to what it names.
+RECORD_LINKS = {
+    "continuity": ("supplier", "asset"),
+    "asset": ("supplier", "asset"),
+    "incident": ("supplier", "continuity", "asset", "risk"),
+}
+_LINK_PAIRS = " OR ".join(
+    f"(from_kind = '{source}' AND to_kind IN ({_sql_list(targets)}))"
+    for source, targets in RECORD_LINKS.items()
+)
+
+
+class Asset(TenantMixin, Base):
+    """An asset's identity; what is known of it is in its versions. A risk analysis that takes it
+    from here keeps this id in its own revisions."""
+
+    __tablename__ = "assets"
+    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AssetVersion(TenantMixin, Base):
+    """The latest version of an asset is the current one."""
+
+    __tablename__ = "asset_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "asset_id"],
+            ["assets.organization_id", "assets.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(name)) BETWEEN 1 AND 200", name="name_length"),
+        CheckConstraint("length(description) <= 1000", name="description_length"),
+        CheckConstraint("length(owner) <= 200", name="owner_length"),
+        CheckConstraint("length(location) <= 200", name="location_length"),
+        CheckConstraint(
+            f"criticality IN ({_sql_list(SUPPLIER_CRITICALITIES)})", name="criticality"
+        ),
+        Index("ix_asset_versions_latest", "organization_id", "asset_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    asset_id: Mapped[uuid.UUID]
+    name: Mapped[str] = mapped_column(Text)
+    asset_type: Mapped[str] = mapped_column(Text)  # a key of the risk method
+    description: Mapped[str] = mapped_column(Text, server_default="")
+    owner: Mapped[str] = mapped_column(Text, server_default="")
+    location: Mapped[str] = mapped_column(Text, server_default="")
+    criticality: Mapped[str | None] = mapped_column(Text)  # None until somebody says it
+    ended_on: Mapped[date | None] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class AssetReview(TenantMixin, Base):
+    """A person reviewed the whole inventory. Atesta counts; the person says it is right."""
+
+    __tablename__ = "asset_reviews"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("length(btrim(reviewer_name)) BETWEEN 1 AND 200", name="reviewer_length"),
+        CheckConstraint("length(note) <= 2000", name="note_length"),
+        CheckConstraint("unowned BETWEEN 0 AND in_use", name="counts"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    reviewer_name: Mapped[str] = mapped_column(Text)
+    reviewed_on: Mapped[date] = mapped_column(Date)
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    in_use: Mapped[int]
+    unowned: Mapped[int]
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class RecordLink(TenantMixin, Base):
+    """One record names another. The latest row of each pair says whether the link stands. The
+    records' existence is checked when it is written: they live in several tables, as those of
+    RecordOwner do."""
+
+    __tablename__ = "record_links"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint(_LINK_PAIRS, name="kinds"),
+        CheckConstraint("from_id <> to_id", name="not_itself"),
+        Index(
+            "ix_record_links_latest",
+            "organization_id",
+            "from_kind",
+            "from_id",
+            "to_kind",
+            "to_id",
+            "recorded_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    from_kind: Mapped[str] = mapped_column(Text)
+    from_id: Mapped[uuid.UUID]
+    to_kind: Mapped[str] = mapped_column(Text)
+    to_id: Mapped[uuid.UUID]
+    removed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

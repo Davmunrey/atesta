@@ -51,10 +51,13 @@ type ActionStatus = Literal["open", "done", "dropped"]
 
 @dataclass(frozen=True, slots=True)
 class Parent:
-    """What an action belongs to: a framework, a risk or, for a task given to a person, neither."""
+    """What an action belongs to: a framework, a risk or neither. Without either it is a task given
+    to a person, or one that a failure proposed (linked-records spec): both are changed alike."""
 
     framework_key: str | None = None
     risk_id: uuid.UUID | None = None
+    control_key: str | None = None  # what a new task corrects; `holds` finds it as a task
+    continuity_test_id: uuid.UUID | None = None
 
     def holds(self) -> ColumnElement[bool]:
         if self.risk_id is not None:
@@ -142,6 +145,7 @@ class MyAction(BaseModel):
     risk_id: uuid.UUID | None
     risk_title: str | None
     requirement_code: str | None
+    from_failure: bool  # a failing control or a test proposed it (linked-records spec)
     title: str
     due_on: date | None
 
@@ -229,9 +233,18 @@ def usable_frameworks(
 
 
 def corrects(action: CorrectiveAction) -> bool:
-    """Whether it corrects something, of a framework or a risk. A general task does not: it is not
-    counted with them in the report or the management review (work-plan spec)."""
-    return action.framework_key is not None or action.risk_id is not None
+    """Whether it corrects something: of a framework, a risk, a failing control or a test. A
+    general task does not: it is not counted with them in the report or the management review
+    (work-plan spec)."""
+    return any(
+        origin is not None
+        for origin in (
+            action.framework_key,
+            action.risk_id,
+            action.control_key,
+            action.continuity_test_id,
+        )
+    )
 
 
 def open_actions(
@@ -307,6 +320,34 @@ def _get(
     return action, actions_with_history(session, organization_id, [action])[0]
 
 
+def lock_origin(session: Session, organization_id: uuid.UUID, origin: str | uuid.UUID) -> None:
+    """One at a time decides on the task of a failure; held until this transaction ends."""
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"task_origin:{organization_id}:{origin}"},
+    )
+
+
+def origin_actions(
+    session: Session, organization_id: uuid.UUID
+) -> dict[str | uuid.UUID, list[CorrectiveActionOut]]:
+    """The actions a failure proposed, by its control's key or its test's id."""
+    actions = session.scalars(
+        select(CorrectiveAction).where(
+            CorrectiveAction.organization_id == organization_id,
+            func.num_nonnulls(CorrectiveAction.control_key, CorrectiveAction.continuity_test_id)
+            > 0,
+        )
+    ).all()
+    out: dict[str | uuid.UUID, list[CorrectiveActionOut]] = {}
+    states = actions_with_history(session, organization_id, actions)
+    for action, state in zip(actions, states, strict=True):
+        origin = action.control_key or action.continuity_test_id
+        if origin is not None:
+            out.setdefault(origin, []).append(state)
+    return out
+
+
 def check_owner(session: Session, organization_id: uuid.UUID, owner: uuid.UUID | None) -> None:
     """An owner can close the action: an auditor only reads."""
     if owner is not None and not can_contribute(session, organization_id, owner):
@@ -372,6 +413,8 @@ def _write(  # noqa: PLR0913 - one row: what changed, by whom, and its audit ver
         metadata={
             "framework": action.framework_key,
             "risk": str(action.risk_id) if action.risk_id else None,
+            **({"control": action.control_key} if action.control_key else {}),
+            **({"test": str(action.continuity_test_id)} if action.continuity_test_id else {}),
             "status": status,
             "has_owner": plan.owner_user_id is not None,
             "has_due": plan.due_on is not None,
@@ -384,7 +427,11 @@ def _write(  # noqa: PLR0913 - one row: what changed, by whom, and its audit ver
 
 
 def add_action(
-    session: Session, member: Member, parent: Parent, body: ActionPlanIn, **content: str | None
+    session: Session,
+    member: Member,
+    parent: Parent,
+    body: ActionPlanIn,
+    **content: str | None,
 ) -> CorrectiveActionOut:
     check_owner(session, member.organization_id, body.owner_user_id)
     _check_dates(body)
@@ -392,6 +439,8 @@ def add_action(
         organization_id=member.organization_id,
         framework_key=parent.framework_key,
         risk_id=parent.risk_id,
+        control_key=parent.control_key,
+        continuity_test_id=parent.continuity_test_id,
         created_by=member.user_id,
         **content,
     )
@@ -465,6 +514,11 @@ def reopen_action(
         raise HTTPException(403, detail={"code": "compliance.action_not_yours"})
     if now.status == "open":
         raise HTTPException(409, detail={"code": "compliance.action_open"})
+    if origin := action.control_key or action.continuity_test_id:
+        lock_origin(session, member.organization_id, origin)
+        same = origin_actions(session, member.organization_id)[origin]
+        if any(a.status == "open" for a in same):  # the failure was proposed again meanwhile
+            raise HTTPException(409, detail={"code": "compliance.failure_has_task"})
     return _write(
         session,
         member,
@@ -582,6 +636,7 @@ def my_corrective_actions(
             risk_id=action.risk_id,
             risk_title=risks.get(action.risk_id) if action.risk_id else None,
             requirement_code=action.requirement_code,
+            from_failure=bool(action.control_key or action.continuity_test_id),
             title=action.title,
             due_on=state.due_on,
         )

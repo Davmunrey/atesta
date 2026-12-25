@@ -352,6 +352,15 @@ d AS (INSERT INTO meeting_decisions (id, organization_id, meeting_id, title, rec
   SELECT gen_random_uuid(), :o, id, 't', :u FROM m)
 INSERT INTO meeting_approvals (id, organization_id, meeting_id, approver_name, approved_on,
   recorded_by) SELECT gen_random_uuid(), :o, id, 'n', current_date, :u FROM m;
+WITH a AS (INSERT INTO assets (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id)
+INSERT INTO asset_versions (id, organization_id, asset_id, name, asset_type, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'HW', :u FROM a;
+INSERT INTO asset_reviews (id, organization_id, reviewer_name, reviewed_on, in_use, unowned,
+  recorded_by) VALUES (gen_random_uuid(), :o, 'n', current_date, 1, 0, :u);
+INSERT INTO record_links (id, organization_id, from_kind, from_id, to_kind, to_id, recorded_by)
+  VALUES (gen_random_uuid(), :o, 'continuity', gen_random_uuid(), 'supplier', gen_random_uuid(),
+  :u);
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

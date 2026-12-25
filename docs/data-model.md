@@ -51,7 +51,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Guided start | `start_answers` |
 | Assessment | `framework_scopes`, `framework_goals` (which frameworks an organization follows, and the date of its audit), `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
 | Questions from an auditor | `audit_questions`, `audit_question_messages` |
-| Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
+| Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk; one that a failure proposed keeps its `control_key` or `continuity_test_id`), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
 | Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
 | Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |
 | Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
@@ -65,6 +65,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
 | Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |
 | Privacy | `privacy_profiles`, `privacy_reviews`, `processing_activities`, `processing_activity_versions`, `supplier_processing`, `impact_screenings`, `impact_assessments`, `impact_decisions`, `privacy_requests`, `privacy_request_updates`, `incident_breaches` |
+| Assets and links | `assets`, `asset_versions`, `asset_reviews`, `record_links` (which record names which: a service its suppliers and assets, an incident what it is about; the latest row of each pair stands) |
 | Regulatory watch | `law_change_reviews` |
 | Risk | `risk_analyses`, `risk_asset_revisions`, `risk_threat_revisions`, `risks`, `risk_versions`, `risk_evaluations`, `risk_appetites` |
 

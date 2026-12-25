@@ -11,6 +11,8 @@ export function usePlan(orgId: string, options: { meta?: QueryMeta; enabled?: bo
   return useQuery({ queryKey: ["plan", orgId], retry: false, staleTime: 0, ...options, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/plan", inOrg(orgId))) });
 }
 
+export type TaskDetail = components["schemas"]["TaskDetail"];
+
 /** One task or corrective action with its history, open or closed. */
 export function useTask(orgId: string, taskId: string) {
   return useQuery({

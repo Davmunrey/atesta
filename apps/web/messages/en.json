@@ -520,6 +520,8 @@
       "rehearsal_question_not_found": "This question is not part of this rehearsal. Reload the page.",
       "rehearsal_question_has_action": "This question already has a task.",
       "rehearsal_nothing_to_ask": "There are no measures to pick from: check that you follow this framework and which measures you have left out.",
+      "failure_not_proposed": "This failure already has a task, was dismissed or no longer fails. Reload the page.",
+      "failure_has_task": "This failure already has another open task. Close that one first.",
       "client_questionnaire_not_found": "We could not find that questionnaire.",
       "client_question_not_found": "This question is not in this questionnaire. Reload the page.",
       "client_topic_unknown": "That topic no longer exists. Reload the page.",
@@ -1542,7 +1544,8 @@
     "action": "What",
     "belongsTo": "Belongs to",
     "ofRisk": "Risk: {title}",
-    "general": "General task"
+    "general": "General task",
+    "ofFailure": "A failure found"
   },
   "coverage": {
     "title": "Coverage of the official source",
@@ -5962,7 +5965,17 @@
     "recordDate": "The date comes from the record and is changed there.",
     "ownerNone": "It has no owner: anyone on the team with permission can deal with it.",
     "ownerByAdmin": "An administrator or the current owner can change the owner.",
-    "ownerInRecord": "The owner is changed in the record."
+    "ownerInRecord": "The owner is changed in the record.",
+    "origin": {
+      "control": "Control that failed",
+      "now": "Now",
+      "fails": "Still fails in the last scan",
+      "passes": "Passes in the last scan",
+      "unknown": "No scan says",
+      "checks": "Its checks",
+      "measure": "Measure {code}",
+      "service": "Service tested"
+    }
   },
   "rehearsals": {
     "title": "Audit rehearsal",
@@ -6480,6 +6493,33 @@
       "governance": "Manage objectives, committees, minutes and the management review.",
       "documents": "Upload a certificate, a contract or a policy, and Grulla proposes its details with the page they come from.",
       "batch": "Assess measures one after another and assign several at once."
+    }
+  },
+  "taskProposals": {
+    "title": "Failures without a task",
+    "help": "What the last scan or the last continuity test found wrong and nobody has taken on. Create the task, with its owner and date, or dismiss it with a reason. Nothing is created until somebody decides.",
+    "more": "{count, plural, one {Show # more} other {Show # more}}",
+    "create": "Create task",
+    "dismiss": "Dismiss",
+    "what": "What has to be done",
+    "propose": {
+      "control": "Fix: {title}",
+      "continuity_test": "Improve the continuity of {title}"
+    },
+    "why": {
+      "worsened": "It passed and stopped passing on {date}.",
+      "fails": "It fails in the scan of {date}.",
+      "test_failed": "The test of {date} failed.",
+      "test_problems": "The test of {date} had problems."
+    },
+    "worse": "Got worse",
+    "again": "It already had a task and still fails.",
+    "measure": "Measure {code}",
+    "service": "See the service",
+    "reason": "Why there is nothing to do",
+    "dismissHelp": {
+      "control": "The reason is kept in the history. It is proposed again only if the control passes and then fails.",
+      "continuity_test": "The reason is kept in the history. This test is not proposed again; a later one that does not work is."
     }
   },
   "clientQuestionnaires": {

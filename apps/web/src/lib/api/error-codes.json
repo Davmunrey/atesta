@@ -70,6 +70,8 @@
   "compliance.evidence_not_found",
   "compliance.exchange_name_refused",
   "compliance.exclusion_changed",
+  "compliance.failure_has_task",
+  "compliance.failure_not_proposed",
   "compliance.followup_closed",
   "compliance.followup_not_found",
   "compliance.followup_not_yours",

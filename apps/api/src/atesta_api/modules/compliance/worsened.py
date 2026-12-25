@@ -1,6 +1,7 @@
 """Controls that stopped passing, as work to do (control-regressions spec, #615)."""
 
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -53,12 +54,11 @@ def _own_work(session: Session, org: uuid.UUID) -> tuple[set[str], set[tuple[str
     )
 
 
-def worsened_controls(session: Session, org: uuid.UUID) -> list[Worsened]:
-    regressions = open_regressions(session, org)
-    if not regressions:
-        return []
-    keys = {r.control_key for r in regressions}
-    controls = {c.key: c for c in session.scalars(select(Control).where(Control.key.in_(keys)))}
+def control_places(
+    session: Session, org: uuid.UUID, keys: Collection[str], *, applicable: bool = False
+) -> dict[str, tuple[str, str]]:
+    """For each of these controls that a followed framework asks for, one measure it supports; with
+    `applicable`, never one that the organization recorded as not applicable."""
     started, excluded = _own_work(session, org)
     places: dict[str, tuple[str, str]] = {}
     rows = session.execute(
@@ -84,7 +84,18 @@ def worsened_controls(session: Session, org: uuid.UUID) -> list[Worsened]:
             (r.framework_key, r.requirement_code) in excluded,
         ),
     ):
-        places.setdefault(control, (framework, code))
+        if not applicable or (framework, code) not in excluded:
+            places.setdefault(control, (framework, code))
+    return places
+
+
+def worsened_controls(session: Session, org: uuid.UUID) -> list[Worsened]:
+    regressions = open_regressions(session, org)
+    if not regressions:
+        return []
+    keys = {r.control_key for r in regressions}
+    controls = {c.key: c for c in session.scalars(select(Control).where(Control.key.in_(keys)))}
+    places = control_places(session, org, keys)
     out = []
     for r in regressions:
         titles = controls[r.control_key]

@@ -4569,6 +4569,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/task-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Task Proposals */
+        get: operations["list_task_proposals_api_v1_orgs__org_id__task_proposals_get"];
+        put?: never;
+        /** Accept Task Proposal */
+        post: operations["accept_task_proposal_api_v1_orgs__org_id__task_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/task-proposals/dismissals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Task Proposal
+         * @description There is nothing to do about it: an action closed as dropped keeps the reason.
+         */
+        post: operations["dismiss_task_proposal_api_v1_orgs__org_id__task_proposals_dismissals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/tasks": {
         parameters: {
             query?: never;
@@ -8295,6 +8333,17 @@ export interface components {
         };
         /** @enum {string} */
         Direction: "at_least" | "at_most";
+        /** DismissIn */
+        DismissIn: {
+            /** Continuity Test Id */
+            continuity_test_id?: string | null;
+            /** Control Key */
+            control_key?: string | null;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+        };
         /** @enum {string} */
         DocumentKind: "contract" | "certificate";
         /** DocumentReadingOut */
@@ -10700,6 +10749,8 @@ export interface components {
             framework_key: string | null;
             /** Framework Name */
             framework_name: string | null;
+            /** From Failure */
+            from_failure: boolean;
             /**
              * Id
              * Format: uuid
@@ -14505,6 +14556,18 @@ export interface components {
          * @description A task or an action, with what it belongs to: the plan opens any of them.
          */
         TaskDetail: {
+            /** Control Framework Key */
+            control_framework_key?: string | null;
+            /** Control Key */
+            control_key?: string | null;
+            /** Control Now */
+            control_now?: ("fails" | "passes") | null;
+            /** Control Requirement Code */
+            control_requirement_code?: string | null;
+            /** Control Title En */
+            control_title_en?: string | null;
+            /** Control Title Es */
+            control_title_es?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -14538,6 +14601,10 @@ export interface components {
             risk_id: string | null;
             /** Risk Title */
             risk_title: string | null;
+            /** Service Id */
+            service_id?: string | null;
+            /** Service Name */
+            service_name?: string | null;
             /** Starts On */
             starts_on: string | null;
             status: components["schemas"]["ActionStatus"];
@@ -14559,6 +14626,50 @@ export interface components {
             starts_on?: string | null;
             /** Title */
             title: string;
+        };
+        /** TaskProposal */
+        TaskProposal: {
+            /**
+             * Again
+             * @default false
+             */
+            again: boolean;
+            /** Continuity Test Id */
+            continuity_test_id?: string | null;
+            /** Control Key */
+            control_key?: string | null;
+            /** Framework Key */
+            framework_key?: string | null;
+            /**
+             * Improvements
+             * @default
+             */
+            improvements: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "control" | "continuity_test";
+            /** Outcome */
+            outcome?: ("with_problems" | "failed") | null;
+            /** Requirement Code */
+            requirement_code?: string | null;
+            /** Service Id */
+            service_id?: string | null;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Title En */
+            title_en?: string | null;
+            /** Title Es */
+            title_es: string;
+            /**
+             * Worsened
+             * @default false
+             */
+            worsened: boolean;
         };
         /** @enum {string} */
         Term: "service_levels" | "responsibilities" | "security_requirements" | "incident_notice" | "audit_right" | "subcontracting" | "vulnerabilities" | "continuity" | "exit";
@@ -15051,6 +15162,29 @@ export interface components {
         atesta_api__modules__compliance__law_changes__Outcome: "no_action" | "action_needed";
         /** @enum {string} */
         atesta_api__modules__compliance__suppliers__Outcome: "acceptable" | "with_measures" | "not_acceptable";
+        /**
+         * AcceptIn
+         * @description The task as the person leaves it.
+         */
+        atesta_api__modules__compliance__task_proposals__AcceptIn: {
+            /** Continuity Test Id */
+            continuity_test_id?: string | null;
+            /** Control Key */
+            control_key?: string | null;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Title */
+            title: string;
+        };
         /** AcceptIn */
         atesta_api__modules__identity__invitations__AcceptIn: {
             /** Token */
@@ -25061,6 +25195,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupportThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_task_proposals_api_v1_orgs__org_id__task_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskProposal"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_task_proposal_api_v1_orgs__org_id__task_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["atesta_api__modules__compliance__task_proposals__AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_task_proposal_api_v1_orgs__org_id__task_proposals_dismissals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
                 };
             };
             /** @description Validation Error */

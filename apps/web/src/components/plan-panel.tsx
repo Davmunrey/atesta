@@ -4,8 +4,8 @@ import Link from "next/link";
 import { type FormEvent, useId } from "react";
 import { useTranslations } from "next-intl";
 import type { ActionParent } from "@/lib/api/corrective-actions";
-import { type Handover, useHandover, useTask } from "@/lib/api/plan";
-import { type Membership, orgMeasure } from "@/lib/org";
+import { type Handover, type TaskDetail, useHandover, useTask } from "@/lib/api/plan";
+import { type Membership, orgContinuityService, orgMeasure } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { type PlanItem, type PlanLine, placeOf, titleOf } from "@/lib/plan";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -36,18 +36,33 @@ function TaskPanel({ org, id, close }: { org: Membership; id: string; close: () 
   const me = useMe().id;
   const query = useTask(org.organization_id, id);
   const task = query.data;
-  const kind = !task || !(task.framework_key || task.risk_id) ? "task" : task.framework_key ? "corrective_action" : "risk_task";
+  const general = !(task?.framework_key || task?.risk_id); // also what a failure proposed: whoever added it changes it
+  const kind = task?.risk_id ? "risk_task" : task?.framework_key || task?.control_key || task?.service_id ? "corrective_action" : "task";
   const parent: ActionParent = task?.framework_key ? { framework: task.framework_key } : task?.risk_id ? { risk: task.risk_id } : { task: true };
   const place = task ? placeOf(org.organization_id, { ...task, kind, title_es: task.title, may: null, overdue: false }) : null;
-  const decides = canReviewControls(org.role) || (kind === "task" && task?.created_by === me);
+  const decides = canReviewControls(org.role) || (general && task?.created_by === me);
   return <SidePanel title={t(`kinds.${kind}`)} onClose={close}>
     {!task ? query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} /> : <Loading label={t("loading")} />
       // Shown as long as there is a task: a failed refresh does not take away the note somebody is writing.
       : <ul className="action-list plan-task"><ActionItem action={task} orgId={org.organization_id} parent={parent} canEdit={decides} role={org.role} userId={me}
         measureHref={(code) => orgMeasure(org.organization_id, task.framework_key!, code)} /></ul>}
     {task && task.status !== "open" && next ? <p><Link href={next.href} className="button-primary" onClick={open(next)}>{q("go")}</Link> <span className="text-sm">{next.text}</span></p> : null}
+    {task?.control_key || task?.service_id ? <Origin orgId={org.organization_id} task={task} /> : null}
     {place ? <p><Link href={place} className="text-link underline">{t("openPlace", { place: task?.framework_name ?? task?.risk_title ?? "" })}</Link></p> : null}
   </SidePanel>;
+}
+
+/** The failure that proposed the task, and whether it still fails (linked-records spec). */
+function Origin({ orgId, task }: { orgId: string; task: TaskDetail }) {
+  const t = useTranslations("plan.origin");
+  const { control_framework_key: framework, control_requirement_code: code } = task;
+  return <Facts>
+    {task.control_key ? <>
+      <Fact label={t("control")}><span lang={task.control_title_en ? undefined : "es"}>{task.control_title_en ?? task.control_title_es}</span></Fact>
+      <Fact label={t("now")}>{t(task.control_now ?? "unknown")}</Fact>
+      {framework && code ? <Fact label={t("checks")}><Link href={orgMeasure(orgId, framework, code)} className="text-link underline">{t("measure", { code })}</Link></Fact> : null}</> : null}
+    {task.service_id ? <Fact label={t("service")}><Link href={orgContinuityService(orgId, task.service_id)} className="text-link underline">{task.service_name}</Link></Fact> : null}
+  </Facts>;
 }
 
 function LinePanel({ org, line, close }: { org: Membership; line: PlanLine; close: () => void }) {

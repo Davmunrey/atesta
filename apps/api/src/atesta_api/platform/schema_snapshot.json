@@ -109,6 +109,33 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "asset_reviews",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "asset_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "assets",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "audit_events",
    "operator_audit_only",
    "INSERT",
@@ -865,6 +892,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "record_links",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "record_owners",
    "tenant_isolation",
    "ALL",
@@ -1333,6 +1369,24 @@
   ],
   [
    "assessment_reviews",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "asset_reviews",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "asset_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "assets",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -1864,6 +1918,12 @@
    "",
    "atesta_app",
    "USAGE"
+  ],
+  [
+   "record_links",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "record_owners",

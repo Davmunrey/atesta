@@ -89,7 +89,7 @@ function MyActions({ org, today }: { org: Membership; today: string }) {
         <thead className="text-sm text-muted"><tr><th scope="col">{t("action")}</th><th scope="col">{t("belongsTo")}</th><th scope="col">{t("due")}</th></tr></thead>
         <tbody>{query.data.map((a) => <tr key={a.id} className="border-t border-border">
           <td data-label={t("action")} className="py-3 pr-4"><Link className="text-link underline" href={orgPlan(org.organization_id, a.id)}>{a.title}</Link></td>
-          <td data-label={t("belongsTo")} data-plain className="py-3 pr-4">{a.framework_name ?? (a.risk_title ? t("ofRisk", { title: a.risk_title }) : t("general"))}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
+          <td data-label={t("belongsTo")} data-plain className="py-3 pr-4">{a.framework_name ?? (a.risk_title ? t("ofRisk", { title: a.risk_title }) : t(a.from_failure ? "ofFailure" : "general"))}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
           <td data-label={t("due")} className="py-3 pr-4 whitespace-nowrap">{a.due_on ? format.dateTime(new Date(`${a.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}
             {a.due_on && a.due_on < today ? <> <Badge state="actionOverdue">{t("overdue")}</Badge></> : null}</td>
         </tr>)}</tbody>
