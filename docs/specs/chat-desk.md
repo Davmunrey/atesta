@@ -45,7 +45,8 @@ summary.
 
 - [ ] What is due: overdue and the next 30 days, from `due_items`. Ten lines, and how many more. A
       finished measure is not due (#691), here or in the digest.
-- [ ] Each started framework: how many of its measures are assessed and implemented.
+- [ ] Each started framework that the organization follows and its plan includes: how many of its
+      measures are assessed and implemented. Outside the plan nothing is shown, offered or assigned.
 - [ ] The answer is seen only by who asked. A mention in a Teams channel is answered without data.
 
 ### Assigning

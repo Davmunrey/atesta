@@ -26,6 +26,7 @@ from chat_support import fake_chat, link_in, press
 from sqlalchemy import create_engine, text
 
 from .conftest import auth
+from .test_billing import _plan
 from .test_chat import SLACK_CHANNEL, TEAMS_CHANNEL, Chat, review
 from .test_chat import chat as chat
 from .test_members import events, org_with, uid
@@ -204,6 +205,19 @@ def test_only_what_is_left_to_do_is_offered(desk: Chat, pack: str) -> None:
     said = fake_chat.words(desk.sim.messages("slack", SLACK_CHANNEL, "ana")[-1])
     assert "No queda ninguna medida" in said
     assert "Aún no hay ningún marco" in fake_chat.words(answered(desk, "ana"))
+
+
+def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, pack: str) -> None:
+    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")  # open meanwhile
+    _plan(desk.superuser, desk.org, "starter")
+    owner = uid(desk.client, desk.subs["owner"])
+    refused = desk.sim.submit_slack("ana", {"measure": f"{pack}|m.cat", "owner": owner})
+    assert "No queda ninguna medida" in json.dumps(refused, ensure_ascii=False)
+    assert assignments(desk) == []
+    assert "Aún no hay ningún marco" in fake_chat.words(answered(desk, "ana"))
+    desk.sim.modals.pop("ana", None)
+    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+    assert "ana" not in desk.sim.modals
 
 
 @pytest.mark.parametrize(

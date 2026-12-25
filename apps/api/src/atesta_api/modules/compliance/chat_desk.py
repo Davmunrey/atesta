@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.due import _all
 from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.incidents import IncidentIn, record_incident
@@ -23,6 +24,7 @@ from atesta_api.modules.compliance.register import (
     _requirements,
     _scope,
 )
+from atesta_api.modules.compliance.scoring import FrameworkInfo
 from atesta_api.modules.identity.api import Member
 from atesta_api.modules.notifications.api import (
     DeskError,
@@ -37,6 +39,11 @@ AHEAD = timedelta(days=30)
 SEPARATOR = "|"  # in no framework key and no code of the catalog
 
 
+def _frameworks(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:
+    """Those the organization follows and its plan includes, as the register's own routes ask."""
+    return [f for f in followed_frameworks(session, org) if grants_framework(session, org, f.key)]
+
+
 class ComplianceDesk:
     def due(self, session: Session, member: Member, today: date) -> list[DueItem]:
         """Overdue, or due in the next 30 days; a member sees their own."""
@@ -47,7 +54,7 @@ class ComplianceDesk:
     def frameworks(self, session: Session, member: Member) -> list[DeskFramework]:
         """Those the organization follows and has started: with a scope or an assessment."""
         org, found = member.organization_id, []
-        followed = followed_frameworks(session, org)
+        followed = _frameworks(session, org)
         for framework in followed:
             assessed = _assessments(session, org, framework.key)
             if not assessed and _scope(session, org, framework.key) is None:
@@ -66,7 +73,7 @@ class ComplianceDesk:
         """What is left to do in each framework followed: not implemented yet, and not ruled out by
         an assessment or by the scope."""
         org, found = member.organization_id, []
-        followed = followed_frameworks(session, org)
+        followed = _frameworks(session, org)
         excluded = awaiting_confirmation(session, org, followed)
         for framework in followed:
             assessed = _assessments(session, org, framework.key)
@@ -97,7 +104,8 @@ class ComplianceDesk:
     ) -> None:
         """What the form leaves empty stays as it is. A date with nobody to meet it is refused."""
         framework_key, _, code = ref.partition(SEPARATOR)
-        if code not in {r.code for r in _requirements(session, framework_key)}:
+        granted = grants_framework(session, member.organization_id, framework_key)
+        if not granted or code not in {r.code for r in _requirements(session, framework_key)}:
             raise DeskError("measure", "unknown")
         _lock(session, member.organization_id, framework_key)  # nobody changes it meanwhile
         current = _assignments(session, member.organization_id, framework_key).get(code)
