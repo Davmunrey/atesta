@@ -9689,6 +9689,8 @@ export interface components {
             significant: boolean;
             /** Title */
             title: string;
+            /** Unfollowed */
+            unfollowed: components["schemas"]["UnfollowedFramework"][];
             /** Updates */
             updates: components["schemas"]["UpdateOut"][];
         };
@@ -14833,6 +14835,13 @@ export interface components {
             extended: boolean;
             /** Near */
             near: boolean;
+        };
+        /** UnfollowedFramework */
+        UnfollowedFramework: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
         };
         /** UnknownValue */
         UnknownValue: {

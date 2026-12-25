@@ -289,6 +289,21 @@ def test_an_incident_starts_from_a_message_and_only_what_is_sent_is_kept(
     assert "rescate" not in kept and "Servidor cifrado" not in kept
 
 
+def test_the_answer_names_the_frameworks_not_followed(desk: Chat, clock_pack: str) -> None:
+    dropped = desk.client.post(
+        f"/api/v1/orgs/{desk.org}/frameworks/{clock_pack}/goal",
+        json={"followed": False},
+        headers=auth(desk.subs["owner"]),
+    )
+    assert dropped.status_code == 201, dropped.text
+    desk.sim.slash("luis", "incidente")
+    done = desk.sim.submit_slack(
+        "luis", {"title": "Servidor cifrado", "aware_at": aware(), "significant": "true"}
+    )
+    said = json.dumps(done, ensure_ascii=False)
+    assert "Synthetic" in said.split("Not followed by your organization")[1]
+
+
 def test_a_form_sent_twice_is_one_incident(desk: Chat, clock_pack: str) -> None:
     desk.sim.slash("luis", "incidente")
     form = desk.sim.modals["luis"]

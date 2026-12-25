@@ -139,7 +139,7 @@ it("never calls incidents up to date while a notification clock runs", async () 
 
 const incident = {
   id: "i1", title: "Phishing", aware_at: "2026-11-23T17:00:00Z", classified_at: null, significant: false, personal_data: true,
-  created_at: "2026-11-23T17:00:00Z", closed_at: null, next_due_at: "2026-11-25T17:00:00Z", overdue: 0, updates: [],
+  created_at: "2026-11-23T17:00:00Z", closed_at: null, next_due_at: "2026-11-25T17:00:00Z", overdue: 0, unfollowed: [], updates: [],
   clocks: [{ ref: "gdpr:art33", framework_key: "gdpr", framework_name: "GDPR", requirement: "art33", title_es: "Notificación a la autoridad de control",
     title_en: "Notification to the supervisory authority", state: "running", due_at: "2026-11-25T17:00:00Z", met_at: null, late: false }],
 };

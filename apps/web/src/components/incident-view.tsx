@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/routines";
@@ -7,7 +8,7 @@ import { BreachPanel } from "./breach-panel";
 import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentRatings } from "./incident-exchange";
 import { localInput } from "./incidents-view";
-import { type Membership, orgHome, orgIncidents } from "@/lib/org";
+import { type Membership, orgFrameworks, orgHome, orgIncidents } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { articleOf } from "@/lib/legal-reference";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
@@ -91,6 +92,10 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
                   onClick={() => update.mutate({ kind: "clock", clock: c.ref, note: "" })}>{t("sent")}<span className="sr-only">{t("sentWhich", { clock: title(c) })}</span></button> : null}</td>
           </tr>)}</tbody>
         </table></div>}
+      {incident.unfollowed.length > 0 ? <p className="text-sm text-muted mt-4">{t.rich("unfollowed", {
+        count: incident.unfollowed.length, frameworks: format.list(incident.unfollowed.map((f) => f.name)),
+        link: (text) => <Link href={orgFrameworks(org.organization_id)} className="text-link underline">{text}</Link>,
+      })}</p> : null}
     </Panel>
     <BreachPanel org={org} incident={incident} />
     <IncidentRatings org={org} incident={incident} />

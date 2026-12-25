@@ -1990,7 +1990,7 @@
     },
     "incidents": {
       "title": "Incidents",
-      "intro": "Record each incident and when you became aware of it. Atesta works out the reporting deadlines of the active frameworks.",
+      "intro": "Record each incident and when you became aware of it. Atesta works out the reporting deadlines of the frameworks you follow.",
       "yourDecision": "Deciding whether to notify is yours.",
       "loading": "Loading…",
       "list": "Incidents",
@@ -2012,7 +2012,8 @@
       "personalData": "Affects personal data",
       "record": "Record",
       "clocks": "Reporting deadlines",
-      "clocksHelp": "Deadlines come from the active frameworks. Mark each report once you have sent it.",
+      "clocksHelp": "Deadlines of the frameworks the organization follows. Mark each notice once you have sent it.",
+      "unfollowed": "{count, plural, one {{frameworks} also sets deadlines for a significant incident} other {{frameworks} also set deadlines for a significant incident}}, but the organization does not follow {count, plural, one {it} other {them}}. If {count, plural, one {it applies} other {they apply}} to you, <link>choose what to follow in Frameworks</link>.",
       "clock": "Deadline",
       "source": "Source",
       "due": "Due",

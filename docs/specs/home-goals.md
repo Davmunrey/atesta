@@ -30,7 +30,13 @@ Every organization sees every framework, and a person's pending work is split be
   "Marcos" it folds at the end, still reachable. Nothing recorded is deleted and no score changes.
 - [ ] Each change writes the audit event `framework.goal_set`.
 
-**What the choice reaches (#739)**
+**What the choice reaches (#738, #739)**
+- [x] A significant incident starts the reporting deadlines of the followed frameworks only: on the incident, the home, the
+  plan, the portfolio and the emails. A personal data breach keeps its deadline whatever is followed, because that duty does
+  not depend on choosing a framework. A deadline already met stays, and the incident names the frameworks left out.
+- [x] The record stays honest: a closed incident and its closing evidence name the frameworks left out, the dossier of a
+  framework counts its own overdue deadlines even when it is not followed, and the answer in Slack or Teams names them too.
+- [x] Following a framework again brings its deadlines back. What fell due meanwhile is told at once, and only once.
 - [x] Among the frameworks with recorded work, the home leads with the one audited next (today counts). With no audit to
   come, it leads with the one furthest along.
 

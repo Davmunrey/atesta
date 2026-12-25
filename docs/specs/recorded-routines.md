@@ -71,7 +71,7 @@ control, so it shows wherever evidence is read.
   incident, and two flags: significant, and affects personal data. Incidents are append-only;
   their history is their updates.
 - [ ] **Reporting clocks:** they come from framework packs as content (rule 9), in
-  `reporting_clocks`. Each clock has:
+  `reporting_clocks`. An organization sees those of the frameworks it follows (#738, `home-goals.md`). Each clock has:
   - a key, unique in its pack, and a title in ES and EN;
   - a duration in hours or in months;
   - what it starts from: becoming aware, the incident's classification as significant

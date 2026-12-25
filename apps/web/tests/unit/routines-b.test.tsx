@@ -78,8 +78,17 @@ const incident = {
     clock({ ref: "nis2:notification", requirement: "art23.4b", title_es: "Incident notification", title_en: "Incident notification", state: "met", met_at: "2026-11-22T08:00:00Z", due_at: "2026-11-23T09:30:00Z" }),
     clock({ ref: "nis2:final_report", requirement: "art23.4d", title_es: "Informe final", title_en: "Final report", state: "waiting", due_at: null }),
   ],
+  unfollowed: [] as { key: string; name: string }[],
   updates: [{ kind: "clock", clock: "nis2:notification", note: "", recorded_at: "2026-11-22T08:00:00Z" }],
 };
+
+it("names the frameworks that also set deadlines and are not followed", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: [{ key: "alpha", name: "Alpha" }, { key: "beta", name: "Beta" }] }] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  const link = await screen.findByRole("link", { name: "elige en Marcos qué seguir" });
+  expect(link.closest("p")!.textContent).toBe("Alpha y Beta también fijan plazos para un incidente significativo, pero la organización no los sigue. Si te obligan, elige en Marcos qué seguir.");
+  expect(link.getAttribute("href")).toBe("/app/frameworks?org=" + owner.organization_id);
+});
 
 it("shows each reporting deadline from pack content and marks one as sent", async () => {
   const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, incident], [`POST ${base}/incidents/i1/updates`]: [201, incident] });

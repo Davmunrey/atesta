@@ -130,7 +130,7 @@ class ComplianceDesk:
         significant: bool,
         personal_data: bool,
         platform: str,
-    ) -> tuple[uuid.UUID, datetime | None]:
+    ) -> tuple[uuid.UUID, datetime | None, list[str]]:
         body = IncidentIn(
             title=title,
             aware_at=aware_at,
@@ -145,4 +145,4 @@ class ComplianceDesk:
             {"via": platform},
             incident_id=incident_id,
         )
-        return out.id, out.next_due_at
+        return out.id, out.next_due_at, [f.name for f in out.unfollowed]

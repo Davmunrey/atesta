@@ -5,7 +5,7 @@ deleted and no score changes (ADR-005): this only says what to show.
 """
 
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -14,10 +14,11 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.models import FrameworkGoal
+from atesta_api.modules.compliance.models import FrameworkGoal, Incident, IncidentUpdate
 from atesta_api.modules.compliance.register import _framework
 from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
 from atesta_api.modules.identity.api import Member, Role, require_role
+from atesta_api.modules.notifications.api import schedule_clock_notices
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 
@@ -49,7 +50,21 @@ def followed_frameworks(session: Session, org: uuid.UUID) -> list[FrameworkInfo]
     return [f for f in active_frameworks(session) if f.key not in hidden]
 
 
+def _tell_open_incidents(session: Session, org: uuid.UUID) -> None:
+    """One notify_clock job now per open incident, for the milestones passed while a framework was
+    not followed. The later ones already have theirs, and each notice is sent once."""
+    closed = select(IncidentUpdate.id).where(
+        IncidentUpdate.organization_id == org,
+        IncidentUpdate.incident_id == Incident.id,
+        IncidentUpdate.kind == "closed",
+    )
+    found = select(Incident.id).where(Incident.organization_id == org, ~closed.exists())
+    for incident_id in session.scalars(found).all():
+        schedule_clock_notices(session, org, incident_id, (), now=datetime.now(UTC))
+
+
 def record_goal(session: Session, member: Member, framework_key: str, body: GoalIn) -> None:
+    again = body.followed and framework_key in not_followed(session, member.organization_id)
     session.add(
         FrameworkGoal(
             organization_id=member.organization_id,
@@ -69,6 +84,8 @@ def record_goal(session: Session, member: Member, framework_key: str, body: Goal
         actor_user_id=member.user_id,
         metadata={"followed": body.followed, "has_audit_date": body.audit_on is not None},
     )
+    if again:
+        _tell_open_incidents(session, member.organization_id)
 
 
 # Outside the plan gate on purpose: choosing not to follow a framework never needs a plan.
