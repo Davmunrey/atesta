@@ -30,6 +30,10 @@ Every organization sees every framework, and a person's pending work is split be
   "Marcos" it folds at the end, still reachable. Nothing recorded is deleted and no score changes.
 - [ ] Each change writes the audit event `framework.goal_set`.
 
+**What the choice reaches (#739)**
+- [x] Among the frameworks with recorded work, the home leads with the one audited next (today counts). With no audit to
+  come, it leads with the one furthest along.
+
 ## Out of scope
 
 - Several audits per framework, and reminders of the audit date.
