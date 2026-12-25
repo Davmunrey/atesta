@@ -45,11 +45,17 @@ test("a supplier answers a questionnaire without an account, and a person evalua
   const response = await page.request.post(`/api/v1/orgs/${org}/suppliers`, { headers: { Origin: "https://localhost:3000" }, data: { name: "Nube Ejemplo", service: "Correo", criticality: "critical", cloud: true, personal_data: true, review_months: 12 } });
   const supplier = (await response.json()).id as string;
   await page.goto(`/app/supplier?org=${org}&id=${supplier}`);
+  await page.getByRole("button", { name: "Enviar un cuestionario" }).click();
+  await expectSound(page, "supplier, sending a questionnaire");
   await page.getByLabel("Fecha límite para responder").fill(new Date(today + 7 * 86_400_000).toISOString().slice(0, 10));
   await page.getByRole("button", { name: "Crear enlace" }).click();
   const link = await page.getByLabel("Enlace para el proveedor").inputValue();
   expect(link).toMatch(/\/supplier-questionnaire#token=[\w-]{43}$/);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Escape"); // Chromium lets a page refuse only the first
+  await expect(page.getByLabel("Enlace para el proveedor")).toBeVisible(); // shown once: only its button takes it away
   await expectSound(page, "supplier with a link");
+  await page.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByRole("button", { name: "Enviar un cuestionario" })).toBeFocused();
 
   // The supplier, in another browser with no session.
   const guest = await (await browser.newContext()).newPage();

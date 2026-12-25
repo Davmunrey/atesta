@@ -127,7 +127,43 @@ it("asks for a questionnaire first, and offers only the ones in use", async () =
   const q = { id: "q1", title: "En uso", intro: "", questions, retired: false, recorded_at: "2026-12-01T00:00:00Z", versions: 1 };
   stubApi({ [`GET ${base}/suppliers/s1/assessments`]: [200, []], [`GET ${base}/supplier-questionnaires`]: [200, [q, { ...q, id: "q2", title: "Viejo", retired: true }]] });
   show(<SupplierAssessments supplier={supplier} org={org("owner")} />);
-  expect(within(await screen.findByLabelText("Cuestionario")).getAllByRole("option").map((o) => o.textContent)).toEqual(["En uso"]);
+  fireEvent.click(await screen.findByRole("button", { name: "Enviar un cuestionario" }));
+  expect(within(screen.getByLabelText("Cuestionario")).getAllByRole("option").map((o) => o.textContent)).toEqual(["En uso"]);
+});
+
+it("keeps the link in the panel until its own button closes it, and then starts again", async () => {
+  const supplier = { id: "s1", ended_on: null, risk: null, risk_outdated: false } as Supplier;
+  const q = { id: "q1", title: "En uso", intro: "", questions, retired: false, recorded_at: "2026-12-01T00:00:00Z", versions: 1 };
+  const link = `https://app.example.test/supplier-questionnaire#token=${TOKEN}`;
+  stubApi({ [`GET ${base}/suppliers/s1/assessments`]: [200, []], [`GET ${base}/supplier-questionnaires`]: [200, [q]],
+    [`POST ${base}/suppliers/s1/assessments`]: [201, { ...assessment(), link }] });
+  show(<SupplierAssessments supplier={supplier} org={org("owner")} />);
+  const send = await screen.findByRole("button", { name: "Enviar un cuestionario" });
+  fireEvent.click(send);
+  fireEvent.click(screen.getByRole("button", { name: "Crear enlace" }));
+  expect((await screen.findByLabelText("Enlace para el proveedor") as HTMLInputElement).value).toBe(link);
+  expect(screen.queryByLabelText("Cuestionario")).toBeNull();
+  const panel = screen.getByRole("dialog", { name: "Enviar un cuestionario" });
+  fireEvent(panel, new Event("cancel", { cancelable: true })); // Escape
+  fireEvent.click(panel); // the backdrop
+  expect(screen.getByLabelText("Enlace para el proveedor")).toBeTruthy();
+  fireEvent.click(within(panel).getByRole("button", { name: "Cerrar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(send);
+  expect(screen.queryByLabelText("Enlace para el proveedor")).toBeNull();
+  expect(screen.getByLabelText("Cuestionario")).toBeTruthy();
+});
+
+it("offers to send nothing to who may not, or once the relationship ended", async () => {
+  const q = { id: "q1", title: "En uso", intro: "", questions, retired: false, recorded_at: "2026-12-01T00:00:00Z", versions: 1 };
+  for (const [role, ended_on] of [["member", null], ["auditor", null], ["owner", "2026-12-01"]] as const) {
+    const requests = stubApi({ [`GET ${base}/suppliers/s1/assessments`]: [200, []], [`GET ${base}/supplier-questionnaires`]: [200, [q]] });
+    show(<SupplierAssessments supplier={{ id: "s1", ended_on, risk: null, risk_outdated: false } as Supplier} org={org(role)} />);
+    expect(await screen.findByText("Aún no se le ha enviado ningún cuestionario.")).toBeTruthy();
+    await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+    expect(screen.queryByRole("button", { name: "Enviar un cuestionario" })).toBeNull();
+    cleanup();
+  }
 });
 
 it("writes a questionnaire from the template, reorders it and saves it", async () => {
