@@ -114,10 +114,8 @@ it("never nests a panel: evidence totals are a ruled row inside the collections 
 // supplier questionnaire's (#749).
 it("defines each list row's class in one stylesheet only", () => {
   const styles = join(__dirname, "../../src/styles");
-  for (const name of ["question-row", "audit-question-row"]) {
-    const files = readdirSync(styles).filter((f) => new RegExp(`\\.${name}(?![-\\w])`).test(readFileSync(join(styles, f), "utf8")));
-    expect(files, name).toHaveLength(1);
-  }
+  const sheets = readdirSync(styles).map((f) => readFileSync(join(styles, f), "utf8"));
+  for (const rule of [/\.question-row(?![-\w])/, /\.audit-question-row(?![-\w])/]) expect(sheets.filter((css) => rule.test(css)), String(rule)).toHaveLength(1);
   expect(source("audit-questions.tsx")).not.toContain('"question-row"');
 });
 
@@ -125,7 +123,7 @@ it("paints a measure that is not implemented as the charts do, and tells every l
   const css = (name: string) => readFileSync(join(__dirname, "../../src/styles", name), "utf8");
   expect(css("framework.css")).toMatch(/\.requirement-state\[data-assessment="not_implemented"\] \{ color: var\(--color-danger\); \}/);
   const swatches = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed", "to_confirm"]
-    .map((k) => css("console.css").match(new RegExp(`\\.readiness-legend > \\[data-readiness="${k}"\\]::before \\{([^}]*)\\}`))?.[1]);
+    .map((k) => css("console.css").split(`.readiness-legend > [data-readiness="${k}"]::before {`)[1]?.split("}")[0]);
   expect(swatches).not.toContain(undefined);
   expect(new Set(swatches).size).toBe(6);
 });
