@@ -65,6 +65,7 @@ from atesta_api.modules.notifications.api import (
     weekly_notice,
 )
 from atesta_api.modules.scanning.api import (
+    RUN_QUEUE,
     ScanNotFoundError,
     ScanTransientError,
     abandon_scan,
@@ -408,7 +409,7 @@ def make_blueprint() -> Blueprint:
         linear_wait=300,
         retry_exceptions={ScanTransientError, OperationalError},
     )
-    run = blueprint.task(name="run_scan", queue="scans", retry=scan_retry, pass_context=True)
+    run = blueprint.task(name="run_scan", queue=RUN_QUEUE, retry=scan_retry, pass_context=True)
     run(run_scan)
     # Each delivery is claimed once, so a retried notification job never emails twice.
     blueprint.task(name="notify_event", queue="notifications", retry=transient)(notify_event)

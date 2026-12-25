@@ -1,10 +1,16 @@
 """Procrastinate queue on the real database: grants, ids-only rows, jobs in org context."""
 
 import asyncio
+import threading
+import time
 import uuid
+from typing import Any
 
-from atesta_worker import context
+import pytest
+from atesta_api.modules.scanning.api import RUN_QUEUE
+from atesta_worker import context, lanes
 from atesta_worker.app import build_app
+from atesta_worker.lanes import serve
 from procrastinate import Blueprint
 from sqlalchemy import Engine, text
 from sqlalchemy.engine import URL
@@ -83,3 +89,116 @@ def test_worker_runs_jobs_in_their_own_org_context(
         conn.execute(text("DELETE FROM procrastinate_jobs WHERE queue_name = 'test'"))
     assert [set(args) for args, _ in rows] == [{"organization_id", "probe_id"}] * 2
     assert [status for _, status in rows] == ["succeeded", "succeeded"]
+
+
+def test_a_waiting_scan_holds_back_no_other_job(database: URL) -> None:
+    """Issue 779: the run waits for its container until the other job has run."""
+    other_ran, order = threading.Event(), list[str]()
+    jobs = Blueprint()
+
+    @jobs.task(name="wait_for_container", queue=RUN_QUEUE)
+    def wait_for_container(scan_id: str) -> None:
+        assert other_ran.wait(timeout=20), "the other job waited behind the scan"
+        order.append("scan")
+
+    @jobs.task(name="tell_someone", queue="notifications")
+    def tell_someone(incident_id: str) -> None:
+        order.append("notice")
+        other_ran.set()
+
+    app = build_app(_app_url(database), "disable", extra=(jobs,))
+
+    async def run() -> None:
+        async with app.open_async():
+            await app.tasks["atesta1:wait_for_container"].defer_async(scan_id="s")
+            await app.tasks["atesta1:tell_someone"].defer_async(incident_id="i")
+            await serve(app, 1, wait=False)
+
+    asyncio.run(run())
+    assert order == ["notice", "scan"]
+
+
+def test_stopping_lets_the_running_job_finish_and_starts_no_other(
+    database: URL, superuser: Engine
+) -> None:
+    started, finished = threading.Event(), list[str]()
+    jobs = Blueprint()
+
+    @jobs.task(name="slow", queue="notifications")
+    def slow(job_id: str) -> None:
+        started.set()
+        time.sleep(0.5)
+        finished.append(job_id)
+
+    app = build_app(_app_url(database), "disable", extra=(jobs,))
+
+    async def run() -> None:
+        async with app.open_async():
+            for name in ("first", "second"):
+                await app.tasks["atesta1:slow"].defer_async(job_id=name)
+            serving = asyncio.create_task(serve(app, 1))
+            assert await asyncio.to_thread(started.wait, 20)
+            serving.cancel()
+            await asyncio.wait([serving], timeout=20)
+            assert serving.cancelled()
+
+    asyncio.run(run())
+    assert finished == ["first"]
+    with superuser.begin() as conn:
+        left = conn.execute(
+            text(
+                "DELETE FROM procrastinate_jobs WHERE task_name = 'atesta1:slow'"
+                " RETURNING args ->> 'job_id', status::text"
+            )
+        )
+        # Its result is saved too: the lane with no job must not close the pool before.
+        assert {job: status for job, status in left} == {"first": "succeeded", "second": "todo"}
+
+
+def test_a_lane_that_ends_by_itself_starts_again_while_a_scan_runs(
+    database: URL, superuser: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One failed database call ends a Procrastinate worker: the scan goes on, and so do notices."""
+    started, noticed, scanned = threading.Event(), threading.Event(), threading.Event()
+    jobs = Blueprint()
+
+    @jobs.task(name="long_scan", queue=RUN_QUEUE)
+    def long_scan(scan_id: str) -> None:
+        started.set()
+        if noticed.wait(timeout=20):
+            scanned.set()
+
+    @jobs.task(name="late_notice", queue="notifications")
+    def late_notice(incident_id: str) -> None:
+        noticed.set()
+
+    app = build_app(_app_url(database), "disable", extra=(jobs,))
+    real, ends = app.run_worker_async, ["with an error", "without one"]
+
+    async def run_worker(**options: Any) -> None:
+        if options["name"] == "scans" or not ends:
+            return await real(**options)
+        await asyncio.to_thread(started.wait, 20)
+        if ends.pop(0) == "with an error":
+            raise RuntimeError("the database went away")
+
+    monkeypatch.setattr(app, "run_worker_async", run_worker)
+    monkeypatch.setattr(lanes, "_RESTART_SECONDS", 0.01)
+
+    async def run() -> None:
+        async with app.open_async():
+            await app.tasks["atesta1:long_scan"].defer_async(scan_id="s")
+            await app.tasks["atesta1:late_notice"].defer_async(incident_id="i")
+            serving = asyncio.create_task(serve(app, 1))
+            assert await asyncio.to_thread(scanned.wait, 25)
+            serving.cancel()
+            await asyncio.wait([serving], timeout=20)
+            assert serving.cancelled()
+
+    asyncio.run(run())
+    assert ends == []
+    with superuser.begin() as conn:
+        conn.exec_driver_sql(
+            "DELETE FROM procrastinate_jobs"
+            " WHERE task_name IN ('atesta1:long_scan', 'atesta1:late_notice')"
+        )

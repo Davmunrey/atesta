@@ -16,13 +16,18 @@ ATESTA_DATABASE_URL=postgresql+psycopg://atesta_app:...@localhost:5432/atesta \
 ATESTA_DB_SSLMODE=disable uv run atesta-worker
 ```
 
+Two lanes in one process (issue 779): `run_scan` in its own, `ATESTA_SCANS_AT_ONCE` at a time (1 to
+20, 1 by default), and every other job one at a time in the other, so a waiting scan holds back
+nothing. A lane that ends by itself, as when the database fails, starts again after 5 seconds while
+the other goes on. On SIGTERM the process finishes the jobs it is running.
+
 ## Jobs
 
 | Job | Queue | Retry | Effect |
 |---|---|---|---|
 | `retry_stalled_jobs` | maintenance | n/a (every 5 min) | Retries jobs whose worker stopped sending heartbeats |
 | `schedule_scan` | scans | 3, transient database errors only | The daily scan of an active connection; queues itself again for the next day |
-| `run_scan` | scans | 3, after 5, 10 and 15 minutes | One attempt of a scan in its own container |
+| `run_scan` | scan-runs | 3, after 5, 10 and 15 minutes | One attempt of a scan in its own container |
 | `ingest_scan` | scans | 3, transient database errors only | Checks and stores the results of a collected scan |
 | `rescore_reviews` | scans | 3, transient database errors only | Corrects the latest snapshots after a human review |
 | `snapshot_scores` | scans | 3, transient database errors only | One score snapshot per scoreable framework, at REPEATABLE READ; deferred by ingest in its own transaction |

@@ -657,6 +657,15 @@ tenant). The runner adds 21 timeout. All but 10 are transient.
 | `snapshot_scores` | organization_id, scan_id | none | 3 | One snapshot per released framework |
 | `retry_stalled_jobs` | none (periodic, 5 min) | none | n/a | `get_stalled_jobs` (worker heartbeat) then `retry_job` |
 
+Two lanes in one worker process (issue 779). `run_scan` has the queue `scan-runs` and runs up to
+`ATESTA_SCANS_AT_ONCE` at a time (1 to 20, 1 by default: each scan is a 2 vCPU container and a
+new AWS account starts with 6 vCPU of Fargate, which two scans and a deploy would pass, so raise
+that quota before this number). A lane that ends by itself, which one failed database call is
+enough to cause, starts again after 5 seconds while the other goes on. Every other job runs one
+at a time, so a scan never holds back a notice, a webhook or a file result, and two ingests
+never share the memory. Google scans still share one lock, below: more lanes do not speed them
+up.
+
 Procrastinate 3.10.0 locks (`sql/schema.sql:99`, `:209-260`, `:366-396`): a job waits behind
 every job with the same `lock` that is `doing`, or `todo` with a lower id, including one waiting
 for a retry; `queueing_lock` is unique among `todo` jobs only, and a retry returns the same row to

@@ -14,6 +14,7 @@ from atesta_api.modules.notifications.api import RETRY_TASK
 from atesta_api.modules.scanning.api import (
     INGEST_TASK,
     RESCORE_TASK,
+    RUN_QUEUE,
     RUN_TASK,
     SCHEDULE_TASK,
     SNAPSHOT_TASK,
@@ -130,7 +131,7 @@ def _job(attempts: int) -> Job:
 
 def test_a_scan_retries_three_times_after_300_600_and_900_seconds() -> None:
     task = build_app(URL, "disable").tasks[RUN_TASK]
-    assert task.queue == "scans"
+    assert task.queue == RUN_QUEUE
     strategy = task.retry_strategy
     assert strategy is not None
     transient = ScanTransientError("exit 20")
