@@ -68,6 +68,13 @@ def test_a_definition_its_vendor_documents_matches() -> None:
     assert compare(DEFINITION, [_spec()]) == []
 
 
+def test_an_answer_documented_only_as_the_default_is_read_too() -> None:
+    spec = _spec()
+    for path in spec["paths"].values():
+        path["get"]["responses"] = {"default": path["get"]["responses"]["200"]}
+    assert compare(DEFINITION, [spec]) == []
+
+
 @pytest.mark.parametrize("request_id", sorted(DEFINITION.requests))
 def test_a_path_the_vendor_does_not_document_is_reported(request_id: str) -> None:
     spec = _spec()

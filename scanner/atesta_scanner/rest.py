@@ -14,7 +14,7 @@ from typing import Any
 from urllib.parse import quote, urlsplit
 
 import httpx
-from atesta_core.connectors.definition import Definition, Request
+from atesta_core.connectors.definition import TOKEN_ANSWER, Definition, Request
 from atesta_core.connectors.evaluate import read_field
 
 MAX_PAGES = 500
@@ -53,6 +53,13 @@ def _segment(value: object) -> str:
     return quote(str(value), safe="")
 
 
+class RestPartialError(RestDeniedError):
+    """A full page of a list whose next page the vendor does not document: not evaluated."""
+
+    def __init__(self) -> None:
+        super().__init__(200)
+
+
 class Rest:
     def __init__(
         self,
@@ -83,6 +90,8 @@ class Rest:
         elif auth.kind in ("basic", "digest"):
             kind = httpx.BasicAuth if auth.kind == "basic" else httpx.DigestAuth
             self._basic = kind(_fill(auth.username, values), _fill(auth.password, values))
+        elif auth.kind == "session":
+            self._start_session(values)
         else:
             who = _fill(auth.client_id, values), _fill(auth.client_secret, values)
             form = {"grant_type": "client_credentials"}
@@ -104,11 +113,33 @@ class Rest:
             self._headers["Authorization"] = f"Bearer {token}"
             self.token_answer = {k: v for k, v in body.items() if k != "access_token"}
 
+    def _start_session(self, values: Mapping[str, str]) -> None:
+        """A key exchanged for a token and the address where the account lives. The answer may
+        change the first label of the definition's host and nothing else."""
+        auth = self._definition.auth
+        self._basic = httpx.BasicAuth(_fill(auth.username, values), _fill(auth.password, values))
+        try:
+            answer = self._send("GET", f"https://{auth.token_host}{auth.token_path}")
+        except RestDeniedError:
+            raise RestRevokedError("the vendor refused the credential") from None
+        self._basic = None  # from here on, the token
+        body = self._json(answer)
+        token, url = read_field(body, auth.token_field), read_field(body, auth.url_field)
+        if not isinstance(token, str) or not token or not token.isprintable():
+            raise RestTransientError("the vendor gave no token")
+        base = urlsplit(self._root)
+        domain = re.escape(base.netloc.partition(".")[2])
+        if not isinstance(url, str) or not re.fullmatch(rf"https://[a-z0-9-]+\.{domain}", url):
+            raise RestTransientError("the vendor's address is not where it documents it")
+        self._root = f"{url}{base.path}"
+        self._headers["Authorization"] = token
+        self.token_answer = {k: v for k, v in body.items() if k != auth.token_field}
+
     def _send(
         self,
         method: str,
         url: str,
-        params: Mapping[str, str] | None = None,
+        params: Mapping[str, str | list[str]] | None = None,
         form: Mapping[str, str] | None = None,
     ) -> httpx.Response:
         for attempt in range(1, TRIES + 1):
@@ -147,7 +178,7 @@ class Rest:
         self,
         method: str,
         url: str,
-        params: Mapping[str, str] | None,
+        params: Mapping[str, str | list[str]] | None,
         form: Mapping[str, str] | None,
     ) -> httpx.Response:
         request = self._client.build_request(
@@ -209,8 +240,20 @@ class Rest:
 
         return self._root + _PLACEHOLDER.sub(segment, request.path)
 
-    def _query(self, request: Request) -> dict[str, str]:
-        return {name: _fill(value, self._account) for name, value in request.query}
+    def _query(self, request: Request) -> dict[str, str | list[str]]:
+        def value(match: re.Match[str]) -> str:
+            name = match.group(1)
+            if not name.startswith(f"{TOKEN_ANSWER}."):
+                return self._account[name]
+            answered = read_field(self.token_answer, name.removeprefix(f"{TOKEN_ANSWER}."))
+            if not isinstance(answered, str) or not answered:
+                raise RestTransientError("the sign-in does not say what the request needs")
+            return answered
+
+        found: dict[str, list[str]] = {}
+        for name, template in request.query:
+            found.setdefault(name, []).append(_PLACEHOLDER.sub(value, template))
+        return {name: v[0] if len(v) == 1 else v for name, v in found.items()}
 
     def first(self, request: Request) -> tuple[Any, httpx.Headers]:
         """The whole first answer of a request that repeats over nothing, and its headers."""
@@ -238,20 +281,27 @@ class Rest:
             if not isinstance(rows, list):
                 raise RestTransientError("the vendor's list is not where it documents it")
             found.extend(rows)
-            if page.kind == "none":
+            if page.kind == "whole" and len(rows) >= page.size:
+                raise RestPartialError
+            if page.kind in ("none", "whole"):
                 return found
             if page.kind == "link":
                 following = self._next_link(response)
                 if following is None:
                     return found
                 url, params, mark = following, {}, following
-            elif page.kind == "cursor":
-                cursor = read_field(body, page.field)
+            elif page.kind in ("named", "after") and len(rows) < page.size:
+                return found
+            elif page.kind in ("cursor", "named", "after"):
+                last = rows[-1] if page.kind == "after" else body
+                cursor = read_field(last, page.field)
                 if cursor in (None, "", False):
                     return found
                 if not isinstance(cursor, str | int):
                     raise RestTransientError("the next page is malformed")
-                params[page.parameter] = mark = str(cursor)
+                params[page.parameter] = str(cursor)
+                # A named cursor is the same on every page: only the page limit stops it.
+                mark = f"{len(found)}" if page.kind == "named" else str(cursor)
             else:
                 if len(rows) < page.size:
                     return found

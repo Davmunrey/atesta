@@ -24,7 +24,8 @@ variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-gru
 - **Show it to others:** an auditor dossier and a signed copy that its reader can check, an audit
   rehearsal, a monthly report, answers to clients' security questionnaires, and the official files of
   INES and DORA.
-- **Read, never write:** Microsoft 365 and Google Workspace are scanned with read-only access. The
+- **Read, never write:** Microsoft 365, Google Workspace and 30 more products are read with
+  read-only keys. None has met a real account yet, and each connection says so. The
   results are observations on common controls; a person decides each measure.
 - **Integrate:** API keys, webhooks and an MCP server for AI agents.
 

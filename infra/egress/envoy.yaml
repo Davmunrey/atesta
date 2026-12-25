@@ -108,6 +108,17 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: api_backblazeb2_com
+              domains: ["api.backblazeb2.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: api_backblazeb2_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: api_buildkite_com
               domains: ["api.buildkite.com:443"]
               routes:
@@ -416,12 +427,56 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: apikeys_googleapis_com
+              domains: ["apikeys.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: apikeys_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: app_launchdarkly_com
               domains: ["app.launchdarkly.com:443"]
               routes:
               - match: { connect_matcher: {} }
                 route:
                   cluster: app_launchdarkly_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: app_ninjarmm_com
+              domains: ["app.ninjarmm.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: app_ninjarmm_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: bigquery_googleapis_com
+              domains: ["bigquery.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: bigquery_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: ca_api_knowbe4_com
+              domains: ["ca.api.knowbe4.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: ca_api_knowbe4_com
                   upgrade_configs:
                   - upgrade_type: CONNECT
                     connect_config: {}
@@ -460,12 +515,78 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: cloudkms_googleapis_com
+              domains: ["cloudkms.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: cloudkms_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: cloudresourcemanager_googleapis_com
+              domains: ["cloudresourcemanager.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: cloudresourcemanager_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: compute_googleapis_com
+              domains: ["compute.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: compute_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: de_api_knowbe4_com
+              domains: ["de.api.knowbe4.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: de_api_knowbe4_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: de_sentry_io
               domains: ["de.sentry.io:443"]
               routes:
               - match: { connect_matcher: {} }
                 route:
                   cluster: de_sentry_io
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: eu_api_knowbe4_com
+              domains: ["eu.api.knowbe4.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: eu_api_knowbe4_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: eu_ninjarmm_com
+              domains: ["eu.ninjarmm.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: eu_ninjarmm_com
                   upgrade_configs:
                   - upgrade_type: CONNECT
                     connect_config: {}
@@ -515,6 +636,28 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: iam_googleapis_com
+              domains: ["iam.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: iam_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: logging_googleapis_com
+              domains: ["logging.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: logging_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: login_microsoftonline_com
               domains: ["login.microsoftonline.com:443"]
               routes:
@@ -537,12 +680,34 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: monitoring_googleapis_com
+              domains: ["monitoring.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: monitoring_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: oauth2_googleapis_com
               domains: ["oauth2.googleapis.com:443"]
               routes:
               - match: { connect_matcher: {} }
                 route:
                   cluster: oauth2_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: oc_ninjarmm_com
+              domains: ["oc.ninjarmm.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: oc_ninjarmm_com
                   upgrade_configs:
                   - upgrade_type: CONNECT
                     connect_config: {}
@@ -570,6 +735,28 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: secretmanager_googleapis_com
+              domains: ["secretmanager.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: secretmanager_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: serviceusage_googleapis_com
+              domains: ["serviceusage.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: serviceusage_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: slack_com
               domains: ["slack.com:443"]
               routes:
@@ -581,12 +768,56 @@ static_resources:
                     connect_config: {}
               - match: { prefix: "/" }
                 direct_response: { status: 403 }
+            - name: sqladmin_googleapis_com
+              domains: ["sqladmin.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: sqladmin_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: storage_googleapis_com
+              domains: ["storage.googleapis.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: storage_googleapis_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
             - name: sts_us_east_1_amazonaws_com
               domains: ["sts.us-east-1.amazonaws.com:443"]
               routes:
               - match: { connect_matcher: {} }
                 route:
                   cluster: sts_us_east_1_amazonaws_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: uk_api_knowbe4_com
+              domains: ["uk.api.knowbe4.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: uk_api_knowbe4_com
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match: { prefix: "/" }
+                direct_response: { status: 403 }
+            - name: us_api_knowbe4_com
+              domains: ["us.api.knowbe4.com:443"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: us_api_knowbe4_com
                   upgrade_configs:
                   - upgrade_type: CONNECT
                     connect_config: {}
@@ -652,6 +883,16 @@ static_resources:
                   connect_matcher: {}
                   headers:
                   - name: ":authority"
+                    string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]backblazeb2[.]com:443' } }
+                route:
+                  cluster: family
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match:
+                  connect_matcher: {}
+                  headers:
+                  - name: ":authority"
                     string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]ca[.]auth0[.]com:443' } }
                 route:
                   cluster: family
@@ -672,7 +913,47 @@ static_resources:
                   connect_matcher: {}
                   headers:
                   - name: ":authority"
+                    string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]jamfcloud[.]com:443' } }
+                route:
+                  cluster: family
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match:
+                  connect_matcher: {}
+                  headers:
+                  - name: ":authority"
                     string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]jp[.]auth0[.]com:443' } }
+                route:
+                  cluster: family
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match:
+                  connect_matcher: {}
+                  headers:
+                  - name: ":authority"
+                    string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]okta-emea[.]com:443' } }
+                route:
+                  cluster: family
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match:
+                  connect_matcher: {}
+                  headers:
+                  - name: ":authority"
+                    string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]okta[.]com:443' } }
+                route:
+                  cluster: family
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+              - match:
+                  connect_matcher: {}
+                  headers:
+                  - name: ":authority"
+                    string_match: { safe_regex: { regex: '[a-z0-9_-]+[.]oktapreview[.]com:443' } }
                 route:
                   cluster: family
                   upgrade_configs:
@@ -945,6 +1226,17 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: api.ap2.datadoghq.com, port_value: 443 }
+  - name: api_backblazeb2_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: api_backblazeb2_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: api.backblazeb2.com, port_value: 443 }
   - name: api_buildkite_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1253,6 +1545,17 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: api.zoom.us, port_value: 443 }
+  - name: apikeys_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: apikeys_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: apikeys.googleapis.com, port_value: 443 }
   - name: app_launchdarkly_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1264,6 +1567,39 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: app.launchdarkly.com, port_value: 443 }
+  - name: app_ninjarmm_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: app_ninjarmm_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: app.ninjarmm.com, port_value: 443 }
+  - name: bigquery_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: bigquery_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: bigquery.googleapis.com, port_value: 443 }
+  - name: ca_api_knowbe4_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: ca_api_knowbe4_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: ca.api.knowbe4.com, port_value: 443 }
   - name: cloud_mongodb_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1297,6 +1633,50 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: cloudidentity.googleapis.com, port_value: 443 }
+  - name: cloudkms_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: cloudkms_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: cloudkms.googleapis.com, port_value: 443 }
+  - name: cloudresourcemanager_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: cloudresourcemanager_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: cloudresourcemanager.googleapis.com, port_value: 443 }
+  - name: compute_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: compute_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: compute.googleapis.com, port_value: 443 }
+  - name: de_api_knowbe4_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: de_api_knowbe4_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: de.api.knowbe4.com, port_value: 443 }
   - name: de_sentry_io
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1308,6 +1688,28 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: de.sentry.io, port_value: 443 }
+  - name: eu_api_knowbe4_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: eu_api_knowbe4_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: eu.api.knowbe4.com, port_value: 443 }
+  - name: eu_ninjarmm_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: eu_ninjarmm_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: eu.ninjarmm.com, port_value: 443 }
   - name: eu_posthog_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1352,6 +1754,28 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: iam.amazonaws.com, port_value: 443 }
+  - name: iam_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: iam_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: iam.googleapis.com, port_value: 443 }
+  - name: logging_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: logging_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: logging.googleapis.com, port_value: 443 }
   - name: login_microsoftonline_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1374,6 +1798,17 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: management.azure.com, port_value: 443 }
+  - name: monitoring_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: monitoring_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: monitoring.googleapis.com, port_value: 443 }
   - name: oauth2_googleapis_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1385,6 +1820,17 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: oauth2.googleapis.com, port_value: 443 }
+  - name: oc_ninjarmm_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: oc_ninjarmm_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: oc.ninjarmm.com, port_value: 443 }
   - name: organizations_us_east_1_amazonaws_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1407,6 +1853,28 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: s3.amazonaws.com, port_value: 443 }
+  - name: secretmanager_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: secretmanager_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: secretmanager.googleapis.com, port_value: 443 }
+  - name: serviceusage_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: serviceusage_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: serviceusage.googleapis.com, port_value: 443 }
   - name: slack_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1418,6 +1886,28 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: slack.com, port_value: 443 }
+  - name: sqladmin_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: sqladmin_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: sqladmin.googleapis.com, port_value: 443 }
+  - name: storage_googleapis_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: storage_googleapis_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: storage.googleapis.com, port_value: 443 }
   - name: sts_us_east_1_amazonaws_com
     type: LOGICAL_DNS
     connect_timeout: 5s
@@ -1429,6 +1919,28 @@ static_resources:
         - endpoint:
             address:
               socket_address: { address: sts.us-east-1.amazonaws.com, port_value: 443 }
+  - name: uk_api_knowbe4_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: uk_api_knowbe4_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: uk.api.knowbe4.com, port_value: 443 }
+  - name: us_api_knowbe4_com
+    type: LOGICAL_DNS
+    connect_timeout: 5s
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: us_api_knowbe4_com
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: us.api.knowbe4.com, port_value: 443 }
   - name: us_posthog_com
     type: LOGICAL_DNS
     connect_timeout: 5s

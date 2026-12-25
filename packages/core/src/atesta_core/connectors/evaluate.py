@@ -32,11 +32,14 @@ class Observation:
 def read_field(row: object, path: str) -> Any:
     """The value at a dotted path, or None. A key that itself holds dots is not supported.
 
-    `*` is every item of a list: the answer is then the list of what each one holds.
+    `*` is every item of a list, or every value of an object whose keys are the vendor's own ids:
+    the answer is then the list of what each one holds.
     """
     parts = path.split(".")
     for index, part in enumerate(parts):
         if part == "*":
+            if isinstance(row, dict):
+                row = list(row.values())
             if not isinstance(row, list):
                 return None
             rest = ".".join(parts[index + 1 :])
@@ -169,8 +172,11 @@ def granted(read_only: ReadOnly, value: object) -> list[str]:
         if read_only.separator and not spaced:
             parts = value.split(read_only.separator)
         found = [part.strip() for part in parts if part.strip()]
-    elif isinstance(value, list) and all(isinstance(item, str) for item in value):
-        found = list(value)
+    elif isinstance(value, list):
+        # One list per place the credential reaches, such as each site: all of them count.
+        found = [i for item in value for i in (item if isinstance(item, list) else [item])]
+        if not all(isinstance(item, str) for item in found):
+            raise UnansweredError("the vendor does not say what the credential may do")
     else:
         raise UnansweredError("the vendor does not say what the credential may do")
     return found

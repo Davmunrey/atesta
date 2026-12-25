@@ -44,7 +44,10 @@ def refused(verdict: str) -> dict[str, Any]:
 def _tenant(definition: Definition, rest: Rest, account: Mapping[str, str]) -> str | None:
     if definition.pin_request is None:
         return account[definition.pin_field]
-    body, _ = rest.first(definition.requests[definition.pin_request])
+    if definition.pin_request == TOKEN_ANSWER:
+        body: Any = rest.token_answer
+    else:
+        body, _ = rest.first(definition.requests[definition.pin_request])
     value = read_field(body, definition.pin_field)
     if isinstance(value, bool) or not isinstance(value, str | int) or value == "":
         return None
@@ -128,13 +131,13 @@ class _Rows:
 
 
 def _finding(check: Check, seen: Observation, service: str, tenant: str) -> dict[str, Any]:
-    """The part of an OCSF Detection Finding that Atesta reads (atesta_core.ocsf)."""
+    """The part of an OCSF Detection Finding that Grulla reads (atesta_core.ocsf)."""
     return {
         "metadata": {"event_code": check.id},
         "status_code": seen.status.upper(),
         "status": "New",
         "severity": seen.severity.capitalize(),
-        "status_detail": check.title_en,
+        "status_detail": check.title,
         "cloud": {"account": {"uid": tenant}},
         "resources": [
             {

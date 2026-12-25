@@ -1,7 +1,7 @@
-"""Connector definitions: what Atesta reads from a product, as data (connector-definitions spec).
+"""Connector definitions: what Grulla reads from a product, as data (connector-definitions spec).
 
 A definition names the product's API, the read-only credential the customer creates, the GET
-requests Atesta makes and the checks over their answers. It is written by hand from the vendor's
+requests Grulla makes and the checks over their answers. It is written by hand from the vendor's
 own documentation and validated here, before anything runs. The rules that keep it safe are
 structural, so no definition can break them:
 
@@ -38,17 +38,25 @@ OPERATORS = (
     *("is", "in", "not_in", "contains", "contains_any", "present", "at_least", "at_most"),
     *("older_than_days", "newer_than_days"),
 )
-AUTH_KINDS = ("header", "basic", "digest", "client_credentials")
-PAGINATION = ("none", "link", "cursor", "page", "offset")
+AUTH_KINDS = ("header", "basic", "digest", "client_credentials", "session")
+# `named`: a cursor that keeps its name while it advances. `after`: the last row's own id.
+# `whole`: the vendor does not say how to ask for more, so a full page is not read as the list.
+PAGINATION = ("none", "link", "cursor", "page", "offset", "named", "after", "whole")
 MODES = ("each", "none", "one", "count")
 TOKEN_ANSWER = "token"  # noqa: S105 - the name of an answer, not a secret
 PROOFS = ("scopes", "role", "key_type")
-CLOUDS = ("aws", "azure", "github")  # what Prowler reads for a definition with `scan`
-CLOUD_LIMITS = ("resource_policies_not_readable", "directory_roles_not_readable")
+# What Prowler reads for a definition with `scan`.
+CLOUDS = ("aws", "azure", "gcp", "github", "okta")
+# Where the engine exchanges the key for one that lasts an hour, the only one Prowler receives.
+EXCHANGED = {"gcp": "access_token"}
+CLOUD_LIMITS = (
+    *("resource_policies_not_readable", "directory_roles_not_readable"),
+    "resource_roles_not_readable",
+)
 
 
 class DefinitionError(ValueError):
-    """The definition is not one Atesta runs."""
+    """The definition is not one Grulla runs."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,8 +64,7 @@ class Field:
     """Something the customer types: an account detail, or part of the credential."""
 
     id: str
-    label_es: str
-    label_en: str
+    label: str
     pattern: str | None = None
     choices: tuple[str, ...] = ()
     multiline: bool = False  # a private key: line breaks are part of it
@@ -76,6 +83,9 @@ class Auth:
     token_host: str = ""  # when the vendor signs in at another of its hosts
     grant: tuple[tuple[str, str], ...] = ()  # fields of the exchange, in place of the usual one
     basic: bool = False  # the client's id and secret go in the Authorization header
+    # session: a GET with Basic answers a token and the address to use, one label away.
+    token_field: str = ""
+    url_field: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +102,7 @@ class Pagination:
 class Request:
     id: str
     path: str
-    query: tuple[tuple[str, str], ...]
+    query: tuple[tuple[str, str], ...]  # a name may repeat
     items: str  # where the rows are in the answer; "" when the answer itself is the list
     single: bool  # one object, not a list
     pagination: Pagination
@@ -121,8 +131,7 @@ class Condition:
 @dataclass(frozen=True, slots=True)
 class Check:
     id: str
-    title_es: str
-    title_en: str
+    title: str
     severity: str
     control: str  # the common control its results count for (ADR-011)
     request: str
@@ -144,7 +153,7 @@ class ReadOnly:
       With client credentials, `request: token` reads them from the token endpoint's answer.
     - `role`: the vendor says which role it has. Any other refuses it.
     - `key_type`: the vendor offers a read-only kind and no way to ask which kind this one is.
-      Atesta says so on the screen and in every verification.
+      Grulla says so on the screen and in every verification.
 
     A product whose credential could write whatever the customer does has no definition.
     """
@@ -181,8 +190,7 @@ class Definition:
     version: str
     sources: tuple[str, ...]
     openapi: tuple[str, ...]  # the vendor's own machine-readable descriptions, to check against
-    setup_es: tuple[str, ...]
-    setup_en: tuple[str, ...]
+    setup: tuple[str, ...]
     base_url: str
     headers: tuple[tuple[str, str], ...]
     account: tuple[Field, ...]
@@ -203,8 +211,8 @@ class Definition:
 
     @property
     def reads(self) -> list[Check]:
-        """What a person is told Atesta reads: one entry per sentence, however many checks."""
-        return list({check.title_en: check for check in reversed(self.checks)}.values())[::-1]
+        """What a person is told Grulla reads: one entry per sentence, however many checks."""
+        return list({check.title: check for check in reversed(self.checks)}.values())[::-1]
 
     @property
     def scan_limits(self) -> tuple[str, ...]:
@@ -220,6 +228,8 @@ class Definition:
         for field in self.account:
             values = field.choices or ("*",)
             found = [host.replace("{" + field.id + "}", v) for host in found for v in values]
+        if self.auth.url_field:
+            found = ["*." + found[0].partition(".")[2]]
         return tuple(sorted({*found, self.auth.token_host} - {""}))
 
     def engine_id(self, check_id: str) -> str:
@@ -269,9 +279,7 @@ def _fields(data: object, where: str) -> tuple[Field, ...]:
         raise DefinitionError(f"{where} is not a list")
     fields = []
     for item in data:
-        row = _take(
-            item, where, ("id", "label_es", "label_en"), ("pattern", "choices", "multiline")
-        )
+        row = _take(item, where, ("id", "label"), ("pattern", "choices", "multiline"))
         name = _match(_NAME, row["id"], f"{where} id")
         pattern = row.get("pattern")
         if pattern is not None:
@@ -283,8 +291,7 @@ def _fields(data: object, where: str) -> tuple[Field, ...]:
         fields.append(
             Field(
                 name,
-                _text(row["label_es"], f"{where}.{name} label"),
-                _text(row["label_en"], f"{where}.{name} label"),
+                _text(row["label"], f"{where}.{name} label"),
                 pattern,
                 choices,
                 row.get("multiline") is True,
@@ -351,6 +358,19 @@ def _headers(data: object, where: str) -> tuple[tuple[str, str], ...]:
     )
 
 
+def _token_host(value: object) -> str:
+    if not isinstance(value, str) or not re.fullmatch(_HOST_PART, value):
+        raise DefinitionError("auth token_host is a fixed host")
+    return value
+
+
+def _token_path(value: object) -> str:
+    path = _text(value, "auth token_path")
+    if not path.startswith("/") or "{" in path or "?" in path or "//" in path:
+        raise DefinitionError("auth token_path is a fixed path")
+    return path
+
+
 def _auth(data: object, names: set[str]) -> Auth:
     if not isinstance(data, dict):
         raise DefinitionError("auth is not an object")
@@ -368,6 +388,25 @@ def _auth(data: object, names: set[str]) -> Auth:
             raise DefinitionError("auth password is not text")
         auth = Auth(kind, username=_text(row["username"], "auth username"), password=password)
         templates = [auth.username, auth.password]
+    elif kind == "session":
+        row = _take(
+            data,
+            "auth",
+            (
+                *("kind", "token_host", "token_path", "username", "password"),
+                *("token_field", "url_field"),
+            ),
+        )
+        auth = Auth(
+            kind,
+            username=_text(row["username"], "auth username"),
+            password=_text(row["password"], "auth password"),
+            token_host=_token_host(row["token_host"]),
+            token_path=_token_path(row["token_path"]),
+            token_field=_match(re.compile(r"[A-Za-z_]+"), row["token_field"], "auth token_field"),
+            url_field=_match(_FIELD, row["url_field"], "auth url_field"),
+        )
+        templates = [auth.username, auth.password]
     else:
         row = _take(
             data,
@@ -375,18 +414,13 @@ def _auth(data: object, names: set[str]) -> Auth:
             ("kind", "token_path", "client_id", "client_secret"),
             ("audience", "token_host", "grant", "basic"),
         )
-        host = row.get("token_host", "")
-        if host and not (isinstance(host, str) and re.fullmatch(_HOST_PART, host)):
-            raise DefinitionError("auth token_host is a fixed host")
+        host = _token_host(row["token_host"]) if "token_host" in row else ""
         grant = row.get("grant", {})
         if not isinstance(grant, dict) or not isinstance(row.get("basic", False), bool):
             raise DefinitionError("auth grant is an object and basic is true or false")
-        path = _text(row["token_path"], "auth token_path")
-        if not path.startswith("/") or "{" in path or "?" in path or "//" in path:
-            raise DefinitionError("auth token_path is a fixed path")
         auth = Auth(
             kind,
-            token_path=path,
+            token_path=_token_path(row["token_path"]),
             client_id=_text(row["client_id"], "auth client_id"),
             client_secret=_text(row["client_secret"], "auth client_secret"),
             audience=row.get("audience", ""),
@@ -412,16 +446,39 @@ def _pagination(data: object, where: str) -> Pagination:
         row.get("size", 0),
         row.get("first", 1),
     )
-    if kind in ("cursor", "page", "offset") and not page.parameter:
+    if kind in ("cursor", "page", "offset", "named", "after") and not page.parameter:
         raise DefinitionError(f"{where} names no parameter")
-    if kind == "cursor" and not page.field:
+    if kind in ("cursor", "named", "after") and not page.field:
         raise DefinitionError(f"{where} names no field for the next page")
-    if kind in ("page", "offset") and (not page.size_parameter or page.size < 1):
+    if kind in ("page", "offset", "named", "after", "whole") and (
+        not page.size_parameter or page.size < 1
+    ):
         raise DefinitionError(f"{where} needs a page size: a short page is how the list ends")
     return page
 
 
-def _requests(data: object, account: set[str], secrets: set[str]) -> dict[str, Request]:
+def _query(data: object, names: set[str], session: bool, where: str) -> tuple[tuple[str, str], ...]:
+    """The query as pairs. `{token.<field>}` is something the sign-in answered, never the token."""
+    if not isinstance(data, dict):
+        raise DefinitionError(f"{where} query is not an object")
+    pairs = []
+    for name, value in data.items():
+        texts = value if isinstance(value, list) and value else [value]
+        if not isinstance(name, str) or not all(isinstance(text, str) for text in texts):
+            raise DefinitionError(f"{where} query is not text")
+        for text in texts:
+            answered = {
+                field
+                for field in placeholders(text)
+                if session and _FIELD.fullmatch(field) and field.startswith(f"{TOKEN_ANSWER}.")
+            }
+            pairs.append((name, _only(text, names | answered, f"{where} query")))
+    return tuple(sorted(pairs))
+
+
+def _requests(
+    data: object, account: set[str], secrets: set[str], session: bool = False
+) -> dict[str, Request]:
     if not isinstance(data, dict) or not data:
         raise DefinitionError("requests is not an object with entries")
     found: dict[str, Request] = {}
@@ -445,20 +502,14 @@ def _requests(data: object, account: set[str], secrets: set[str]) -> dict[str, R
                 name in account or (parent is not None and item != name and _FIELD.fullmatch(item))
             ):
                 raise DefinitionError(f"{where} path names an unknown field")
-        query = row.get("query", {})
-        if not isinstance(query, dict) or not all(
-            isinstance(k, str) and isinstance(v, str) for k, v in query.items()
-        ):
-            raise DefinitionError(f"{where} query is not text")
-        for text in query.values():
-            _only(text, account, f"{where} query")
+        query = _query(row.get("query", {}), account, session, where)
         single = row.get("single", False)
         if not isinstance(single, bool) or (single and ("items" in row or "pagination" in row)):
             raise DefinitionError(f"{where} is one object or a list, not both")
         found[key] = Request(
             key,
             path,
-            tuple(sorted(query.items())),
+            query,
             row.get("items", ""),
             single,
             _pagination(row.get("pagination", {"kind": "none"}), f"{where} pagination"),
@@ -498,7 +549,7 @@ def _check(data: object, key: str, requests: Mapping[str, Request]) -> Check:
     row = _take(
         data,
         "check",
-        ("id", "title_es", "title_en", "severity", "control", "request", "mode", "resource"),
+        ("id", "title", "severity", "control", "request", "mode", "resource"),
         ("where", "passes", "minimum", "maximum"),
     )
     check_id = _match(re.compile(key + r"(_[a-z0-9]+)+"), row["id"], "check id")
@@ -526,8 +577,7 @@ def _check(data: object, key: str, requests: Mapping[str, Request]) -> Check:
         raise DefinitionError(f"{where} names no id for its rows")
     return Check(
         check_id,
-        _text(row["title_es"], f"{where} title"),
-        _text(row["title_en"], f"{where} title"),
+        _text(row["title"], f"{where} title"),
         _one_of(row["severity"], SEVERITIES, f"{where} severity"),
         _match(_CONTROL, row["control"], f"{where} control"),
         request.id,
@@ -560,8 +610,8 @@ def _read_only(data: object, requests: Mapping[str, Request], auth: Auth) -> Rea
     )
     asked = row["request"]
     if asked == TOKEN_ANSWER:
-        if auth.kind != "client_credentials" or "header" in row:
-            raise DefinitionError("only client credentials have a token answer to read")
+        if auth.kind not in ("client_credentials", "session") or "header" in row:
+            raise DefinitionError("only a sign-in that gives a token has an answer to read")
     elif asked not in requests or requests[asked].for_each is not None:
         raise DefinitionError("read_only names an unknown request")
     if ("field" in row) == ("header" in row):
@@ -600,18 +650,20 @@ def _cloud(
     environment = scan["environment"]
     if not isinstance(environment, dict) or not environment:
         raise DefinitionError("scan environment is not an object with entries")
+    provider = _one_of(scan["provider"], CLOUDS, "scan provider")
+    carried = {EXCHANGED[provider]} if provider in EXCHANGED else secrets
     used: set[str] = set()
     for variable, template in environment.items():
         _match(_VARIABLE, variable, "scan environment")
-        used |= set(placeholders(_only(_text(template, variable), account | secrets, variable)))
-    if not secrets <= used:
+        used |= set(placeholders(_only(_text(template, variable), account | carried, variable)))
+    if not carried <= used:
         raise DefinitionError("scan environment leaves out part of the credential")
     arguments = _texts(scan["arguments"], "scan arguments") if "arguments" in scan else ()
     for argument in arguments:
         _only(argument, account, "scan arguments")
     limits = tuple(_one_of(item, CLOUD_LIMITS, "scan limits") for item in scan.get("limits", []))
     cloud = CloudScan(
-        _one_of(scan["provider"], CLOUDS, "scan provider"),
+        provider,
         tuple(sorted(environment.items())),
         arguments,
         tuple(_match(_HOST_FAMILY, h, "scan hosts") for h in _texts(scan["hosts"], "scan hosts")),
@@ -620,13 +672,12 @@ def _cloud(
     required = _texts(scan["required"], "scan required")
     checks = []
     for item in row["reads"] if isinstance(row["reads"], list) else []:
-        read = _take(item, "reads", ("control", "title_es", "title_en", "checks"))
+        read = _take(item, "reads", ("control", "title", "checks"))
         for name in _texts(read["checks"], "reads checks"):
             checks.append(
                 Check(
                     _match(re.compile(key + r"(_[a-z0-9]+)+"), f"{key}_{name}", "check id"),
-                    _text(read["title_es"], "reads title"),
-                    _text(read["title_en"], "reads title"),
+                    _text(read["title"], "reads title"),
                     "",  # the engine says how severe each finding is
                     _match(_CONTROL, read["control"], "reads control"),
                     *("", "", (), (), 0, None, "", "", ""),
@@ -637,7 +688,7 @@ def _cloud(
 
 def load_definition(data: object) -> Definition:
     """The definition in `data`, or DefinitionError naming what is wrong with it."""
-    common = ("key", "name", "category", "version", "sources", "setup_es", "setup_en")
+    common = ("key", "name", "category", "version", "sources", "setup")
     if isinstance(data, dict) and "scan" in data:
         row = _take(
             data, "definition", (*common, "account", "credential", "scan", "reads"), ("tested",)
@@ -683,8 +734,7 @@ def load_definition(data: object) -> Definition:
         category=_one_of(row["category"], CATEGORIES, "category"),
         version=_match(re.compile(key + r"-v[1-9][0-9]*"), row["version"], "version"),
         sources=sources,
-        setup_es=_texts(row["setup_es"], "setup_es"),
-        setup_en=_texts(row["setup_en"], "setup_en"),
+        setup=_texts(row["setup"], "setup"),
         account=account,
         credential=credential,
         tested=tested,
@@ -720,7 +770,9 @@ def _described(
     row: Mapping[str, Any], key: str, account: Sequence[Field], typed: set[str], secrets: set[str]
 ) -> dict[str, Any]:
     """The part of a definition that says what to ask and how to read the answers."""
-    requests = _requests(row["requests"], typed, secrets)
+    auth = _auth(row["auth"], typed | secrets)
+    session = auth.kind == "session"
+    requests = _requests(row["requests"], typed, secrets, session)
     headers = _headers(row.get("headers", {}), "headers")
     for _, value in headers:
         _only(value, typed, "headers")
@@ -729,11 +781,13 @@ def _described(
         raise DefinitionError("pin is a request and its field, or an account field")
     if "account" in pin and pin["account"] not in typed:
         raise DefinitionError("pin names an unknown account field")
-    if "request" in pin and (
-        pin["request"] not in requests or requests[pin["request"]].for_each is not None
+    signed_in = session and pin.get("request") == TOKEN_ANSWER
+    if (
+        "request" in pin
+        and not signed_in
+        and (pin["request"] not in requests or requests[pin["request"]].for_each is not None)
     ):
         raise DefinitionError("pin names an unknown request")
-    auth = _auth(row["auth"], typed | secrets)
     return {
         "base_url": _base_url(row["base_url"], account),
         "headers": headers,
@@ -773,5 +827,14 @@ def check_values(fields: Sequence[Field], values: Mapping[str, str]) -> list[str
             or (field.choices and value not in field.choices)
             or (field.pattern is not None and not re.fullmatch(field.pattern, value))
         ):
+            wrong.add(field.id)
+    return sorted(wrong)
+
+
+def check_credential(definition: Definition, values: Mapping[str, str]) -> list[str]:
+    """The same for the credential, which travels in a header: one line of it is ASCII."""
+    wrong = set(check_values(definition.credential, values))
+    for field in definition.credential:
+        if not field.multiline and not values.get(field.id, "").isascii():
             wrong.add(field.id)
     return sorted(wrong)

@@ -113,12 +113,14 @@ def _operation(spec: dict[str, Any], base: str, path: str) -> dict[str, Any] | N
 
 
 def _answer(spec: dict[str, Any], operation: dict[str, Any]) -> Any:
-    for code, response in operation["responses"].items():
-        if str(code).startswith("2"):
-            body = _resolve(spec, response)
-            for media in (body.get("content") or {}).values():
-                return media.get("schema", {})
-            return body.get("schema", {})
+    documented = operation["responses"].items()
+    good = [r for code, r in documented if str(code).startswith("2")]
+    # Some vendors document only the `default` answer.
+    for response in good or [r for code, r in documented if code == "default"]:
+        body = _resolve(spec, response)
+        for media in (body.get("content") or {}).values():
+            return media.get("schema", {})
+        return body.get("schema", {})
     return {}
 
 

@@ -1665,8 +1665,16 @@ def test_every_provider_host_the_proxy_reaches_is_on_the_dns_allowlist() -> None
     # Every fixed host, by its own name or under a listed domain; test_egress.py has the families.
     assert not [h for h in hosts if h not in domains and not h.endswith(tuple(wide))]
     # And nothing the proxy does not reach.
-    families = {"*.amazonaws.com", "*.auth0.com", "*.vault.azure.net"}
-    assert set(domains) - hosts - set(platform) == families - {"*.amazonaws.com"}
+    families = {
+        "*.auth0.com",
+        "*.backblazeb2.com",
+        "*.jamfcloud.com",
+        "*.okta-emea.com",
+        "*.okta.com",
+        "*.oktapreview.com",
+        "*.vault.azure.net",
+    }
+    assert set(domains) - hosts - set(platform) == families
 
 
 def test_dns_answers_the_allowlist_first_and_everything_else_meets_the_final_rule() -> None:

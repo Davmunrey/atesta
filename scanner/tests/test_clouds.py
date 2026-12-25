@@ -10,6 +10,7 @@ from typing import Any
 import boto3
 import httpx
 import pytest
+from atesta_core.connectors.definition import EXCHANGED, check_values
 from atesta_core.manifest import verify_manifest
 from atesta_core.ocsf import parse_findings
 from atesta_scanner import run as run_module
@@ -17,8 +18,18 @@ from atesta_scanner.definitions import read_definitions
 from atesta_scanner.exits import ExitCode
 from atesta_scanner.invocation import cloud_argv, cloud_env
 from atesta_scanner.job import Job, load_job
+from atesta_scanner.rest import RestRevokedError
 from atesta_scanner.run import CONNECTOR_FILE, VERIFICATION_FILE, DirectorySink, run_cloud
-from atesta_scanner.verify_cloud import _aws_session, verify_aws, verify_azure, verify_github
+from atesta_scanner.verify_cloud import (
+    GOOGLE_WRITES,
+    _aws_session,
+    exchanged,
+    verify_aws,
+    verify_azure,
+    verify_gcp,
+    verify_github,
+    verify_okta,
+)
 from botocore.exceptions import EndpointConnectionError
 from botocore.stub import Stubber
 from cryptography.hazmat.primitives import serialization
@@ -28,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHIPPED = read_definitions(ROOT / "catalog" / "connectors")
 CLOUDS = {key: d for key, d in SHIPPED.items() if d.scan is not None}
 AWS, AZURE, GITHUB = CLOUDS["aws"], CLOUDS["azure"], CLOUDS["github"]
+GCP, OKTA = CLOUDS["gcp"], CLOUDS["okta"]
 SECRET = "s3cret-value"  # noqa: S105 - a fixture
 NUMBER = "123456789012"
 TENANT, APP, SUBSCRIPTION, OTHER, PRINCIPAL = (
@@ -41,12 +53,16 @@ READER, SECURITY_READER, OWNER = (
 ACCOUNTS: dict[str, dict[str, str]] = {
     "aws": {},
     "azure": {"tenant": TENANT, "subscription": SUBSCRIPTION},
+    "gcp": {"project": "acme-prod-1"},
     "github": {"organization": "acme", "app_id": "42"},
+    "okta": {"domain": "acme.okta.com", "client_id": "0oaATESTA12345"},
 }
 CREDENTIALS = {
     "aws": {"access_key_id": "AKIA" + "A" * 16, "secret_access_key": SECRET},
     "azure": {"client_id": APP, "client_secret": SECRET},
+    "gcp": {"service_account_key": json.dumps({"private_key": SECRET})},
     "github": {"private_key": f"-----BEGIN\n{SECRET}\n-----END"},
+    "okta": {"private_key": f"-----BEGIN\n{SECRET}\n-----END"},
 }
 
 
@@ -62,8 +78,11 @@ def test_the_run_names_its_checks_and_never_a_secret(key: str) -> None:
     assert argv[:2] == ["prowler", key]
     assert len(argv[argv.index("--checks") + 1 :]) == len(CLOUDS[key].checks)
     assert SECRET not in " ".join(argv)
-    environment = cloud_env(CLOUDS[key], {**ACCOUNTS[key], **CREDENTIALS[key]})
-    assert set(CREDENTIALS[key].values()) <= set(environment.values())
+    carried = {"access_token": "for-an-hour"} if key in EXCHANGED else CREDENTIALS[key]
+    environment = cloud_env(CLOUDS[key], {**ACCOUNTS[key], **CREDENTIALS[key], **carried})
+    assert set(carried.values()) <= set(environment.values())
+    if key in EXCHANGED:  # Prowler never sees the customer's key
+        assert SECRET not in " ".join(environment.values())
 
 
 def test_github_never_runs_the_check_that_clones_the_code() -> None:
@@ -427,6 +446,231 @@ def test_a_github_key_that_is_not_one_and_a_refusal(pem: str) -> None:
     assert _github(pem, status=502)["verdict"] == "transient"
 
 
+# --- Okta ----------------------------------------------------------------------------------
+
+SCOPES = [item for item in OKTA.read_only.required if item.startswith("okta.")]
+
+
+def _okta(
+    pem: str,
+    scopes: list[str] | None = None,
+    roles: list[str] | None = None,
+    override: Callable[[httpx.Request], httpx.Response | None] = lambda _: None,
+) -> dict[str, Any]:
+    app = ACCOUNTS["okta"]["client_id"]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "acme.okta.com"
+        changed = override(request)
+        if changed is not None:
+            return changed
+        if request.url.path == "/oauth2/v1/token":
+            assert request.method == "POST" and not request.url.query
+            return httpx.Response(200, json={"access_token": "t"})
+        assert (request.method, request.headers["authorization"]) == ("GET", "Bearer t")
+        if request.url.path == f"/api/v1/apps/{app}/grants":
+            held = SCOPES if scopes is None else scopes
+            return httpx.Response(200, json=[{"scopeId": s, "status": "ACTIVE"} for s in held])
+        assert request.url.path == f"/oauth2/v1/clients/{app}/roles"
+        given = ["READ_ONLY_ADMIN"] if roles is None else roles
+        return httpx.Response(200, json=[{"type": r, "status": "ACTIVE"} for r in given])
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return verify_okta(OKTA, {**ACCOUNTS["okta"], "private_key": pem}, client)
+
+
+def test_an_okta_application_that_only_reads_is_accepted(pem: str) -> None:
+    result = _okta(pem)
+    assert (result["verdict"], result["tenant_id"]) == ("ok", "acme.okta.com")
+    assert _okta(pem, [*SCOPES, "okta.users.read"])["verdict"] == "ok"  # it still only reads
+
+
+def test_an_okta_application_that_may_write_is_refused(pem: str) -> None:
+    result = _okta(pem, [*SCOPES, "okta.users.manage"])
+    assert (result["verdict"], result["extra"]) == ("over_privileged", ["okta.users.manage"])
+    result = _okta(pem, roles=["READ_ONLY_ADMIN", "CUSTOM"])
+    assert (result["verdict"], result["extra"]) == ("over_privileged", ["role:CUSTOM"])
+
+
+def test_an_okta_application_short_of_a_scope_or_the_role_is_incomplete(pem: str) -> None:
+    assert _okta(pem, SCOPES[1:])["missing"] == SCOPES[:1]
+    assert _okta(pem, roles=[])["missing"] == ["role:READ_ONLY_ADMIN"]
+
+
+def test_okta_reads_every_page_and_sends_the_token_nowhere_else(pem: str) -> None:
+    def pages(following: str) -> Callable[[httpx.Request], httpx.Response | None]:
+        def override(request: httpx.Request) -> httpx.Response | None:
+            if request.url.query:
+                return httpx.Response(200, json=[{"scopeId": "okta.apps.manage"}])
+            if request.url.path.endswith("/grants"):
+                rows = [{"scopeId": s} for s in SCOPES]
+                link = {"Link": f'<{following}>; rel="next"'}
+                return httpx.Response(200, json=rows, headers=link)
+            return None
+
+        return override
+
+    grants = "acme.okta.com/api/v1/apps/x/grants?after=1"
+    assert _okta(pem, override=pages(f"https://{grants}"))["verdict"] == "over_privileged"
+    assert _okta(pem, override=pages(f"http://{grants}"))["verdict"] == "transient"
+    assert _okta(pem, override=pages("https://elsewhere.example/?a=1"))["verdict"] == "transient"
+
+
+@pytest.mark.parametrize(
+    ("path", "status", "verdict"),
+    [
+        ("/oauth2/v1/token", 401, "revoked"),
+        ("/roles", 403, "incomplete"),
+        ("/roles", 503, "transient"),
+    ],
+)
+def test_what_okta_does_not_answer_is_never_an_absence(
+    pem: str, path: str, status: int, verdict: str
+) -> None:
+    def override(request: httpx.Request) -> httpx.Response | None:
+        return httpx.Response(status, json={}) if request.url.path.endswith(path) else None
+
+    assert _okta(pem, override=override)["verdict"] == verdict
+    assert _okta("not a key")["verdict"] == "revoked"
+
+
+@pytest.mark.parametrize(
+    ("error", "verdict"),
+    [
+        ("invalid_client", "revoked"),  # Okta answers an unknown application with 400
+        ("invalid_scope", "incomplete"),
+        ("invalid_dpop_proof", "incomplete"),
+    ],
+)
+def test_okta_says_in_the_body_why_it_gives_no_token(pem: str, error: str, verdict: str) -> None:
+    def override(request: httpx.Request) -> httpx.Response | None:
+        token = request.url.path.endswith("/token")
+        return httpx.Response(400, json={"error": error}) if token else None
+
+    assert _okta(pem, override=override)["verdict"] == verdict
+
+
+@pytest.mark.parametrize("domain", ["acme-admin.okta.com", "okta.com", "acme.okta.com.evil.test"])
+def test_an_okta_address_is_only_the_customers_own(domain: str) -> None:
+    values = {**ACCOUNTS["okta"], "domain": domain}
+    assert check_values(OKTA.account, values) == ["domain"]
+
+
+# --- Google Cloud --------------------------------------------------------------------------
+
+EMAIL = "atesta@acme-prod-1.iam.gserviceaccount.com"
+PROJECT = ACCOUNTS["gcp"]["project"]
+
+
+def _google_file(pem: str, **more: Any) -> str:
+    key = {"type": "service_account", "client_email": EMAIL, "client_id": "1234567890"}
+    # A file may name another address to send the key to: it is never followed.
+    other = {"token_uri": "https://elsewhere.example/token", "private_key_id": "k1"}
+    return json.dumps({**key, **other, "private_key": pem, **more})
+
+
+def _gcp(
+    pem: str,
+    roles: list[str] | None = None,
+    may: Mapping[str, list[str]] | None = None,
+    override: Callable[[httpx.Request], httpx.Response | None] = lambda _: None,
+    key: str | None = None,
+) -> dict[str, Any]:
+    reached = {PROJECT: []} if may is None else may
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        changed = override(request)
+        if changed is not None:
+            return changed
+        if request.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "t"})
+        assert request.url.host == "cloudresourcemanager.googleapis.com"
+        assert request.headers["authorization"] == "Bearer t"
+        if request.url.path == "/v1/projects":
+            assert request.method == "GET"
+            rows = [{"projectId": p, "lifecycleState": "ACTIVE"} for p in reached]
+            page = int(request.url.params.get("pageToken", "0"))
+            more = {"nextPageToken": str(page + 1)} if page + 1 < len(rows) else {}
+            return httpx.Response(200, json={"projects": rows[page : page + 1], **more})
+        project, _, asked = request.url.path.rsplit("/", 1)[-1].partition(":")
+        if asked == "testIamPermissions":
+            tested = json.loads(request.content)["permissions"]
+            assert len(tested) <= 100  # Google's limit
+            held = [p for p in tested if p in reached[project]]
+            return httpx.Response(200, json={"permissions": held} if held else {})
+        assert (project, asked) == (PROJECT, "getIamPolicy")
+        given = GCP.read_only.required if roles is None else roles
+        bindings = [{"role": r, "members": [f"serviceAccount:{EMAIL}"]} for r in given]
+        bindings.append({"role": "roles/owner", "members": ["user:person@acme.example"]})
+        return httpx.Response(200, json={"bindings": bindings})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    values = {**ACCOUNTS["gcp"], "service_account_key": key or _google_file(pem)}
+    return verify_gcp(GCP, values, client)
+
+
+def test_a_google_account_with_the_reading_roles_is_accepted(pem: str) -> None:
+    result = _gcp(pem)
+    assert (result["verdict"], result["tenant_id"]) == ("ok", PROJECT)
+    assert result["limits"] == ["resource_roles_not_readable"]
+
+
+def test_a_google_account_with_another_role_is_refused(pem: str) -> None:
+    result = _gcp(pem, [*GCP.read_only.required, "roles/editor"])
+    assert (result["verdict"], result["extra"]) == ("over_privileged", ["roles/editor"])
+
+
+@pytest.mark.parametrize("project", [PROJECT, "another-project"])
+def test_a_google_account_that_may_write_in_any_project_is_refused(pem: str, project: str) -> None:
+    """A role given above the project, or through a group, is in no list of the project's own."""
+    result = _gcp(pem, may={PROJECT: [], "another-project": [], project: [GOOGLE_WRITES[0]]})
+    assert (result["verdict"], result["extra"]) == (
+        "over_privileged",
+        [f"permission:{GOOGLE_WRITES[0]}"],
+    )
+
+
+def test_a_google_account_short_of_a_role_or_the_project_is_incomplete(pem: str) -> None:
+    result = _gcp(pem, ["roles/viewer", "roles/iam.securityReviewer"])
+    assert result["missing"] == ["roles/serviceusage.serviceUsageConsumer"]
+    assert _gcp(pem, may={"another-project": []})["verdict"] == "incomplete"
+
+
+@pytest.mark.parametrize(
+    ("path", "status", "verdict"),
+    [
+        ("/token", 400, "revoked"),
+        ("/token", 503, "transient"),
+        ("/v1/projects", 403, "incomplete"),  # the API is off
+        (":testIamPermissions", 400, "incomplete"),
+        (":getIamPolicy", 500, "transient"),
+    ],
+)
+def test_what_google_does_not_answer_is_never_an_absence(
+    pem: str, path: str, status: int, verdict: str
+) -> None:
+    def override(request: httpx.Request) -> httpx.Response | None:
+        return httpx.Response(status, json={}) if request.url.path.endswith(path) else None
+
+    assert _gcp(pem, override=override)["verdict"] == verdict
+
+
+def test_what_is_not_a_google_key_is_refused(pem: str) -> None:
+    for key in ("{}", "not json", _google_file("no"), _google_file(pem, type="authorized_user")):
+        assert _gcp(pem, key=key)["verdict"] == "revoked"
+
+
+def test_only_google_cloud_gets_a_token_in_place_of_the_key(pem: str) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://oauth2.googleapis.com/token"
+        return httpx.Response(200, json={"access_token": "for-an-hour"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    key = {"service_account_key": _google_file(pem)}
+    assert exchanged(GCP, key, client) == {"access_token": "for-an-hour"}
+    assert exchanged(AWS, CREDENTIALS["aws"], client) == {}
+
+
 # --- The run -------------------------------------------------------------------------------
 
 FAKE = """#!{python}
@@ -457,6 +701,7 @@ def _run(
     verdict: str = "ok",
     tenant: str = "",
     code: int = 0,
+    exchange: Callable[..., dict[str, str]] = lambda *_: {},
 ) -> ExitCode:
     executable = tmp_path / "prowler"
     executable.write_text(FAKE.format(python=sys.executable, findings=findings, code=code))
@@ -483,7 +728,7 @@ def _run(
 
     sink = DirectorySink(tmp_path / "output")
     work = tmp_path / "work"
-    return run_cloud(job, AWS, CREDENTIALS["aws"], sink, work, str(executable), verifier)
+    return run_cloud(job, AWS, CREDENTIALS["aws"], sink, work, str(executable), verifier, exchange)
 
 
 def test_a_cloud_run_stores_its_own_check_ids_and_no_secret(tmp_path: Path) -> None:
@@ -496,6 +741,25 @@ def test_a_cloud_run_stores_its_own_check_ids_and_no_secret(tmp_path: Path) -> N
     assert SECRET not in log and "DATABASE" not in log
     manifest = (output / "manifest.json").read_bytes()
     verify_manifest(manifest, lambda name: (output / name).read_bytes(), 10**6)
+
+
+def test_a_token_that_cannot_be_had_a_second_time_is_tried_again_later(tmp_path: Path) -> None:
+    def gone(*_: Any) -> dict[str, str]:
+        raise RestRevokedError
+
+    code = _run(tmp_path, [_finding("iam_root_mfa_enabled")], exchange=gone)
+    assert code is ExitCode.VERIFICATION_TRANSIENT
+    report = json.loads((tmp_path / "output" / VERIFICATION_FILE).read_bytes())
+    assert report["verdict"] == "transient"
+    assert not (tmp_path / "output" / CONNECTOR_FILE).exists()
+
+
+def test_the_token_prowler_receives_is_not_in_the_stored_log(tmp_path: Path) -> None:
+    short = "lasts-an-hour-0123456789"
+    # The fake Prowler writes this variable in its log.
+    code = _run(tmp_path, [], exchange=lambda *_: {"secret_access_key": short})
+    assert code is ExitCode.DONE
+    assert short not in (tmp_path / "output" / "prowler.log").read_text()
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,62 @@
+key: okta
+name: Okta
+category: identity
+version: okta-v1
+sources:
+  - https://developer.okta.com/docs/guides/implement-oauth-for-okta-serviceapp/main/
+  - https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ApplicationGrants/
+  - https://developer.okta.com/docs/api/openapi/okta-management/management/tag/RoleAssignmentClient/
+  - https://help.okta.com/en-us/content/topics/security/administrators-read-only-admin.htm
+setup:
+  - In the Okta Admin Console, open Applications, Create App Integration, and create one of type API Services. In its general settings, untick Require Demonstrating Proof of Possession (DPoP) header in token requests.
+  - Under Client Credentials, choose Public key / Private key, add a key and copy the private one in PEM format. Okta does not show it again.
+  - "Under Okta API Scopes, grant only these: okta.apiTokens.read, okta.appGrants.read, okta.groups.read, okta.idps.read, okta.logStreams.read, okta.networkZones.read, okta.policies.read and okta.roles.read."
+  - Under Admin roles, assign the application Read-Only Administrator and nothing else. Copy its Client ID.
+account:
+  - {id: domain, label: "Your Okta address, such as company.okta.com (without -admin)", pattern: "(?![a-z0-9-]*-admin[.])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?[.](?:okta|oktapreview|okta-emea)[.]com"}
+  - {id: client_id, label: Client ID, pattern: "[A-Za-z0-9]{10,40}"}
+credential:
+  - {id: private_key, label: Private key in PEM format, multiline: true}
+scan:
+  provider: okta
+  environment:
+    OKTA_ORG_DOMAIN: "{domain}"
+    OKTA_CLIENT_ID: "{client_id}"
+    OKTA_PRIVATE_KEY: "{private_key}"
+    OKTA_SCOPES: okta.apiTokens.read,okta.groups.read,okta.idps.read,okta.logStreams.read,okta.networkZones.read,okta.policies.read,okta.roles.read
+  hosts:
+    - "*.okta.com"
+    - "*.oktapreview.com"
+    - "*.okta-emea.com"
+  required:
+    - okta.apiTokens.read
+    - okta.appGrants.read
+    - okta.groups.read
+    - okta.idps.read
+    - okta.logStreams.read
+    - okta.networkZones.read
+    - okta.policies.read
+    - okta.roles.read
+    - role:READ_ONLY_ADMIN
+reads:
+  - control: ctl.app_admin_accounts
+    title: No Okta API token belongs to a super administrator or works from any network
+    checks: [apitoken_not_super_admin, apitoken_restricted_to_network_zone]
+  - control: ctl.app_inactive_accounts
+    title: Accounts unused for 35 days are suspended automatically
+    checks: [user_inactivity_automation_35d_enabled]
+  - control: ctl.app_sign_in_policy
+    title: Passwords have 15 characters or more, are not reused and are not common ones
+    checks:
+      - authenticator_password_minimum_length_15
+      - authenticator_password_history_5
+      - authenticator_password_common_password_check
+  - control: ctl.app_sign_in_policy
+    title: A session ends within 18 hours and does not stay open when the browser closes
+    checks: [signon_global_session_lifetime_18h, signon_global_session_cookies_not_persistent]
+  - control: ctl.app_sign_in_policy
+    title: Sign-in from networks that hide their origin is refused
+    checks: [network_zone_block_anonymized_proxies]
+  - control: ctl.app_activity_logging
+    title: The activity log is sent to another system that keeps it
+    checks: [systemlog_streaming_enabled]

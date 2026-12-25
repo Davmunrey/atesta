@@ -4066,7 +4066,8 @@
       "credential_kind_not_readable": "The service does not let anyone check what kind of key this is. Make sure you create it as read-only, as the steps say.",
       "account_not_readable": "The service does not say which account the key belongs to. Grulla uses the one you typed.",
       "directory_roles_not_readable": "Grulla refuses an application with Entra administrator roles when Microsoft names them. When it does not, Grulla cannot see them: do not give it any.",
-      "resource_policies_not_readable": "AWS lets a resource, such as a bucket or a role, give this user permissions of its own. Grulla checks the user's permissions, not each resource's. Do not give it any that way."
+      "resource_policies_not_readable": "AWS lets a resource, such as a bucket or a role, give this user permissions of its own. Grulla checks the user's permissions, not each resource's. Do not give it any that way.",
+      "resource_roles_not_readable": "Google Cloud lets a single resource, such as a bucket or a server, give this account permissions of its own. Grulla checks the project, not each resource. Do not give it any that way."
     },
     "keyMissing": "Missing from the key",
     "keyExtra": "Extra in the key",
@@ -4074,7 +4075,7 @@
     "keyVerifyingNote": "Checking the key and doing the first read.",
     "keyOtherAccount": "The key belongs to another account. Change it for one of the account already connected.",
     "keyAccountConnected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
-    "trademarks": "Logos are trademarks of their owners and do not mean that they endorse Atesta. MongoDB® is a registered trademark of MongoDB, Inc.",
+    "trademarks": "Logos are trademarks of their owners and do not mean that they endorse Grulla. MongoDB® is a registered trademark of MongoDB, Inc.",
     "keyNoAnswer": "The service did not answer as expected. Verify it again.",
     "confirmDisconnectKey": "Disconnect {name}? Grulla stops reading it and deletes the key. Revoke it in {service} too.",
     "categories": {

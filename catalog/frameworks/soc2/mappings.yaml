@@ -890,3 +890,17 @@ mappings:
     settle the requirement on their own.'
   source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
   reviewed_by: null
+- requirement_id: CC1.4
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to CC1.4 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.2
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to CC2.2 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null

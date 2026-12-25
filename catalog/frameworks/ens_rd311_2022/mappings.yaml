@@ -759,3 +759,17 @@ mappings:
     settle the requirement on their own.'
   source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191#ai-2
   reviewed_by: null
+- requirement_id: mp.per.3
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to mp.per.3 in the connected applications only. They never settle
+    the requirement on their own.'
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191#ai-2
+  reviewed_by: null
+- requirement_id: mp.per.4
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to mp.per.4 in the connected applications only. They never settle
+    the requirement on their own.'
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191#ai-2
+  reviewed_by: null

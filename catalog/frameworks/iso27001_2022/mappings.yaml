@@ -1424,3 +1424,17 @@ mappings:
     settle the requirement on their own.'
   source: https://www.iso.org/standard/27001
   reviewed_by: null
+- requirement_id: "7.3"
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to 7.3 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.6.3
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to A.6.3 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null

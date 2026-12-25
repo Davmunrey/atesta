@@ -16,7 +16,7 @@ run() {
     --tmpfs /work:mode=1777 --tmpfs /home/scanner:mode=1777 "$@"
 }
 
-for provider in m365 googleworkspace aws azure github; do
+for provider in m365 googleworkspace aws azure gcp github okta; do
   run --entrypoint prowler "$image" "$provider" --list-checks-json >"$out/$provider.json"
   cmp "$expected/$provider.json" "$out/$provider.json"
 done

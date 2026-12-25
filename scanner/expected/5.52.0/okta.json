@@ -1,0 +1,33 @@
+{
+  "okta": [
+    "apitoken_not_super_admin",
+    "apitoken_restricted_to_network_zone",
+    "application_admin_console_mfa_required",
+    "application_admin_console_phishing_resistant_authentication",
+    "application_admin_console_session_idle_timeout_15min",
+    "application_authentication_policy_network_zone_enforced",
+    "application_dashboard_mfa_required",
+    "application_dashboard_phishing_resistant_authentication",
+    "authenticator_okta_verify_fips_compliant",
+    "authenticator_password_common_password_check",
+    "authenticator_password_complexity_lowercase",
+    "authenticator_password_complexity_number",
+    "authenticator_password_complexity_symbol",
+    "authenticator_password_complexity_uppercase",
+    "authenticator_password_history_5",
+    "authenticator_password_lockout_threshold_3",
+    "authenticator_password_maximum_age_60d",
+    "authenticator_password_minimum_age_24h",
+    "authenticator_password_minimum_length_15",
+    "authenticator_smart_card_active",
+    "idp_smart_card_dod_approved_ca",
+    "network_zone_block_anonymized_proxies",
+    "signon_dod_warning_banner_configured",
+    "signon_global_session_cookies_not_persistent",
+    "signon_global_session_idle_timeout_15min",
+    "signon_global_session_lifetime_18h",
+    "signon_global_session_policy_network_zone_enforced",
+    "systemlog_streaming_enabled",
+    "user_inactivity_automation_35d_enabled"
+  ]
+}

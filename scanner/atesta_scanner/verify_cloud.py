@@ -11,16 +11,19 @@ import json
 import os
 import re
 import time
+import uuid
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any
 
 import httpx
-from atesta_core.connectors.definition import Definition
+from atesta_core.connectors.definition import EXCHANGED, Definition
 from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from atesta_scanner.connector import refused, report
+from atesta_scanner.entra_token import TokenUnavailableError
+from atesta_scanner.google_token import GRANT_TYPE, LIFETIME_S, TOKEN_URL, load_key
 from atesta_scanner.rest import RestDeniedError, RestRevokedError, RestTransientError
 
 MAX_PAGES = 50
@@ -40,6 +43,38 @@ _NO_DIRECTORY_ROLE = "0997a1d0-0d1d-4acb-b408-d5ca73121e90"
 ARM = "https://management.azure.com"
 LOGIN = "https://login.microsoftonline.com"
 GITHUB = "https://api.github.com"
+GOOGLE_PROJECTS = "https://cloudresourcemanager.googleapis.com/v1/projects"
+_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+# What nobody who only reads may do. Google answers which of these the account holds in a project,
+# whoever gave it the role: the project, its folder, the organization or a group.
+GOOGLE_WRITES = (
+    "bigquery.tables.updateData",
+    "cloudfunctions.functions.update",
+    "cloudkms.cryptoKeys.setIamPolicy",
+    "cloudsql.instances.update",
+    "compute.firewalls.create",
+    "compute.instances.create",
+    "compute.instances.setMetadata",
+    "container.clusters.update",
+    "dns.changes.create",
+    "iam.roles.create",
+    "iam.serviceAccountKeys.create",
+    "iam.serviceAccounts.actAs",
+    "iam.serviceAccounts.create",
+    "iam.serviceAccounts.getAccessToken",
+    "logging.sinks.delete",
+    "monitoring.alertPolicies.delete",
+    "resourcemanager.projects.delete",
+    "resourcemanager.projects.setIamPolicy",
+    "resourcemanager.projects.update",
+    "run.services.update",
+    "secretmanager.versions.access",  # it reads, but what it reads is the customer's secrets
+    "serviceusage.services.enable",
+    "storage.buckets.create",
+    "storage.buckets.delete",
+    "storage.objects.create",
+    "storage.objects.delete",
+)
 
 
 def _judged(
@@ -124,10 +159,12 @@ def verify_aws(
     return _judged(account, held, definition.read_only.required, definition.scan_limits)
 
 
-# --- HTTP, for the other two ---------------------------------------------------------------
+# --- HTTP, for the others ------------------------------------------------------------------
 
 
-def _send(client: httpx.Client, method: str, url: str, **options: Any) -> httpx.Response:
+def _send(
+    client: httpx.Client, method: str, url: str, answers: Sequence[int] = (), **options: Any
+) -> httpx.Response:
     try:
         response = client.request(method, url, follow_redirects=False, **options)
     except httpx.HTTPError:
@@ -138,7 +175,7 @@ def _send(client: httpx.Client, method: str, url: str, **options: Any) -> httpx.
     limited = status == 403 and response.headers.get("x-ratelimit-remaining") == "0"
     if status == 429 or status >= 500 or limited or 300 <= status < 400:
         raise RestTransientError(f"the vendor answered {status}")
-    if status >= 400:
+    if status >= 400 and status not in answers:
         raise RestDeniedError(status)
     return response
 
@@ -162,6 +199,27 @@ def _guarded(read: Callable[[], dict[str, Any]], required: Sequence[str]) -> dic
         return report("incomplete", missing=sorted(required))
     except (RestTransientError, KeyError, TypeError):
         return refused("transient")
+
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def _rsa(pem: str) -> rsa.RSAPrivateKey:
+    try:
+        key = serialization.load_pem_private_key(pem.encode(), password=None)
+    except (ValueError, TypeError, UnsupportedAlgorithm):
+        raise RestRevokedError from None
+    if not isinstance(key, rsa.RSAPrivateKey):
+        raise RestRevokedError
+    return key
+
+
+def _signed(claims: Mapping[str, Any], key: rsa.RSAPrivateKey, **header: str) -> str:
+    """A JWT that proves whoever sends it holds the customer's key."""
+    parts = [{"alg": "RS256", "typ": "JWT", **header}, claims]
+    text = ".".join(_b64(json.dumps(part, separators=(",", ":")).encode()) for part in parts)
+    return f"{text}.{_b64(key.sign(text.encode(), padding.PKCS1v15(), hashes.SHA256()))}"
 
 
 # --- Azure ---------------------------------------------------------------------------------
@@ -251,24 +309,6 @@ def verify_azure(
 # --- GitHub --------------------------------------------------------------------------------
 
 
-def _b64(data: bytes) -> str:
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-
-
-def github_assertion(app_id: str, pem: str, now: int) -> str | None:
-    """The JWT that proves the key is the app's (GitHub, "Generating a JWT"), or None when what
-    was pasted is not an RSA private key."""
-    try:
-        key = serialization.load_pem_private_key(pem.encode(), password=None)
-    except (ValueError, TypeError, UnsupportedAlgorithm):
-        return None
-    if not isinstance(key, rsa.RSAPrivateKey):
-        return None
-    parts = [{"alg": "RS256", "typ": "JWT"}, {"iat": now - 60, "exp": now + 540, "iss": app_id}]
-    text = ".".join(_b64(json.dumps(part, separators=(",", ":")).encode()) for part in parts)
-    return f"{text}.{_b64(key.sign(text.encode(), padding.PKCS1v15(), hashes.SHA256()))}"
-
-
 def verify_github(
     definition: Definition,
     values: Mapping[str, str],
@@ -279,9 +319,9 @@ def verify_github(
     `read`. The account is the organization's name as GitHub writes it, which findings carry."""
 
     def read() -> dict[str, Any]:
-        token = github_assertion(values["app_id"], values["private_key"], int(clock()))
-        if token is None:
-            raise RestRevokedError
+        now = int(clock())
+        claims = {"iat": now - 60, "exp": now + 540, "iss": values["app_id"]}
+        token = _signed(claims, _rsa(values["private_key"]))  # GitHub, "Generating a JWT"
         headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -325,6 +365,166 @@ def verify_github(
     return _guarded(read, definition.read_only.required)
 
 
+# --- Okta ----------------------------------------------------------------------------------
+
+
+def _okta_list(client: httpx.Client, url: str, token: str) -> Iterator[dict[str, Any]]:
+    host = httpx.URL(url).host
+    for _ in range(MAX_PAGES):
+        response = _send(client, "GET", url, headers={"Authorization": f"Bearer {token}"})
+        rows = response.json()
+        if not isinstance(rows, list):
+            raise RestTransientError("the vendor's answer is not a list")
+        yield from rows
+        following = response.links.get("next", {}).get("url")
+        if not following:
+            return
+        after = httpx.URL(following)
+        if (after.scheme, after.host) != ("https", host):
+            raise RestTransientError("the next page is at another address")
+        url = following
+    raise RestTransientError("the list does not end")
+
+
+def _okta_token(client: httpx.Client, url: str, form: Mapping[str, str]) -> str:
+    answer = _object(_send(client, "POST", url, answers=(400,), data=form))
+    if answer.get("error") == "invalid_client":  # no such application, with 400 and not 401
+        raise RestRevokedError
+    if "error" in answer:  # a scope that is not granted, or DPoP still required
+        raise RestDeniedError(400)
+    return str(answer["access_token"])
+
+
+def verify_okta(
+    definition: Definition,
+    values: Mapping[str, str],
+    client: httpx.Client,
+    clock: Callable[[], float] = time.time,
+) -> dict[str, Any]:
+    """An API services app whose every granted scope ends in `.read` and whose only administrator
+    role is Read-Only Administrator. A token names only the scopes it was asked for, so the app's
+    own grants and roles are read instead."""
+
+    def read() -> dict[str, Any]:
+        domain, app, now = values["domain"], values["client_id"], int(clock())
+        url = f"https://{domain}/oauth2/v1/token"
+        claims = {"aud": url, "iss": app, "sub": app, "iat": now, "exp": now + 300}
+        assertion = _signed({**claims, "jti": str(uuid.uuid4())}, _rsa(values["private_key"]))
+        form = {
+            "grant_type": "client_credentials",
+            "scope": "okta.appGrants.read okta.roles.read",
+            "client_assertion_type": _ASSERTION,
+            "client_assertion": assertion,
+        }
+        token = _okta_token(client, url, form)
+        grants = _okta_list(client, f"https://{domain}/api/v1/apps/{app}/grants", token)
+        scopes = {str(g["scopeId"]) for g in grants if g.get("status") != "REVOKED"}
+        roles = _okta_list(client, f"https://{domain}/oauth2/v1/clients/{app}/roles", token)
+        held = {f"role:{role['type']}" for role in roles if role.get("status") != "INACTIVE"}
+        required = definition.read_only.required
+        # Reading more than is asked for is not a write: it is granted, not refused.
+        held |= {s for s in scopes if s in required or not s.endswith(".read")}
+        return _judged(domain, sorted(held), required, definition.scan_limits)
+
+    return _guarded(read, definition.read_only.required)
+
+
+# --- Google Cloud --------------------------------------------------------------------------
+
+
+def _google_token(client: httpx.Client, text: str, now: int) -> tuple[str, str]:
+    """The account in the file Google downloads, and a token of its own that lasts an hour.
+
+    The token's scope covers all of Google Cloud because most of its services take no read-only
+    one; what it may do is what the account's roles allow.
+    """
+    try:
+        key = load_key(text)
+    except TokenUnavailableError:
+        raise RestRevokedError from None
+    scope = "https://www.googleapis.com/auth/cloud-platform"
+    claims = {"iss": key.client_email, "scope": scope, "aud": TOKEN_URL}
+    assertion = _signed(
+        {**claims, "iat": now, "exp": now + LIFETIME_S}, key.private_key, kid=key.private_key_id
+    )
+    form = {"grant_type": GRANT_TYPE, "assertion": assertion}
+    try:
+        answer = _object(_send(client, "POST", TOKEN_URL, data=form))
+    except RestDeniedError:  # 400: the key was deleted, or the account is disabled
+        raise RestRevokedError from None
+    return key.client_email, str(answer["access_token"])
+
+
+def _google_projects(client: httpx.Client, headers: Mapping[str, str]) -> Iterator[str]:
+    query: dict[str, str] = {}
+    for _ in range(MAX_PAGES):
+        body = _object(_send(client, "GET", GOOGLE_PROJECTS, headers=headers, params=query))
+        for project in body.get("projects", []):
+            if project["lifecycleState"] == "ACTIVE":
+                yield str(project["projectId"])
+        if not body.get("nextPageToken"):
+            return
+        query = {"pageToken": str(body["nextPageToken"])}
+    raise RestTransientError("the list does not end")
+
+
+def verify_gcp(
+    definition: Definition,
+    values: Mapping[str, str],
+    client: httpx.Client,
+    clock: Callable[[], float] = time.time,
+) -> dict[str, Any]:
+    """A service account whose roles in the project are the reading ones the definition names, and
+    which can do none of `GOOGLE_WRITES` in any project it reaches."""
+
+    def read() -> dict[str, Any]:
+        email, token = _google_token(client, values["service_account_key"], int(clock()))
+        headers = {"Authorization": f"Bearer {token}"}
+        project = values["project"]
+        reached = list(_google_projects(client, headers))
+        if project not in reached:
+            raise RestDeniedError(404)
+        # Both questions are asked with POST, and neither changes anything.
+        policy = _object(
+            _send(
+                client,
+                "POST",
+                f"{GOOGLE_PROJECTS}/{project}:getIamPolicy",
+                headers=headers,
+                json={"options": {"requestedPolicyVersion": 3}},
+            )
+        )
+        member = f"serviceAccount:{email}"
+        held = {str(b["role"]) for b in policy["bindings"] if member in b.get("members", [])}
+        for one in reached:
+            answer = _object(
+                _send(
+                    client,
+                    "POST",
+                    f"{GOOGLE_PROJECTS}/{one}:testIamPermissions",
+                    headers=headers,
+                    json={"permissions": list(GOOGLE_WRITES)},
+                )
+            )
+            held |= {f"permission:{name}" for name in answer.get("permissions", [])}
+        return _judged(project, sorted(held), definition.read_only.required, definition.scan_limits)
+
+    return _guarded(read, definition.read_only.required)
+
+
+def exchanged(
+    definition: Definition,
+    credential: Mapping[str, str],
+    client: httpx.Client,
+    clock: Callable[[], float] = time.time,
+) -> dict[str, str]:
+    """What Prowler receives in place of the customer's key, where the definition says so."""
+    if definition.scan is None or definition.scan.provider not in EXCHANGED:
+        return {}
+    _, token = _google_token(client, credential["service_account_key"], int(clock()))
+    return {EXCHANGED[definition.scan.provider]: token}
+
+
 def verify_cloud(
     definition: Definition,
     account: Mapping[str, str],
@@ -334,5 +534,10 @@ def verify_cloud(
     provider = "" if definition.scan is None else definition.scan.provider
     if provider == "aws":
         return verify_aws(definition, credential)
-    reader = {"azure": verify_azure, "github": verify_github}[provider]
+    reader = {
+        "azure": verify_azure,
+        "gcp": verify_gcp,
+        "github": verify_github,
+        "okta": verify_okta,
+    }[provider]
     return reader(definition, {**account, **credential}, client)

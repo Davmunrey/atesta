@@ -483,3 +483,10 @@ mappings:
     settle the requirement on their own.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
   reviewed_by: null
+- requirement_id: c2.art13
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to c2.art13 in the connected applications only. They never settle
+    the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_13
+  reviewed_by: null

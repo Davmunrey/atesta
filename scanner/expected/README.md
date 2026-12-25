@@ -11,6 +11,8 @@ image build (PR 5) fails if the image prints anything else.
 | `5.52.0/aws.json` | 683 | `2d8f9daef8a629d56c14fa88ae06efe980c15e393424ec86e3a3fdcc8e1a97f7` |
 | `5.52.0/azure.json` | 207 | `db12c632344b7cf89398798d0069abb6b048b28552e96d2c7de495b8482d6ce3` |
 | `5.52.0/github.json` | 28 | `78e65ce9411162c2be94998a83202765a1d61615327753bd230cb8aa9b3cab8b` |
+| `5.52.0/gcp.json` | 118 | `c52b6d1bdcff8c83fd3114fd4e8c8d60fbcb025346271c42189e5c299ff8f2fd` |
+| `5.52.0/okta.json` | 29 | `90f9c6604a601955687cc1d8337784d21e69a5f8429463c287da26b7b92433a9` |
 
 Generated offline, with no credentials, from the wheel `prowler-5.52.0-py3-none-any.whl`
 (sha256 `b9134bdbf4899cbb2ef36e1bb1432d97b2af19a155d7f9861086f780a3ca0a96`, as in the spec),
@@ -25,8 +27,9 @@ prowler googleworkspace --list-checks-json > googleworkspace.json
 
 The AWS, Azure and GitHub lists were read from the check ids in the same wheel's
 `*.metadata.json`, in the command's format; that method reproduces the two lists above byte for
-byte. `scanner/golden.sh` compares all five with the command's own output in the built image. Only
-the checks named in `catalog/connectors/{aws,azure,github}.yaml` run.
+byte. The Google Cloud and Okta lists are the command's own output. `scanner/golden.sh`
+compares all seven with the command's own output in the built image. Only
+the checks named in `catalog/connectors/{aws,azure,gcp,github,okta}.yaml` run.
 
 `5.52.0/m365-powershell.json` (54 checks; sha256
 `b985df5e0982fa768b606fbf4d139b212070236d5a4f0f6a16a8cbb5644c7105`) lists the M365 checks that

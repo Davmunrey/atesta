@@ -10,7 +10,13 @@ import httpx
 import pytest
 from atesta_core.connectors.definition import Definition, load_definition
 from atesta_scanner import rest as rest_module
-from atesta_scanner.rest import Rest, RestDeniedError, RestTransientError
+from atesta_scanner.rest import (
+    Rest,
+    RestDeniedError,
+    RestPartialError,
+    RestRevokedError,
+    RestTransientError,
+)
 from connector_answers import as_sent
 
 BASE: dict[str, Any] = {
@@ -19,19 +25,17 @@ BASE: dict[str, Any] = {
     "category": "code",
     "version": "acme-v1",
     "sources": ["https://acme.example/docs"],
-    "setup_es": ["Crea un token."],
-    "setup_en": ["Create a token."],
+    "setup": ["Create a token."],
     "base_url": "https://api.acme.example/v1",
     "account": [],
-    "credential": [{"id": "token", "label_es": "Token", "label_en": "Token"}],
+    "credential": [{"id": "token", "label": "Token"}],
     "auth": {"kind": "header", "headers": {"Authorization": "Bearer {token}"}},
     "read_only": {"proof": "key_type"},
     "pin": {"request": "me", "field": "id"},
     "checks": [
         {
             "id": "acme_users_mfa",
-            "title_es": "t",
-            "title_en": "t",
+            "title": "t",
             "severity": "high",
             "control": "ctl.app_mfa",
             "request": "users",
@@ -87,6 +91,101 @@ def test_a_cursor_is_sent_back_until_there_is_none() -> None:
         return httpx.Response(200, json={"data": [{"id": 1}], "next": "c2"})
 
     assert len(reader(of, handler).rows(of.requests["users"])) == 2
+
+
+def test_a_cursor_that_keeps_its_name_ends_at_a_short_page() -> None:
+    page = {"kind": "named", "parameter": "c", "field": "cursor.name", "size_parameter": "n"}
+    of = definition({**page, "size": 2}, items="data")
+    left = [[{"id": 1}, {"id": 2}], [{"id": 3}, {"id": 4}], []]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params.get("c") == ("same" if len(left) < 3 else None)
+        return httpx.Response(200, json={"cursor": {"name": "same"}, "data": left.pop(0)})
+
+    assert len(reader(of, handler).rows(of.requests["users"])) == 4
+
+
+def test_the_next_page_starts_after_the_last_row() -> None:
+    page = {"kind": "after", "parameter": "after", "field": "id", "size_parameter": "n", "size": 2}
+    of = definition(page)
+    pages = {None: [{"id": 1}, {"id": 5}], "5": [{"id": 6}]}
+    rest = reader(of, lambda r: httpx.Response(200, json=pages[r.url.params.get("after")]))
+    assert [row["id"] for row in rest.rows(of.requests["users"])] == [1, 5, 6]
+
+
+def test_a_full_page_with_no_way_to_ask_for_more_is_not_the_list() -> None:
+    of = definition({"kind": "whole", "size_parameter": "n", "size": 2})
+    rows = [{"id": 1}]
+    rest = reader(of, lambda _: httpx.Response(200, json=rows))
+    assert rest.rows(of.requests["users"]) == rows
+    rows.append({"id": 2})
+    with pytest.raises(RestPartialError):
+        rest.rows(of.requests["users"])
+
+
+def session(url: str, seen: list[httpx.Request], status: int = 200) -> tuple[Definition, Rest]:
+    of = load_definition(
+        {
+            **BASE,
+            "auth": {
+                "kind": "session",
+                "token_host": "api.acme.example",
+                "token_path": "/v1/sign-in",
+                "username": "me",
+                "password": "{token}",
+                "token_field": "session",
+                "url_field": "where.url",
+            },
+            "pin": {"request": "token", "field": "account"},
+            "requests": {
+                "users": {"path": "/users", "query": {"of": "{token.account}", "s": ["A", "B"]}}
+            },
+        }
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path == "/v1/sign-in":
+            answer = {"session": "short", "account": "a1", "where": {"url": url}}
+            return httpx.Response(status, json=answer)
+        return httpx.Response(200, json=[])
+
+    return of, reader(of, handler)
+
+
+def test_a_session_moves_to_the_address_the_vendor_gives_under_its_own_domain() -> None:
+    seen: list[httpx.Request] = []
+    of, rest = session("https://api7.acme.example", seen)
+    rest.rows(of.requests["users"])
+    assert seen[0].headers["authorization"].startswith("Basic ")
+    assert str(seen[1].url) == "https://api7.acme.example/v1/users?of=a1&s=A&s=B"
+    assert seen[1].headers["authorization"] == "short"
+    assert "short" not in str(rest.token_answer)
+    assert of.hosts == ("*.acme.example", "api.acme.example")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://elsewhere.example",
+        "https://api7.acme.example.evil.test",
+        "https://a.b.acme.example",
+        "http://api7.acme.example",
+        "https://api7.acme.example/other",
+        "https://api7.acme.example@evil.test",
+    ],
+)
+def test_a_session_never_takes_the_token_to_another_address(url: str) -> None:
+    seen: list[httpx.Request] = []
+    with pytest.raises(RestTransientError):
+        session(url, seen)
+    assert len(seen) == 1
+
+
+def test_a_session_the_vendor_refuses_is_a_dead_key() -> None:
+    for status in (400, 401, 403):
+        with pytest.raises(RestRevokedError):
+            session("https://api7.acme.example", [], status)
 
 
 def test_links_are_followed_under_the_same_address_only() -> None:

@@ -10,6 +10,8 @@ from atesta_core.connectors.definition import (
     LABEL_PATTERN,
     Condition,
     DefinitionError,
+    Field,
+    check_credential,
     check_values,
     load_definition,
 )
@@ -30,14 +32,13 @@ GOOD: dict[str, Any] = {
     "category": "code",
     "version": "acme-v1",
     "sources": ["https://acme.example/docs"],
-    "setup_es": ["Crea un token."],
-    "setup_en": ["Create a token."],
+    "setup": ["Create a token."],
     "base_url": "https://{org}.acme.example/api",
     "account": [
-        {"id": "org", "label_es": "Org", "label_en": "Org", "pattern": LABEL_PATTERN},
-        {"id": "zone", "label_es": "Z", "label_en": "Z", "choices": ["eu.acme.example", "x"]},
+        {"id": "org", "label": "Org", "pattern": LABEL_PATTERN},
+        {"id": "zone", "label": "Z", "choices": ["eu.acme.example", "x"]},
     ],
-    "credential": [{"id": "token", "label_es": "Token", "label_en": "Token"}],
+    "credential": [{"id": "token", "label": "Token"}],
     "auth": {"kind": "header", "headers": {"Authorization": "Bearer {token}"}},
     "read_only": {
         "proof": "scopes",
@@ -55,8 +56,7 @@ GOOD: dict[str, Any] = {
     "checks": [
         {
             "id": "acme_users_mfa",
-            "title_es": "t",
-            "title_en": "t",
+            "title": "t",
             "severity": "high",
             "control": "ctl.app_mfa",
             "request": "users",
@@ -246,8 +246,8 @@ def test_the_fields_a_person_fills_are_checked_without_repeating_them() -> None:
 
 CLOUD: dict[str, Any] = {
     **{name: GOOD[name] for name in ("key", "name", "category", "version", "sources")},
-    **{name: GOOD[name] for name in ("setup_es", "setup_en", "account")},
-    "credential": [{"id": "pem", "label_es": "Clave", "label_en": "Key", "multiline": True}],
+    **{name: GOOD[name] for name in ("setup", "account")},
+    "credential": [{"id": "pem", "label": "Key", "multiline": True}],
     "scan": {
         "provider": "aws",
         "environment": {"CLOUD_KEY": "{pem}"},
@@ -259,8 +259,7 @@ CLOUD: dict[str, Any] = {
     "reads": [
         {
             "control": "ctl.app_mfa",
-            "title_es": "Segundo factor",
-            "title_en": "Second factor",
+            "title": "Second factor",
             "checks": ["root_mfa", "user_mfa"],
         }
     ],
@@ -271,7 +270,7 @@ def test_a_cloud_says_which_checks_of_the_engine_run_and_what_a_person_is_told()
     cloud = load_definition(CLOUD)
     assert cloud.check_ids == ["acme_root_mfa", "acme_user_mfa"]
     assert [cloud.engine_id(check) for check in cloud.check_ids] == ["root_mfa", "user_mfa"]
-    assert [read.title_en for read in cloud.reads] == ["Second factor"]
+    assert [read.title for read in cloud.reads] == ["Second factor"]
     assert cloud.scan_limits == ("resource_policies_not_readable",)
     assert load_definition(GOOD).scan_limits == ()
 
@@ -348,3 +347,57 @@ def test_what_a_token_exchange_may_not_say(more: dict[str, Any]) -> None:
     load_definition(changed("auth", auth))
     with pytest.raises(DefinitionError):
         load_definition(changed("auth", {**auth, **more}))
+
+
+SESSION = {
+    "kind": "session",
+    "token_host": "api.acme.example",
+    "token_path": "/sign-in",
+    "username": "me",
+    "password": "{token}",
+    "token_field": "session",
+    "url_field": "url",
+}
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        {"token_host": "{zone}"},
+        {"token_path": "/sign-in?key={token}"},
+        {"token_field": "a.b"},  # it could then be asked for inside a query
+        {"url_field": ""},
+        {"password": "{other}"},
+    ],
+)
+def test_what_a_session_may_not_say(more: dict[str, Any]) -> None:
+    load_definition({**GOOD, "auth": SESSION})
+    with pytest.raises(DefinitionError):
+        load_definition({**GOOD, "auth": {**SESSION, **more}})
+
+
+@pytest.mark.parametrize(
+    "query", [{"a": "{token.account}"}, {"a": []}, {"a": [1]}, {"a": "{token}"}]
+)
+def test_a_query_takes_from_the_sign_in_only_where_there_is_one(query: dict[str, Any]) -> None:
+    with pytest.raises(DefinitionError):
+        load_definition(changed("requests.users.query", query))
+    with pytest.raises(DefinitionError):
+        load_definition({**changed("requests.users.query", {"a": "{token}"}), "auth": SESSION})
+
+
+def test_the_privileges_of_every_place_count() -> None:
+    rule = load_definition(GOOD).read_only
+    held = read_field({"by": {"1": ["users:read"], "2": ["teams:read", "x"]}}, "by.*")
+    assert granted(rule, held) == ["users:read", "teams:read", "x"]
+    with pytest.raises(UnansweredError):
+        granted(rule, [["users:read"], [None]])
+
+
+def test_a_key_travels_in_a_header_so_it_is_ascii_and_an_account_may_not_be() -> None:
+    """An en dash is what a document makes of the hyphen in a pasted key."""
+    of = load_definition(GOOD)
+    assert check_credential(of, {"token": "ab-c"}) == []
+    assert check_credential(of, {"token": "ab\u2013c"}) == ["token"]
+    name = Field("project", "Project")
+    assert check_values([name], {"project": "Producci\u00f3n"}) == []

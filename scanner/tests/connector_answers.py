@@ -513,6 +513,134 @@ def posthog(good: bool) -> dict[str, Any]:
     }
 
 
+def ninjaone(good: bool) -> dict[str, Any]:
+    # `after` pages end at a short one; the queries' cursor keeps its name.
+    return {
+        "/ws/oauth/token": {"access_token": "short-lived", "scope": "monitoring"},
+        "/v2/users": [
+            {
+                "id": 1,
+                "email": "a@fixture.example",
+                "enabled": True,
+                "administrator": good,
+                "mfaConfigured": good,
+            }
+        ],
+        "/v2/organizations": [
+            {"id": 1, "name": "acme", "nodeApprovalMode": "MANUAL" if good else "AUTOMATIC"}
+        ],
+        "/v2/devices": [
+            {
+                "id": 7,
+                "systemName": "laptop",
+                "approvalStatus": "APPROVED",
+                "lastContact": ms(3 if good else 200) / MILLIS,
+            }
+        ],
+        "/v2/queries/device-health": {
+            "cursor": {"name": "c1", "offset": 0, "count": 1},
+            "results": [
+                {
+                    "deviceId": 7,
+                    "activeThreatsCount": 0 if good else 1,
+                    "failedOSPatchesCount": 0 if good else 2,
+                    "criticalVulnerabilityCount": 0 if good else 3,
+                }
+            ],
+        },
+    }
+
+
+def jamf(good: bool) -> dict[str, Any]:
+    mac = {
+        "id": "1",
+        "general": {
+            "name": "mac",
+            "remoteManagement": {"managed": True},
+            "lastContact": RECENT if good else OLD,
+        },
+        "diskEncryption": {
+            "bootPartitionEncryptionDetails": {
+                "partitionFileVault2State": "ENCRYPTED" if good else "UNKNOWN"
+            }
+        },
+        "security": {
+            "firewallEnabled": good,
+            "sipStatus": "ENABLED" if good else "DISABLED",
+            "gatekeeperStatus": "APP_STORE",
+            "autoLoginDisabled": good,
+        },
+    }
+    unmanaged = {"id": "2", "general": {"name": "old", "remoteManagement": {"managed": False}}}
+    return {
+        "/api/v1/oauth/token": {"access_token": "short-lived"},
+        "/api/v1/auth": {
+            "account": {"privilegesBySite": {"-1": ["Read Computers", "Read SSO Settings"]}}
+        },
+        "/api/v3/sso": {"ssoEnabled": good},
+        "/api/v4/computers-inventory": {"totalCount": 2, "results": [mac, unmanaged]},
+    }
+
+
+def knowbe4(good: bool) -> dict[str, Any]:
+    when = RECENT if good else OLD
+    return {
+        "/v1/account": {"name": "Acme", "type": "paid"},
+        "/v1/users": [
+            {"id": 1, "email": "a@fixture.example", "last_sign_in": when if good else None}
+        ],
+        "/v1/training/campaigns": [
+            {"campaign_id": 1, "start_date": when if good else "2024-01-01T00:00:00.000Z"}
+        ],
+        "/v1/phishing/campaigns": [
+            {"campaign_id": 1, "last_run": when},
+            {"campaign_id": 2, "last_run": None},  # planned, not run yet
+        ],
+    }
+
+
+def backblaze(good: bool) -> dict[str, Any]:
+    root = "/b2api/v4"
+    reads = ["listBuckets", "readBucketEncryption", "readBucketRetentions", "listKeys"]
+    storage = {"apiUrl": "https://api003.backblazeb2.com", "allowed": {"capabilities": reads}}
+    mode = {"mode": "SSE-B2", "algorithm": "AES256"} if good else {"mode": None}
+    return {
+        f"{root}/b2_authorize_account": {
+            "accountId": "12f6",
+            "authorizationToken": "short-lived",
+            "apiInfo": {"storageApi": storage},
+        },
+        f"{root}/b2_list_buckets": {
+            "buckets": [
+                {
+                    "bucketId": "b1",
+                    "bucketName": "backups",
+                    "bucketType": "allPrivate" if good else "allPublic",
+                    "defaultServerSideEncryption": {
+                        "isClientAuthorizedToRead": True,
+                        "value": mode,
+                    },
+                    "fileLockConfiguration": {
+                        "isClientAuthorizedToRead": True,
+                        "value": {"isFileLockEnabled": good},
+                    },
+                }
+            ]
+        },
+        f"{root}/b2_list_keys": {
+            "keys": [
+                {
+                    "applicationKeyId": "k1",
+                    "keyName": "atesta",
+                    "capabilities": reads if good else [*reads, "writeKeys"],
+                    "expirationTimestamp": ms(-300) if good else None,
+                }
+            ],
+            "nextApplicationKeyId": None,
+        },
+    }
+
+
 ACCOUNTS: dict[str, dict[str, str]] = {
     "sentry": {"region": "de", "organization": "acme"},
     "launchdarkly": {},
@@ -535,6 +663,10 @@ ACCOUNTS: dict[str, dict[str, str]] = {
     "netbird": {},
     "gitguardian": {"host": "api.eu1.gitguardian.com"},
     "posthog": {"region": "eu"},
+    "ninjaone": {"host": "eu.ninjarmm.com", "client_id": "atesta-client"},
+    "jamf": {"server": "acme"},
+    "knowbe4": {"host": "eu.api.knowbe4.com"},
+    "backblaze": {},
 }
 ANSWERS = {
     f.__name__: f
@@ -542,5 +674,6 @@ ANSWERS = {
         *(sentry, launchdarkly, meraki, hetzner, tailscale, fastly, buildkite),
         *(datadog, cloudflare, gitlab, auth0, digitalocean, sendgrid),
         *(slack, zoom, mongodbatlas, linode, mist, netbird, gitguardian, posthog),
+        *(ninjaone, jamf, knowbe4, backblaze),
     )
 }

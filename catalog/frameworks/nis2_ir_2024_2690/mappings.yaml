@@ -1896,3 +1896,17 @@ mappings:
     the requirement on their own.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2690#anx_1
   reviewed_by: null
+- requirement_id: 8.1.1
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to 8.1.1 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2690#anx_1
+  reviewed_by: null
+- requirement_id: 8.2.1
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to 8.2.1 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2690#anx_1
+  reviewed_by: null

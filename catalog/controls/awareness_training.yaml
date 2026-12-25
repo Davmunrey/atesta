@@ -1,0 +1,22 @@
+id: ctl.awareness_training
+title_es: "Formación y concienciación en marcha"
+title_en: "Security training and awareness under way"
+description_es: |
+  Preparar: lista a las personas que usan los sistemas y qué formación necesita cada puesto.
+  1. Programa al menos una formación de seguridad al año.
+  2. Haz pruebas de phishing con regularidad.
+  3. Avisa a quien no ha entrado en la formación.
+  Evidencia: plan de formación, campañas con sus fechas y resultados por persona.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. No juzgan el contenido ni la eficacia de la formación; eso se revisa a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the people who use the systems and the training each position needs.
+  1. Schedule security training at least once a year.
+  2. Run phishing tests regularly.
+  3. Remind whoever has not entered the training.
+  Evidence: the training plan, campaigns with their dates and results per person.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. They do not judge the content or the effectiveness of the training; review that by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/50/r1/final

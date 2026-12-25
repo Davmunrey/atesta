@@ -105,13 +105,17 @@ def test_every_check_tells_an_account_in_order_from_one_that_is_not(
         (tmp_path / "manifest.json").read_bytes(), lambda n: (tmp_path / n).read_bytes(), 10**6
     )
     # Rule 1: only GET, but for the token exchange; rule 2: no secret in an address or an output.
-    token_path = DEFINITIONS[key].auth.token_path
-    methods = Counter((r.method, r.url.path == token_path) for r in seen)
-    assert set(methods) <= {("GET", False), ("POST", True)} and methods[("POST", True)] <= 1
+    auth = DEFINITIONS[key].auth
+    signs_in_with = "GET" if auth.kind == "session" else "POST"
+    methods = Counter((r.method, r.url.path == auth.token_path) for r in seen)
+    assert set(methods) <= {("GET", False), (signs_in_with, True)}
+    assert methods[(signs_in_with, True)] <= 1
     assert all(r.url.scheme == "https" and SECRET not in str(r.url) for r in seen)
-    assert len({r.url.host for r in seen if r.method == "GET"}) == 1
-    signs_in_at = DEFINITIONS[key].auth.token_host
-    assert not signs_in_at or {r.url.host for r in seen if r.method == "POST"} == {signs_in_at}
+    asked, signed_in = (
+        {r.url.host for r in seen if (r.url.path == auth.token_path) is exchange}
+        for exchange in (False, True)
+    )
+    assert len(asked) == 1 and (not auth.token_host or signed_in == {auth.token_host})
     assert not any(SECRET in path.read_text() for path in tmp_path.iterdir())
 
 
@@ -126,13 +130,17 @@ def test_a_credential_that_can_write_is_refused_and_nothing_is_read(
     if rule.header:
         held = answers[HEADERS][rule.header]
         answers[HEADERS] = {rule.header: f"{held}{rule.separator}write:all"}
-    for path, answer in answers.items():
-        if not rule.header and isinstance(answer, dict) and rule.field in answer:
-            held = answer[rule.field]
-            more = (
-                held + f"{rule.separator}write:all" if isinstance(held, str) else [*held, "w:all"]
-            )
-            answers[path] = {**answer, rule.field: more}
+    *parents, last = rule.field.removesuffix(".*").split(".")
+    for node in answers.values() if not rule.header else ():
+        for part in parents:
+            node = node.get(part, {}) if isinstance(node, dict) else {}
+        held = node.get(last) if isinstance(node, dict) else None
+        if isinstance(held, str):
+            node[last] = f"{held}{rule.separator}write:all"
+        elif isinstance(held, list):
+            node[last] = [*held, "write:all"]
+        elif isinstance(held, dict):  # a second place where it may do more
+            node[last] = {**held, "7": ["write:all"]}
     code, report = execute(key, tmp_path, vendor(answers, []))
     assert (code, report["verdict"]) == (ExitCode.VERIFICATION_REFUSED, "over_privileged")
     assert not (tmp_path / CONNECTOR_FILE).exists()
@@ -165,7 +173,7 @@ def test_a_kind_of_key_nobody_can_ask_about_is_said_so(tmp_path: Path) -> None:
     assert report["limits"] == ["credential_kind_not_readable", "account_not_readable"]
 
 
-@pytest.mark.parametrize("key", ["hetzner", "auth0", "tailscale", "zoom"])
+@pytest.mark.parametrize("key", ["hetzner", "auth0", "tailscale", "zoom", "ninjaone"])
 def test_an_account_only_typed_is_asked_for_before_the_key_is_accepted(
     key: str, tmp_path: Path
 ) -> None:
@@ -214,6 +222,31 @@ def test_a_linode_database_open_by_either_protocol_fails(anywhere: str, tmp_path
     answers["/v4/databases/mysql/instances"]["data"][0]["allow_list"] = [anywhere]
     execute("linode", tmp_path, vendor(answers, []))
     assert statuses(tmp_path)["linode_mysql_not_open_to_the_internet"] == {"fail"}
+
+
+def test_a_whole_list_nobody_can_finish_is_not_evaluated(tmp_path: Path) -> None:
+    """KnowBe4 does not document how to ask for the page after 500 rows."""
+    answers = ANSWERS["knowbe4"](True)
+    answers["/v1/users"] *= 500
+    code, _ = execute("knowbe4", tmp_path, vendor(answers, []))
+    assert code is ExitCode.DONE
+    assert "knowbe4_people_have_entered" not in statuses(tmp_path)
+    assert statuses(tmp_path)["knowbe4_phishing_tested"] == {"pass"}
+
+
+@pytest.mark.parametrize("key", ["auth0", "jamf"])
+def test_a_tenant_that_does_not_exist_is_told_and_not_a_crash(key: str, tmp_path: Path) -> None:
+    code, report = execute(key, tmp_path, lambda _: httpx.Response(404))
+    assert code is ExitCode.VERIFICATION_REFUSED
+    assert (report["verdict"], report["missing"]) == ("incomplete", ["account_not_readable"])
+
+
+def test_what_backblaze_hides_from_the_key_is_left_out(tmp_path: Path) -> None:
+    answers = ANSWERS["backblaze"](True)
+    hidden = {"isClientAuthorizedToRead": False, "value": None}
+    answers["/b2api/v4/b2_list_buckets"]["buckets"][0]["defaultServerSideEncryption"] = hidden
+    execute("backblaze", tmp_path, vendor(answers, []))
+    assert "backblaze_buckets_encrypted" not in statuses(tmp_path)
 
 
 def test_what_the_vendor_denies_is_not_evaluated_never_a_pass(tmp_path: Path) -> None:

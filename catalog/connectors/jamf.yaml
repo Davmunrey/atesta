@@ -1,0 +1,86 @@
+key: jamf
+name: Jamf Pro
+category: devices
+version: jamf-v1
+sources:
+  - https://developer.jamf.com/jamf-pro/docs/client-credentials
+  - https://developer.jamf.com/jamf-pro/reference/get_v1-auth
+  - https://developer.jamf.com/jamf-pro/reference/get_v4-computers-inventory
+  - https://developer.jamf.com/jamf-pro/reference/get_v3-sso
+setup:
+  - In Jamf Pro, open Settings, System, API roles and clients and create a role with only two privileges, Read Computers and Read SSO Settings.
+  - In the API Clients tab, create a client with that role and no other, and enable it.
+  - Generate the client secret and copy it together with the Client ID. Jamf does not show it again.
+base_url: https://{server}.jamfcloud.com/api
+account:
+  - {id: server, label: "Your server's name, the part before .jamfcloud.com", pattern: "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"}
+credential:
+  - {id: client_id, label: Client ID}
+  - {id: client_secret, label: Client Secret}
+auth: {kind: client_credentials, token_path: /api/v1/oauth/token, client_id: "{client_id}", client_secret: "{client_secret}"}
+read_only: {proof: scopes, request: access, field: account.privilegesBySite.*, required: [Read Computers, Read SSO Settings]}
+pin: {account: server}
+requests:
+  access: {path: /v1/auth, single: true}
+  sso: {path: /v3/sso, single: true}
+  computers:
+    path: /v4/computers-inventory
+    query: {section: [GENERAL, DISK_ENCRYPTION, SECURITY]}
+    items: results
+    pagination: {kind: page, parameter: page, size_parameter: page-size, size: 100, first: 0}
+checks:
+  - id: jamf_single_sign_on
+    title: People enter Jamf with the company account
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: sso
+    mode: one
+    passes: [{field: ssoEnabled, is: true}]
+    resource: {type: Server}
+  - id: jamf_computers_disk_encrypted
+    title: Every Mac reports that its disk is encrypted
+    severity: high
+    control: ctl.device_management
+    request: computers
+    mode: each
+    where: [{field: general.remoteManagement.managed, is: true}]
+    passes: [{field: diskEncryption.bootPartitionEncryptionDetails.partitionFileVault2State, is: ENCRYPTED}]
+    resource: {type: Computer, id: id, name: general.name}
+  - id: jamf_computers_firewall
+    title: Every Mac has its firewall on
+    severity: medium
+    control: ctl.device_management
+    request: computers
+    mode: each
+    where: [{field: general.remoteManagement.managed, is: true}]
+    passes: [{field: security.firewallEnabled, is: true}]
+    resource: {type: Computer, id: id, name: general.name}
+  - id: jamf_computers_system_protected
+    title: Every Mac protects its system and only opens programs of a verified origin
+    severity: high
+    control: ctl.device_management
+    request: computers
+    mode: each
+    where: [{field: general.remoteManagement.managed, is: true}]
+    passes:
+      - {field: security.sipStatus, is: ENABLED}
+      - {field: security.gatekeeperStatus, in: [APP_STORE_AND_IDENTIFIED_DEVELOPERS, APP_STORE]}
+    resource: {type: Computer, id: id, name: general.name}
+  - id: jamf_computers_ask_for_password
+    title: No Mac signs in by itself without asking for the password
+    severity: high
+    control: ctl.device_management
+    request: computers
+    mode: each
+    where: [{field: general.remoteManagement.managed, is: true}]
+    passes: [{field: security.autoLoginDisabled, is: true}]
+    resource: {type: Computer, id: id, name: general.name}
+  - id: jamf_computers_in_contact
+    title: Every Mac has been in contact within the last 30 days
+    severity: medium
+    control: ctl.device_management
+    request: computers
+    mode: each
+    where: [{field: general.remoteManagement.managed, is: true}]
+    passes: [{field: general.lastContact, newer_than_days: 30}]
+    resource: {type: Computer, id: id, name: general.name}

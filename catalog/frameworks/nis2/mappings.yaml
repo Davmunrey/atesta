@@ -377,3 +377,10 @@ mappings:
     settle the requirement on their own.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
   reviewed_by: null
+- requirement_id: art21.2g
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to art21.2g in the connected applications only. They never settle
+    the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
