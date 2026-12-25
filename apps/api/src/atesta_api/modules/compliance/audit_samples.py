@@ -1,4 +1,4 @@
-"""The external auditor's samples (auditor-questions spec, #816).
+"""The external auditor's samples (auditor-questions spec, issue 816).
 
 A sample is one request about several measures of a framework, chosen by the auditor or drawn. Each
 measure is a question of the usual kind, so the organization answers it where it answers the rest,
@@ -94,7 +94,7 @@ class SampledMeasure(BaseModel):
 
 
 class DossierSample(BaseModel):
-    """A sample as the dossier tells it (#825): never the auditor's notes or the conversation."""
+    """A sample as the dossier tells it (issue 825), without the notes or the conversation."""
 
     id: uuid.UUID
     title: str

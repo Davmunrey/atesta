@@ -10415,7 +10415,7 @@
         "type": "object"
       },
       "DossierSample": {
-        "description": "A sample as the dossier tells it (#825): never the auditor's notes or the conversation.",
+        "description": "A sample as the dossier tells it (issue 825), without the notes or the conversation.",
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -35410,7 +35410,7 @@
     },
     "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept": {
       "post": {
-        "description": "Any auditor of the organization: the one who asked may no longer have access. Only on what\nthey have read: an answer added meanwhile is not accepted unseen. A measure of a sample is\nclosed with a conclusion, and only that one (#816).",
+        "description": "Any auditor of the organization: the one who asked may no longer have access. Only on what\nthey have read: an answer added meanwhile is not accepted unseen. A measure of a sample is\nclosed with a conclusion, and only that one (issue 816).",
         "operationId": "accept_audit_answer_api_v1_orgs__org_id__audit_questions__question_id__accept_post",
         "parameters": [
           {

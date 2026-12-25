@@ -209,7 +209,9 @@ class Dossier(BaseModel):
     groups_es: list[GroupTitle]  # the official headings, for the index
     requirements: list[DossierRequirement]
     routines: DossierRoutines
-    samples: list[DossierSample] = []  # what an external auditor asked for and concluded (#825)
+    samples: list[
+        DossierSample
+    ] = []  # what an external auditor asked for and concluded (issue 825)
 
 
 def _named(people: Mapping[uuid.UUID, Author], user_id: uuid.UUID | None) -> RecordedBy | None:

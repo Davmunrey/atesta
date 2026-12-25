@@ -6,7 +6,7 @@ import type { Dossier } from "@/lib/api/dossier";
 import { draw } from "@/lib/draw";
 import { Badge } from "@atesta/ui/badge";
 
-/** The auditor's drawn samples, drawn again here from their seed (verifiable-dossier spec, #825): whoever checks the
+/** The auditor's drawn samples, drawn again here from their seed (verifiable-dossier spec, issue 825): whoever checks the
  *  copy need not believe that they were not picked. */
 export function RepeatedDraws({ samples }: { samples: Dossier["samples"] }) {
   const t = useTranslations("verify.draws");

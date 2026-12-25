@@ -128,7 +128,7 @@ function QuestionPanel({ question: q, orgId, role, onClose, inPlace = false }: {
   </SidePanel>;
 }
 
-/** The auditor closes a measure of their sample: enough or not, and why (#816). */
+/** The auditor closes a measure of their sample: enough or not, and why (issue 816). */
 function Conclude({ question: q, turn }: { question: AuditQuestion; turn: ReturnType<typeof useQuestionTurn> }) {
   const t = useTranslations("auditQuestions");
   const id = useId();
@@ -141,7 +141,8 @@ function Conclude({ question: q, turn }: { question: AuditQuestion; turn: Return
     <fieldset><legend>{t("conclude")}</legend>
       {CONCLUSIONS.map((c) => <label key={c} className="radio"><input type="radio" name="conclusion" value={c} required />{t(`conclusion.${c}`)}</label>)}</fieldset>
     <label htmlFor={`${id}-note`}>{t("concludeNote")}</label>
-    <textarea id={`${id}-note`} name="note" required maxLength={4000} rows={3} />
+    <textarea id={`${id}-note`} name="note" required maxLength={4000} rows={3} aria-describedby={`${id}-note-help`} />
+    <p id={`${id}-note-help`} className="text-sm text-muted">{t("concludeHelp")}</p>
     <div className="form-actions"><button type="submit" className="dashboard-button" disabled={turn.isPending}>{t("concludeSend")}</button></div>
   </form>;
 }

@@ -1071,7 +1071,7 @@ export interface paths {
          * Accept Audit Answer
          * @description Any auditor of the organization: the one who asked may no longer have access. Only on what
          *     they have read: an answer added meanwhile is not accepted unseen. A measure of a sample is
-         *     closed with a conclusion, and only that one (#816).
+         *     closed with a conclusion, and only that one (issue 816).
          */
         post: operations["accept_audit_answer_api_v1_orgs__org_id__audit_questions__question_id__accept_post"];
         delete?: never;
@@ -9842,7 +9842,7 @@ export interface components {
         };
         /**
          * DossierSample
-         * @description A sample as the dossier tells it (#825): never the auditor's notes or the conversation.
+         * @description A sample as the dossier tells it (issue 825), without the notes or the conversation.
          */
         DossierSample: {
             /**

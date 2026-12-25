@@ -77,7 +77,7 @@ it("draws the sheets from the packs: six frameworks, the ten of the sample, and 
 it("asks in the console's own words, and counts what it shows", () => {
   landing();
   const scene = (name: string) => document.querySelector<HTMLElement>(`[data-scene="${name}"]`)!;
-  expect(scene("question").textContent).toContain("decided to remove 2 accounts. What shows that they no longer have access?");
+  expect(scene("question").textContent).toContain("decided to remove 2 accounts with no record of what became of them. What shows that they no longer have access?");
   const guide = yaml<{ requirements: Requirement[] }>("frameworks/ens_rd311_2022/requirements.yaml").requirements.find((r) => r.id === fixture.rehearsal.focus)!.attributes.expected_evidence as { items: { en: string }[] };
   expect(scene("question").textContent).toContain(guide.items[0]!.en);
   expect(scene("answer").querySelectorAll(".rehearsal-answers li")).toHaveLength(4);

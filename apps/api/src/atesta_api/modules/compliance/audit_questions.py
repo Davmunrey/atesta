@@ -71,7 +71,7 @@ class QuestionIn(MessageIn):
 
 class AcceptIn(BaseModel):
     messages_read: int  # how many the auditor had in front of them; they are only ever added
-    # What the auditor concludes about a measure of a sample, and why; both or none (#816).
+    # What the auditor concludes about a measure of a sample, and why; both or none (issue 816).
     conclusion: Conclusion | None = None
     note: str = ""
 
@@ -304,7 +304,7 @@ def accept_audit_answer(
 ) -> AuditQuestionOut:
     """Any auditor of the organization: the one who asked may no longer have access. Only on what
     they have read: an answer added meanwhile is not accepted unseen. A measure of a sample is
-    closed with a conclusion, and only that one (#816)."""
+    closed with a conclusion, and only that one (issue 816)."""
     _auditor(member)
     question, now = _get(session, member, question_id)
     if (question.sample_id is None) != (body.conclusion is None):

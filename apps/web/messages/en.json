@@ -2064,7 +2064,7 @@
         "record": "Record removals",
         "column": "Removal",
         "missing": "No record",
-        "pending": "{count, plural, one {# account was to be removed and nothing says that it was.} other {# accounts were to be removed and nothing says that they were.}} Remove them in your system, check it, and record it here: an auditor will ask.",
+        "pending": "{count, plural, one {# account was to be removed and nothing says that it was. Remove it in your system, check it, and record it here: an auditor will ask.} other {# accounts were to be removed and nothing says that they were. Remove them in your system, check it, and record it here: an auditor will ask.}}",
         "help": "Grulla removes nothing in your systems. It keeps what you record and who recorded it.",
         "which": "Accounts",
         "all": "Select all",
@@ -4788,7 +4788,8 @@
       "seedHelp": "With the seed and the list of measures in it, anyone can repeat the draw.",
       "seed": "Seed of the draw",
       "language": "Document in"
-    }
+    },
+    "concludeHelp": "The organization reads it. The dossier shows the conclusion and not this note."
   },
   "correctiveActions": {
     "title": "Corrective actions",

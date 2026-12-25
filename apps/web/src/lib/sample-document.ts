@@ -4,7 +4,7 @@ import type { Block, Cell, DocumentFile } from "@/lib/document";
 import { concludedOf, conclusionOf } from "@/lib/samples";
 import { isoToday } from "@/lib/today";
 
-/** The auditor's working paper of one sample: what was asked, what was answered and what they concluded (#816). */
+/** The auditor's working paper of one sample: what was asked, what was answered and what they concluded (issue 816). */
 export function sampleDocument(s: AuditSample, questions: AuditQuestion[], organization: string, language: OutgoingLanguage): DocumentFile {
   const all = outgoing(language);
   const t = (key: Parameters<typeof words>[0], values?: Record<string, string | number>) => words(key, values);

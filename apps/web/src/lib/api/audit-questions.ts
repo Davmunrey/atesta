@@ -53,7 +53,7 @@ export function useQuestionTurn(orgId: string, questionId: string) {
 /** Under the questions' own key: what changes one is read again with the other. */
 const samples = (orgId: string) => [...key(orgId), "samples"] as const;
 
-/** The auditors' samples, the latest first (#816). */
+/** The auditors' samples, the latest first (issue 816). */
 export function useAuditSamples(orgId: string) {
   return useQuery({
     queryKey: samples(orgId), retry: false,

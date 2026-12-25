@@ -14,7 +14,7 @@ const SUGGESTED = 10;
 type Requirement = Dossier["requirements"][number];
 type Drawn = { seed: string; measures: Requirement[] };
 
-/** Whoever checks a copy draws their own measures from it (verifiable-dossier spec, #824). It happens here and after the
+/** Whoever checks a copy draws their own measures from it (verifiable-dossier spec, issue 824). It happens here and after the
  *  signature was checked: whoever issued the copy could not know what would be asked. */
 export function OwnSample({ dossier, organization, language }: { dossier: Dossier; organization: string; language: OutgoingLanguage }) {
   const t = useTranslations("verify.sample");
@@ -36,9 +36,9 @@ export function OwnSample({ dossier, organization, language }: { dossier: Dossie
     <p>{t("help")}</p>
     <form onSubmit={(e) => void submit(e)} className="verify-draw">
       <span><label htmlFor={`${id}-size`}>{t("size")}</label>
-        <input id={`${id}-size`} name="size" type="number" inputMode="numeric" required min={1} max={applies.length} defaultValue={Math.min(SUGGESTED, applies.length)} /></span>
+        <input id={`${id}-size`} name="size" className="field" type="number" inputMode="numeric" required min={1} max={applies.length} defaultValue={Math.min(SUGGESTED, applies.length)} /></span>
       <span><label htmlFor={`${id}-seed`}>{t("seedField")}</label>
-        <input id={`${id}-seed`} name="seed" maxLength={64} autoComplete="off" spellCheck={false} aria-describedby={`${id}-seed-help`} /></span>
+        <input id={`${id}-seed`} name="seed" className="field" maxLength={64} autoComplete="off" spellCheck={false} aria-describedby={`${id}-seed-help`} /></span>
       <button type="submit" className="button-primary">{t("draw")}</button>
       <p id={`${id}-seed-help`} className="text-sm text-muted">{t("seedHelp")}</p>
     </form>

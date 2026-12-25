@@ -605,7 +605,7 @@ class RecordOwner(TenantMixin, Base):
 
 class AuditSample(TenantMixin, Base):
     """The measures an external auditor asked about at once, chosen by them or drawn, and why
-    (auditor-questions spec, #816). Append-only; each measure is a question."""
+    (auditor-questions spec, issue 816). Append-only; each measure is a question."""
 
     __tablename__ = "audit_samples"
     __table_args__ = (

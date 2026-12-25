@@ -15,7 +15,7 @@ import { DownloadDocument } from "./download-document";
 import { LanguageSelect, type OutgoingLanguage } from "./outgoing";
 import { QuestionBadge } from "./question-badge";
 
-/** The auditor's samples, the latest first: how far each one is, and its measures (auditor-questions spec, #816). */
+/** The auditor's samples, the latest first: how far each one is, and its measures (auditor-questions spec, issue 816). */
 export function AuditSamples({ org, samples, questions, onOpen }: { org: Membership; samples: AuditSample[]; questions: AuditQuestion[]; onOpen: (id: string) => void }) {
   const byId = new Map(questions.map((q) => [q.id, q]));
   return samples.map((s) => <Sample key={s.id} org={org} sample={s} onOpen={onOpen}
@@ -37,7 +37,7 @@ function Sample({ org, sample: s, questions, onOpen }: { org: Membership; sample
   const over = closed === questions.length;
   return <Panel title={s.title} description={`${s.framework_name} · ${format.dateTime(new Date(s.created_at), { dateStyle: "medium" })} · ${t(s.method === "drawn" ? "drawnFrom" : "chosenFrom", { count: questions.length, of: s.population.length })}`}>
     <p className="typed-lines">{s.reason}</p>
-    <p role="status" className="question-meta mt-2"><Badge state={over ? "questionResolved" : "questionAnswered"}>{t("progress", { closed, count: questions.length })}</Badge>
+    <p role="status" className="question-meta my-3"><Badge state={over ? "questionResolved" : "questionAnswered"}>{t("progress", { closed, count: questions.length })}</Badge>
       {insufficient > 0 ? <Badge state="conclusionInsufficient">{t("insufficientCount", { count: insufficient })}</Badge> : null}</p>
     {over ? <details className="catalog-about"><summary>{t("measures", { count: questions.length })}</summary>{measures}</details> : measures}
     <details className="catalog-about"><summary>{t("paper")}</summary>
@@ -113,7 +113,7 @@ function Measures({ orgId, frameworkKey, picked, onPick }: { orgId: string; fram
   return <fieldset><legend>{t("which")}</legend>
     <label htmlFor={`${id}-search`} className="text-sm">{t("search")}</label>
     <input id={`${id}-search`} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-    <div className="sample-measures" role="group" aria-label={t("which")} tabIndex={0}>
+    <div className="risk-choices sample-measures" role="group" aria-label={t("which")} tabIndex={0}>
       {shown.map((i) => <label key={i.code} className="checkbox-row"><input type="checkbox" checked={picked.includes(i.code)}
         onChange={() => onPick(picked.includes(i.code) ? picked.filter((c) => c !== i.code) : [...picked, i.code])} />
         <span><span className="requirement-code">{i.code}</span> <span lang={i.title_en ? undefined : "es"}>{i.title_en ?? i.title_es}</span>
