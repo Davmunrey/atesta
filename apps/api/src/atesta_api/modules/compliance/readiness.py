@@ -188,6 +188,14 @@ def awaiting_confirmation(
     return {s.key: s.excluded(scopes.get(s.key)) - assessed[s.key].keys() for s in shapes}
 
 
+def finished(
+    session: Session, org: uuid.UUID, frameworks: Iterable[FrameworkInfo]
+) -> dict[str, frozenset[str]]:
+    """The measures of each framework whose latest assessment leaves nothing to do."""
+    assessed = _latest_assessments(session, org, [f.key for f in frameworks])
+    return {key: frozenset(c for c, a in rows.items() if a.done) for key, rows in assessed.items()}
+
+
 def _latest_scopes(
     session: Session, org: uuid.UUID, keys: Sequence[str]
 ) -> dict[str, dict[str, Any]]:
