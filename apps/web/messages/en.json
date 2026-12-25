@@ -2140,6 +2140,7 @@
       "withdrawn": "Withdrawn on {date}",
       "expiredOn": "Expired on {date}",
       "startsOnDate": "Starts on {date}",
+      "expiresOnDate": "Expires on {date}",
       "inForceUntil": "In force until {date}",
       "inForceOpen": "In force",
       "withdraw": "Withdraw",

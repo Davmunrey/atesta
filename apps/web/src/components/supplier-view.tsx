@@ -17,7 +17,7 @@ import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel
 import { SupplierForm } from "./supplier-form";
 import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
-import { isoToday } from "@/lib/today";
+import { addDays, isoToday } from "@/lib/today";
 
 function useDay() {
   const format = useFormatter();
@@ -74,6 +74,9 @@ function Profile({ supplier: s, orgId, canEdit }: { supplier: Supplier; orgId: s
   </Panel></div>;
 }
 
+/** The API's `DUE_SOON_DAYS`: from here on the document is also in My work and in the dossier. */
+const ENDING_DAYS = 30;
+
 function DocumentStatus({ document: d }: { document: SupplierDocument }) {
   const t = useTranslations("routines.suppliers");
   const day = useDay();
@@ -81,6 +84,7 @@ function DocumentStatus({ document: d }: { document: SupplierDocument }) {
   if (d.withdrawn_at) return <Badge state="supplierDocumentWithdrawn">{t("withdrawn", { date: day(d.withdrawn_at.slice(0, 10)) })}</Badge>;
   if (d.expires_on && d.expires_on < today) return <Badge state="supplierDocumentExpired">{t("expiredOn", { date: day(d.expires_on) })}</Badge>;
   if (d.starts_on > today) return <Badge state="supplierDocumentUpcoming">{t("startsOnDate", { date: day(d.starts_on) })}</Badge>;
+  if (d.expires_on && d.expires_on <= addDays(today, ENDING_DAYS)) return <Badge state="supplierDocumentEnding">{t("expiresOnDate", { date: day(d.expires_on) })}</Badge>;
   return <Badge state="supplierDocumentCurrent">{d.expires_on ? t("inForceUntil", { date: day(d.expires_on) }) : t("inForceOpen")}</Badge>;
 }
 

@@ -45,6 +45,8 @@ framework reaches it through the evidence each review leaves on the common contr
     vulnerability handling, continuity, and exit and return of data. The page shows the clauses
     that are not recorded, as a fact and not as a verdict.
   - **A certificate** also records who issued it.
+- [ ] **About to end (#750):** a document in force whose end date is within 30 days shows a warning
+  with that date, the same days `routines/due` uses. Only a later end date reads as settled.
 - [ ] **Renew:** a new document may replace one of the same kind and supplier, which is withdrawn
   in the same step.
 - [ ] **Withdraw (contributors and admins):** once per document (409
