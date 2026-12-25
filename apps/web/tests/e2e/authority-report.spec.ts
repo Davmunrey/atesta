@@ -46,7 +46,7 @@ test("an incident's report is prepared, filled in and returned in the authority'
     }
     return route.fulfill({ json: held });
   });
-  await page.route(`${base}/records/rep1/workbook`, (route) => route.fulfill({ contentType: "application/octet-stream", body: route.request().postDataBuffer()! }));
+  await page.route(`${base}/records/rep1/workbook`, (route) => route.fulfill({ contentType: "application/octet-stream", body: "filled" }));
 
   await page.goto(`/app/incidents?org=${org}`);
   await page.getByLabel("Descripción breve").fill("Caída del portal");
