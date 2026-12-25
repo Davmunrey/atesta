@@ -118,9 +118,6 @@ def expire_certificates(conn: Connection, now: datetime | None = None) -> int:
     late = select(ErasureRequest.id).where(
         ErasureRequest.executed_at < (now or datetime.now(UTC)) - KEEP_FOR
     )
-    gone = conn.execute(
-        delete(ErasureCertificate)
-        .where(ErasureCertificate.request_id.in_(late))
-        .returning(ErasureCertificate.request_id)
-    )
-    return len(gone.all())
+    return conn.execute(
+        delete(ErasureCertificate).where(ErasureCertificate.request_id.in_(late))
+    ).rowcount

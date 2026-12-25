@@ -105,7 +105,7 @@ def test_an_unknown_incident_is_not_found(client: TestClient, support: dict[str,
 
 
 def test_neither_role_rewrites_what_was_published(superuser: Engine) -> None:
-    for role in ("atesta_app", "atesta_operator"):
+    for role in ("SET LOCAL ROLE atesta_app", "SET LOCAL ROLE atesta_operator"):
         with pytest.raises(DBAPIError, match="permission denied"), superuser.begin() as conn:
-            conn.execute(text("SET LOCAL ROLE " + role))
+            conn.execute(text(role))
             conn.execute(text("UPDATE service_incident_updates SET body_es = 'x'"))
