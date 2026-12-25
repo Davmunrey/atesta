@@ -64,6 +64,26 @@ test("the menu is shown once its entries are known, and the page does not wait f
   }
 });
 
+test("an incident is drawn once the panels above its actions are known", async ({ page }) => {
+  const org = await organization(page);
+  const made = await page.request.post(`/api/v1/orgs/${org}/incidents`, { headers: { Origin: "https://localhost:3000" },
+    data: { title: "Caída del portal", aware_at: new Date().toISOString(), significant: false, personal_data: false } });
+  expect(made.status()).toBe(201);
+  const { id } = await made.json();
+  const add = page.getByRole("button", { name: "Añadir la anotación" });
+  for (const answer of [/\/breach$/, /\/privacy\/rules$/, /\/incidents\/exchanges$/, /\/authority-reports$/]) {
+    const release = await hold(page, answer);
+    const asked = page.waitForRequest(answer);
+    await page.goto(`/app/incident?org=${org}&id=${id}`);
+    await asked;
+    await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
+    await expect(add).toHaveCount(0);
+    release();
+    await expect(add).toBeVisible();
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});
+
 test("the page is drawn with its typeface, which would move the text below, or without it after a while", async ({ page }) => {
   await signIn(page);
   const create = page.getByRole("button", { name: "Crear organización" });
