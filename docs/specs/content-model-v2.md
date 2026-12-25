@@ -1,7 +1,8 @@
 # Spec: content model v2 and source coverage
 
 - Issue: #148. Builds on `framework-catalog-preview.md` (ADR-011, rule 10).
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 Every framework pack shows how much of its official source it covers, measured against the
 source itself. Acts that are official in Spanish and English carry both texts.

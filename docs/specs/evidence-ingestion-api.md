@@ -1,7 +1,8 @@
 # Spec: evidence ingestion API
 
 - Issue: #169. Builds on `control-evidence-statements.md`, `recorded-routines.md` and `rbac.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

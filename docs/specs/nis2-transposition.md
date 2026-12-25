@@ -1,7 +1,8 @@
 # Spec: national transposition record for an EU directive pack (NIS2 first)
 
 - Issue: #437. Builds on `content-model-v2.md` and `framework-catalog-preview.md` (ADR-011, rules 9 and 10).
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

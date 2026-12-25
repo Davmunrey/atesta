@@ -1,7 +1,8 @@
 # Spec: customer journey: first steps and the self-assessment workspace
 
 - Issue: #137. Builds on `docs/specs/requirement-register.md` (#133).
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

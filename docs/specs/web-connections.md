@@ -4,7 +4,8 @@
   Workspace). Part of #221.
 - Builds on: `scanner-connectors.md` (Microsoft 365 onboarding, steps 1 to 6), `console-shell.md`,
   `rbac.md`, `i18n-complete.md`, `claims-honesty.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). Never run on a real tenant (#221 stays open).
 
 ## Problem
 
