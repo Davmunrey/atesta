@@ -289,7 +289,11 @@
   .supplier-questions { display: grid; }
   .supplier-questions > li { display: grid; gap: 0.5rem; min-width: 0; padding-block: 1rem; border-top: 1px solid var(--color-border-subtle); }
   .supplier-questions > li > h2 { margin: 0 0 0.5rem; }
-  .supplier-questions fieldset { display: grid; gap: 0.5rem; min-width: 0; }
+  /* Not a grid: in WebKit the legend of a grid keeps its old width when the page narrows, and ignores a float (issue 728). */
+  .supplier-questions fieldset { min-width: 0; }
+  .supplier-questions legend { float: inline-start; width: 100%; }
+  .supplier-questions legend ~ * { clear: both; }
+  .supplier-questions .answer-options { margin-top: 0.5rem; }
   .supplier-questions :is(legend, .supplier-question) { padding: 0; font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
   .supplier-answers form label { font-size: 0.875rem; font-weight: 500; }
   .supplier-answers form .supplier-question { font-size: 1rem; font-weight: 600; }
