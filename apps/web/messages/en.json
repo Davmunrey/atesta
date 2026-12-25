@@ -575,7 +575,8 @@
       "agent_grant_exists": "You already have an active authorization for that agent in this organization. Revoke it before creating another.",
       "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
       "activity_event_not_found": "That action does not exist or is no longer kept.",
-      "logo_invalid": "The logo cannot be used: it must be a PNG picture of at most 100 KB and 800 × 400 pixels."
+      "logo_invalid": "The logo cannot be used: it must be a PNG picture of at most 100 KB and 800 × 400 pixels.",
+      "organization_paused": "The organization is paused: it is read-only until an owner resumes it."
     },
     "request": {
       "error": "The request could not be completed. Try again.",
@@ -610,7 +611,8 @@
       "output_invalid": "The scan's output was not valid and was discarded. No data from this attempt was kept.",
       "tenant_mismatch": "The scan's output belonged to another tenant and was discarded. Check which tenant the connection points to.",
       "timeout": "The scan ran past its time limit and was stopped.",
-      "organization_suspended": "The scan did not run because the organization is suspended."
+      "organization_suspended": "The scan did not run because the organization is suspended.",
+      "organization_paused": "The scan did not run because the organization is paused."
     },
     "notifications": {
       "not_optional": "This is a security notice and cannot be turned off.",
@@ -704,7 +706,9 @@
     "settings": "Settings",
     "closing": "This organization will close and its data and files will be erased on {date}. Export what you need before then.",
     "trialEnds": "14-day trial: it ends on {date}. After that the organization is read only: nothing is deleted and you can export everything.",
-    "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}."
+    "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}.",
+    "paused": "The organization has been paused since {date}: you can read and download, and nothing can be changed. An owner resumes it.",
+    "pausedOwner": "The organization has been paused since {date}: read-only, with no scans or notices."
   },
   "roles": {
     "owner": "Owner",
@@ -1479,7 +1483,9 @@
       "risk_assets_imported": "Imported assets into a risk analysis from a file",
       "operator_support_answered": "Answered a message",
       "support_asked": "Wrote to the Atesta team",
-      "support_solved": "Marked a conversation with Atesta as solved"
+      "support_solved": "Marked a conversation with Atesta as solved",
+      "organization_paused": "Paused the organization",
+      "organization_pause_ended": "Resumed the organization"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1548,11 +1554,11 @@
   },
   "settings": {
     "ownersOnly": "Only the organization's owner can see its settings.",
-    "exportTitle": "Export the data",
-    "exportHelp": "Download everything the organization has recorded in Atesta as a JSON file: members, scope, assessments, reviews, evidence and activity. Credentials are never included. Evidence files are downloaded separately, in a ZIP: if one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why.",
+    "exportTitle": "Take your data with you",
+    "exportHelp": "Each framework's dossier opens in Word, Excel or PDF. The full copy is a JSON file, meant for programs, with everything the organization has recorded: members, scope, assessments, reviews, evidence and activity. Credentials are never included. Files come separately, in a ZIP: if one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why.",
     "exportAction": "Download export",
     "exportFiles": "Download the files",
-    "closeTitle": "Close the organization",
+    "closeTitle": "Close and erase",
     "closeHelp": "Closing it erases its data and files 30 days later. Until then everything keeps working and you can cancel. Export first what you want to keep.",
     "confirmLabel": "Type “{org}” to confirm",
     "closeAction": "Close the organization",
@@ -1579,7 +1585,45 @@
       "region": "Province or region",
       "country": "Country",
       "contactEmail": "Billing email"
-    }
+    },
+    "take": {
+      "dossier": "{framework} dossier",
+      "dossierWhat": "To read it or show it to an auditor: Word, Excel or PDF.",
+      "openDossier": "Open the {framework} dossier",
+      "open": "Open",
+      "files": "Evidence files",
+      "filesWhat": "A ZIP with every file you uploaded.",
+      "all": "Full copy",
+      "allWhat": "A JSON file, to move to another program.",
+      "download": "Download",
+      "microsoft": "Remove Atesta's access in Microsoft 365",
+      "google": "Remove Atesta's access in Google Workspace",
+      "microsoftSteps": {
+        "one": "Sign in to entra.microsoft.com as an application administrator.",
+        "two": "Open Entra ID, Enterprise apps, and search for Atesta Scanner.",
+        "three": "In Properties, select Delete and confirm."
+      },
+      "googleSteps": {
+        "one": "Sign in to admin.google.com as a super admin.",
+        "two": "Open Security, Access and data control, API controls, Manage Domain Wide Delegation.",
+        "three": "Delete Atesta's two entries. They stop working at once."
+      },
+      "disconnectToo": "The access was read-only all along. Disconnect it too in",
+      "connections": "Connections"
+    },
+    "leaveTitle": "Leave Atesta",
+    "pauseTitle": "Take a break",
+    "pauseWhat": "Everything is kept, read-only. Come back whenever you want.",
+    "pauseAction": "Pause the organization",
+    "pausedSince": "Paused since {date}.",
+    "resumeAction": "Resume",
+    "pauseHelp": {
+      "readOnly": "The whole team can read and download, and nobody can change anything. Nothing is deleted.",
+      "quiet": "No scan runs and no notice is sent, not even about an incident's deadlines. Only the emails about your service arrive.",
+      "dates": "A pause does not change your plan, the date your trial ends or a closure under way."
+    },
+    "closeWhat": "You take your data and we erase it 30 days later. Until then you can cancel.",
+    "closeMail": "Owners get an email now, another a week before and another the day before. At the end, a certificate of erasure."
   },
   "cockpit": {
     "now": "Now",
@@ -4056,7 +4100,7 @@
   },
   "suspended": {
     "title": "Organization suspended",
-    "body": "Access to {org} has been paused since {date}. Your data is kept: nothing has been deleted or changed.",
+    "body": "Access to {org} has been suspended since {date}. Your data is kept: nothing has been deleted or changed.",
     "member": "To find out more, talk to your organization's owner.",
     "owner": "Reason: {reason}. To reactivate it, write to {email}.",
     "reason": {

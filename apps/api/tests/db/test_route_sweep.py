@@ -83,6 +83,9 @@ OPEN_TO_KEYS = {
 # No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
 # screen of the app with no data of its own.
 PERSON_ONLY = {
+    # an owner's pause (#719)
+    ("POST", f"{ORG}/pause"),
+    ("DELETE", f"{ORG}/pause"),
     # a person's conversation with the Atesta team (#718)
     ("GET", f"{ORG}/support"),
     ("POST", f"{ORG}/support"),

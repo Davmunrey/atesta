@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.identity.api import (
     ContextReason,
     enter_org_context,
-    is_suspended,
+    is_stopped,
     organization_profile,
     recipients,
 )
@@ -133,7 +133,7 @@ def acknowledge(session: Session, config: ChatConfig, press: Press, *, now: date
             ChatDestination.removed_at.is_(None),
         )
     )
-    if destination is None or is_suspended(session, organization_id):
+    if destination is None or is_stopped(session, organization_id):
         return refused
     locale = organization_profile(session, organization_id).locale
     refused = Answer(locale)

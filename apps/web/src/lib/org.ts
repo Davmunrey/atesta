@@ -1,7 +1,7 @@
 import type { components } from "@/lib/api/schema";
 
 type MembershipOut = components["schemas"]["MembershipOut"];
-type Defaulted = "organization_locale" | "suspended";
+type Defaulted = "organization_locale" | "suspended" | "paused_at";
 /** The API always sends these; they are optional here so fixtures and older caches stay valid. */
 export type Membership = Omit<MembershipOut, Defaulted> & Partial<Pick<MembershipOut, Defaulted>>;
 

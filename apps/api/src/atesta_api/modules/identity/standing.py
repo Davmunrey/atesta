@@ -6,6 +6,8 @@ API-key check call it after entering the organization's context, so no route can
 - **Suspended:** every route answers 403 `identity.organization_suspended`, except what owners
   keep (GDPR art. 20): both exports, their own closure, the billing details, and writing to
   Atesta.
+- **Paused by its owner (#719):** read-only, as after the trial: every other write answers 403
+  `identity.organization_paused`. An owner can also end the pause, whatever else holds.
 - **Trial ended without a plan:** the organization is read-only. Every write answers 403
   `billing.trial_ended`; owners can still close, and anyone keeps their notification choices and
   can write to Atesta.
@@ -41,9 +43,10 @@ OWNERS_WHILE_SUSPENDED = frozenset(
         *SUPPORT_WRITES,
     }
 )
-OWNER_WRITES_AFTER_TRIAL = frozenset(CLOSURE)
+END_PAUSE = ("DELETE", f"{ORG}/pause")
+OWNER_WRITES_WHEN_READ_ONLY = frozenset({*CLOSURE, END_PAUSE})
 DESTINATION = "/chat/{destination_id}"  # notices in Slack or Teams
-WRITES_AFTER_TRIAL = frozenset(  # what each person is told, and where
+WRITES_WHEN_READ_ONLY = frozenset(  # what each person is told, and where
     {
         ("PUT", f"{ORG}/notifications/preferences"),
         ("PUT", ORG + DESTINATION),
@@ -63,6 +66,7 @@ WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 class Standing:
     suspended: bool
     trial_ends_at: datetime
+    paused: bool
     trial_ended: bool  # the date has passed and the operator has set no plan
 
 
@@ -70,19 +74,29 @@ def standing(session: Session, org_id: uuid.UUID) -> Standing:
     """In the organization's own context: one primary-key read, and the plan only once the
     trial date has passed."""
     row = session.execute(
-        select(Organization.suspended_at, Organization.trial_ends_at).where(
+        select(Organization.suspended_at, Organization.trial_ends_at, Organization.paused_at).where(
             Organization.id == org_id
         )
     ).one()
     ended = row.trial_ends_at <= datetime.now(UTC) and not has_plan(session, org_id)
-    return Standing(row.suspended_at is not None, row.trial_ends_at, ended)
+    return Standing(
+        row.suspended_at is not None, row.trial_ends_at, row.paused_at is not None, ended
+    )
 
 
 def is_suspended(session: Session, org_id: uuid.UUID) -> bool:
-    """For jobs and public links, in the organization's context: no scan, notice or training
-    confirmation while suspended."""
+    """In the organization's context."""
     since = session.scalar(select(Organization.suspended_at).where(Organization.id == org_id))
     return since is not None
+
+
+def is_stopped(session: Session, org_id: uuid.UUID) -> bool:
+    """For jobs and public links, in the organization's context: no scan, notice or answer
+    through a link while the organization is suspended or paused."""
+    row = session.execute(
+        select(Organization.suspended_at, Organization.paused_at).where(Organization.id == org_id)
+    ).one_or_none()
+    return row is not None and (row.suspended_at is not None or row.paused_at is not None)
 
 
 def enforce(
@@ -105,12 +119,15 @@ def enforce(
     if state.suspended and not (owner and call in OWNERS_WHILE_SUSPENDED):
         raise _refused({"code": "identity.organization_suspended"}, language)
     if (
-        state.trial_ended
-        and method in WRITES
-        and call not in WRITES_AFTER_TRIAL
-        and not (owner and call in OWNER_WRITES_AFTER_TRIAL)
+        method not in WRITES
+        or call in WRITES_WHEN_READ_ONLY
+        or (owner and call in OWNER_WRITES_WHEN_READ_ONLY)
     ):
+        return
+    if state.trial_ended:
         raise _refused({"code": "billing.trial_ended"}, language)
+    if state.paused:
+        raise _refused({"code": "identity.organization_paused"}, language)
 
 
 def _refused(detail: dict[str, str], language: Locale | None) -> HTTPException:

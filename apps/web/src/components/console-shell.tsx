@@ -19,6 +19,7 @@ import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
 import { LocaleSwitcher } from "@atesta/ui/locale-switcher";
 import { SiteFooter } from "./site-footer";
+import { PausedNotice } from "./leaving";
 import { SuspendedView } from "./suspended-view";
 import { legalEntity } from "@/content/legal-entity";
 
@@ -199,8 +200,9 @@ function Notices({ org }: { org: Membership }) {
   // The trial's end date is for owners and admins; the read-only state is for everyone.
   const trialRunning = trial?.ends_at && !trial.ended && canReviewControls(org.role) ? trial.ends_at : null;
   const trialEnded = trial?.ended && trial.ends_at ? trial.ends_at : null;
-  if (!org.access_expires_on && !org.closure_erase_after && !trialRunning && !trialEnded) return null;
+  if (!org.access_expires_on && !org.closure_erase_after && !org.paused_at && !trialRunning && !trialEnded) return null;
   return <aside className="notices" aria-label={t("notices")}>
+    <PausedNotice org={org} />
     {trialRunning ? <Notice>{t("trialEnds", { date: day(trialRunning) })}</Notice> : null}
     {trialEnded ? <Notice severity="overdue">{t("trialEnded", { date: day(trialEnded), email: legalEntity.email })}</Notice> : null}
     {org.access_expires_on ? <Notice>

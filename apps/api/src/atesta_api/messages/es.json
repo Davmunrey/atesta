@@ -184,7 +184,7 @@
     "service": {
       "organization_suspended": {
         "subject": "Atesta: {org} está suspendida",
-        "body": "El acceso a {org} está en pausa desde el {date}. Tus datos se conservan: no se ha borrado ni cambiado nada. Para saber más o reactivarla, escribe a {email}."
+        "body": "El acceso a {org} está suspendido desde el {date}. Tus datos se conservan: no se ha borrado ni cambiado nada. Para saber más o reactivarla, escribe a {email}."
       },
       "organization_reactivated": {
         "subject": "Atesta: {org} vuelve a estar activa",
@@ -201,6 +201,10 @@
       "support_answered": {
         "subject": "Atesta: te hemos respondido",
         "body": "{org}: el equipo de Atesta ha respondido a tu mensaje. La respuesta está en «Ayuda»."
+      },
+      "closure_cancelled_by_operator": {
+        "subject": "Atesta: el cierre de {org} está cancelado",
+        "body": "El equipo de Atesta ha cancelado el cierre de {org}. No se ha borrado nada."
       }
     },
     "control_worsened": {
@@ -327,11 +331,46 @@
       "subject": "Un cliente espera respuesta antes del final del {date}",
       "body": "Un cliente ha escrito desde la aplicación y espera respuesta antes del final del {date}. El mensaje está en el portal de operaciones, en «Mensajes».",
       "why": "Este aviso no lleva el texto ni el nombre del cliente."
+    },
+    "closure": {
+      "started": {
+        "subject": "Atesta: has empezado el cierre de {org}",
+        "body": "El cierre de {org} ha empezado. Sus datos y archivos se borran a partir del {date}. Hasta entonces todo sigue funcionando."
+      },
+      "cancelled": {
+        "subject": "Atesta: el cierre de {org} está cancelado",
+        "body": "El cierre de {org} se ha cancelado. No se ha borrado nada."
+      },
+      "week": {
+        "subject": "Atesta: {org} se borra a partir del {date}",
+        "body": "Los datos y archivos de {org} se borran a partir del {date}. Descarga antes lo que quieras conservar: después no se pueden recuperar."
+      },
+      "tomorrow": {
+        "subject": "Atesta: último aviso, {org} se borra a partir del {date}",
+        "body": "Los datos y archivos de {org} se borran a partir del {date}. Es el último aviso: después no se pueden recuperar."
+      },
+      "by_owner": "En Ajustes puedes llevarte tus datos o cancelar el cierre.",
+      "by_atesta": "En Ajustes puedes llevarte tus datos. El cierre lo inició Atesta: para cancelarlo, escribe a {email}."
+    },
+    "certificate": {
+      "subject": "Certificado de borrado de {org}",
+      "intro": "Hemos borrado los datos y archivos de {org}.",
+      "org": "Organización: {org}",
+      "requested": "Cierre pedido: {requested}",
+      "erased": "Borrado: {erased}",
+      "confirmed": "Comprobado que no queda nada: {confirmed}",
+      "rows": "Registros borrados: {rows}",
+      "files": "Archivos borrados, con todas sus versiones: {files}",
+      "receipt": "Número de comprobante: {receipt}",
+      "backups": "Las copias de seguridad no se modifican: caducan en el plazo del contrato.",
+      "keep": "Guarda este correo: es lo que puedes enseñar si alguien pregunta por estos datos.",
+      "why": "Recibes este correo porque eras propietario de {org} en Atesta. Guardamos tu dirección solo para enviártelo. Si tienes dudas, escribe a {email} con el número de comprobante."
     }
   },
   "standing": {
     "organization_suspended": "Esta organización está suspendida.",
-    "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan."
+    "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
+    "organization_paused": "Esta organización está en pausa: es de solo lectura hasta que una persona propietaria la reanude."
   },
   "internal_audits": {
     "title": "Auditoría interna: {title}",

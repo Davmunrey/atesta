@@ -27,6 +27,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import IntegrityError
 
+from atesta_api.modules.identity.certificates import keep_certificate
 from atesta_api.modules.identity.closure import GRACE
 from atesta_api.platform.audit import OperatorAuditEvent
 from atesta_api.platform.tables import TENANT, TENANT_ROOT
@@ -137,8 +138,6 @@ ORDER BY r.approved_at, r.id
 
 # An operator-trail action (staff NULL: the runner), never a customer Activity action.
 RUNNER_ACTION = "erasure.executed"
-# Beside the tables in a receipt's row_counts: stored versions, never table names (issue 690).
-FILE_COUNTS = ("files_erased", "files_left")
 # A scan or an upload already under way can still write a file after the rows are erased. The
 # longest scan the worker accepts runs 24 hours, so only a later run that finds nothing is final.
 CONFIRM_AFTER = timedelta(hours=24)
@@ -180,6 +179,8 @@ def run_erasure_request(
         return ErasureRun(request_id, org_id, row.receipt_id, {})
     receipt = uuid.uuid4() if execute else None
     note = f"erasure request {request_id}"
+    if execute:
+        keep_certificate(conn, request_id, org_id)
     rows = erase_organization(conn, org_id, note=note, execute=execute, now=now, receipt_id=receipt)
     if receipt is not None:
         conn.execute(

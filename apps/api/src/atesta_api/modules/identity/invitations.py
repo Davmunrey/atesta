@@ -35,7 +35,7 @@ from atesta_api.modules.identity.deps import (
     require_role,
 )
 from atesta_api.modules.identity.models import Invitation, Membership, Role, User
-from atesta_api.modules.identity.standing import is_suspended
+from atesta_api.modules.identity.standing import is_stopped, is_suspended
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession, read_only_transaction
 from atesta_api.platform.queue import defer
@@ -252,6 +252,8 @@ def _sent_by(session: Session, invitation: Invitation, invited: uuid.UUID | None
     enter_org_context(session, org_id, ContextReason.INVITATION)
     if is_suspended(session, org_id):  # the person sees the suspension notice (owner, 2026-11-24)
         raise error(403, "identity.organization_suspended")
+    if is_stopped(session, org_id):  # paused by its owner: read-only, so nobody joins
+        raise error(403, "identity.organization_paused")
     people = {invitation.invited_by} if invited is None else {invitation.invited_by, invited}
     roles = dict(
         session.execute(

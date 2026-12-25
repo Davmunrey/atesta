@@ -43,6 +43,7 @@ class ServiceNoticeKind(StrEnum):
     ORGANIZATION_REACTIVATED = "organization_reactivated"
     EXPORT_REQUESTED = "export_requested"
     CLOSURE_STARTED_BY_OPERATOR = "closure_started_by_operator"
+    CLOSURE_CANCELLED_BY_OPERATOR = "closure_cancelled_by_operator"
     SUPPORT_ANSWERED = "support_answered"  # its id is the answer's (support.py)
 
 

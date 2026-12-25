@@ -244,6 +244,23 @@ export function useSetOrganizationLocale(orgId: string) {
   });
 }
 
+/** An owner's pause (customer-experience spec): read-only for everybody until an owner ends it. */
+export function usePause(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/orgs/{org_id}/pause", { params: { path: { org_id: orgId } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
+export function useEndPause(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => expectOk(api.DELETE("/api/v1/orgs/{org_id}/pause", { params: { path: { org_id: orgId } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
 export function useCancelClosure(orgId: string) {
   const client = useQueryClient();
   return useMutation({

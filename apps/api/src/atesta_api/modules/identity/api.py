@@ -43,6 +43,13 @@ from atesta_api.modules.identity.bff import (
     session_ended_handler,
 )
 from atesta_api.modules.identity.bff import router as auth_router
+from atesta_api.modules.identity.certificates import (
+    Certificate,
+    certificate_sent,
+    expire_certificates,
+    pending_certificates,
+)
+from atesta_api.modules.identity.closure import CLOSURE_TASK
 from atesta_api.modules.identity.cognito import (
     AccessToken,
     CognitoOAuth,
@@ -144,7 +151,7 @@ from atesta_api.modules.identity.staff import (
     staff_by_email,
     staff_list,
 )
-from atesta_api.modules.identity.standing import is_suspended
+from atesta_api.modules.identity.standing import is_stopped, is_suspended
 
 
 def wire_identity(app: FastAPI, client: httpx.Client) -> None:
@@ -223,6 +230,11 @@ def install_identity(app: FastAPI) -> None:
 
 
 __all__ = [
+    "CLOSURE_TASK",
+    "Certificate",
+    "certificate_sent",
+    "expire_certificates",
+    "pending_certificates",
     "AgentOAuth",
     "AgentToken",
     # the operator service's staff sign-in (ADR-017, "Staff identity")
@@ -312,6 +324,7 @@ __all__ = [
     "contributors",
     "current_emails",
     "is_member",
+    "is_stopped",
     "is_suspended",
     "member_read",
     "chat_account_read",

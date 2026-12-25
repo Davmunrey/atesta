@@ -2821,6 +2821,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause Organization
+         * @description Read-only from now on: nothing is deleted, no scan runs and no notice is sent but those
+         *     about the service. The trial and a closure under way keep their dates.
+         */
+        post: operations["pause_organization_api_v1_orgs__org_id__pause_post"];
+        /** End Pause */
+        delete: operations["end_pause_api_v1_orgs__org_id__pause_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/plan": {
         parameters: {
             query?: never;
@@ -10034,6 +10056,8 @@ export interface components {
             organization_locale: "es" | "en";
             /** Organization Name */
             organization_name: string;
+            /** Paused At */
+            paused_at?: string | null;
             role: components["schemas"]["Role"];
             /**
              * Suspended
@@ -10750,6 +10774,14 @@ export interface components {
             /** Expression */
             expression: string;
             when?: components["schemas"]["Condition"] | null;
+        };
+        /** PauseOut */
+        PauseOut: {
+            /**
+             * Paused At
+             * Format: date-time
+             */
+            paused_at: string;
         };
         /** PendingProposal */
         PendingProposal: {
@@ -20333,6 +20365,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OverviewOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_organization_api_v1_orgs__org_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_pause_api_v1_orgs__org_id__pause_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

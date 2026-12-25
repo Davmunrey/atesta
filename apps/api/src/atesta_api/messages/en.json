@@ -184,7 +184,7 @@
     "service": {
       "organization_suspended": {
         "subject": "Atesta: {org} is suspended",
-        "body": "Access to {org} has been paused since {date}. Your data is kept: nothing has been deleted or changed. To find out more or reactivate it, write to {email}."
+        "body": "Access to {org} has been suspended since {date}. Your data is kept: nothing has been deleted or changed. To find out more or reactivate it, write to {email}."
       },
       "organization_reactivated": {
         "subject": "Atesta: {org} is active again",
@@ -201,6 +201,10 @@
       "support_answered": {
         "subject": "Atesta: we have answered you",
         "body": "{org}: the Atesta team has answered your message. The answer is under \"Help\"."
+      },
+      "closure_cancelled_by_operator": {
+        "subject": "Atesta: the closure of {org} is cancelled",
+        "body": "The Atesta team has cancelled the closure of {org}. Nothing was deleted."
       }
     },
     "control_worsened": {
@@ -327,11 +331,46 @@
       "subject": "A customer waits for an answer by the end of {date}",
       "body": "A customer wrote from the app and waits for an answer by the end of {date}. The message is in the operations portal, under \"Messages\".",
       "why": "This notice holds neither the text nor the customer's name."
+    },
+    "closure": {
+      "started": {
+        "subject": "Atesta: you have started closing {org}",
+        "body": "The closure of {org} has started. Its data and files are deleted from {date}. Until then everything keeps working."
+      },
+      "cancelled": {
+        "subject": "Atesta: the closure of {org} is cancelled",
+        "body": "The closure of {org} has been cancelled. Nothing was deleted."
+      },
+      "week": {
+        "subject": "Atesta: {org} is deleted from {date}",
+        "body": "The data and files of {org} are deleted from {date}. Download what you want to keep before then: afterwards it cannot be recovered."
+      },
+      "tomorrow": {
+        "subject": "Atesta: last notice, {org} is deleted from {date}",
+        "body": "The data and files of {org} are deleted from {date}. This is the last notice: afterwards they cannot be recovered."
+      },
+      "by_owner": "In Settings you can take your data with you or cancel the closure.",
+      "by_atesta": "In Settings you can take your data with you. Atesta started this closure: to cancel it, write to {email}."
+    },
+    "certificate": {
+      "subject": "Certificate of erasure of {org}",
+      "intro": "We have deleted the data and files of {org}.",
+      "org": "Organization: {org}",
+      "requested": "Closure requested: {requested}",
+      "erased": "Deleted: {erased}",
+      "confirmed": "Checked that nothing is left: {confirmed}",
+      "rows": "Records deleted: {rows}",
+      "files": "Files deleted, with every version: {files}",
+      "receipt": "Receipt number: {receipt}",
+      "backups": "Backups are not edited: they expire within the period stated in the contract.",
+      "keep": "Keep this email: it is what you can show if anyone asks about this data.",
+      "why": "You receive this email because you were an owner of {org} in Atesta. We kept your address only to send it. If you have questions, write to {email} with the receipt number."
     }
   },
   "standing": {
     "organization_suspended": "This organization is suspended.",
-    "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan."
+    "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan.",
+    "organization_paused": "This organization is paused: it is read-only until an owner resumes it."
   },
   "internal_audits": {
     "title": "Internal audit: {title}",

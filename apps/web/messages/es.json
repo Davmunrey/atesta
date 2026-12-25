@@ -575,7 +575,8 @@
       "agent_grant_exists": "Ya tienes una autorización activa para ese agente en esta organización. Revócala antes de crear otra.",
       "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
       "activity_event_not_found": "Esa acción no existe o ya no se conserva.",
-      "logo_invalid": "El logo no vale: tiene que ser una imagen PNG de 100 KB y 800 × 400 píxeles como máximo."
+      "logo_invalid": "El logo no vale: tiene que ser una imagen PNG de 100 KB y 800 × 400 píxeles como máximo.",
+      "organization_paused": "La organización está en pausa: es de solo lectura hasta que una persona propietaria la reanude."
     },
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
@@ -610,7 +611,8 @@
       "output_invalid": "El resultado del escaneo no era válido y se descartó. No se guardó ningún dato de este intento.",
       "tenant_mismatch": "El resultado del escaneo pertenecía a otro inquilino y se descartó. Revisa a qué inquilino apunta la conexión.",
       "timeout": "El escaneo superó el tiempo máximo y se detuvo.",
-      "organization_suspended": "El escaneo no se ejecutó porque la organización está suspendida."
+      "organization_suspended": "El escaneo no se ejecutó porque la organización está suspendida.",
+      "organization_paused": "El escaneo no se ejecutó porque la organización está en pausa."
     },
     "notifications": {
       "not_optional": "Este aviso es de seguridad y no se puede desactivar.",
@@ -704,7 +706,9 @@
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos y archivos se borrarán el {date}. Exporta lo que necesites antes.",
     "trialEnds": "Prueba de 14 días: termina el {date}. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.",
-    "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}."
+    "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}.",
+    "paused": "La organización está en pausa desde el {date}: puedes consultar y descargar, y no se puede cambiar nada. La reanuda una persona propietaria.",
+    "pausedOwner": "La organización está en pausa desde el {date}: solo lectura, sin escaneos ni avisos."
   },
   "roles": {
     "owner": "Propietario",
@@ -1479,7 +1483,9 @@
       "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero",
       "operator_support_answered": "Respondió a un mensaje",
       "support_asked": "Escribió al equipo de Atesta",
-      "support_solved": "Dio por resuelta una conversación con Atesta"
+      "support_solved": "Dio por resuelta una conversación con Atesta",
+      "organization_paused": "Pausó la organización",
+      "organization_pause_ended": "Reanudó la organización"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1548,11 +1554,11 @@
   },
   "settings": {
     "ownersOnly": "Solo la persona propietaria puede ver los ajustes de la organización.",
-    "exportTitle": "Exportar los datos",
-    "exportHelp": "Descarga en un archivo JSON todo lo que la organización ha registrado en Atesta: miembros, alcance, evaluaciones, revisiones, evidencias y actividad. Las credenciales nunca se incluyen. Los archivos de evidencia se descargan aparte, en un ZIP: si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué.",
+    "exportTitle": "Llevarte tus datos",
+    "exportHelp": "El dossier de cada marco se abre en Word, Excel o PDF. La copia completa es un archivo JSON, pensado para programas, con todo lo que la organización ha registrado: miembros, alcance, evaluaciones, revisiones, evidencias y actividad. Las credenciales nunca se incluyen. Los archivos van aparte, en un ZIP: si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué.",
     "exportAction": "Descargar exportación",
     "exportFiles": "Descargar los archivos",
-    "closeTitle": "Cerrar la organización",
+    "closeTitle": "Cerrar y borrar",
     "closeHelp": "Al cerrarla, sus datos y archivos se borran 30 días después. Hasta entonces todo sigue funcionando y puedes cancelar el cierre. Exporta antes lo que quieras conservar.",
     "confirmLabel": "Escribe «{org}» para confirmar",
     "closeAction": "Cerrar la organización",
@@ -1579,7 +1585,45 @@
       "region": "Provincia o región",
       "country": "País",
       "contactEmail": "Email de facturación"
-    }
+    },
+    "take": {
+      "dossier": "Dossier de {framework}",
+      "dossierWhat": "Para leerlo o enseñárselo a un auditor: Word, Excel o PDF.",
+      "openDossier": "Abrir el dossier de {framework}",
+      "open": "Abrir",
+      "files": "Archivos de evidencia",
+      "filesWhat": "Un ZIP con todos los que se han subido.",
+      "all": "Copia completa",
+      "allWhat": "Un archivo JSON, para pasar a otro programa.",
+      "download": "Descargar",
+      "microsoft": "Quitar el acceso de Atesta en Microsoft 365",
+      "google": "Quitar el acceso de Atesta en Google Workspace",
+      "microsoftSteps": {
+        "one": "Entra en entra.microsoft.com con un administrador de aplicaciones.",
+        "two": "Abre Entra ID, Aplicaciones empresariales, y busca Atesta Scanner.",
+        "three": "En Propiedades, pulsa Eliminar y confirma."
+      },
+      "googleSteps": {
+        "one": "Entra en admin.google.com con un superadministrador.",
+        "two": "Abre Seguridad, Acceso y control de datos, Controles de API, Gestionar la delegación de todo el dominio.",
+        "three": "Borra las dos entradas de Atesta. Dejan de funcionar al momento."
+      },
+      "disconnectToo": "El acceso siempre ha sido de solo lectura. Desconéctalo también en",
+      "connections": "Conexiones"
+    },
+    "leaveTitle": "Dejar Atesta",
+    "pauseTitle": "Hacer una pausa",
+    "pauseWhat": "Todo queda guardado, en solo lectura. Vuelves cuando quieras.",
+    "pauseAction": "Pausar la organización",
+    "pausedSince": "En pausa desde el {date}.",
+    "resumeAction": "Reanudar",
+    "pauseHelp": {
+      "readOnly": "Todo el equipo puede consultar y descargar, y nadie puede cambiar nada. No se borra nada.",
+      "quiet": "No se hacen escaneos ni se envían avisos, tampoco los de los plazos de un incidente. Solo llegan los correos sobre tu servicio.",
+      "dates": "La pausa no cambia tu plan, ni la fecha en que termina la prueba, ni un cierre en marcha."
+    },
+    "closeWhat": "Te llevas tus datos y los borramos a los 30 días. Hasta entonces puedes cancelar.",
+    "closeMail": "Las personas propietarias reciben un correo ahora, otro una semana antes y otro el día antes. Al terminar, un certificado de borrado."
   },
   "cockpit": {
     "now": "Ahora",
@@ -4056,7 +4100,7 @@
   },
   "suspended": {
     "title": "Organización suspendida",
-    "body": "El acceso a {org} está en pausa desde el {date}. Tus datos se conservan: no se ha borrado ni cambiado nada.",
+    "body": "El acceso a {org} está suspendido desde el {date}. Tus datos se conservan: no se ha borrado ni cambiado nada.",
     "member": "Para saber más, habla con la persona propietaria de la organización.",
     "owner": "Motivo: {reason}. Para reactivarla, escribe a {email}.",
     "reason": {

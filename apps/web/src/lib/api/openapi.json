@@ -14278,6 +14278,18 @@
             "title": "Organization Name",
             "type": "string"
           },
+          "paused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused At"
+          },
           "role": {
             "$ref": "#/components/schemas/Role"
           },
@@ -16485,6 +16497,20 @@
           "expression"
         ],
         "title": "Pattern",
+        "type": "object"
+      },
+      "PauseOut": {
+        "properties": {
+          "paused_at": {
+            "format": "date-time",
+            "title": "Paused At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paused_at"
+        ],
+        "title": "PauseOut",
         "type": "object"
       },
       "PendingProposal": {
@@ -37075,6 +37101,94 @@
         "summary": "Overview",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/pause": {
+      "delete": {
+        "operationId": "end_pause_api_v1_orgs__org_id__pause_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Pause",
+        "tags": [
+          "identity"
+        ]
+      },
+      "post": {
+        "description": "Read-only from now on: nothing is deleted, no scan runs and no notice is sent but those\nabout the service. The trial and a closure under way keep their dates.",
+        "operationId": "pause_organization_api_v1_orgs__org_id__pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PauseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pause Organization",
+        "tags": [
+          "identity"
         ]
       }
     },

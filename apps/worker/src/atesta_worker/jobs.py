@@ -29,6 +29,7 @@ from atesta_api.modules.notifications.api import (
     defer_daily,
     due_for,
     due_notice,
+    email_closure,
     email_support_team,
     finish_chat,
     finish_delivery,
@@ -45,6 +46,7 @@ from atesta_api.modules.notifications.api import (
     queue_due_chat,
     queue_weekly_chat,
     read_clock_key,
+    remind_closure,
     reported_month,
     retry_daily_mail,
     sample_notice,
@@ -195,6 +197,17 @@ def email_invitation(organization_id: str, invitation_id: str) -> None:
         )
 
 
+def email_closure_event(organization_id: str, event_id: str) -> None:
+    """Tell the owners that their closure started or was cancelled (customer-experience spec).
+    Who was emailed is committed first, so the retry reaches only those who were not."""
+    with org_session(organization_id) as session:
+        done = email_closure(
+            session, uuid.UUID(organization_id), uuid.UUID(event_id), now=datetime.now(UTC)
+        )
+    if not done:
+        raise MailSendError("mail_down", retry=True)
+
+
 def notify_support_team(organization_id: str, message_id: str) -> None:
     """Tell the team that a customer waits for an answer (customer-experience spec)."""
     with org_session(organization_id) as session:
@@ -226,6 +239,7 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
     """The due digest, new amendments, on Monday the weekly summary and, at the start of a month,
     the report on the one that ended. Whatever mail could not take is tried again: an amendment
     every day until someone reviews it, the rest later the same day."""
+    remind_closure(session, org, now=now)
     today = local_day(now)
     items = due_items(session, org, notice_days(today))
     queue_due_chat(session, org, items, now=now)
@@ -401,6 +415,7 @@ def make_blueprint() -> Blueprint:
         max_attempts=6, exponential_wait=5, retry_exceptions={MailSendError, OperationalError}
     )
     blueprint.task(name="email_invitation", queue="notifications", retry=mail)(email_invitation)
+    blueprint.task(name="email_closure", queue="notifications", retry=mail)(email_closure_event)
     blueprint.task(name="email_support_team", queue="notifications", retry=mail)(
         notify_support_team
     )

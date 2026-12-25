@@ -37,6 +37,7 @@ from .test_scan_queue import connection
 
 __all__ = ["mailer"]  # the fixture
 
+PAUSE = "/api/v1/orgs/{org_id}/pause"
 CLOSURE = "/api/v1/orgs/{org_id}/closure"
 SUPPORT = "/api/v1/orgs/{org_id}/support"
 SUPPORT_WRITES = {
@@ -57,12 +58,14 @@ WRITES_AFTER_TRIAL = {
     *SUPPORT_WRITES,
     ("POST", CLOSURE),
     ("DELETE", CLOSURE),
+    ("DELETE", PAUSE),
     ("PUT", "/api/v1/orgs/{org_id}/notifications/preferences"),
     ("PUT", "/api/v1/orgs/{org_id}/chat/{destination_id}"),
     ("DELETE", "/api/v1/orgs/{org_id}/chat/{destination_id}"),
 }
 SUSPENDED = (403, "identity.organization_suspended")
 TRIAL_ENDED = (403, "billing.trial_ended")
+PAUSED = (403, "identity.organization_paused")
 
 
 def _sql(superuser: Engine, statement: str, **params: object) -> None:
@@ -77,6 +80,11 @@ def suspend(superuser: Engine, org: str, reason: str = "non_payment") -> None:
         o=org,
         r=reason,
     )
+
+
+def pause(client: TestClient, org: str, owner: str) -> None:
+    response = client.post(f"/api/v1/orgs/{org}/pause", headers=auth(owner))
+    assert response.status_code == 200, response.text
 
 
 def end_trial(superuser: Engine, org: str) -> None:
@@ -277,6 +285,95 @@ def test_after_the_trial_key_writes_are_refused_and_key_reads_stay(
             assert code != "billing.trial_ended", path
 
 
+# --- the owner's pause (customer-experience spec, #719) ---------------------------------------
+
+
+def test_while_paused_every_write_is_refused_and_reads_stay(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser, mem="member")
+    pause(client, org, subs["owner"])
+    owner = auth(subs["owner"])
+    results = {
+        (method, path): _call(client, method, _url(path, org), owner)
+        for method, path in ORG_ROUTES
+        if method in WRITES and (method, path) not in WRITES_AFTER_TRIAL
+    }
+    assert {k: v for k, v in results.items() if v != PAUSED} == {}
+    assert client.get(f"/api/v1/orgs/{org}/members", headers=owner).status_code == 200
+    assert client.get(f"/api/v1/orgs/{org}/export", headers=owner).status_code == 200
+    assert membership(client, subs["mem"], org)["paused_at"] is not None
+
+
+def test_an_owner_pauses_and_resumes_once_and_nobody_else_can(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser, adm="admin")
+    url = f"/api/v1/orgs/{org}/pause"
+    assert client.post(url, headers=auth(subs["adm"])).status_code == 403
+    pause(client, org, subs["owner"])
+    first = membership(client, subs["owner"], org)["paused_at"]
+    assert client.delete(url, headers=auth(subs["adm"])).status_code == 403
+    for _ in range(2):  # a double click
+        assert client.delete(url, headers=auth(subs["owner"])).status_code == 204
+    assert first is not None and membership(client, subs["owner"], org)["paused_at"] is None
+    locale = client.put(
+        f"/api/v1/orgs/{org}/locale", json={"locale": "en"}, headers=auth(subs["owner"])
+    )
+    assert locale.status_code == 200
+    with superuser.connect() as conn:
+        actions = conn.scalars(
+            text(
+                "SELECT action FROM audit_events WHERE organization_id = :o"
+                " AND action LIKE 'organization.pause%' ORDER BY occurred_at"
+            ),
+            {"o": org},
+        ).all()
+    assert actions == ["organization.paused", "organization.pause_ended"]
+
+
+def test_a_pause_can_end_after_the_trial_did(client: TestClient, superuser: Engine) -> None:
+    org, subs = org_with(client, superuser)
+    pause(client, org, subs["owner"])
+    end_trial(superuser, org)
+    ended = client.delete(f"/api/v1/orgs/{org}/pause", headers=auth(subs["owner"]))
+    assert ended.status_code == 204, ended.text
+
+
+def test_a_key_reads_a_paused_organization_and_is_told_why_it_cannot_write(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    key = make_key(client, org, subs["owner"], READ + WRITE)["token"]
+    pause(client, org, subs["owner"])
+    for method, path in sorted(TOKEN_ROUTES):
+        response = client.request(
+            method,
+            _url(path, org),
+            json={} if method in WRITES else None,
+            headers=bearer(key, "en"),
+        )
+        if method in WRITES:
+            detail = response.json()["detail"]
+            assert (response.status_code, detail["code"]) == PAUSED, path
+            assert "paused" in detail["message"]
+        else:
+            assert "organization_paused" not in response.text, path
+
+
+def test_nobody_joins_a_paused_organization(client: TestClient, superuser: Engine) -> None:
+    org, subs = org_with(client, superuser)
+    created = client.post(
+        f"/api/v1/orgs/{org}/invitations",
+        json={"email": "nueva@example.com", "role": "member"},
+        headers=auth(subs["owner"]),
+    ).json()
+    token = created["accept_link"].split("#token=")[1]
+    pause(client, org, subs["owner"])
+    response = client.post("/api/v1/invitations/link", json={"token": token})
+    assert (response.status_code, response.json()["detail"]["code"]) == PAUSED
+
+
 # --- the owners' billing view ------------------------------------------------------------
 
 
@@ -328,7 +425,7 @@ def test_operator_events_show_as_the_atesta_team(client: TestClient, superuser: 
     assert kinds["org.created"][0] == "member"
 
 
-@pytest.mark.parametrize("state", ["suspended", "trial_ended"])
+@pytest.mark.parametrize("state", ["suspended", "paused", "trial_ended"])
 def test_a_training_link_of_a_suspended_organization_is_closed(
     client: TestClient, superuser: Engine, state: str
 ) -> None:
@@ -346,6 +443,9 @@ def test_a_training_link_of_a_suspended_organization_is_closed(
     token = created.json()["link"].split("#token=")[1]
     if state == "suspended":
         suspend(superuser, org)
+        expected = (410, "compliance.training_closed")
+    elif state == "paused":
+        pause(client, org, subs["owner"])
         expected = (410, "compliance.training_closed")
     else:  # an ended trial does not stop the people confirming their training
         end_trial(superuser, org)
@@ -389,24 +489,24 @@ def as_app(superuser: Engine, probe: object) -> Iterator[tuple[Session, uuid.UUI
             tx.rollback()
 
 
-def suspend_here(session: Session, org: uuid.UUID) -> None:
+def stop_here(session: Session, org: uuid.UUID, state: str) -> None:
+    how = {
+        "suspended": "UPDATE organizations SET suspended_at = now(), suspension_reason = 'other'"
+        " WHERE id = :o",
+        "paused": "UPDATE organizations SET paused_at = now() WHERE id = :o",
+    }
     session.execute(text("RESET ROLE"))
-    session.execute(
-        text(
-            "UPDATE organizations SET suspended_at = now(), suspension_reason = 'other'"
-            " WHERE id = :o"
-        ),
-        {"o": org},
-    )
+    session.execute(text(how[state]), {"o": org})
     session.execute(text("SET LOCAL ROLE atesta_app"))
 
 
-def test_a_suspended_organization_gets_no_scheduled_scan_but_keeps_its_schedule(
-    as_app: tuple[Session, uuid.UUID],
+@pytest.mark.parametrize("state", ["suspended", "paused"])
+def test_a_stopped_organization_gets_no_scheduled_scan_but_keeps_its_schedule(
+    as_app: tuple[Session, uuid.UUID], state: str
 ) -> None:
     session, org = as_app
     connection_id = connection(session, "active", org=org)
-    suspend_here(session, org)
+    stop_here(session, org, state)
     assert scheduled_scan(session, org, connection_id) is None
     assert (
         session.scalar(text("SELECT count(*) FROM scans WHERE organization_id = :o"), {"o": org})
@@ -422,13 +522,14 @@ def test_a_suspended_organization_gets_no_scheduled_scan_but_keeps_its_schedule(
     assert deferred == 1  # the chain goes on, so scans resume after reactivation
 
 
-def test_a_scan_that_starts_for_a_suspended_organization_ends_without_running(
-    as_app: tuple[Session, uuid.UUID], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("state", ["suspended", "paused"])
+def test_a_scan_that_starts_for_a_stopped_organization_ends_without_running(
+    as_app: tuple[Session, uuid.UUID], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
 ) -> None:
     monkeypatch.setenv("ATESTA_ENV", "test")  # the local scan store is dev-only
     session, org = as_app
     scan = queue_scan(session, org, connection(session, "active", org=org), trigger="user")
-    suspend_here(session, org)
+    stop_here(session, org, state)
     started = start_attempt(
         session, org, scan.id, attempt=1, store=LocalScanStore(tmp_path), expected_root=EXPECTED
     )
@@ -436,14 +537,15 @@ def test_a_scan_that_starts_for_a_suspended_organization_ends_without_running(
     row = session.execute(
         text("SELECT status, error_code FROM scans WHERE id = :s"), {"s": scan.id}
     ).one()
-    assert tuple(row) == ("blocked", "scanning.organization_suspended")
+    assert tuple(row) == ("blocked", f"scanning.organization_{state}")
 
 
-def test_no_notice_goes_to_a_suspended_organization(
-    as_app: tuple[Session, uuid.UUID], mailer: MemoryMailer
+@pytest.mark.parametrize("state", ["suspended", "paused"])
+def test_no_notice_goes_to_a_stopped_organization(
+    as_app: tuple[Session, uuid.UUID], mailer: MemoryMailer, state: str
 ) -> None:
     session, org = as_app
-    suspend_here(session, org)
+    stop_here(session, org, state)
     event_id = record(
         session,
         organization_id=org,

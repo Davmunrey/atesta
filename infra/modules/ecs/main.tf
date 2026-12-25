@@ -362,7 +362,8 @@ data "aws_iam_policy_document" "worker" {
     actions   = ["kms:Decrypt"]
     resources = [var.queues_key_arn]
   }
-  # Notification email (issue 223): only the worker sends, only as the notices address.
+  # Notification email (issue 223): only the worker and the erasure runner (runner.tf)
+  # send, only as the notices address.
   dynamic "statement" {
     for_each = var.mail == null ? [] : [var.mail]
     content {

@@ -15,6 +15,12 @@ An administrator removes them in *Miembros → Quitar*. The panel counts the ope
 kind, or nobody. Anyone can also leave on their own from the same page, and an external auditor from their home. What they
 recorded keeps their name. The last owner cannot leave: make somebody else an owner first, or close the organization.
 
+## A pause, before a closure
+
+An owner can pause the organization in *Ajustes → Dejar Atesta*. It is then read-only for everybody: no scan runs and no notice is
+sent, except those about the service. Nothing is deleted, and the plan, the trial's end and a closure under way keep their dates.
+The same page, or the notice above every page, ends the pause. Staff can neither pause nor resume it.
+
 ## Steps
 
 1. **Written request.** Record the customer's request in the support ticket: who asked, their
@@ -23,19 +29,21 @@ recorded keeps their name. The last owner cannot leave: make somebody else an ow
 2. **Return (if asked).** In the portal, *Exportación y cierre → Pedir a los propietarios que
    exporten* emails every owner and records the request in their Activity, as done by the Atesta
    team. The
-   owner opens *Ajustes → Exportar los datos* and downloads the JSON export and, with
-   *Descargar los archivos*, a ZIP of the uploaded evidence files. Credential references
+   owner opens *Ajustes → Llevarte tus datos*, which lists each framework's dossier, the full JSON
+   copy, and a ZIP of the uploaded evidence files. Credential references
    and invitation token hashes are left out by design. **Atesta staff never download it on the
    customer's behalf**, and the portal has no way to.
 3. **Closure.** Either:
-   - the owner opens *Ajustes → Cerrar la organización* and types the name. Only the owner can
+   - the owner opens *Ajustes → Dejar Atesta → Cerrar la organización* and types the name. Only the owner can
      cancel it; or
    - an admin, on the customer's written request, chooses *Iniciar el cierre* in the portal, with
      the typed name and a sign-in within the last 15 minutes. Only a portal admin can cancel it.
 
-   Every member then sees the erase date, 30 days later, and owners get a service notice.
+   Every member then sees the erase date, 30 days later. Owners get an email when the closure
+   starts or is cancelled, 7 days before the erase date and the day before.
 4. **Connected tenants.** Ask the customer to remove Atesta's application from their Microsoft
-   Entra ID or Google Workspace admin console. Atesta's access is read-only, but removing the
+   Entra ID or Google Workspace admin console. The steps are in *Ajustes → Llevarte
+   tus datos* while there is a connection. Atesta's access is read-only, but removing the
    consent is the customer's own control. Note in the ticket when they confirm.
 5. **Erasure request.** An admin chooses *Borrado → Pedir el borrado*, with the typed name and the
    ticket in the internal reason. The organization must already be closing. It can be done at any
@@ -58,7 +66,15 @@ recorded keeps their name. The last owner cannot leave: make somebody else an ow
    receipt id, and *Registro de operaciones* shows "Se ejecutó el borrado". Paste the receipt id
    in the ticket and close it with the customer's confirmation.
 
+9. **Certificate.** The run that finds nothing left emails each person who was an owner: the dates, the rows and files deleted, and
+   the receipt id. Their addresses are kept in `erasure_certificates`, which only the erasure command can read, until the email is
+   sent and for 30 days at most.
+
 ## If the runner fails
+
+A line `erasure.certificates` with `waiting` above zero means that mail was down, refused the message or is not set up: the next
+run tries again. With `expired` above zero, a certificate was never sent and its addresses are gone: send the receipt id to the
+customer through the ticket. A refusal and an expiry fail the run.
 
 The alarm `<env>-erasure-runner` emails the alerts address when a run fails or none finishes in a
 day. Read the log group `/atesta/<env>/erasure`: each request has one line, and the last line has

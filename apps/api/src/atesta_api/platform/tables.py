@@ -206,7 +206,9 @@ GLOBAL_IDENTITY = frozenset({"users"})
 # atesta_app. Receipts are written only by the erasure command, as atesta_owner; the other three
 # by the operator service as atesta_operator. All outlive the organization they record.
 OPERATOR_OWN = frozenset({"operator_staff", "operator_audit_events", "erasure_requests"})
-OPERATOR = frozenset({"erasure_receipts"}) | OPERATOR_OWN
+# erasure_certificates holds the addresses of an erased organization's owners until their
+# certificate is sent: only atesta_owner, the erasure command, has any privilege on it (#719).
+OPERATOR = frozenset({"erasure_receipts", "erasure_certificates"}) | OPERATOR_OWN
 OPERATOR_APPEND_ONLY = frozenset({"erasure_receipts", "operator_audit_events"})
 # ADR-012 amendment 8: the closed list of columns atesta_operator may read, through column grants.
 # Every other table and column gives it nothing. Changing it needs that amendment and both

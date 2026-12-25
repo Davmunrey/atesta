@@ -52,6 +52,7 @@ class MembershipOut(BaseModel):
     closure_erase_after: datetime | None = None  # set while the organization is closing
     closure_origin: Literal["owner", "operator"] | None = None  # operator-portal spec
     organization_locale: Literal["es", "en"] = "es"  # email language (notifications spec)
+    paused_at: datetime | None = None  # by an owner: read-only until they end it
     suspended: bool = False
     suspended_at: datetime | None = None
     suspension_reason: str | None = None  # owners only: the other roles read the generic text
@@ -112,6 +113,7 @@ def me(
             Organization.closure_origin,
             Organization.suspended_at,
             Organization.suspension_reason,
+            Organization.paused_at,
         )
         .join(Organization, Organization.id == Membership.organization_id)
         .where(Membership.user_id == caller.user_id)
@@ -137,11 +139,12 @@ def me(
                 if origin == "owner"
                 else "operator",
                 organization_locale="en" if loc == "en" else "es",
+                paused_at=paused,
                 suspended=since is not None,
                 suspended_at=since,
                 suspension_reason=reason if r == Role.OWNER else None,
             )
-            for o, n, r, x, c, loc, origin, since, reason in rows
+            for o, n, r, x, c, loc, origin, since, reason, paused in rows
         ],
     )
 

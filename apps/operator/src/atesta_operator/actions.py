@@ -193,6 +193,7 @@ def delete_closure(
         cancel_operator_closure(session, org_id)
     except OperatorError as error:
         raise refusal(error) from None
+    queue_service_notice(session, org_id, ServiceNoticeKind.CLOSURE_CANCELLED_BY_OPERATOR)
     trail.write(
         session,
         staff,

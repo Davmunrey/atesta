@@ -16,7 +16,7 @@ from email.headerregistry import Address
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.identity.api import OrganizationProfile, Recipient, is_suspended
+from atesta_api.modules.identity.api import OrganizationProfile, Recipient, is_stopped
 from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.deliveries import claim_delivery, give_up_after
 from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, UNTIL_DONE, Kind
@@ -94,9 +94,10 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
     """`sent`, `suppressed`, `failed`, `queued` when mail was down and a later job must try again,
     or `duplicate` when this one already ended.
 
-    Nothing goes to a suspended organization but a service notice (operator-portal spec), and
-    nothing is claimed, so a notice still due once it is reactivated can go then."""
-    if kind not in SERVICE and is_suspended(session, organization_id):
+    Nothing goes to a suspended or paused organization but a service notice (operator-portal and
+    customer-experience specs), and nothing is claimed, so a notice still due once it is back can
+    go then."""
+    if kind not in SERVICE and is_stopped(session, organization_id):
         return "suppressed"
     claim = claim_delivery(session, organization_id, recipient.user_id, kind, dedupe_key)
     if claim is None:

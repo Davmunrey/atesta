@@ -49,6 +49,11 @@ from atesta_api.modules.notifications.clocks import (
     schedule_clock_notices,
     send_clock_notices,
 )
+from atesta_api.modules.notifications.closure import (
+    email_closure,
+    remind_closure,
+    send_certificate,
+)
 from atesta_api.modules.notifications.config import (
     MailConfig,
     configure_mail,
@@ -143,6 +148,9 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "email_closure",
+    "remind_closure",
+    "send_certificate",
     "SUPPORT_MAX_BODY",
     "SUPPORT_TASK",
     "SupportConversation",

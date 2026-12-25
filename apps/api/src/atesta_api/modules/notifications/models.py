@@ -32,7 +32,7 @@ KIND_SQL = (
 )
 SERVICE_NOTICE_KINDS_SQL = (
     "kind IN ('organization_suspended', 'organization_reactivated', 'export_requested',"
-    " 'closure_started_by_operator', 'support_answered')"
+    " 'closure_started_by_operator', 'closure_cancelled_by_operator', 'support_answered')"
 )
 
 

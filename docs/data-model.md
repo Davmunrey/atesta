@@ -19,7 +19,7 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` | Same for everyone; the application only reads |
 | Outbox | `service_notices` | Has `organization_id` but **no row-level security**: the operator service adds a row and the worker reads all of them. Ids and a kind only, never content (ADR-012 amendment 12) |
 | Queue | Procrastinate's own | Ids only in job arguments; no row-level security |
-| Operator | `operator_staff`, `operator_audit_events`, `erasure_requests`, `erasure_receipts` | The customer application has no privilege |
+| Operator | `operator_staff`, `operator_audit_events`, `erasure_requests`, `erasure_receipts`, `erasure_certificates` | The customer application has no privilege. Only the erasure command reads the certificates' addresses |
 
 ## Rules
 

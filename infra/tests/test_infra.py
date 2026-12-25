@@ -1457,6 +1457,11 @@ def test_the_erasure_task_deletes_evidence_versions_and_nothing_else_does() -> N
     assert RUNNER["aws_iam_role_policy.erasure"]["role"] == "${aws_iam_role.erasure.id}"
     statements = {s["sid"]: s for s in RUNNER_POLICIES["erasure"]["statement"]}
     assert set(statements) == {"ListVersions", "EraseVersions"}
+    # The certificate of an erasure (issue 719): the worker's own statement, under another name.
+    [mail] = RUNNER_POLICIES["erasure"]["dynamic"]
+    [allowed] = mail["statement"]["content"]
+    assert allowed["actions"] == ["ses:SendEmail"]
+    assert allowed["condition"][0]["values"] == ["${statement.value.from}"]
     assert statements["ListVersions"]["actions"] == ["s3:ListBucketVersions"]
     assert statements["ListVersions"]["resources"] == ["${var.evidence_bucket_arn}"]
     erase = statements["EraseVersions"]

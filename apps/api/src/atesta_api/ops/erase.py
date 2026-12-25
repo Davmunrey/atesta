@@ -13,6 +13,9 @@ many, the run counts as failed so that the alarm says so, and the next run tries
 is executed when a run a day later still finds nothing, because a scan under way can write a file
 after the rows are gone. Without an evidence store, nothing is erased.
 
+Each owner is then emailed a certificate (customer-experience spec, #719). Mail that is down keeps
+the address for the next run, for 30 days at most.
+
 The last line is the run's outcome, `{"event": "erasure.run", "status": "finished" | "failed"}`,
 which the alarm counts (infra, modules/ecs/runner.tf); a refusal or an error exits non-zero.
 """
@@ -22,15 +25,25 @@ import json
 import os
 import sys
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 
-from sqlalchemy import Engine
+from sqlalchemy import Connection, Engine
 
 from atesta_api.modules.evidence.api import EvidenceStore, store_from_env
 from atesta_api.modules.identity.api import (
     ErasureRefusedError,
+    certificate_sent,
     due_erasure_requests,
+    expire_certificates,
+    pending_certificates,
     run_erasure_request,
     settle_erasure_files,
+)
+from atesta_api.modules.notifications.api import (
+    MailSendError,
+    mail_config_from_env,
+    send_certificate,
 )
 from atesta_api.ops import owner_engine
 
@@ -39,16 +52,48 @@ def _emit(**event: object) -> None:
     print(json.dumps(event), flush=True)
 
 
-def _erase(engine: Engine, store: EvidenceStore, request: uuid.UUID, *, execute: bool) -> bool:
-    """One request: its rows, then its files. False when files are left or may be."""
+@contextmanager
+def _as_owner(engine: Engine) -> Iterator[Connection]:
     with engine.begin() as conn:
         conn.exec_driver_sql("SET LOCAL ROLE atesta_owner")
+        yield conn
+
+
+def _certify(engine: Engine) -> bool:
+    """Email the owners of finished erasures. False when mail refused one for good, or when an
+    address was dropped unsent; mail that is only down, or not set up, waits for the next run."""
+    config = mail_config_from_env(os.environ, members=False)
+    with _as_owner(engine) as conn:
+        expired = expire_certificates(conn)
+        pending = pending_certificates(conn)
+    sent = waiting = refused = 0
+    for certificate in pending:
+        for recipient in certificate.recipients:
+            if config is None:
+                waiting += 1
+                continue
+            try:
+                send_certificate(config, certificate, recipient)
+            except MailSendError as problem:  # its code only: SES names the address (rule 2)
+                waiting += 1
+                refused += not problem.retry
+                continue
+            with _as_owner(engine) as conn:
+                certificate_sent(conn, certificate.request_id, recipient)
+            sent += 1
+    if sent or waiting or expired:
+        _emit(event="erasure.certificates", sent=sent, waiting=waiting, expired=expired)
+    return not refused and not expired
+
+
+def _erase(engine: Engine, store: EvidenceStore, request: uuid.UUID, *, execute: bool) -> bool:
+    """One request: its rows, then its files. False when files are left or may be."""
+    with _as_owner(engine) as conn:
         run = run_erasure_request(conn, request, execute=execute)
     files = store.erase(run.organization_id, execute=execute)
     event = "erasure.dry_run"
     if execute:
-        with engine.begin() as conn:
-            conn.exec_driver_sql("SET LOCAL ROLE atesta_owner")
+        with _as_owner(engine) as conn:
             done = settle_erasure_files(conn, request, erased=files.erased, left=files.left)
         waiting = "erasure.to_confirm" if files.left == 0 else "erasure.files_left"
         event = "erasure.executed" if done else waiting
@@ -78,8 +123,7 @@ def main() -> None:
         if store is None:
             raise ErasureRefusedError("no evidence store: the organization's files would be left")
         if args.pending:
-            with engine.begin() as conn:
-                conn.exec_driver_sql("SET LOCAL ROLE atesta_owner")
+            with _as_owner(engine) as conn:
                 requests = due_erasure_requests(conn)
         else:
             requests = [args.request]
@@ -93,6 +137,8 @@ def main() -> None:
             except Exception as error:  # without the message: it may hold data
                 print(f"error: {request}: {type(error).__name__}", file=sys.stderr)
                 code = max(code, 1)
+        if args.execute and not _certify(engine):
+            code = max(code, 1)
     except ErasureRefusedError as refused:
         print(f"refused: {refused}", file=sys.stderr)
         code = 2

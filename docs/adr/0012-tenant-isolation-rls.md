@@ -423,3 +423,14 @@ Status: proposed. The owner approved the screens this serves ("Adelante implemen
   `operator_only_answers` nothing else, and the restrictive `customer_never_answers` keeps `atesta_app` from writing one.
 - **Outbox:** `service_notices` gains the kind `support_answered`, whose id is the answer's own, so the row still holds ids and
   a kind only.
+
+**An organization leaves (#719)**
+
+- **`organizations.paused_at`:** `atesta_app` may update it, like the closure columns. An owner's pause makes the organization
+  read-only in the same enforcement point as the ended trial; jobs and public links stop as they do for a suspension.
+- **New global table `erasure_certificates`:** one row per erasure request, with the organization's name, its language and the
+  addresses of whoever were its owners. No role but `atesta_owner` has any privilege on it, so neither service reads it. The
+  erasure command writes it in the transaction that deletes the organization, drops each address once its certificate is sent, and
+  deletes what is left 30 days after the erasure.
+- **The erasure command sends email:** its task role may call `ses:SendEmail` as the notices address, and nothing else is added.
+- **Outbox:** `service_notices` gains the kind `closure_cancelled_by_operator`.

@@ -41,7 +41,7 @@ function shell(member: object, routes: Record<string, [number, unknown]> = {}) {
 it("replaces every organization page for a suspended member, without the organization navigation", async () => {
   const requests = shell(membership("member", { ...suspended, suspension_reason: null }));
   expect(await screen.findByRole("heading", { level: 1, name: "Organización suspendida" })).toBeTruthy();
-  expect(screen.getByText(/El acceso a Synthetic Team está en pausa desde el 20 de noviembre de 2026/)).toBeTruthy();
+  expect(screen.getByText(/El acceso a Synthetic Team está suspendido desde el 20 de noviembre de 2026/)).toBeTruthy();
   expect(screen.getByText("Para saber más, habla con la persona propietaria de la organización.")).toBeTruthy();
   expect(screen.queryByText("Page")).toBeNull();
   expect(screen.queryByRole("navigation", { name: "Secciones de la organización" })).toBeNull();
