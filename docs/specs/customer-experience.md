@@ -15,57 +15,57 @@ found each gap listed below.
 ## Acceptance criteria
 
 **A person leaves (#715)**
-- [ ] Before removing somebody, an administrator sees how much open work they have, by kind, and chooses who takes each kind,
+- [x] Before removing somebody, an administrator sees how much open work they have, by kind, and chooses who takes each kind,
   or nobody. Handing over and removing are one transaction.
-- [ ] A measure whose owner left counts as without an owner on the home, as it already does in the plan.
-- [ ] Any member can leave the organization on their own. The last owner cannot (409 `identity.last_owner`).
-- [ ] What the person recorded keeps its author and its date.
+- [x] A measure whose owner left counts as without an owner on the home, as it already does in the plan.
+- [x] Any member can leave the organization on their own. The last owner cannot (409 `identity.last_owner`).
+- [x] What the person recorded keeps its author and its date.
 
 **An invitation arrives (#716)**
-- [ ] Creating an invitation emails it: who invites, to which organization, with which role and until when. The email holds no
+- [x] Creating an invitation emails it: who invites, to which organization, with which role and until when. The email holds no
   secret: it leads to the sign-in page, and the invited address does the rest. The link to copy stays.
-- [ ] At most 20 invitations a day are emailed for one organization. The next ones still have their link.
-- [ ] The page of a copied link says who invites, to what and with which role before signing in.
-- [ ] A signed-in person whose verified email has an open invitation sees it instead of the form to create an organization, and
+- [x] At most 20 invitations a day are emailed for one organization. The next ones still have their link.
+- [x] The page of a copied link says who invites, to what and with which role before signing in.
+- [x] A signed-in person whose verified email has an open invitation sees it instead of the form to create an organization, and
   accepts it there. No link is needed.
-- [ ] Atesta asks for the person's name when they create an organization or accept an invitation. It is optional.
+- [x] Atesta asks for the person's name when they create an organization or accept an invitation. It is optional.
 
 **The first screen (#717)**
-- [ ] A contributor's home starts with their next piece of work, with its button, and then the rest of theirs. The organization's
+- [x] A contributor's home starts with their next piece of work, with its button, and then the rest of theirs. The organization's
   figures come after. Legal clocks that nobody gave them stay out of the first region.
-- [ ] Work somebody else gave them can be given back to that person, with its date.
-- [ ] With no work, the page says so.
+- [x] Work somebody else gave them can be given back to that person, with its date.
+- [x] With no work, the page says so.
 
 **Help (#718)**
-- [ ] The top bar's assistant becomes "Ayuda": the catalog's search as today, and the way to write to the team.
-- [ ] Before sending, the person reads what the team receives: the message, the page's path without its parameters, and the code
+- [x] The top bar's assistant becomes "Ayuda": the catalog's search as today, and the way to write to the team.
+- [x] Before sending, the person reads what the team receives: the message, the page's path without its parameters, and the code
   of the last error. The form says what the team never sees.
-- [ ] A conversation is waiting for the team, answered or solved. Whoever opened it, the owners and the administrators read it.
-- [ ] The team reads and answers in the operator portal. It reads what customers write to it and nothing else.
-- [ ] The answer reaches the person by email, without its text, and in the app.
-- [ ] The page promises an answer within one working day, Monday to Friday, in Spain's hours (the owner, on a card, 2026-12-25), and
+- [x] A conversation is waiting for the team, answered or solved. Whoever opened it, the owners and the administrators read it.
+- [x] The team reads and answers in the operator portal. It reads what customers write to it and nothing else.
+- [x] The answer reaches the person by email, without its text, and in the app.
+- [x] The page promises an answer within one working day, Monday to Friday, in Spain's hours (the owner, on a card, 2026-12-25), and
   names the day. Public holidays are not taken into account, and the page does not claim otherwise.
-- [ ] An organization whose trial ended, and the owner of a suspended one, can still write.
+- [x] An organization whose trial ended, and the owner of a suspended one, can still write.
 
 **An organization leaves (#719)**
-- [ ] An owner pauses the organization: it is read only, nothing is deleted, no scan runs and no notice is sent, except those about
+- [x] An owner pauses the organization: it is read only, nothing is deleted, no scan runs and no notice is sent, except those about
   the service. One button ends the pause.
-- [ ] "Dejar Atesta" lists what to take: each framework's dossier (Word, Excel), the files, the full export, and how to remove
+- [x] "Dejar Atesta" lists what to take: each framework's dossier (Word, Excel), the files, the full export, and how to remove
   Atesta's access in Microsoft 365 or Google when there is a connection.
-- [ ] Owners get an email when the closure starts or is cancelled, and 7 days and 1 day before the erasure.
-- [ ] When the erasure is complete, whoever were its owners get a certificate by email with the dates, the counts and the receipt's
+- [x] Owners get an email when the closure starts or is cancelled, and 7 days and 1 day before the erasure.
+- [x] When the erasure is complete, whoever were its owners get a certificate by email with the dates, the counts and the receipt's
   id. Their addresses are kept only until it is sent.
 
 **The trial (#720)**
-- [ ] Owners and administrators get an email 3 days before the end and one when it has ended.
-- [ ] From 3 days before the end, the home shows what the organization has done and its options.
-- [ ] An owner adds 7 days, once, from 3 days before the end until 30 days after it.
+- [x] Owners and administrators get an email 3 days before the end and one when it has ended.
+- [x] From 3 days before the end, the home shows what the organization has done and its options.
+- [x] An owner adds 7 days, once, from 3 days before the end until 30 days after it.
 
 **Service status and what is new (#721)**
-- [ ] `/estado` shows each part of the service and the open incidents, in both languages, without an account.
-- [ ] The team opens, updates and solves an incident in the operator portal.
-- [ ] The app shows an open incident as a notice with a link.
-- [ ] The help panel lists what is new in the published versions.
+- [x] `/estado` shows each part of the service and the open incidents, in both languages, without an account.
+- [x] The team opens, updates and solves an incident in the operator portal.
+- [x] The app shows an open incident as a notice with a link.
+- [x] The help panel lists what is new in the published versions.
 
 ## Out of scope
 
