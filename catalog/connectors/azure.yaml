@@ -6,20 +6,16 @@ sources:
   - https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles
   - https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal
   - https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-rest
-setup_es:
-  - En Microsoft Entra, abre App registrations, registra una aplicación y crea en ella un secreto. No le des permisos de API.
-  - En la suscripción, abre Access control (IAM) y asigna a esa aplicación solo los roles Reader y Security Reader.
-  - Copia el identificador del directorio, el de la aplicación, el de la suscripción y el valor del secreto.
-setup_en:
+setup:
   - In Microsoft Entra, open App registrations, register an application and create a secret in it. Give it no API permissions.
   - In the subscription, open Access control (IAM) and assign that application only the Reader and Security Reader roles.
   - Copy the directory ID, the application ID, the subscription ID and the secret's value.
 account:
-  - {id: tenant, label_es: Identificador del directorio (tenant ID), label_en: Directory (tenant) ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
-  - {id: subscription, label_es: Identificador de la suscripción, label_en: Subscription ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+  - {id: tenant, label: Directory (tenant) ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+  - {id: subscription, label: Subscription ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
 credential:
-  - {id: client_id, label_es: Identificador de la aplicación (client ID), label_en: Application (client) ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
-  - {id: client_secret, label_es: Valor del secreto, label_en: Secret value}
+  - {id: client_id, label: Application (client) ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+  - {id: client_secret, label: Secret value}
 scan:
   provider: azure
   environment:
@@ -33,25 +29,23 @@ scan:
     - management.azure.com
     - "*.vault.azure.net"
   required: [Reader, Security Reader]
+  limits: [directory_roles_not_readable]
 reads:
   - control: ctl.app_admin_accounts
-    title_es: Hay dos o tres propietarios de la suscripción y ningún rol propio con acceso total
-    title_en: The subscription has two or three owners and no custom role with full access
+    title: The subscription has two or three owners and no custom role with full access
     checks:
       - iam_subscription_owners_between_2_and_3
       - iam_subscription_roles_owner_custom_not_created
       - iam_role_user_access_admin_restricted
   - control: ctl.app_activity_logging
-    title_es: La actividad queda registrada y se envía a un sitio que la conserva
-    title_en: Activity is logged and sent to a place that keeps it
+    title: Activity is logged and sent to a place that keeps it
     checks:
       - monitor_diagnostic_settings_exists
       - network_flow_log_captured_sent
       - keyvault_logging_enabled
       - sqlserver_auditing_enabled
   - control: ctl.infrastructure_protection
-    title_es: Los servidores y las bases de datos no están abiertos a internet
-    title_en: Servers and databases are not open to the internet
+    title: Servers and databases are not open to the internet
     checks:
       - network_ssh_internet_access_restricted
       - network_rdp_internet_access_restricted
@@ -61,31 +55,27 @@ reads:
       - storage_default_network_access_rule_is_denied
       - aks_cluster_rbac_enabled
   - control: ctl.infrastructure_protection
-    title_es: Los ficheros no son públicos y las bases de datos se guardan cifradas
-    title_en: Files are not public and databases are stored encrypted
+    title: Files are not public and databases are stored encrypted
     checks:
       - storage_blob_public_access_level_is_disabled
       - sqlserver_tde_encryption_enabled
       - vm_ensure_using_managed_disks
   - control: ctl.infrastructure_protection
-    title_es: Microsoft Defender vigila los servidores y avisa a una persona
-    title_en: Microsoft Defender watches the servers and alerts a person
+    title: Microsoft Defender watches the servers and alerts a person
     checks:
       - defender_ensure_defender_for_server_is_on
       - defender_ensure_defender_for_storage_is_on
       - defender_ensure_defender_for_arm_is_on
       - defender_additional_email_configured_with_a_security_contact
   - control: ctl.infrastructure_backup
-    title_es: Los servidores tienen copias y lo borrado se puede recuperar
-    title_en: Servers have backups and what is deleted can be recovered
+    title: Servers have backups and what is deleted can be recovered
     checks:
       - vm_backup_enabled
       - recovery_vault_has_protected_items
       - storage_ensure_soft_delete_is_enabled
       - keyvault_recoverable
   - control: ctl.app_encryption_in_transit
-    title_es: Las conexiones viajan cifradas con una versión vigente de TLS
-    title_en: Connections travel encrypted with a current version of TLS
+    title: Connections travel encrypted with a current version of TLS
     checks:
       - storage_secure_transfer_required_is_enabled
       - storage_ensure_minimum_tls_version_12

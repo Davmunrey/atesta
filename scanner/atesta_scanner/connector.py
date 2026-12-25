@@ -51,6 +51,14 @@ def _tenant(definition: Definition, rest: Rest, account: Mapping[str, str]) -> s
     return str(value)
 
 
+def _asked(definition: Definition) -> bool:
+    """Whether verifying already read something from the API itself."""
+    return definition.pin_request is not None or definition.read_only.request not in (
+        None,
+        TOKEN_ANSWER,
+    )
+
+
 def verify(definition: Definition, rest: Rest, account: Mapping[str, str]) -> dict[str, Any]:
     """The report the worker records. Anything the vendor does not say is not an `ok`."""
     rule = definition.read_only
@@ -73,6 +81,12 @@ def verify(definition: Definition, rest: Rest, account: Mapping[str, str]) -> di
             held = []
     if tenant is None and result.verdict == "ok":
         return report("incomplete", missing=["account_not_readable"])
+    if result.verdict == "ok" and not _asked(definition):
+        # Nothing has used the credential on the account that was typed: one answer from it.
+        try:
+            rest.first(next(r for r in definition.requests.values() if r.for_each is None))
+        except RestDeniedError:
+            return report("incomplete", missing=["account_not_readable"])
     return report(
         str(result.verdict),
         tenant_id=tenant,

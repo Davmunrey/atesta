@@ -303,4 +303,4 @@ def test_a_connector_verifies_and_reads_in_one_task_with_its_own_role() -> None:
 def test_a_provider_with_no_definition_is_refused() -> None:
     ecs, clock = client("ecs"), Clock()
     with pytest.raises(ValueError, match="provider"):
-        runner(ecs, clock).run(ScanJob(ORG, SCAN, 1, "aws"))
+        runner(ecs, clock).run(ScanJob(ORG, SCAN, 1, "nobody"))

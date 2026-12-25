@@ -1,12 +1,14 @@
 """What a connector definition may never say, and what a check may never conclude."""
 
 import copy
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from atesta_core.connectors.definition import (
     LABEL_PATTERN,
+    Condition,
     DefinitionError,
     check_values,
     load_definition,
@@ -15,7 +17,9 @@ from atesta_core.connectors.evaluate import (
     UnansweredError,
     check_read_only,
     evaluate,
+    granted,
     holds,
+    read_field,
 )
 from atesta_core.connectors.readonly import Verdict
 
@@ -172,6 +176,23 @@ def test_each_row_chosen_passes_or_fails_and_the_others_are_left_out() -> None:
     assert users() == []  # nobody to look at: not evaluated, not a pass
 
 
+def test_one_of_several_values_in_a_list() -> None:
+    open_to_all = Condition("allow", "contains_any", ["0.0.0.0/0", "::/0"])
+    assert holds(open_to_all, {"allow": ["10.0.0.0/8", "::/0"]}, NOW)
+    assert not holds(open_to_all, {"allow": ["10.0.0.0/8"]}, NOW)
+    with pytest.raises(UnansweredError):
+        holds(open_to_all, {"allow": "::/0"}, NOW)
+
+
+@pytest.mark.parametrize("more", [{}, {"revoked": []}, {"field": "a b"}, {"other": 1}])
+def test_a_refusal_inside_a_200_says_everything_or_does_not_load(more: dict[str, Any]) -> None:
+    whole = {"field": "ok", "error": "error", "revoked": ["gone"], "transient": ["busy"]}
+    loaded = load_definition({**GOOD, "refusal": whole}).refusal
+    assert loaded is not None and loaded.revoked == ("gone",)
+    with pytest.raises(DefinitionError):
+        load_definition({**GOOD, "refusal": {**whole, **more} if more else {"field": "ok"}})
+
+
 @pytest.mark.parametrize("value", [None, 1, "true"])
 def test_an_absent_or_different_value_is_not_an_answer(value: object) -> None:
     with pytest.raises(UnansweredError):
@@ -298,3 +319,32 @@ def test_only_a_multiline_field_takes_line_breaks_and_never_a_control_character(
     assert check_values([pem], {"pem": "a\x00b"}) == ["pem"]
     (org, *_) = load_definition(GOOD).account
     assert check_values([org], {"org": "ac\nme"}) == ["org"]
+
+
+@pytest.mark.parametrize(
+    "said", ["user:read,org:read", "user:read org:read", "user:read, org:read"]
+)
+def test_scopes_come_apart_at_spaces_and_commas(said: str) -> None:
+    rule = replace(load_definition(GOOD).read_only, separator=",")
+    assert granted(rule, said) == ["user:read", "org:read"]
+
+
+def test_every_item_of_a_list_is_read_and_one_that_says_nothing_is_not_skipped() -> None:
+    roles = {"roles": [{"name": "read"}, {"name": "admin"}, {}]}
+    assert read_field(roles, "roles.*.name") == ["read", "admin", None]
+    assert read_field({"roles": "admin"}, "roles.*.name") is None
+
+
+@pytest.mark.parametrize(
+    "more", [{"token_host": "{org}.acme.example"}, {"grant": []}, {"basic": "yes"}]
+)
+def test_what_a_token_exchange_may_not_say(more: dict[str, Any]) -> None:
+    auth = {
+        "kind": "client_credentials",
+        "token_path": "/token",
+        "client_id": "{token}",
+        "client_secret": "{token}",
+    }
+    load_definition(changed("auth", auth))
+    with pytest.raises(DefinitionError):
+        load_definition(changed("auth", {**auth, **more}))

@@ -8,6 +8,7 @@ carry status codes, never a body, an address or a value (rule 2).
 
 import re
 import time
+import zlib
 from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -66,30 +67,36 @@ class Rest:
         self._root = _fill(definition.base_url, account)
         self._sent = 0
         self.token_answer: dict[str, Any] = {}
-        self._headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+        self._headers = {
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",  # the one form `_once` unpacks
+            "User-Agent": USER_AGENT,
+        }
         self._headers.update({k: _fill(v, account) for k, v in definition.headers})
-        self._basic: httpx.BasicAuth | None = None
+        self._basic: httpx.Auth | None = None
         self._authenticate({**account, **credential})
 
     def _authenticate(self, values: Mapping[str, str]) -> None:
         auth = self._definition.auth
         if auth.kind == "header":
             self._headers.update({name: _fill(value, values) for name, value in auth.headers})
-        elif auth.kind == "basic":
-            self._basic = httpx.BasicAuth(
-                _fill(auth.username, values), _fill(auth.password, values)
-            )
+        elif auth.kind in ("basic", "digest"):
+            kind = httpx.BasicAuth if auth.kind == "basic" else httpx.DigestAuth
+            self._basic = kind(_fill(auth.username, values), _fill(auth.password, values))
         else:
-            form = {
-                "grant_type": "client_credentials",
-                "client_id": _fill(auth.client_id, values),
-                "client_secret": _fill(auth.client_secret, values),
-            }
+            who = _fill(auth.client_id, values), _fill(auth.client_secret, values)
+            form = {"grant_type": "client_credentials"}
+            form.update({name: _fill(value, values) for name, value in auth.grant})
+            if auth.basic:
+                self._basic = httpx.BasicAuth(*who)
+            else:
+                form.update({"client_id": who[0], "client_secret": who[1]})
             if auth.audience:
                 form["audience"] = _fill(auth.audience, values)
             # The token endpoint is under the host, not always under the API's own path.
-            root = urlsplit(self._root)
-            answer = self._send("POST", f"https://{root.netloc}{auth.token_path}", form=form)
+            host = auth.token_host or urlsplit(self._root).netloc
+            answer = self._send("POST", f"https://{host}{auth.token_path}", form=form)
+            self._basic = None  # from here on, the token
             body = self._json(answer)
             token = body.get("access_token") if isinstance(body, dict) else None
             if not isinstance(token, str) or not token or not token.isprintable():
@@ -149,11 +156,21 @@ class Rest:
         auth = self._basic if self._basic is not None else httpx.USE_CLIENT_DEFAULT
         response = self._client.send(request, auth=auth, stream=True, follow_redirects=False)
         try:
+            packed = response.headers.get("Content-Encoding", "identity").strip().lower()
+            if packed not in ("identity", "gzip"):
+                raise RestTransientError("the vendor packed its answer in a way nobody asked for")
+            unpacker = zlib.decompressobj(wbits=zlib.MAX_WBITS | 16) if packed == "gzip" else None
             body = bytearray()
-            for chunk in response.iter_bytes():
-                body += chunk
+            for chunk in response.iter_raw():
+                # Unpacks up to the limit and no further: a small answer can hold gigabytes.
+                room = MAX_BYTES + 1 - len(body)
+                body += unpacker.decompress(chunk, room) if unpacker else chunk
                 if len(body) > MAX_BYTES:
                     raise RestTransientError("an answer is over the size limit")
+            if unpacker and body and not unpacker.eof:
+                raise RestTransientError("the vendor's answer was cut short")
+        except zlib.error:
+            raise RestTransientError("the vendor's answer cannot be unpacked") from None
         finally:
             response.close()
         headers = {
@@ -170,6 +187,19 @@ class Rest:
         except (ValueError, RecursionError):
             raise RestTransientError("the vendor's answer is not JSON") from None
 
+    def _answer(self, response: httpx.Response) -> Any:
+        """The body of a 200, unless the vendor says no inside it (Slack does)."""
+        body = self._json(response)
+        refusal = self._definition.refusal
+        if refusal is None or read_field(body, refusal.field) is True:
+            return body
+        reason = read_field(body, refusal.error)
+        if reason in refusal.revoked:
+            raise RestRevokedError("the vendor refused the credential")
+        if reason in refusal.transient:
+            raise RestTransientError("the vendor could not answer")
+        raise RestDeniedError(response.status_code)
+
     def _address(self, request: Request, item: object = None) -> str:
         def segment(match: re.Match[str]) -> str:
             name = match.group(1)
@@ -185,7 +215,7 @@ class Rest:
     def first(self, request: Request) -> tuple[Any, httpx.Headers]:
         """The whole first answer of a request that repeats over nothing, and its headers."""
         response = self._send("GET", self._address(request), self._query(request))
-        return self._json(response), response.headers
+        return self._answer(response), response.headers
 
     def one(self, request: Request) -> list[Any]:
         return [self.first(request)[0]]
@@ -203,7 +233,7 @@ class Rest:
         seen: set[str] = set()
         for _ in range(MAX_PAGES):
             response = self._send("GET", url, params)
-            body = self._json(response)
+            body = self._answer(response)
             rows = read_field(body, request.items) if request.items else body
             if not isinstance(rows, list):
                 raise RestTransientError("the vendor's list is not where it documents it")

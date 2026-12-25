@@ -1,0 +1,61 @@
+key: posthog
+name: PostHog
+category: data
+version: posthog-v1
+sources:
+  - https://posthog.com/docs/api
+  - https://posthog.com/docs/api/personal-api-keys
+  - https://github.com/PostHog/posthog/blob/master/posthog/api/personal_api_key.py
+openapi:
+  - https://app.posthog.com/api/schema/
+setup:
+  - In PostHog, as an administrator, open Settings, Personal API keys and create a key.
+  - Limit it to your organization and tick only Read for Organization and Organization member.
+  - Copy the key and choose the region of your data.
+base_url: https://{region}.posthog.com
+account:
+  - {id: region, label: Data region, choices: [eu, us]}
+credential:
+  - {id: key, label: Personal API key, pattern: "phx_[A-Za-z0-9_-]{20,200}"}
+auth: {kind: header, headers: {Authorization: "Bearer {key}"}}
+read_only:
+  proof: scopes
+  request: key
+  field: scopes
+  required: ["organization:read", "organization_member:read"]
+  allowed: ["user:read", "project:read"]
+pin: {request: organization, field: id}
+requests:
+  key: {path: /api/personal_api_keys/@current/, single: true}
+  organization: {path: /api/organizations/@current/, single: true}
+  members:
+    path: /api/organizations/@current/members/
+    items: results
+    pagination: {kind: offset, parameter: offset, size_parameter: limit, size: 100}
+checks:
+  - id: posthog_two_factor_required
+    title: The organization requires a second factor
+    severity: high
+    control: ctl.app_mfa
+    request: organization
+    mode: one
+    passes: [{field: enforce_2fa, is: true, default: false}]
+    resource: {type: Organization, name: name}
+  - id: posthog_members_two_factor_enabled
+    title: Every person has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: members
+    mode: each
+    passes: [{field: is_2fa_enabled, is: true}]
+    resource: {type: Member, id: id, name: user.email}
+  - id: posthog_owners_and_admins_limited
+    title: There are between one and four owners and administrators
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: members
+    mode: count
+    where: [{field: level, at_least: 8}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Organization}

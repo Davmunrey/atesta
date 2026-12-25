@@ -258,26 +258,23 @@ class ConnectorList(BaseModel):
 
 class ConnectorField(BaseModel):
     id: str
-    label_es: str
-    label_en: str
+    label: str
     choices: list[str]
     multiline: bool
 
 
 class ConnectorCheck(BaseModel):
     id: str
-    title_es: str
-    title_en: str
+    title: str
 
 
 class ConnectorDetail(ConnectorSummary):
-    setup_es: list[str]
-    setup_en: list[str]
+    setup: list[str]
     documentation: str  # the vendor's own page on the credential
     account: list[ConnectorField]
     credential: list[ConnectorField]
     reads: list[ConnectorCheck]
-    limits: list[str]  # what Atesta cannot check about the credential, as codes
+    limits: list[str]  # what Grulla cannot check about the credential, as codes
 
 
 type Values = dict[
@@ -328,8 +325,7 @@ def _form(fields: tuple[DefinitionField, ...]) -> list[ConnectorField]:
     return [
         ConnectorField(
             id=f.id,
-            label_es=f.label_es,
-            label_en=f.label_en,
+            label=f.label,
             choices=list(f.choices),
             multiline=f.multiline,
         )
@@ -355,15 +351,11 @@ def get_connector(
     definition = _definition(connector_key)
     return ConnectorDetail(
         **_summary(definition).model_dump(),
-        setup_es=list(definition.setup_es),
-        setup_en=list(definition.setup_en),
+        setup=list(definition.setup),
         documentation=definition.sources[0],
         account=_form(definition.account),
         credential=_form(definition.credential),
-        reads=[
-            ConnectorCheck(id=c.id, title_es=c.title_es, title_en=c.title_en)
-            for c in definition.reads
-        ],
+        reads=[ConnectorCheck(id=c.id, title=c.title) for c in definition.reads],
         limits=limits(definition),
     )
 
@@ -431,6 +423,8 @@ def replace_connection_key(
         )
     except service.ConnectorValuesError as error:
         raise _values_error(error) from None
+    except service.AccountConnectedError:
+        raise _error(409, "connections.account_already_connected") from None
     except service.ConnectionStateError:
         raise _error(409, "connections.state_invalid") from None
     except CredentialStoreError:

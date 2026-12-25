@@ -3,7 +3,7 @@
 - Requirement ids: MF-02, FR-02 (docs/prd.md)
 - Status: draft
 - Issues: #740 (format, engine, first applications), #741 (connecting one from the console),
-  #746 (AWS, Azure and GitHub, read by Prowler)
+  #746 (AWS, Azure and GitHub, read by Prowler), #747 (eight more applications)
 - Decision record: `docs/adr/0022-connector-definitions.md`
 
 ## Problem
@@ -68,9 +68,10 @@ Clouds read by Prowler (#746):
 | `sources`, `openapi` | Vendor pages it was written from; the vendor's published description, if any |
 | `setup_es`, `setup_en` | The steps to create the read-only credential |
 | `account`, `credential` | What the customer types. `account` is stored; `credential` is a secret |
-| `base_url`, `auth` | Where the API is and which headers sign in |
+| `base_url`, `auth` | Where the API is and how it signs in: headers, Basic, Digest, or client credentials, whose exchange may be at another fixed host |
 | `read_only` | What proves the credential only reads (below) |
 | `pin` | The account's own id, so a scan never lands on another account |
+| `refusal` | Only for a vendor that says no inside a 200, as Slack does: the field that must be true, where the reason is, and which reasons mean a dead credential or a passing failure. Any other is a denial |
 | `requests` | Paths, their rows and their pages |
 | `checks` | Which rows count, what passes, the severity, the control and the resource |
 | `scan`, `reads` | Instead of `base_url`, `auth`, `read_only`, `pin`, `requests` and `checks`: a cloud read by Prowler (below) |
@@ -84,6 +85,10 @@ Clouds read by Prowler (#746):
 | `role` | The vendor answers its role | Any role but the listed ones is refused |
 | `key_type` | The vendor sells a read-only kind but does not answer which one this is | It is accepted, and the connection says so: `credential_kind_not_readable` |
 
+When neither the proof nor `pin` reads anything from the API (Hetzner, Auth0, Tailscale, Zoom), the
+first request of the definition is made before the credential is accepted. Without an answer the
+verification is `incomplete`, so a wrong key or a wrong account is never shown as connected.
+
 ### Clouds
 
 AWS, Azure and GitHub have thousands of calls and an engine that already makes them. Their
@@ -96,7 +101,7 @@ they feed, with one sentence for a person per group. A check is stored as `<key>
 | Cloud | Credential | Accepted only when |
 |---|---|---|
 | AWS | An IAM user's access key | The user holds `SecurityAudit` and `ViewOnlyAccess`, both AWS's own, and no other policy, inline policy or group. The root user and roles are refused |
-| Azure | An application's secret | Its roles in every subscription it reaches, directly or through a group, are `Reader` and `Security Reader`, and it has no Entra application permission |
+| Azure | An application's secret | Its roles in every subscription it reaches, directly or through a group, are `Reader` and `Security Reader`, and it has no Entra application permission and no directory role in its token |
 | GitHub | The private key of the customer's own GitHub App | Every permission is `read`, in the app and in each installation |
 
 GitHub answers how a branch is protected only to an app that may read contents. That permission
@@ -114,6 +119,15 @@ store is a folder outside the repository with files of mode 0600.
 
 Disconnecting deletes the credential first; if the store does not answer, nothing changes and the
 person is told. Closing an organization deletes every credential it has left with its data.
+
+If the transaction that creates a connection fails after the key is stored, the key is deleted.
+
+Replacing a key records when (`key_set_at`). A scan that started earlier may have read the old one,
+so its verdict changes nothing: the connection waits for a verification of the new key.
+
+One live connection per account: verifying a second one of the same account ends in
+`scanning.account_already_connected`. A disconnected or revoked connection leaves its place, and
+a revoked one gets it back only if no other holds it (`connections.account_already_connected`).
 
 ### Where a run may connect
 
@@ -142,12 +156,21 @@ check without an answer leaves it without a result.
   that organization in `scan_organizations` (`docs/runbooks/deploy.md`, section 10).
 - **No definition has been run against a real account.** They were written from the vendors'
   documentation and compared with their published descriptions. The console says so on each one.
+- PostHog does not list `/api/personal_api_keys/@current/` in its description; the definition follows
+  its published source code. Slack's and Zoom's were checked by hand against their reference pages.
 - For the clouds, the real Prowler was run with invented credentials: it accepts the command and
   stops at the sign-in. What it finds in a real account is unproven.
 - AWS: a resource's own policy may give the user something its policies do not. The connection says
   so (`resource_policies_not_readable`).
 - Azure: the list of assignments is asked for with `assignedTo()`. Whether it always includes a role
   given above the subscription, in a management group, is a candidate until a real account shows it.
+- Azure: Microsoft documents `wids`, the claim that names directory roles, without saying that an
+  application's token always carries it. Atesta refuses any role it finds there; that every role
+  appears is a candidate until a real account shows it (`directory_roles_not_readable`).
+- A cloud's checks with no result stay not evaluated and the results page does not name them as
+  silent: a service the customer does not use has none either. They never count as a pass.
+- SendGrid adds `2fa_required` and `sender_verification_eligible` to every key. That comes from the
+  source of a public client, not from SendGrid's documentation.
 - A `key_type` connector depends on the customer creating the right kind of key.
 - A list longer than the page limit ends the attempt instead of scoring half of it.
 

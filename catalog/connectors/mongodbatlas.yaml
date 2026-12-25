@@ -1,0 +1,100 @@
+key: mongodbatlas
+name: MongoDB Atlas
+category: data
+version: mongodbatlas-v1
+sources:
+  - https://www.mongodb.com/docs/atlas/api/api-authentication/
+  - https://www.mongodb.com/docs/atlas/reference/user-roles/
+  - https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/
+openapi:
+  - https://raw.githubusercontent.com/mongodb/openapi/main/openapi/v2.yaml
+setup:
+  - In MongoDB Atlas, open your organization, Applications, API Keys and create a key.
+  - Tick only the Organization Read Only permission. Do not add it to any project with another one.
+  - Copy the public key, the private key and the organization ID, shown in Organization Settings.
+base_url: https://cloud.mongodb.com
+headers: {Accept: application/vnd.atlas.2023-01-01+json}
+account:
+  - {id: organization, label: Organization ID, pattern: "[0-9a-f]{24}"}
+credential:
+  - {id: public_key, label: Public key}
+  - {id: private_key, label: Private key}
+auth: {kind: digest, username: "{public_key}", password: "{private_key}"}
+read_only:
+  proof: role
+  request: identity
+  field: apiKey.roles.*.roleName
+  required: [ORG_READ_ONLY, GROUP_READ_ONLY]
+pin: {request: organization, field: id}
+requests:
+  identity: {path: /api/atlas/v2, single: true}
+  organization: {path: "/api/atlas/v2/orgs/{organization}", single: true}
+  settings: {path: "/api/atlas/v2/orgs/{organization}/settings", single: true}
+  users:
+    path: "/api/atlas/v2/orgs/{organization}/users"
+    items: results
+    pagination: {kind: page, parameter: pageNum, size_parameter: itemsPerPage, size: 500}
+  projects:
+    path: "/api/atlas/v2/orgs/{organization}/groups"
+    items: results
+    pagination: {kind: page, parameter: pageNum, size_parameter: itemsPerPage, size: 500}
+  access:
+    path: "/api/atlas/v2/groups/{item.id}/accessList"
+    for_each: projects
+    items: results
+    pagination: {kind: page, parameter: pageNum, size_parameter: itemsPerPage, size: 500}
+  clusters:
+    path: "/api/atlas/v2/groups/{item.id}/clusters"
+    for_each: projects
+    items: results
+    pagination: {kind: page, parameter: pageNum, size_parameter: itemsPerPage, size: 500}
+checks:
+  - id: mongodbatlas_two_factor_required
+    title: The organization requires a second factor from everyone
+    severity: high
+    control: ctl.app_mfa
+    request: settings
+    mode: one
+    passes: [{field: multiFactorAuthRequired, is: true}]
+    resource: {type: Organization}
+  - id: mongodbatlas_api_access_list_required
+    title: API keys only work from known addresses
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: settings
+    mode: one
+    passes: [{field: apiAccessListRequired, is: true}]
+    resource: {type: Organization}
+  - id: mongodbatlas_users_active
+    title: Every person has signed in within the last 90 days
+    severity: medium
+    control: ctl.app_inactive_accounts
+    request: users
+    mode: each
+    passes: [{field: lastAuth, newer_than_days: 90, default: false}]
+    resource: {type: User, id: id, name: username}
+  - id: mongodbatlas_not_open_to_the_internet
+    title: No database accepts connections from any address
+    severity: high
+    control: ctl.infrastructure_protection
+    request: access
+    mode: none
+    where: [{field: cidrBlock, in: ["0.0.0.0/0", "::/0"], default: ""}]
+    resource: {type: AccessListEntry, id: groupId, name: cidrBlock}
+  - id: mongodbatlas_clusters_backed_up
+    title: Every database has backups
+    severity: high
+    control: ctl.infrastructure_backup
+    request: clusters
+    mode: each
+    where: [{field: paused, is: false, default: false}]
+    passes: [{field: backupEnabled, is: true}]
+    resource: {type: Cluster, id: id, name: name}
+  - id: mongodbatlas_clusters_deletion_protected
+    title: Every database is protected against deletion
+    severity: medium
+    control: ctl.infrastructure_protection
+    request: clusters
+    mode: each
+    passes: [{field: terminationProtectionEnabled, is: true}]
+    resource: {type: Cluster, id: id, name: name}

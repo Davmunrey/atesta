@@ -1,7 +1,7 @@
 """Public interface of the connections module.
 
 No API or worker process ever reads a connector secret back; connections hold references only. The
-API writes a customer's read-only key once, to a store it cannot read (ADR-022).
+API writes a customer's read-only key once, to a store it cannot read (ADR-023).
 """
 
 import os
@@ -37,6 +37,7 @@ from atesta_api.modules.connections.service import (
     stored_keys,
 )
 from atesta_api.modules.connections.verification import (
+    AccountInUseError,
     TenantMismatchError,
     VerificationReport,
     record_verification,
@@ -60,6 +61,7 @@ def wire_connections(app: FastAPI, client: httpx.Client) -> None:
 
 
 __all__ = [
+    "AccountInUseError",
     "ConnectionHealth",
     "ConnectionStateError",
     "CredentialStore",

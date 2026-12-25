@@ -11,25 +11,22 @@ openapi:
   - https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/json/tsg_user_v3.json
   - https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/json/tsg_enforced_tls_v3.json
   - https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/json/tsg_scopes_v3.json
-setup_es:
-  - En SendGrid, crea una clave de API con la API de claves, no con la consola, para poder elegir permisos exactos.
-  - Dale solo teammates.read, user.settings.enforced_tls.read y user.username.read.
-  - Copia la clave y elige la región de tu cuenta.
-setup_en:
+setup:
   - In SendGrid, create an API key with the API keys endpoint, not the console, so its permissions are exact.
   - Give it only teammates.read, user.settings.enforced_tls.read and user.username.read.
   - Copy the key and choose your account's region.
 base_url: https://{host}
 account:
-  - {id: host, label_es: Región de la cuenta, label_en: Account region, choices: [api.eu.sendgrid.com, api.sendgrid.com]}
+  - {id: host, label: Account region, choices: [api.eu.sendgrid.com, api.sendgrid.com]}
 credential:
-  - {id: token, label_es: Clave de API de solo lectura, label_en: Read-only API key}
+  - {id: token, label: Read-only API key}
 auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
 read_only:
   proof: scopes
   request: scopes
   field: scopes
   required: [teammates.read, user.settings.enforced_tls.read, user.username.read]
+  allowed: [2fa_required, sender_verification_eligible]  # SendGrid adds both to every key
 pin: {request: username, field: user_id}
 requests:
   scopes: {path: /v3/scopes, single: true}
@@ -41,8 +38,7 @@ requests:
     pagination: {kind: offset, parameter: offset, size_parameter: limit, size: 100}
 checks:
   - id: sendgrid_tls_required
-    title_es: El correo solo se entrega por conexiones cifradas
-    title_en: Mail is delivered over encrypted connections only
+    title: Mail is delivered over encrypted connections only
     severity: medium
     control: ctl.app_encryption_in_transit
     request: tls
@@ -50,8 +46,7 @@ checks:
     passes: [{field: require_tls, is: true}]
     resource: {type: Account}
   - id: sendgrid_admins_limited
-    title_es: Hay entre uno y cuatro administradores
-    title_en: There are between one and four administrators
+    title: There are between one and four administrators
     severity: medium
     control: ctl.app_admin_accounts
     request: teammates

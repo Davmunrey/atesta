@@ -575,6 +575,7 @@
       "tenant_mismatch": "Microsoft returned a tenant different from your sign-in, or from this link. Nothing was saved; start again with an account in the right tenant.",
       "microsoft_unavailable": "We cannot reach Microsoft right now, or the Microsoft 365 connection is not available here yet. Try again later.",
       "google_subject_invalid": "Enter the email of a Google Workspace super admin, such as admin@yourcompany.com. If it is on a secondary domain, also enter the primary domain.",
+      "account_already_connected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
       "connector_not_found": "We couldn't find that service.",
       "connector_values_invalid": "Some value does not have the format this service uses. Check the account and the key and try again.",
       "credentials_unavailable": "We could not store or delete the key. Nothing was changed; try again later."
@@ -643,6 +644,7 @@
       "request_too_large": "The answer is too large. Shorten it."
     },
     "scanning": {
+      "account_already_connected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
       "already_queued": "A scan of this connection is already queued or running. Wait for it to finish.",
       "daily_limit": "You have used today's 6 manual scans for this connection. Scheduled scans keep running. You can scan again after midnight, Madrid time.",
       "connection_not_active": "This connection is not active yet. Finish its setup and verify it before scanning.",
@@ -4063,6 +4065,7 @@
     "limits": {
       "credential_kind_not_readable": "The service does not let anyone check what kind of key this is. Make sure you create it as read-only, as the steps say.",
       "account_not_readable": "The service does not say which account the key belongs to. Grulla uses the one you typed.",
+      "directory_roles_not_readable": "Grulla refuses an application with Entra administrator roles when Microsoft names them. When it does not, Grulla cannot see them: do not give it any.",
       "resource_policies_not_readable": "AWS lets a resource, such as a bucket or a role, give this user permissions of its own. Grulla checks the user's permissions, not each resource's. Do not give it any that way."
     },
     "keyMissing": "Missing from the key",
@@ -4070,6 +4073,7 @@
     "noAccount": "Not verified yet",
     "keyVerifyingNote": "Checking the key and doing the first read.",
     "keyOtherAccount": "The key belongs to another account. Change it for one of the account already connected.",
+    "keyAccountConnected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
     "keyNoAnswer": "The service did not answer as expected. Verify it again.",
     "confirmDisconnectKey": "Disconnect {name}? Grulla stops reading it and deletes the key. Revoke it in {service} too.",
     "categories": {

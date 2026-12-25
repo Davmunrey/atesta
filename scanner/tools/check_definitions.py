@@ -73,7 +73,11 @@ def documents(spec: dict[str, Any], schema: Any, path: str) -> bool:
         return True
     head, _, rest = path.partition(".")
     for variant in _variants(spec, schema):
-        if head.isdigit() and "items" in variant and documents(spec, variant["items"], rest):
+        if (
+            (head.isdigit() or head == "*")
+            and "items" in variant
+            and documents(spec, variant["items"], rest)
+        ):
             return True
         properties = variant.get("properties") or {}
         if head in properties and documents(spec, properties[head], rest):
@@ -95,11 +99,16 @@ def _operation(spec: dict[str, Any], base: str, path: str) -> dict[str, Any] | N
     def shape(text: str) -> str:
         return re.sub(r"\{[^}]*\}", "{}", text).rstrip("/")
 
-    wanted = {shape(path), shape(base + path)}
-    for name, operations in spec["paths"].items():
-        if "get" in operations and shape(name) in wanted:
-            operation: dict[str, Any] = operations["get"]
-            return operation
+    wanted = [shape(path), shape(base + path)]
+    reads = {shape(name): row["get"] for name, row in spec["paths"].items() if "get" in row}
+    for name in wanted:
+        if name in reads:
+            return dict(reads[name])
+    # A fixed word may stand where the vendor writes a field, such as "@current" or a version.
+    for name, operation in reads.items():
+        pattern = re.escape(name).replace(re.escape("{}"), "[^/{}]+")
+        if any(re.fullmatch(pattern, path) for path in wanted):
+            return dict(operation)
     return None
 
 

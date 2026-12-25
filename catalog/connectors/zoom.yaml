@@ -1,0 +1,74 @@
+key: zoom
+name: Zoom
+category: communication
+version: zoom-v1
+sources:
+  - https://developers.zoom.us/docs/internal-apps/s2s-oauth/
+  - https://developers.zoom.us/docs/api/accounts/
+  - https://developers.zoom.us/docs/api/users/
+setup:
+  - Go to marketplace.zoom.us as an administrator, open Develop, Build App and create a Server-to-Server OAuth App.
+  - "Under Scopes, add only account:read:settings:admin and user:read:list_users:admin."
+  - Activate the app and copy its Account ID, Client ID and Client Secret.
+base_url: https://api.zoom.us/v2
+account:
+  - {id: account_id, label: Account ID, pattern: "[A-Za-z0-9_-]{10,64}"}
+credential:
+  - {id: client_id, label: Client ID}
+  - {id: client_secret, label: Client Secret}
+auth:
+  kind: client_credentials
+  token_host: zoom.us
+  token_path: /oauth/token
+  client_id: "{client_id}"
+  client_secret: "{client_secret}"
+  basic: true
+  grant: {grant_type: account_credentials, account_id: "{account_id}"}
+read_only:
+  proof: scopes
+  request: token
+  field: scope
+  separator: " "
+  required: ["account:read:settings:admin", "user:read:list_users:admin"]
+  reads_despite_its_name: ["account:read:settings:admin", "user:read:list_users:admin"]
+pin: {account: account_id}
+requests:
+  security: {path: /accounts/me/settings, query: {option: security}, single: true}
+  users:
+    path: /users
+    query: {status: active}
+    items: users
+    pagination: {kind: cursor, parameter: next_page_token, field: next_page_token, size_parameter: page_size, size: 300}
+checks:
+  - id: zoom_two_factor_required
+    title: The second factor is required from everyone
+    severity: high
+    control: ctl.app_mfa
+    request: security
+    mode: one
+    passes: [{field: security.sign_in_with_two_factor_auth, is: all}]
+    resource: {type: Account}
+  - id: zoom_password_length
+    title: Passwords have at least 12 characters
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: security
+    mode: one
+    passes: [{field: security.password_requirement.minimum_password_length, at_least: 12}]
+    resource: {type: Account}
+  - id: zoom_idle_sessions_closed
+    title: Idle web sessions close by themselves
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: security
+    mode: one
+    passes: [{field: security.sign_again_period_for_inactivity_on_web, at_least: 1}]
+    resource: {type: Account}
+  - id: zoom_users_active
+    title: Every person has signed in within the last 90 days
+    severity: medium
+    control: ctl.app_inactive_accounts
+    request: users
+    mode: each
+    passes: [{field: last_login_time, newer_than_days: 90, default: false}]
+    resource: {type: User, id: id, name: email}

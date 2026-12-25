@@ -21,6 +21,7 @@ from atesta_api.modules.scanning.api import (
     LocalScanStore,
     finish_attempt,
     ingest_collected,
+    queue_scan,
     start_attempt,
 )
 from atesta_api.ops.erase import _erase_rows
@@ -76,7 +77,9 @@ def attempt(
     keys: Path,
     **vendor: Any,
 ) -> str:
-    """What the worker and the container do with one queued scan."""
+    """What the worker and the container do with one queued scan.
+
+    `meanwhile` is what somebody does after the engine read the key and before its answer lands."""
     answers = {
         "/api/v2/caller-identity": {"accountId": vendor.get("account", "acc-1")},
         "/api/v2/members": {"items": vendor.get("members", [member(1, "admin"), member(2)])},
@@ -111,8 +114,14 @@ def attempt(
             lambda *_: report,
         )
     else:
-        vendor_client = httpx.Client(transport=httpx.MockTransport(handler))
+
+        def as_sent(request: httpx.Request) -> httpx.Response:  # not yet read, as it travels
+            made = handler(request)
+            return httpx.Response(made.status_code, stream=httpx.ByteStream(made.content))
+
+        vendor_client = httpx.Client(transport=httpx.MockTransport(as_sent))
         code = run_connector(job, DEFINITIONS[job.provider], credential, sink, vendor_client)
+    vendor.get("meanwhile", lambda: None)()
     with Session(app_engine) as session, session.begin():
         enter_org_context(session, ids[0], ContextReason.JOB)
         outcome = finish_attempt(session, started.job, int(code), final=True, store=store)
@@ -145,7 +154,7 @@ def test_the_list_and_the_detail_come_from_the_definitions(
     detail = client.get(f"{base}/launchdarkly", headers=auth(subs["mem"])).json()
     assert [field["id"] for field in detail["credential"]] == ["token"]
     assert detail["limits"] == ["credential_kind_not_readable"]
-    assert detail["setup_es"] and detail["setup_en"] and len(detail["reads"]) == 2
+    assert detail["setup"] and len(detail["reads"]) == 2
     missing = client.get(f"{base}/nothing", headers=auth(subs["mem"]))
     assert (missing.status_code, missing.json()["detail"]["code"]) == (
         404,
@@ -328,6 +337,129 @@ def test_a_key_the_vendor_refuses_leaves_the_connection_revoked(
     root = tmp_path / "scans"
     assert attempt(app_engine, org, scan, root, keys, status=401) == "blocked"
     assert shown(client, org, subs["owner"], connection)["status"] == "revoked"
+
+
+def daily_scan(app_engine: Engine, org: str, connection: str) -> str:
+    with Session(app_engine) as session, session.begin():
+        ids = uuid.UUID(org), uuid.UUID(connection)
+        enter_org_context(session, ids[0], ContextReason.JOB)
+        return str(queue_scan(session, *ids, trigger="schedule").id)
+
+
+@pytest.mark.parametrize("status", [200, 401])
+def test_what_was_read_with_the_old_key_says_nothing_about_the_new_one(
+    client: TestClient,
+    superuser: Engine,
+    app_engine: Engine,
+    keys: Path,
+    tmp_path: Path,
+    status: int,
+) -> None:
+    org, subs = org_with(client, superuser)
+    connection = connect(client, org, subs["owner"]).json()["id"]
+    root = tmp_path / "scans"
+    first = verify(client, org, subs["owner"], connection)
+    assert attempt(app_engine, org, first, root, keys) == "succeeded"
+    daily = daily_scan(app_engine, org, connection)
+
+    def replace() -> None:
+        url = f"/api/v1/orgs/{org}/connections/{connection}/key"
+        body = {"credential": {"token": "another"}}
+        assert client.put(url, json=body, headers=auth(subs["owner"])).status_code == 200
+
+    attempt(app_engine, org, daily, root, keys, status=status, meanwhile=replace)
+    assert shown(client, org, subs["owner"], connection)["status"] == "pending_setup"
+
+
+def test_an_account_connects_again_after_it_was_disconnected_and_never_twice(
+    client: TestClient, superuser: Engine, app_engine: Engine, keys: Path, tmp_path: Path
+) -> None:
+    org, subs = org_with(client, superuser)
+    base, root = f"/api/v1/orgs/{org}", tmp_path / "scans"
+
+    def verified(connection: str, **vendor: Any) -> str:
+        scan = verify(client, org, subs["owner"], connection)
+        return attempt(app_engine, org, scan, root, keys, **vendor)
+
+    first = connect(client, org, subs["owner"]).json()["id"]
+    assert verified(first) == "succeeded"
+    twin = connect(client, org, subs["owner"]).json()["id"]
+    assert verified(twin) == "blocked"
+    last = client.get(f"{base}/scans", headers=auth(subs["owner"])).json()["items"][0]
+    assert last["error_code"] == "scanning.account_already_connected"
+    assert shown(client, org, subs["owner"], twin)["status"] == "pending_setup"
+    assert client.delete(f"{base}/connections/{first}", headers=auth(subs["owner"])).is_success
+    assert verified(twin) == "succeeded"
+    # A revoked connection leaves its place; it cannot take it back while another holds it.
+    daily = daily_scan(app_engine, org, twin)
+    assert attempt(app_engine, org, daily, root, keys, status=401) == "blocked"
+    third = connect(client, org, subs["owner"]).json()["id"]
+    assert verified(third) == "succeeded"
+    body = {"credential": {"token": KEY}}
+    back = client.put(f"{base}/connections/{twin}/key", json=body, headers=auth(subs["owner"]))
+    assert (back.status_code, back.json()["detail"]["code"]) == (
+        409,
+        "connections.account_already_connected",
+    )
+
+
+def test_a_connection_that_could_not_be_saved_leaves_no_key(
+    client: TestClient, superuser: Engine, keys: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    org, subs = org_with(client, superuser)
+
+    def broken(*_: Any, **__: Any) -> None:
+        assert len(list(keys.iterdir())) == 1  # the key is in the store by now
+        raise CredentialStoreError("the audit failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("atesta_api.modules.connections.routes._audit", broken)
+        with pytest.raises(CredentialStoreError):
+            connect(client, org, subs["owner"])
+    assert list(keys.iterdir()) == []
+
+
+def test_a_key_stored_without_an_answer_is_deleted_too(
+    client: TestClient, superuser: Engine, keys: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    org, subs = org_with(client, superuser)
+    put = LocalCredentialWriter.put
+
+    def lost(self: LocalCredentialWriter, *args: Any) -> str:
+        put(self, *args)
+        raise CredentialStoreError("ReadTimeoutError")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(LocalCredentialWriter, "put", lost)
+        assert connect(client, org, subs["owner"]).status_code == 503
+    assert list(keys.iterdir()) == []
+
+
+def test_a_connection_whose_definition_no_longer_ships_is_blocked(
+    client: TestClient,
+    superuser: Engine,
+    app_engine: Engine,
+    keys: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    org, subs = org_with(client, superuser)
+    connection = connect(client, org, subs["owner"]).json()["id"]
+    first = verify(client, org, subs["owner"], connection)
+    assert attempt(app_engine, org, first, tmp_path / "scans", keys) == "succeeded"
+    monkeypatch.setattr("atesta_api.modules.scanning.engines.definition_of", lambda _: None)
+    monkeypatch.setattr("atesta_api.modules.scanning.attempts.definition_of", lambda _: None)
+    daily = uuid.UUID(daily_scan(app_engine, org, connection))
+    with Session(app_engine) as session, session.begin():
+        enter_org_context(session, uuid.UUID(org), ContextReason.JOB)
+        store = LocalScanStore(tmp_path / "scans")
+        started = start_attempt(
+            session, uuid.UUID(org), daily, attempt=1, store=store, expected_root=EXPECTED
+        )
+        assert started.job is None
+        assert session.scalar(text("SELECT status FROM scans WHERE id = :i"), {"i": daily}) == (
+            "blocked"
+        )
 
 
 def test_disconnecting_deletes_the_key_or_changes_nothing(

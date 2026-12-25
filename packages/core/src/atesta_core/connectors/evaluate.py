@@ -5,6 +5,7 @@ never a pass. A field that is absent, null or of another type makes its check un
 the definition states what absence means because the vendor documents it.
 """
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -29,8 +30,17 @@ class Observation:
 
 
 def read_field(row: object, path: str) -> Any:
-    """The value at a dotted path, or None. A key that itself holds dots is not supported."""
-    for part in path.split("."):
+    """The value at a dotted path, or None. A key that itself holds dots is not supported.
+
+    `*` is every item of a list: the answer is then the list of what each one holds.
+    """
+    parts = path.split(".")
+    for index, part in enumerate(parts):
+        if part == "*":
+            if not isinstance(row, list):
+                return None
+            rest = ".".join(parts[index + 1 :])
+            return [read_field(item, rest) if rest else item for item in row]
         if isinstance(row, dict):
             row = row.get(part)
         elif isinstance(row, list) and part.isdigit() and int(part) < len(row):
@@ -85,6 +95,10 @@ def holds(condition: Condition, row: object, now: datetime) -> bool:
             if not isinstance(value, list):
                 raise UnansweredError(f"{condition.field} is not a list")
             return wanted in value
+        case "contains_any":
+            if not isinstance(value, list):
+                raise UnansweredError(f"{condition.field} is not a list")
+            return any(item in value for item in wanted)
         case "at_least":
             return bool(_number(value) >= wanted)
         case "at_most":
@@ -149,7 +163,11 @@ def evaluate(
 def granted(read_only: ReadOnly, value: object) -> list[str]:
     """The scopes or the role in the vendor's answer. Raises when it does not say."""
     if isinstance(value, str):
-        parts = value.split(read_only.separator) if read_only.separator else [value]
+        # No scope holds a space or a comma, and some vendors change from one to the other.
+        spaced = read_only.separator in (" ", ",")
+        parts = re.split(r"[\s,]+", value) if spaced else [value]
+        if read_only.separator and not spaced:
+            parts = value.split(read_only.separator)
         found = [part.strip() for part in parts if part.strip()]
     elif isinstance(value, list) and all(isinstance(item, str) for item in value):
         found = list(value)

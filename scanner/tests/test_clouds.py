@@ -248,6 +248,7 @@ def _assignment(role: str) -> dict[str, Any]:
 def _azure(
     roles: Mapping[str, list[str]] | None = None,
     graph_roles: list[str] | None = None,
+    directory_roles: list[str] | None = None,
     override: Callable[[httpx.Request], httpx.Response | None] = lambda _: None,
 ) -> dict[str, Any]:
     held = {SUBSCRIPTION: [READER, SECURITY_READER]} if roles is None else roles
@@ -261,6 +262,8 @@ def _azure(
             assert request.url.path == f"/{TENANT}/oauth2/v2.0/token"
             graph = b"graph.microsoft.com" in request.content
             claims = {"roles": graph_roles} if graph and graph_roles else {}
+            if graph and directory_roles:
+                claims["wids"] = directory_roles
             return httpx.Response(200, json={"access_token": _token(oid=PRINCIPAL, **claims)})
         assert (request.method, request.url.host) == ("GET", "management.azure.com")
         if request.url.path == "/subscriptions":
@@ -286,6 +289,17 @@ def test_an_azure_role_that_writes_is_refused_in_any_subscription_it_reaches() -
 def test_an_azure_application_with_directory_permissions_is_refused() -> None:
     result = _azure(graph_roles=["Directory.ReadWrite.All"])
     assert result["extra"] == ["entra:Directory.ReadWrite.All"]
+
+
+def test_an_azure_application_with_a_directory_role_is_refused() -> None:
+    nobody = "0997a1d0-0d1d-4acb-b408-d5ca73121e90"  # what Entra writes for no role at all
+    assert _azure(directory_roles=[nobody])["verdict"] == "ok"
+    administrator = "62e90394-69f5-4237-9190-012177145e10"
+    result = _azure(directory_roles=[nobody, administrator])
+    assert (result["verdict"], result["extra"]) == (
+        "over_privileged",
+        [f"entra_role:{administrator}"],
+    )
 
 
 def test_azure_reads_every_page_and_sends_the_token_nowhere_else() -> None:

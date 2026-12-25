@@ -4,13 +4,31 @@ Hand-written from the vendors' documented fields, no real account. Every definit
 entry here (test_connector_definitions). `None` in `bad` means the answer does not change.
 """
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
+
+import httpx
 
 NOW = datetime(2026, 12, 25, 12, tzinfo=UTC)
 RECENT = (NOW - timedelta(days=3)).isoformat().replace("+00:00", "Z")
 OLD = (NOW - timedelta(days=200)).isoformat().replace("+00:00", "Z")
 MILLIS = 1000
+HEADERS = "headers"  # what a vendor says in every answer's headers, beside its paths
+
+
+def as_sent(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.MockTransport:
+    """A vendor's answer as it travels: httpx.Response(json=...) comes already read."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        made = handler(request)
+        if not made.is_stream_consumed:
+            return made
+        return httpx.Response(
+            made.status_code, headers=made.headers, stream=httpx.ByteStream(made.content)
+        )
+
+    return httpx.MockTransport(answer)
 
 
 def ms(days: int) -> int:
@@ -257,12 +275,240 @@ def digitalocean(good: bool) -> dict[str, Any]:
 def sendgrid(good: bool) -> dict[str, Any]:
     return {
         "/v3/scopes": {
-            "scopes": ["teammates.read", "user.settings.enforced_tls.read", "user.username.read"]
+            "scopes": [
+                *("teammates.read", "user.settings.enforced_tls.read", "user.username.read"),
+                *("2fa_required", "sender_verification_eligible"),  # SendGrid adds them itself
+            ]
         },
         "/v3/user/username": {"username": "acme", "user_id": 1},
         "/v3/user/settings/enforced_tls": {"require_tls": good},
         "/v3/teammates": {
             "result": [{"username": "a", "user_type": "owner" if good else "teammate"}]
+        },
+    }
+
+
+def slack(good: bool) -> dict[str, Any]:
+    def user(n: int, **more: Any) -> dict[str, Any]:
+        return {"id": f"U{n}", "name": f"u{n}", "is_bot": False, "has_2fa": good, **more}
+
+    return {
+        HEADERS: {"x-oauth-scopes": "identify,users:read"},
+        "/api/auth.test": {"ok": True, "team_id": "T1"},
+        "/api/users.list": {
+            "ok": True,
+            "members": [
+                {"id": "USLACKBOT", "name": "slackbot", "is_bot": False},
+                {"id": "B1", "name": "bot", "is_bot": True},
+                *(user(n, deleted=False, is_admin=n == 0 or not good) for n in range(6)),
+                user(9, deleted=True, has_2fa=False),
+            ],
+            "response_metadata": {"next_cursor": ""},
+        },
+    }
+
+
+def zoom(good: bool) -> dict[str, Any]:
+    return {
+        "/oauth/token": {
+            "access_token": "short-lived",
+            "scope": "account:read:settings:admin user:read:list_users:admin",
+        },
+        "/v2/accounts/me/settings": {
+            "security": {
+                "sign_in_with_two_factor_auth": "all" if good else "group",
+                "sign_again_period_for_inactivity_on_web": 30 if good else 0,
+                "password_requirement": {"minimum_password_length": 12 if good else 8},
+            }
+        },
+        "/v2/users": {
+            "users": [
+                {"id": "1", "email": "a@fixture.example", "last_login_time": RECENT},
+                {"id": "2", "email": "b@fixture.example", "last_login_time": RECENT},
+            ]
+            if good
+            else [{"id": "1", "email": "a@fixture.example"}],
+            "next_page_token": "",
+        },
+    }
+
+
+def mongodbatlas(good: bool) -> dict[str, Any]:
+    root, project = "/api/atlas/v2", "/api/atlas/v2/groups/p1"
+    org = f"{root}/orgs/{'a' * 24}"
+    return {
+        root: {"apiKey": {"roles": [{"orgId": "a" * 24, "roleName": "ORG_READ_ONLY"}]}},
+        org: {"id": "a" * 24, "name": "acme"},
+        f"{org}/settings": {"multiFactorAuthRequired": good, "apiAccessListRequired": good},
+        f"{org}/users": {
+            "results": [
+                {"id": "u1", "username": "a@fixture.example", "lastAuth": RECENT if good else OLD}
+            ]
+        },
+        f"{org}/groups": {"results": [{"id": "p1", "name": "production"}]},
+        f"{project}/accessList": {
+            "results": [
+                {"groupId": "p1", "awsSecurityGroup": "sg-1"},
+                {"groupId": "p1", "cidrBlock": "203.0.113.0/24" if good else "0.0.0.0/0"},
+            ]
+        },
+        f"{project}/clusters": {
+            "results": [
+                {
+                    "id": "c1",
+                    "name": "main",
+                    "paused": False,
+                    "backupEnabled": good,
+                    "terminationProtectionEnabled": good,
+                }
+            ]
+        },
+    }
+
+
+def linode(good: bool) -> dict[str, Any]:
+    database = {
+        "id": 5,
+        "label": "db",
+        "allow_list": ["203.0.113.0/24"] if good else ["0.0.0.0/0"],
+    }
+    return {
+        HEADERS: {
+            "x-oauth-scopes": "account:read_only databases:read_only firewall:read_only"
+            " linodes:read_only"
+        },
+        "/v4/account": {"euuid": "E-1"},
+        "/v4/account/users": {
+            "data": [
+                {
+                    "username": f"u{n}",
+                    "tfa_enabled": good,
+                    "restricted": good and n > 0,
+                    "last_login": {"login_datetime": RECENT[:19]} if good else None,
+                }
+                for n in range(6)
+            ]
+        },
+        "/v4/linode/instances": {
+            "data": [
+                {
+                    "id": 1,
+                    "label": "web",
+                    "lke_cluster_id": None,
+                    "backups": {"enabled": good},
+                    "disk_encryption": "enabled" if good else "disabled",
+                },
+                {"id": 2, "label": "node", "lke_cluster_id": 7, "backups": {"enabled": False}},
+            ]
+        },
+        "/v4/networking/firewalls": {
+            "data": [
+                {
+                    "id": 3,
+                    "label": "edge",
+                    "status": "enabled",
+                    "rules": {"inbound_policy": "DROP" if good else "ACCEPT"},
+                }
+            ]
+        },
+        "/v4/databases/mysql/instances": {"data": [database]},
+        "/v4/databases/postgresql/instances": {"data": [database]},
+    }
+
+
+MIST_ORG = "11111111-0000-4000-8000-000000000001"
+
+
+def mist(good: bool) -> dict[str, Any]:
+    policy = {"enabled": True, "min_length": 12, "requires_two_factor_auth": True}
+    return {
+        "/api/v1/self": {"privileges": [{"scope": "org", "org_id": MIST_ORG, "role": "read"}]},
+        f"/api/v1/orgs/{MIST_ORG}": {"id": MIST_ORG},
+        f"/api/v1/orgs/{MIST_ORG}/setting": (
+            {"password_policy": policy, "ui_idle_timeout": 30} if good else {}
+        ),
+    }
+
+
+def netbird(good: bool) -> dict[str, Any]:
+    def user(n: int) -> dict[str, Any]:
+        return {
+            "id": f"u{n}",
+            "email": f"{n}@fixture.example",
+            "role": "admin" if n == 0 or not good else "user",
+            "status": "active",
+            "is_blocked": False,
+            "last_login": RECENT if good else OLD,
+        }
+
+    return {
+        "/api/users/current": {"id": "s1", "role": "auditor", "is_service_user": True},
+        "/api/accounts": [
+            {
+                "id": "acc1",
+                "domain": "acme.example",
+                "settings": {
+                    "peer_login_expiration_enabled": good,
+                    "extra": {"peer_approval_enabled": good},
+                },
+            }
+        ],
+        "/api/users": [user(n) for n in range(6)],
+        "/api/setup-keys": [
+            {
+                "id": "k1",
+                "name": "servers",
+                "valid": True,
+                "type": "reusable",
+                "usage_limit": 5 if good else 0,
+            }
+        ],
+    }
+
+
+def gitguardian(good: bool) -> dict[str, Any]:
+    return {
+        "/v1/api_tokens/self": {
+            "workspace_id": 7,
+            "scopes": ["incidents:read", "members:read"],
+        },
+        "/v1/members": [
+            {
+                "id": n,
+                "email": f"{n}@fixture.example",
+                "active": True,
+                "access_level": "manager" if n == 0 or not good else "member",
+                "last_login": RECENT if good else None,
+            }
+            for n in range(6)
+        ],
+        "/v1/incidents/secrets": [
+            {
+                "id": 1,
+                "incident_name": "Generic password",
+                "status": "RESOLVED" if good else "TRIGGERED",
+                "validity": "valid",
+            }
+        ],
+    }
+
+
+def posthog(good: bool) -> dict[str, Any]:
+    return {
+        "/api/personal_api_keys/@current/": {
+            "scopes": ["organization:read", "organization_member:read"]
+        },
+        "/api/organizations/@current/": {"id": "o1", "name": "acme", "enforce_2fa": good or None},
+        "/api/organizations/@current/members/": {
+            "results": [
+                {
+                    "id": f"m{n}",
+                    "user": {"email": f"{n}@fixture.example"},
+                    "level": 15 if n == 0 or not good else 1,
+                    "is_2fa_enabled": good,
+                }
+                for n in range(6)
+            ]
         },
     }
 
@@ -281,11 +527,20 @@ ACCOUNTS: dict[str, dict[str, str]] = {
     "auth0": {"tenant": "acme", "region": "eu.auth0.com"},
     "digitalocean": {},
     "sendgrid": {"host": "api.eu.sendgrid.com"},
+    "slack": {},
+    "zoom": {"account_id": "acme-account-1"},
+    "mongodbatlas": {"organization": "a" * 24},
+    "linode": {},
+    "mist": {"host": "api.eu.mist.com", "organization": MIST_ORG},
+    "netbird": {},
+    "gitguardian": {"host": "api.eu1.gitguardian.com"},
+    "posthog": {"region": "eu"},
 }
 ANSWERS = {
     f.__name__: f
     for f in (
         *(sentry, launchdarkly, meraki, hetzner, tailscale, fastly, buildkite),
         *(datadog, cloudflare, gitlab, auth0, digitalocean, sendgrid),
+        *(slack, zoom, mongodbatlas, linode, mist, netbird, gitguardian, posthog),
     )
 }

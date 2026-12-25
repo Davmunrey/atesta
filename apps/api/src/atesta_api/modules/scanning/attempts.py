@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.connections.api import (
+    AccountInUseError,
     ConnectionStateError,
     ScanTarget,
     TenantMismatchError,
@@ -32,6 +33,7 @@ from atesta_api.modules.identity.api import is_stopped, is_suspended
 from atesta_api.modules.notifications.api import queue_event
 from atesta_api.modules.scanning.engines import ATESTA, excluded_checks
 from atesta_api.modules.scanning.error_codes import (
+    ACCOUNT_CONNECTED,
     BLOCKED_CODES,
     CONNECTION_NOT_ACTIVE,
     ENGINE_FAILED,
@@ -303,9 +305,15 @@ def _verification(
 
 
 def _record(session: Session, scan: Scan, report: VerificationReport) -> None:
-    # Disconnected meanwhile: there is no connection state left to change.
+    # Disconnected meanwhile, or its key replaced: this answer says nothing about it any more.
     with contextlib.suppress(ConnectionStateError):
-        record_verification(session, scan.organization_id, scan.connection_id, report)
+        record_verification(
+            session,
+            scan.organization_id,
+            scan.connection_id,
+            report,
+            attempt_started=scan.started_at,
+        )
 
 
 def finish_attempt(
@@ -331,6 +339,8 @@ def finish_attempt(
         if report is not None and report.verdict == "ok":
             try:
                 _record(session, scan, report)
+            except AccountInUseError:
+                return Outcome("blocked", False, _end(session, scan, "blocked", ACCOUNT_CONNECTED))
             except TenantMismatchError:  # verified a tenant other than the one bound or pinned
                 return Outcome("blocked", False, _end(session, scan, "blocked", TENANT_MISMATCH))
             if scan.trigger == "activation":  # the connection is active now: daily scans start

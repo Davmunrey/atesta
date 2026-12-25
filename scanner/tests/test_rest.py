@@ -1,5 +1,8 @@
 """The reader of a connector definition: pages, limits and where the credential may go."""
 
+import gzip
+import json
+import zlib
 from collections.abc import Callable
 from typing import Any
 
@@ -8,6 +11,7 @@ import pytest
 from atesta_core.connectors.definition import Definition, load_definition
 from atesta_scanner import rest as rest_module
 from atesta_scanner.rest import Rest, RestDeniedError, RestTransientError
+from connector_answers import as_sent
 
 BASE: dict[str, Any] = {
     "key": "acme",
@@ -48,7 +52,7 @@ def definition(pagination: dict[str, Any], **users: Any) -> Definition:
 
 
 def reader(of: Definition, handler: Callable[[httpx.Request], httpx.Response]) -> Rest:
-    client = httpx.Client(transport=httpx.MockTransport(handler))
+    client = httpx.Client(transport=as_sent(handler))
     return Rest(of, {}, {"token": "tok"}, client, sleep=lambda _: None)
 
 
@@ -150,9 +154,112 @@ def test_a_long_wait_ends_the_attempt_and_a_huge_answer_too(
         reader(of, lambda _: httpx.Response(200, json=["x" * 50])).rows(of.requests["users"])
 
 
+def _packed(body: bytes, name: str = "gzip") -> Callable[[httpx.Request], httpx.Response]:
+    """An answer as it travels: httpx has not unpacked it."""
+    return lambda _: httpx.Response(
+        200, headers={"Content-Encoding": name}, stream=httpx.ByteStream(body)
+    )
+
+
+def test_a_packed_answer_is_unpacked_up_to_the_limit_and_no_further(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    of = definition({"kind": "none"})
+    users = [{"id": 1}]
+    packed = gzip.compress(json.dumps(users).encode())
+    assert reader(of, _packed(packed)).rows(of.requests["users"]) == users
+
+    monkeypatch.setattr(rest_module, "MAX_BYTES", 1000)
+    asked: list[int] = []
+    real = zlib.decompressobj
+
+    class Watched:
+        def __init__(self, wbits: int) -> None:
+            self._real = real(wbits=wbits)
+            self.eof = False
+
+        def decompress(self, chunk: bytes, room: int) -> bytes:
+            out = self._real.decompress(chunk, room)
+            asked.append(len(out))
+            return out
+
+    monkeypatch.setattr(rest_module.zlib, "decompressobj", Watched)
+    bomb = gzip.compress(b"0" * 5_000_000)
+    with pytest.raises(RestTransientError, match="size"):
+        reader(of, _packed(bomb)).rows(of.requests["users"])
+    assert max(asked) <= 1001
+
+
+@pytest.mark.parametrize(
+    ("body", "name", "said"),
+    [
+        (b"not gzip", "gzip", "unpacked"),
+        (gzip.compress(b'[{"id": 1}]')[:-9], "gzip", "short"),
+        (b"[]", "br", "nobody asked"),
+    ],
+    ids=["not packed", "cut short", "another packing"],  # the bytes carry the time
+)
+def test_an_answer_that_cannot_be_unpacked_is_no_answer(body: bytes, name: str, said: str) -> None:
+    of = definition({"kind": "none"})
+    with pytest.raises(RestTransientError, match=said):
+        reader(of, _packed(body, name)).rows(of.requests["users"])
+
+
 def test_an_error_never_carries_the_vendors_words_or_the_address() -> None:
     of = definition({"kind": "none"})
     rest = reader(of, lambda _: httpx.Response(403, json={"error": "a@fixture.example"}))
     with pytest.raises(RestDeniedError) as caught:
         rest.rows(of.requests["users"])
     assert str(caught.value) == "the vendor answered 403"
+
+
+def test_digest_answers_the_vendors_challenge_and_never_sends_the_secret() -> None:
+    of = load_definition(
+        {
+            **BASE,
+            "requests": {"me": {"path": "/me", "single": True}, "users": {"path": "/users"}},
+            "auth": {"kind": "digest", "username": "public", "password": "{token}"},
+        }
+    )
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("authorization", ""))
+        if not seen[-1]:
+            challenge = 'Digest realm="acme", nonce="abc", algorithm=MD5, qop="auth"'
+            return httpx.Response(401, headers={"www-authenticate": challenge})
+        return httpx.Response(200, json={"id": 1})
+
+    assert reader(of, handler).one(of.requests["me"]) == [{"id": 1}]
+    assert seen[0] == "" and seen[1].startswith('Digest username="public"')
+    assert "tok" not in seen[1]
+
+
+def test_a_token_exchange_at_another_host_with_the_vendors_own_grant() -> None:
+    of = load_definition(
+        {
+            **BASE,
+            "requests": {"me": {"path": "/me", "single": True}, "users": {"path": "/users"}},
+            "auth": {
+                "kind": "client_credentials",
+                "token_host": "login.acme.example",
+                "token_path": "/token",
+                "client_id": "app",
+                "client_secret": "{token}",
+                "basic": True,
+                "grant": {"grant_type": "account_credentials"},
+            },
+        }
+    )
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"access_token": "short", "id": 1})
+
+    reader(of, handler).one(of.requests["me"])
+    exchange, read = seen
+    assert str(exchange.url) == "https://login.acme.example/token"
+    assert exchange.content == b"grant_type=account_credentials"
+    assert exchange.headers["authorization"].startswith("Basic ")
+    assert read.headers["authorization"] == "Bearer short"

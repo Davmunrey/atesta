@@ -1,13 +1,13 @@
-# ADR-022: Connectors are data, and the API can write a credential it cannot read
+# ADR-023: Connectors are data, and the API can write a credential it cannot read
 
-- Status: proposed (2026-12-25)
-- Issues: #740, #741, #746. Spec: `docs/specs/connector-definitions.md`.
+- Status: accepted (2026-12-25)
+- Issues: #740, #741, #746, #747. Spec: `docs/specs/connector-definitions.md`.
 
 ## Context
 
 Microsoft 365 and Google Workspace are code, with one sign-in and one verifier each. Prowler covers
 clouds, not the business applications a customer uses. Most of those offer a JSON API and a key the
-customer creates. Until now Atesta has held no customer key: Microsoft consents to a platform
+customer creates. Until now Grulla has held no customer key: Microsoft consents to a platform
 application, and the owner provisions Google's by hand.
 
 ## Decision
@@ -39,3 +39,8 @@ application, and the owner provisions Google's by hand.
   scan role, and the egress proxy admits each vendor's host. The code is written (#743)
   and the owner applies it.
 - Quality depends on the definitions. Each states its sources and whether it has met a real account.
+- Some vendors give each customer a host of its own (`*.auth0.com`, `*.vault.azure.net`,
+  `*.s3.amazonaws.com`), so the shared egress proxy admits the family and not one customer's
+  address. The scanner only builds the address stored with the connection. The proxy does not
+  repeat that check: it holds no list of connections. Accepted for now; a proxy that takes the
+  one address of each scan is the way to narrow it.

@@ -10,12 +10,13 @@ credential reference is refused outside development.
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.connections.models import Connection
-from atesta_api.modules.connections.service import ConnectionStateError
+from atesta_api.modules.connections.service import ConnectionStateError, account_connected
 from atesta_api.modules.notifications.api import queue_event
 from atesta_api.platform.audit import record
 from atesta_api.platform.connectors import CONSENTED, definition_of
@@ -34,6 +35,10 @@ class TenantMismatchError(ValueError):
     """The verified identity is not the connection's tenant."""
 
 
+class AccountInUseError(TenantMismatchError):
+    """Another live connection of the organization already reads the verified account."""
+
+
 @dataclass(frozen=True, slots=True)
 class VerificationReport:
     verdict: str
@@ -44,10 +49,12 @@ class VerificationReport:
     limits: Sequence[str]  # what the verifier cannot read (Verifier limits)
 
 
-def _pin(connection: Connection, tenant_id: str | None) -> None:
+def _pin(session: Session, connection: Connection, tenant_id: str | None) -> None:
     expected = connection.external_tenant_id or connection.ms_tenant_id
     if tenant_id is None or (expected is not None and tenant_id != expected):
         raise TenantMismatchError(str(connection.id))
+    if account_connected(session, connection, tenant_id):
+        raise AccountInUseError(str(connection.id))
     if connection.external_tenant_id is None:
         connection.external_tenant_id = tenant_id  # immutable from now on (database trigger)
 
@@ -76,8 +83,13 @@ def record_verification(
     organization_id: uuid.UUID,
     connection_id: uuid.UUID,
     report: VerificationReport,
+    *,
+    attempt_started: datetime | None = None,
 ) -> str:
-    """The connection's status after this report."""
+    """The connection's status after this report.
+
+    A report of an attempt that started before the key was set speaks of another key.
+    """
     if report.verdict != TRANSIENT and report.verdict not in VERDICT_STATUS:
         raise ValueError("unknown verification verdict")
     connection = session.scalars(
@@ -90,14 +102,21 @@ def record_verification(
         raise LookupError(str(connection_id))
     if connection.status == "disconnected":
         raise ConnectionStateError("a disconnected connection is never verified again")
+    if (
+        attempt_started is not None
+        and connection.key_set_at is not None
+        and attempt_started < connection.key_set_at
+    ):
+        raise ConnectionStateError("the key changed after this attempt started")
     refs = (connection.credential_ref, connection.verifier_credential_ref)
     if any(ref is not None and ref.startswith("local:") for ref in refs):
         require_dev("local: credential references")
     if report.verdict == TRANSIENT:
         return connection.status
     if report.verdict == "ok":
-        _pin(connection, report.tenant_id)
+        _pin(session, connection, report.tenant_id)
         connection.verified_at = func.now()
+        connection.revoked_at = None
         definition = definition_of(connection.provider)
         if definition is not None:  # verified against what ships now, not when it was created
             connection.allowlist_version = definition.version

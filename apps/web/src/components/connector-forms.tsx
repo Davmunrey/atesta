@@ -128,10 +128,15 @@ export function ConnectorAccess({ orgId, connection }: { orgId: string; connecti
   </div>;
 }
 
+const REASONS = {
+  "scanning.tenant_mismatch": "keyOtherAccount",
+  "scanning.account_already_connected": "keyAccountConnected",
+} as const;
+
 /** Under the state of a connection whose verification ended without an answer. */
 export function WhyNotVerified({ orgId, connectionId }: { orgId: string; connectionId: string }) {
   const t = useTranslations("connections");
   const code = useLastScan(orgId, connectionId, true).data?.error_code;
   if (!code) return null;
-  return <span className="block text-sm text-muted">{t(code === "scanning.tenant_mismatch" ? "keyOtherAccount" : "keyNoAnswer")}</span>;
+  return <span className="block text-sm text-muted">{t(REASONS[code as keyof typeof REASONS] ?? "keyNoAnswer")}</span>;
 }

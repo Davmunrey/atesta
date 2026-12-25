@@ -1,0 +1,104 @@
+key: linode
+name: Linode (Akamai)
+category: cloud
+version: linode-v1
+sources:
+  - https://techdocs.akamai.com/linode-api/reference/get-started
+  - https://techdocs.akamai.com/linode-api/reference/get-users
+  - https://techdocs.akamai.com/linode-api/reference/get-firewalls
+openapi:
+  - https://raw.githubusercontent.com/linode/linode-api-openapi/main/openapi.json
+setup:
+  - In Cloud Manager, as an unrestricted user, open your profile, API Tokens and create a Personal Access Token.
+  - Tick No Access for everything and Read Only for Account, Databases, Firewalls and Linodes.
+  - Copy the token.
+base_url: https://api.linode.com/v4
+account: []
+credential:
+  - {id: token, label: Read-only token}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only:
+  proof: scopes
+  request: account
+  header: x-oauth-scopes
+  separator: " "
+  required: ["account:read_only", "databases:read_only", "firewall:read_only", "linodes:read_only"]
+  allowed: ["domains:read_only", "events:read_only", "images:read_only", "ips:read_only", "lke:read_only", "longview:read_only", "nodebalancers:read_only", "object_storage:read_only", "stackscripts:read_only", "volumes:read_only", "vpc:read_only"]
+pin: {request: account, field: euuid}
+requests:
+  account: {path: /account, single: true}
+  users: {path: /account/users, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
+  servers: {path: /linode/instances, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
+  firewalls: {path: /networking/firewalls, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
+  mysql: {path: /databases/mysql/instances, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
+  postgresql: {path: /databases/postgresql/instances, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
+checks:
+  - id: linode_users_two_factor_enabled
+    title: Every person has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: users
+    mode: each
+    passes: [{field: tfa_enabled, is: true}]
+    resource: {type: User, id: username, name: username}
+  - id: linode_users_active
+    title: Every person has signed in within the last 90 days
+    severity: medium
+    control: ctl.app_inactive_accounts
+    request: users
+    mode: each
+    passes: [{field: last_login.login_datetime, newer_than_days: 90, default: false}]
+    resource: {type: User, id: username, name: username}
+  - id: linode_unrestricted_users_limited
+    title: There are between one and four unrestricted users
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: users
+    mode: count
+    where: [{field: restricted, is: false}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Account}
+  - id: linode_servers_backed_up
+    title: Every server has backups
+    severity: high
+    control: ctl.infrastructure_backup
+    request: servers
+    mode: each
+    where: [{field: lke_cluster_id, present: false}]
+    passes: [{field: backups.enabled, is: true}]
+    resource: {type: Server, id: id, name: label}
+  - id: linode_servers_disk_encrypted
+    title: Every server encrypts its disk
+    severity: medium
+    control: ctl.infrastructure_protection
+    request: servers
+    mode: each
+    where: [{field: lke_cluster_id, present: false}]
+    passes: [{field: disk_encryption, is: enabled}]
+    resource: {type: Server, id: id, name: label}
+  - id: linode_firewalls_drop_by_default
+    title: Every firewall drops what is not allowed
+    severity: high
+    control: ctl.infrastructure_protection
+    request: firewalls
+    mode: each
+    where: [{field: status, is: enabled}]
+    passes: [{field: rules.inbound_policy, is: DROP}]
+    resource: {type: Firewall, id: id, name: label}
+  - id: linode_mysql_not_open_to_the_internet
+    title: No MySQL database accepts connections from any address
+    severity: high
+    control: ctl.infrastructure_protection
+    request: mysql
+    mode: none
+    where: [{field: allow_list, contains_any: ["0.0.0.0/0", "::/0"]}]
+    resource: {type: Database, id: id, name: label}
+  - id: linode_postgresql_not_open_to_the_internet
+    title: No PostgreSQL database accepts connections from any address
+    severity: high
+    control: ctl.infrastructure_protection
+    request: postgresql
+    mode: none
+    where: [{field: allow_list, contains_any: ["0.0.0.0/0", "::/0"]}]
+    resource: {type: Database, id: id, name: label}

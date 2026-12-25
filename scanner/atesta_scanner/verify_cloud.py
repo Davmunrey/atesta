@@ -35,6 +35,8 @@ _AZURE_ROLES = {
     "acdd72a7-3385-48ef-bd42-f606fba81ae7": "Reader",
     "39bc4728-0917-49c7-9d2c-d95423bc2eb4": "Security Reader",
 }
+# Entra writes this in `wids` for an identity with no directory role at all.
+_NO_DIRECTORY_ROLE = "0997a1d0-0d1d-4acb-b408-d5ca73121e90"
 ARM = "https://management.azure.com"
 LOGIN = "https://login.microsoftonline.com"
 GITHUB = "https://api.github.com"
@@ -61,8 +63,8 @@ def _judged(
 
 def _aws_session(credential: Mapping[str, str]) -> Any:
     import boto3  # type: ignore[import-untyped]  # noqa: PLC0415 - only a run needs it
-    from botocore.config import Config  # type: ignore[import-untyped]  # noqa: PLC0415
-    from botocore.session import get_session  # type: ignore[import-untyped]  # noqa: PLC0415
+    from botocore.config import Config  # type: ignore[import-untyped]  # noqa: PLC0415 - as above
+    from botocore.session import get_session  # type: ignore[import-untyped]  # noqa: PLC0415 - as above
 
     # The customer's key and nothing else: never the task's own role. The proxy is given here
     # because the task's NO_PROXY sends AWS calls to its own VPC endpoints, not to the internet.
@@ -83,7 +85,7 @@ def verify_aws(
     session: Callable[[Mapping[str, str]], Any] = _aws_session,
 ) -> dict[str, Any]:
     """An IAM user whose only permissions are the AWS managed policies the definition names."""
-    from botocore.exceptions import (  # type: ignore[import-untyped]  # noqa: PLC0415
+    from botocore.exceptions import (  # type: ignore[import-untyped]  # noqa: PLC0415 - as above
         BotoCoreError,
         ClientError,
     )
@@ -220,6 +222,9 @@ def verify_azure(
         graph = _claims(_azure_token(client, values, "https://graph.microsoft.com"))
         # Entra application permissions: Azure reading needs none.
         held = [f"entra:{role}" for role in graph.get("roles", [])]
+        # Directory roles, such as an administrator's, when the token names them.
+        roles = {str(role).lower() for role in graph.get("wids", [])} - {_NO_DIRECTORY_ROLE}
+        held += [f"entra_role:{role}" for role in roles]
         reached = [
             str(s["subscriptionId"]).lower()
             for s in _azure_pages(

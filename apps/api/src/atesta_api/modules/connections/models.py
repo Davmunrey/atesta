@@ -125,7 +125,7 @@ class Connection(TenantMixin, Base):
             "provider",
             "external_tenant_id",
             unique=True,
-            postgresql_where=text("revoked_at IS NULL"),
+            postgresql_where=text("revoked_at IS NULL AND status <> 'disconnected'"),
         ),
         *(CheckConstraint(sql, name=name) for name, sql in CONNECTION_CHECKS.items()),
     )
@@ -152,6 +152,7 @@ class Connection(TenantMixin, Base):
     granted: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    key_set_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID]  # users.id; no cross-module FK (ADR-008)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

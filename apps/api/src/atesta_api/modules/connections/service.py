@@ -5,12 +5,13 @@ onboarding: an M365 one for the admin's Microsoft sign-in and consent, a Google 
 service accounts. A removed connection becomes `disconnected`, never deleted.
 """
 
+import contextlib
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from atesta_core.connectors.definition import Definition, check_values
+from atesta_core.connectors.definition import Definition, check_credential, check_values
 from atesta_core.connectors.google import (
     email_domain,
     is_domain,
@@ -18,7 +19,7 @@ from atesta_core.connectors.google import (
     is_subject_email,
 )
 from sqlalchemy import Connection as DatabaseConnection
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.connections.credentials import CredentialStore, CredentialStoreError
@@ -36,6 +37,10 @@ GOOGLE_PROPAGATION = timedelta(hours=24)
 
 class ConnectionStateError(ValueError):
     """The connection cannot make this transition."""
+
+
+class AccountConnectedError(ConnectionStateError):
+    """Another live connection of the organization already reads this account."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,10 +113,39 @@ def _check_values(
     definition: Definition, account: Mapping[str, str], credential: Mapping[str, str]
 ) -> None:
     wrong = check_values(definition.account, account)
-    wrong += check_values(definition.credential, credential)
+    wrong += check_credential(definition, credential)
     if wrong:  # a name nobody asked for is the sender's text: it is not repeated
         known = {f.id for f in (*definition.account, *definition.credential)}
         raise ConnectorValuesError(sorted({name if name in known else "unknown" for name in wrong}))
+
+
+def _undo_with(session: Session, store: CredentialStore, connection: Connection) -> None:
+    """Deletes a new connection's key if its row is never committed: nothing else names it."""
+    pending = [(connection.organization_id, connection.id)]
+
+    def rolled_back(_: Session) -> None:
+        while pending:
+            with contextlib.suppress(CredentialStoreError):  # the first error is the one to tell
+                store.discard(*pending.pop())
+
+    def committed(_: Session) -> None:
+        pending.clear()
+
+    event.listen(session, "after_rollback", rolled_back)
+    event.listen(session, "after_commit", committed)
+
+
+def account_connected(session: Session, connection: Connection, tenant_id: str) -> bool:
+    """Whether another connection that is neither revoked nor disconnected reads the account."""
+    query = select(Connection.id).where(
+        Connection.organization_id == connection.organization_id,
+        Connection.provider == connection.provider,
+        Connection.external_tenant_id == tenant_id,
+        Connection.id != connection.id,
+        Connection.revoked_at.is_(None),
+        Connection.status != "disconnected",
+    )
+    return session.scalars(query.limit(1)).first() is not None
 
 
 def connect_with_key(
@@ -142,7 +176,9 @@ def connect_with_key(
     )
     session.add(connection)
     session.flush()
+    _undo_with(session, store, connection)  # first: a store may keep the key and not answer
     connection.credential_ref = store.put(organization_id, connection.id, credential)
+    connection.key_set_at = func.clock_timestamp()
     session.flush()
     session.refresh(connection)
     return connection
@@ -170,11 +206,16 @@ def replace_key(
     _check_values(definition, account, credential)
     if connection.external_tenant_id is not None and dict(account) != connection.account:
         raise ConnectionStateError("the account is pinned")
+    pinned = connection.external_tenant_id
+    if pinned is not None and account_connected(session, connection, pinned):
+        raise AccountConnectedError("another connection reads this account")
     connection.account = dict(account)
     connection.status = "pending_setup"
     connection.revoked_at = None
     session.flush()
     connection.credential_ref = store.put(organization_id, connection.id, credential)
+    # After the store has it: a scan that started before this moment may have read the old one.
+    connection.key_set_at = func.clock_timestamp()
     session.flush()
     session.refresh(connection)
     return connection

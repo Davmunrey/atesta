@@ -35,16 +35,16 @@ CATEGORIES = (
     *("monitoring", "network", "productivity", "security", "support"),
 )
 OPERATORS = (
-    *("is", "in", "not_in", "contains", "present", "at_least", "at_most"),
+    *("is", "in", "not_in", "contains", "contains_any", "present", "at_least", "at_most"),
     *("older_than_days", "newer_than_days"),
 )
-AUTH_KINDS = ("header", "basic", "client_credentials")
+AUTH_KINDS = ("header", "basic", "digest", "client_credentials")
 PAGINATION = ("none", "link", "cursor", "page", "offset")
 MODES = ("each", "none", "one", "count")
 TOKEN_ANSWER = "token"  # noqa: S105 - the name of an answer, not a secret
 PROOFS = ("scopes", "role", "key_type")
 CLOUDS = ("aws", "azure", "github")  # what Prowler reads for a definition with `scan`
-CLOUD_LIMITS = ("resource_policies_not_readable",)
+CLOUD_LIMITS = ("resource_policies_not_readable", "directory_roles_not_readable")
 
 
 class DefinitionError(ValueError):
@@ -67,12 +67,15 @@ class Field:
 class Auth:
     kind: str
     headers: tuple[tuple[str, str], ...] = ()  # name and template, such as "Bearer {token}"
-    username: str = ""  # basic: templates
+    username: str = ""  # basic and digest: templates
     password: str = ""
     token_path: str = ""  # client_credentials: the one POST, to the vendor's token endpoint
     client_id: str = ""
     client_secret: str = ""
     audience: str = ""
+    token_host: str = ""  # when the vendor signs in at another of its hosts
+    grant: tuple[tuple[str, str], ...] = ()  # fields of the exchange, in place of the usual one
+    basic: bool = False  # the client's id and secret go in the Authorization header
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +97,16 @@ class Request:
     single: bool  # one object, not a list
     pagination: Pagination
     for_each: str | None  # another request whose rows fill {item.<field>} in the path
+
+
+@dataclass(frozen=True, slots=True)
+class Refusal:
+    """How a vendor that answers 200 to everything says no: `field` is anything but true."""
+
+    field: str
+    error: str  # where the answer names the reason
+    revoked: tuple[str, ...]  # reasons that mean the credential is no longer good
+    transient: tuple[str, ...]  # reasons that pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,6 +194,7 @@ class Definition:
     requests: Mapping[str, Request]
     checks: tuple[Check, ...]
     scan: CloudScan | None = None
+    refusal: Refusal | None = None
     tested: date | None = None  # when it was run against a real account; None: never
 
     @property
@@ -347,7 +361,7 @@ def _auth(data: object, names: set[str]) -> Auth:
         if not auth.headers:
             raise DefinitionError("auth headers is empty")
         templates = [value for _, value in auth.headers]
-    elif kind == "basic":
+    elif kind in ("basic", "digest"):
         row = _take(data, "auth", ("kind", "username", "password"))
         password = row["password"]
         if not isinstance(password, str):  # some vendors take the key as the user, no password
@@ -356,8 +370,17 @@ def _auth(data: object, names: set[str]) -> Auth:
         templates = [auth.username, auth.password]
     else:
         row = _take(
-            data, "auth", ("kind", "token_path", "client_id", "client_secret"), ("audience",)
+            data,
+            "auth",
+            ("kind", "token_path", "client_id", "client_secret"),
+            ("audience", "token_host", "grant", "basic"),
         )
+        host = row.get("token_host", "")
+        if host and not (isinstance(host, str) and re.fullmatch(_HOST_PART, host)):
+            raise DefinitionError("auth token_host is a fixed host")
+        grant = row.get("grant", {})
+        if not isinstance(grant, dict) or not isinstance(row.get("basic", False), bool):
+            raise DefinitionError("auth grant is an object and basic is true or false")
         path = _text(row["token_path"], "auth token_path")
         if not path.startswith("/") or "{" in path or "?" in path or "//" in path:
             raise DefinitionError("auth token_path is a fixed path")
@@ -367,8 +390,12 @@ def _auth(data: object, names: set[str]) -> Auth:
             client_id=_text(row["client_id"], "auth client_id"),
             client_secret=_text(row["client_secret"], "auth client_secret"),
             audience=row.get("audience", ""),
+            token_host=host,
+            grant=tuple((str(k), _text(v, "auth grant")) for k, v in grant.items()),
+            basic=row.get("basic", False),
         )
         templates = [auth.client_id, auth.client_secret, auth.audience]
+        templates += [value for _, value in auth.grant]
     for template in templates:
         _only(template, names, "auth")
     return auth
@@ -450,7 +477,7 @@ def _condition(data: object, where: str) -> Condition:
     row = _take(data, where, ("field", operator), ("default",))
     field = _match(_FIELD, row["field"], f"{where} field")
     value = row[operator]
-    if operator in ("in", "not_in") and not (isinstance(value, list) and value):
+    if operator in ("in", "not_in", "contains_any") and not (isinstance(value, list) and value):
         raise DefinitionError(f"{where} needs a list")
     if operator == "present" and not isinstance(value, bool):
         raise DefinitionError(f"{where} present is true or false")
@@ -675,7 +702,17 @@ def _own(data: object, common: tuple[str, ...]) -> dict[str, Any]:
             *("base_url", "account", "credential", "auth", "read_only", "pin"),
             *("requests", "checks"),
         ),
-        ("headers", "openapi", "tested"),
+        ("headers", "openapi", "tested", "refusal"),
+    )
+
+
+def _refusal(data: object) -> Refusal:
+    row = _take(data, "refusal", ("field", "error", "revoked", "transient"))
+    return Refusal(
+        _match(_FIELD, row["field"], "refusal field"),
+        _match(_FIELD, row["error"], "refusal error"),
+        _texts(row["revoked"], "refusal revoked"),
+        _texts(row["transient"], "refusal transient"),
     )
 
 
@@ -701,6 +738,7 @@ def _described(
         "base_url": _base_url(row["base_url"], account),
         "headers": headers,
         "auth": auth,
+        "refusal": _refusal(row["refusal"]) if "refusal" in row else None,
         "openapi": _texts(row["openapi"], "openapi") if "openapi" in row else (),
         "read_only": _read_only(row["read_only"], requests, auth),
         "pin_request": pin.get("request"),

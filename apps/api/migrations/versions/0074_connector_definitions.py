@@ -1,19 +1,19 @@
-"""Connections and scans of any connector definition (connector-definitions spec, ADR-022).
+"""Connections and scans of any connector definition (connector-definitions spec, ADR-023).
 
 The database knows the shape of a provider's name, not the list. A connector's key is a reference
 named after its own organization and connection, so one organization's connection can never name
 another's key. `account` holds what the customer typed about the account, never a secret.
 
-Revision ID: 0070
-Revises: 0069
+Revision ID: 0074
+Revises: 0073
 """
 
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0070"
-down_revision = "0069"
+revision = "0074"
+down_revision = "0073"
 branch_labels = None
 depends_on = None
 
@@ -54,6 +54,16 @@ def upgrade() -> None:
             server_default=sa.text("'{}'::jsonb"),
             nullable=False,
         ),
+    )
+    op.add_column("connections", sa.Column("key_set_at", sa.DateTime(timezone=True)))
+    # A disconnected connection leaves its place: the same account may be connected again.
+    op.drop_index("uq_connections_one_live_per_tenant", table_name="connections")
+    op.create_index(
+        "uq_connections_one_live_per_tenant",
+        "connections",
+        ["organization_id", "provider", "external_tenant_id"],
+        unique=True,
+        postgresql_where=sa.text("revoked_at IS NULL AND status <> 'disconnected'"),
     )
     _replace("connections", "provider", _PROVIDER)
     for name, check in _NEW.items():

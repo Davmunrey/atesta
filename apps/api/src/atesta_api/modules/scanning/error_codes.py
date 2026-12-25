@@ -11,6 +11,7 @@ BLOCKED_CODES = {
 CONNECTION_NOT_ACTIVE = "scanning.connection_not_active"
 ORGANIZATION_PAUSED = "scanning.organization_paused"  # by its owner (customer-experience spec)
 ORGANIZATION_SUSPENDED = "scanning.organization_suspended"  # operator-portal spec
+ACCOUNT_CONNECTED = "scanning.account_already_connected"
 TENANT_MISMATCH = "scanning.tenant_mismatch"
 OUTPUT_INVALID = TRANSIENT_ERRORS[30]
 
@@ -22,6 +23,7 @@ SCAN_ERROR_CODES = frozenset(
         CONNECTION_NOT_ACTIVE,
         ORGANIZATION_PAUSED,
         ORGANIZATION_SUSPENDED,
+        ACCOUNT_CONNECTED,
         TENANT_MISMATCH,
     }
 )
