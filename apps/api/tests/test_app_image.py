@@ -109,3 +109,20 @@ def test_the_api_server_never_logs_a_query_string(tmp_path: Path) -> None:
         output, _ = server.communicate(timeout=10)
     assert "Application startup complete" in output  # the server ran and logs at INFO
     assert "SYNTHETIC_CODE" not in output and "SYNTHETIC_STATE" not in output
+
+
+BALANCER_IDLE_SECONDS = 60  # an Application Load Balancer's default (AWS docs, read 2026-12-25)
+CADDY_IDLE_SECONDS = 120  # its reverse_proxy's default `keepalive` (Caddy docs, read 2026-12-25)
+
+
+def test_the_servers_keep_idle_connections_longer_than_the_proxy() -> None:
+    """Issue 764: a request sent on a connection the server is ending is lost."""
+    balancer = (ROOT / "infra" / "modules" / "ecs" / "api.tf").read_text()
+    set_to = re.search(r"^\s*idle_timeout\s*=\s*(\d+)", balancer, re.MULTILINE)
+    idle = int(set_to.group(1)) if set_to else BALANCER_IDLE_SECONDS
+    servers = [json.loads(c) for c in re.findall(r'^CMD (\["uvicorn".*\])$', DOCKERFILE, re.M)]
+    assert len(servers) == 2  # the API and the operator service share the proxy
+    for command in servers:
+        assert int(command[command.index("--timeout-keep-alive") + 1]) > max(
+            idle, CADDY_IDLE_SECONDS
+        )
