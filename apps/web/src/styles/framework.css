@@ -207,7 +207,8 @@
   .proposal-notice h4 svg { flex: none; }
   .proposal-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .requirement-state[data-assessment="implemented"] { color: var(--color-success); }
-  .requirement-state[data-assessment="partially_implemented"], .requirement-state[data-assessment="not_implemented"] { color: var(--color-warning); }
+  .requirement-state[data-assessment="partially_implemented"] { color: var(--color-warning); }
+  .requirement-state[data-assessment="not_implemented"] { color: var(--color-danger); }
   .requirement-state[data-assessment="not_applicable"], .requirement-state[data-assessment="pending"] { color: var(--color-muted); }
   .proposal-hint { font-weight: 400; }
   .requirement-group { margin-top: 1.5rem; }
@@ -238,9 +239,6 @@
   .expected-evidence > p + p { margin-top: 0.25rem; }
   .technical-details { margin-top: 1rem; font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
   .technical-details > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
-  /* A visible disclosure cue (issue 374): the flex summary drops the native marker. */
-  :is(.technical-details, .row-section, .catalog-about, .catalog-disclosure) > summary::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
-  :is(.technical-details, .row-section, .catalog-about, .catalog-disclosure)[open] > summary::before { transform: rotate(45deg); }
   .technical-details > summary:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 0.2em; }
   .catalog-about { margin-top: 1.5rem; border-block: 1px solid var(--color-border-subtle); }
   .catalog-about > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--color-muted); }
@@ -299,9 +297,10 @@
   .action-list > li { display: grid; gap: 0.25rem; min-width: 0; padding-block: 0.75rem; border-block-start: 1px solid var(--color-border-subtle); }
   /* The auditor's questions (auditor-questions spec): a row opens its thread at the side. */
   .question-list > li:first-child { padding-block-start: 0; border-block-start: 0; }
-  .question-row { display: grid; gap: 0.25rem; width: 100%; min-height: 2.75rem; text-align: start; cursor: pointer; border-radius: var(--radius-md); }
-  .question-row:hover .question-text { text-decoration: underline; }
-  .question-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; overflow-wrap: anywhere; }
+  .audit-question-row { display: grid; gap: 0.25rem; width: 100%; min-height: 2.75rem; text-align: start; cursor: pointer; border-radius: var(--radius-md); }
+  .audit-question-row:hover .question-text { text-decoration: underline; }
+  .question-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-weight: 500; overflow-wrap: anywhere; }
+  @media (min-width: 48rem) { .question-text { -webkit-line-clamp: 2; } }
   .question-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
   .question-panel { display: grid; gap: 1rem; }
   .question-thread { display: grid; gap: 1rem; list-style: none; }

@@ -77,8 +77,8 @@ export function Portfolio({ memberships, actions }: { memberships: Membership[];
         {!x ? <td colSpan={4} data-label={t("assessed")} className="text-muted">{loading && !known.has(id) ? t("loading") : t("failed")}</td>
           : <>
             <td data-label={t("assessed")} className="tabular-nums">{x.frameworks_in_progress === 0 ? t("notStartedCell") : t("ofTotal", { assessed: x.assessed, total: x.total })}</td>
-            <td data-label={t("overdue")} className="tabular-nums">{x.overdue > 0 ? <Badge state="measureOverdue">{format.number(x.overdue)}</Badge> : format.number(0)}</td>
-            <td data-label={t("routines")} className="tabular-nums">{x.pending === 0 ? t("noRoutines") : x.pending_overdue > 0 ? t("pendingWithOverdue", { count: x.pending, overdue: x.pending_overdue }) : t("pending", { count: x.pending })}</td>
+            <td data-label={t("overdue")} data-none={x.overdue === 0 || undefined} className="tabular-nums">{x.overdue > 0 ? <Badge state="measureOverdue">{format.number(x.overdue)}</Badge> : format.number(0)}</td>
+            <td data-label={t("routines")} data-none={x.pending === 0 || undefined} className="tabular-nums">{x.pending === 0 ? t("noRoutines") : x.pending_overdue > 0 ? t("pendingWithOverdue", { count: x.pending, overdue: x.pending_overdue }) : t("pending", { count: x.pending })}</td>
             <td data-label={t("lastAssessed")} className="tabular-nums">{x.last_assessed_at ? format.dateTime(new Date(x.last_assessed_at), { dateStyle: "medium" }) : t("never")}</td>
           </>}
       </tr>)}</tbody>

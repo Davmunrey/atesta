@@ -109,3 +109,27 @@ it("never nests a panel: evidence totals are a ruled row inside the collections 
   expect(panels).toContain(".collection-summary");
   expect(panels).not.toContain(".evidence-summary");
 });
+
+// Two lists that share a class share its rules: the auditor's question took the three columns of the
+// supplier questionnaire's (#749).
+it("defines each list row's class in one stylesheet only", () => {
+  const styles = join(__dirname, "../../src/styles");
+  const sheets = readdirSync(styles).map((f) => readFileSync(join(styles, f), "utf8"));
+  for (const rule of [/\.question-row(?![-\w])/, /\.audit-question-row(?![-\w])/]) expect(sheets.filter((css) => rule.test(css)), String(rule)).toHaveLength(1);
+  expect(source("audit-questions.tsx")).not.toContain('"question-row"');
+});
+
+it("paints a measure that is not implemented as the charts do, and tells every legend entry apart (#751)", () => {
+  const css = (name: string) => readFileSync(join(__dirname, "../../src/styles", name), "utf8");
+  expect(css("framework.css")).toMatch(/\.requirement-state\[data-assessment="not_implemented"\] \{ color: var\(--color-danger\); \}/);
+  const swatches = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed", "to_confirm"]
+    .map((k) => css("console.css").split(`.readiness-legend > [data-readiness="${k}"]::before {`)[1]?.split("}")[0]);
+  expect(swatches).not.toContain(undefined);
+  expect(new Set(swatches).size).toBe(6);
+});
+
+it("gives every button's text one size at any width, and every disclosure one mark (#757, #758)", () => {
+  const css = readFileSync(join(__dirname, "../../../../packages/ui/src/styles/components.css"), "utf8");
+  expect(css).toMatch(/\n\.console-page :is\(\.button-primary, \.button-danger\) \{ font-size: 0\.875rem; \}/); // outside any media query
+  expect(css).toContain(".console-page summary:not(:has(> svg))::before");
+});

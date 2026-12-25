@@ -80,6 +80,17 @@ it("shows clauses that are not recorded, the expired contract and what changed",
   expect(screen.queryByRole("button", { name: /^(?!Help)/ })).toBeNull(); // an auditor only reads
 });
 
+it("warns about a document that ends within 30 days, as the task list does (#750)", async () => {
+  const ends = (id: string, title: string, expires_on: string) => ({ ...contract, id, title, expires_on });
+  stubApi({ [`GET ${base}/s1`]: [200, detail({ documents: [ends("d1", "Hoy", "2026-12-24"), ends("d2", "Día 30", "2027-01-23"), ends("d3", "Día 31", "2027-01-24")] })] });
+  renderWithProviders(<SupplierView org={org("auditor")} supplierId="s1" />);
+  const badge = (text: string) => screen.getByText(text).closest(".badge")?.getAttribute("data-severity");
+  await screen.findByText("Hoy");
+  expect(badge("Expires on 24 Dec 2026")).toBe("missing");
+  expect(badge("Expires on 23 Jan 2027")).toBe("missing");
+  expect(badge("In force until 24 Jan 2027")).toBe("done");
+});
+
 it("lets a contributor add documents but not review", async () => {
   stubApi({ [`GET ${base}/s1`]: [200, detail()] });
   renderWithProviders(<SupplierView org={org("member")} supplierId="s1" />);

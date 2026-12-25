@@ -2140,6 +2140,7 @@
       "withdrawn": "Withdrawn on {date}",
       "expiredOn": "Expired on {date}",
       "startsOnDate": "Starts on {date}",
+      "expiresOnDate": "Expires on {date}",
       "inForceUntil": "In force until {date}",
       "inForceOpen": "In force",
       "withdraw": "Withdraw",
@@ -2592,7 +2593,7 @@
       "copy": "Copy the script",
       "copied": "Script copied",
       "formats": {
-        "powershell": "Windows: scheduled task (PowerShell)",
+        "powershell": "Windows (PowerShell)",
         "bash": "Linux or macOS: cron (bash)",
         "github": "GitHub Actions: workflow step"
       },
@@ -3074,6 +3075,7 @@
       "record": "Record",
       "state": "Status",
       "summary": "Summary",
+      "clear": "Nothing pending",
       "none": "No records",
       "failed": "Could not load."
     },

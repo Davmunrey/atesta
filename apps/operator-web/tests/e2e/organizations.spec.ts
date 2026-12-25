@@ -24,7 +24,7 @@ test("staff find an organization by name, filter, page through the list and open
   await results.getByRole("link", { name: "Clínica Norte S.L." }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Clínica Norte S.L." })).toBeVisible();
   await expect(page.getByRole("region", { name: "Billing details" }).getByText("B12345678")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Status" }).getByText("Payment pending")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Overview" }).getByText("Payment pending")).toBeVisible();
   await everyView(page, "organization detail (billing)");
 });
 

@@ -43,7 +43,7 @@ export function MyWorkView({ org }: { org: Membership }) {
         <table className="w-full text-left">
           <thead className="text-sm text-muted"><tr>
             <th scope="col">{t("measure")}</th><th scope="col">{t("framework")}</th>
-            <th scope="col">{t("due")}</th><th scope="col">{t("state")}</th>
+            <th scope="col">{t("state")}</th><th scope="col">{t("due")}</th>
           </tr></thead>
           <tbody>
             {work.map((item) => {
@@ -57,10 +57,10 @@ export function MyWorkView({ org }: { org: Membership }) {
                   </Link>{" "}
                   <span lang={!item.title_en ? "es" : undefined}>{item.title_en ?? item.title_es}</span>
                 </td>
-                <td data-label={t("framework")} className="py-3 pr-4 whitespace-nowrap">{item.framework_name}</td>
-                <td data-label={t("due")} className="py-3 pr-4 whitespace-nowrap">{item.due_on ? format.dateTime(new Date(`${item.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}
+                <td data-label={t("framework")} data-plain className="py-3 pr-4 whitespace-nowrap">{item.framework_name}</td>
+                <td data-label={t("state")} data-plain className="py-3 pr-4">{state ? states(state) : t("pending")}</td>
+                <td data-label={t("due")} className="py-3 whitespace-nowrap">{item.due_on ? format.dateTime(new Date(`${item.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}
                   {overdue ? <> <Badge state="measureOverdue">{t("overdue")}</Badge></> : null}</td>
-                <td data-label={t("state")} className="py-3">{state ? states(state) : t("pending")}</td>
               </tr>;
             })}
           </tbody>
@@ -89,7 +89,7 @@ function MyActions({ org, today }: { org: Membership; today: string }) {
         <thead className="text-sm text-muted"><tr><th scope="col">{t("action")}</th><th scope="col">{t("belongsTo")}</th><th scope="col">{t("due")}</th></tr></thead>
         <tbody>{query.data.map((a) => <tr key={a.id} className="border-t border-border">
           <td data-label={t("action")} className="py-3 pr-4"><Link className="text-link underline" href={orgPlan(org.organization_id, a.id)}>{a.title}</Link></td>
-          <td data-label={t("belongsTo")} className="py-3 pr-4">{a.framework_name ?? (a.risk_title ? t("ofRisk", { title: a.risk_title }) : t("general"))}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
+          <td data-label={t("belongsTo")} data-plain className="py-3 pr-4">{a.framework_name ?? (a.risk_title ? t("ofRisk", { title: a.risk_title }) : t("general"))}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
           <td data-label={t("due")} className="py-3 pr-4 whitespace-nowrap">{a.due_on ? format.dateTime(new Date(`${a.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}
             {a.due_on && a.due_on < today ? <> <Badge state="actionOverdue">{t("overdue")}</Badge></> : null}</td>
         </tr>)}</tbody>

@@ -44,6 +44,9 @@ test("the page is drawn once its notices are known, so the trial notice pushes n
   release();
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
   await expect(page.getByText(/^The trial ends/)).toBeVisible();
+  // On a phone the text takes several lines and the icon keeps its size (#752).
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect((await page.locator(".notices .notice > svg").first().boundingBox())?.width).toBe(16);
 });
 
 test("the menu is shown once its entries are known, and the page does not wait for it", async ({ page }) => {

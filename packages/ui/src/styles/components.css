@@ -145,6 +145,13 @@
   summary.sidenav-label::-webkit-details-marker { display: none; }
   summary.sidenav-label:hover { background: var(--color-surface); }
   .sidenav-group[open] > summary svg { rotate: 90deg; }
+
+  /* What unfolds has one mark in the signed-in apps (issue 758): a chevron that turns, in place of the
+     browser's triangle. A summary that draws its own icon keeps it. */
+  .console-page summary:not(:has(> svg)) { list-style: none; }
+  .console-page summary:not(:has(> svg))::-webkit-details-marker { display: none; }
+  .console-page summary:not(:has(> svg))::before { content: ""; display: inline-block; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; vertical-align: 0.15em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
+  .console-page details[open] > summary:not(:has(> svg))::before { transform: rotate(45deg); }
   .sidenav ul { display: grid; gap: 0.125rem; }
   .sidenav a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; padding-inline: 0.625rem; border-radius: var(--radius-sm); font-size: 0.9375rem; }
   .sidenav a:hover { background: var(--color-surface); }
@@ -185,6 +192,7 @@
   @media (max-width: 40rem) { .notices { padding: 0.75rem 1rem 0; } }
   /* A notice speaks to the person at the screen, not to who reads the paper. */
   @media print { .notices { display: none; } }
+  .notice > svg { flex: none; }
   .notice:not([data-severity]) > svg { width: 1rem; height: 1rem; }
   .notice { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem 1rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-panel); font-size: 0.875rem; }
   .notice[data-severity="overdue"] { color: var(--color-danger); border-color: var(--color-danger); }
@@ -273,6 +281,10 @@ tr.row-detail > td { padding-top: 0; }
   /* In the signed-in apps the name sits beside its value, so a record is a few lines and a long list stays
      scannable. A float, because a cell holds text, badges and buttons in any number. */
   .console-page .table-region td[data-label]:not(:first-child, :empty) { display: flow-root; padding-inline-start: 6.75rem; }
+  /* A value that explains itself needs no name beside it, and one that says "none" takes no line (issue 759). */
+  .console-page .table-region td[data-label][data-plain]:not(:first-child, :empty) { display: inline-block; margin-inline-end: 0.75rem; padding-inline-start: 0; font-size: 0.875rem; }
+  .console-page .table-region td[data-label][data-plain]:not(:first-child)::before { content: none; }
+  .console-page .table-region td[data-label][data-none]:not(:first-child, :empty) { display: none; }
   .console-page .table-region td .badge { white-space: normal; }
   .console-page .table-region td[data-label]:not(:first-child)::before { float: inline-start; width: 6.25rem; margin-inline-start: -6.75rem; line-height: 1.5rem; }
 }
@@ -302,10 +314,11 @@ tr.row-detail > td { padding-top: 0; }
 
 /* Links that stand alone as actions (not inside running text) are full-height targets. */
 .action-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* One size for the text of every button in the signed-in apps, at any width (issue 757). */
+.console-page :is(.button-primary, .button-danger) { font-size: 0.875rem; }
 /* Density (console-redesign spec): with a mouse, console controls are 2.375rem tall; touch keeps 44px. */
 @media (min-width: 40.01rem) and (pointer: fine) {
   .console-page :is(button, select, input:not([type="checkbox"], [type="radio"]), .button-primary, .dashboard-button, .button-danger, .action-link) { min-height: 2.375rem; }
-  .console-page :is(.button-primary, .button-danger) { font-size: 0.875rem; }
   .console-page .panel-header .action-link { min-height: 1.5rem; }
 }
 

@@ -101,8 +101,10 @@ function Processors({ register, orgId }: { register: ProcessingRegister; orgId: 
     {register.processors.length === 0 ? <Empty>{t("noProcessors")}</Empty>
       : <ul className="policy-list">{register.processors.map((p) => <li key={p.supplier_id} className="policy-row">
         <div className="min-w-0 wrap-anywhere row-name"><Link href={orgSupplier(orgId, p.supplier_id)} className="text-link">{p.name}</Link>
-          <p className="text-sm text-muted">{p.service} · {p.role ? t(`supplierRoles.${p.role}`) : t("noSupplierRole")}{p.role === "processor" && p.missing_terms.length > 0 ? ` · ${t("missingTerms", { count: p.missing_terms.length })}` : null}</p></div>
-        {p.role === "controller" || p.role === "joint" ? null : <Badge state={p.covered ? "processorCovered" : "processorUncovered"}>{t(p.covered ? "contractRecorded" : "contractMissing")}</Badge>}
+          <p className="text-sm text-muted">{p.service} · {p.role ? t(`supplierRoles.${p.role}`) : t("noSupplierRole")}{p.covered || p.missing_terms.length === 0 ? null : <> · {t("missingTerms", { count: p.missing_terms.length })}</>}</p></div>
+        {p.role === "controller" || p.role === "joint" ? null : !p.covered ? <Badge state="processorUncovered">{t("contractMissing")}</Badge>
+          : p.missing_terms.length > 0 ? <Badge state="processorIncomplete">{t("missingTerms", { count: p.missing_terms.length })}</Badge>
+          : <Badge state="processorCovered">{t("contractRecorded")}</Badge>}
       </li>)}</ul>}
   </Panel>;
 }

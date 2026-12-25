@@ -10,6 +10,9 @@
   .assistant-launcher .brand-seal { width: 1.25rem; height: 1.25rem; }
   /* A paper keyline keeps the ink launcher visible over ink bands (A4). */
   .assistant-launcher { box-shadow: 0 0 0 2px var(--color-bg); }
+  /* The seal alone beside the ENS questions too: with its label it covered one at 1280px (issue 760). */
+  body:has(.diagnosis-page) .assistant-launcher { padding: 0.625rem; }
+  body:has(.diagnosis-page) .assistant-launcher > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* Phones, public pages (A4): the seal alone, its label kept for assistive technology; on the landing
      it waits until the story has scrolled away, where scroll timelines and motion are available. */
   @media (max-width: 40rem) {

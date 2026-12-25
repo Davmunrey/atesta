@@ -41,10 +41,10 @@ export function SuppliersView({ org }: { org: Membership }) {
           <tbody>{list.data.map((s) => <tr key={s.id}>
             <td data-label={t("supplier")}><Link href={orgSupplier(org.organization_id, s.id)} className="text-link underline">{s.name}</Link><span className="block text-sm text-muted">{s.service}</span></td>
             <td data-label={t("criticality")}>{t(`criticalities.${s.criticality}`)}</td>
-            <td data-label={t("documents")}>{t("inForce", { contracts: s.contracts, certificates: s.certificates })}
+            <td data-label={t("documents")} data-plain>{t("inForce", { contracts: s.contracts, certificates: s.certificates })}
               {s.expired > 0 ? <span className="block"><Badge state="supplierDocumentExpired">{t("expiredCount", { count: s.expired })}</Badge></span> : null}</td>
-            <td data-label={t("review")}><SupplierStatus supplier={s} /></td>
-            <td data-label={t("risk")}>{s.risk ? <><RiskBadge level={s.risk} />{s.risk_outdated ? <span className="block text-sm text-muted">{t("riskOutdated")}</span> : null}</> : <span className="text-muted">{t("riskNone")}</span>}</td>
+            <td data-label={t("review")} data-plain><SupplierStatus supplier={s} /></td>
+            <td data-label={t("risk")} data-none={s.risk ? undefined : true}>{s.risk ? <><RiskBadge level={s.risk} />{s.risk_outdated ? <span className="block text-sm text-muted">{t("riskOutdated")}</span> : null}</> : <span className="text-muted">{t("riskNone")}</span>}</td>
           </tr>)}</tbody>
         </table></div>}
     </Panel>

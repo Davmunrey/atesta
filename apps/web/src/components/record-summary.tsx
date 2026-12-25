@@ -16,8 +16,8 @@ import { isoToday } from "@/lib/today";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
  *  `late` when something is past its date; `clock` is the soonest running legal deadline, when one
- *  runs and nothing is overdue. */
-export type RecordState = { needs: string[]; late: boolean; calm: string; clock?: string | null };
+ *  runs and nothing is overdue; `open` when work is under way within its dates. */
+export type RecordState = { needs: string[]; late: boolean; calm: string; clock?: string | null; open?: boolean };
 
 /** The one reading of each register, shared by its page and the home's Registros (console-unification spec). */
 export function useRecordStates() {
@@ -33,12 +33,12 @@ export function useRecordStates() {
     },
     access: (list: AccessReviewSummary[]): RecordState => {
       const s = reviewSummary(list, today);
-      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending })), late: s.late > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
+      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
     },
     training: (list: TrainingCampaign[]): RecordState => {
       const late = overdueTrainings(list, today);
       const closed = lastClosed(list);
-      return { needs: some(late > 0 && t("training.late", { count: late })), late: late > 0, calm: closed === null || list.some((c) => !c.closed_at) ? t("training.calmOpen") : t("training.calm", { date: day(closed) }) };
+      return { needs: some(late > 0 && t("training.late", { count: late })), late: late > 0, open: list.some((c) => !c.closed_at), calm: closed === null || list.some((c) => !c.closed_at) ? t("training.calmOpen") : t("training.calm", { date: day(closed) }) };
     },
     incidents: (list: Pick<Incident, "closed_at" | "overdue" | "next_due_at">[]): RecordState => {
       const s = incidentSummary(list);
@@ -83,7 +83,7 @@ export function useRecordStates() {
       return { needs: some(s.overdue > 0 && t("privacy.overdue", { count: s.overdue }), s.confirmationOverdue && t("privacy.confirmationOverdue"),
         s.unconfirmed && t("privacy.unconfirmed"), s.incomplete > 0 && t("privacy.incomplete", { count: s.incomplete }),
         s.held > 0 && t("privacy.held", { count: s.held }), s.reviewOverdue > 0 && t("privacy.reviewOverdue", { count: s.reviewOverdue })), late: s.overdue > 0 || s.confirmationOverdue || s.reviewOverdue > 0,
-        calm: s.open > 0 ? t("privacy.calmOpen", { count: s.open }) : t("privacy.calm") };
+        open: s.open > 0, calm: s.open > 0 ? t("privacy.calmOpen", { count: s.open }) : t("privacy.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

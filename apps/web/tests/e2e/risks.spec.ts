@@ -67,5 +67,11 @@ test("a risk above the limit gets a task and leaves the limit, through the real 
   await page.goto(`/app/risks?org=${org}`);
   await expect(page.getByText("All risks are evaluated and their reviews are up to date.")).toBeVisible();
   await expect(page.getByRole("button", { name: "1 risk" })).toBeVisible();
+  // On a phone the map keeps only the cell that holds the risk (#753); on a computer, the whole map.
+  const cells = page.locator(".risk-matrix td");
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(cells.filter({ visible: true })).toHaveCount(1);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(cells.filter({ visible: true })).toHaveCount(await cells.count());
   await expectSound(page, "risks");
 });

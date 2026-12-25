@@ -190,12 +190,12 @@ it("joins the home's records only once it is used", async () => {
   const quiet = { [`GET ${base}/policies`]: [200, []], [`GET ${base}/access-reviews`]: [200, []], [`GET ${base}/training-campaigns`]: [200, []], [`GET ${base}/incidents`]: [200, []], [`GET ${base}/suppliers`]: [200, []], [`GET ${base}/internal-audits`]: [200, []] } as Record<string, [number, unknown]>;
   stubApi({ ...quiet, ...lists() });
   renderWithProviders(<RecordsGlance org={org("owner")} />);
-  await screen.findByText("No audits planned yet.");
+  await screen.findByRole("link", { name: "Internal audits" });
   expect(screen.queryByText("Governance")).toBeNull();
   cleanup();
   stubApi({ ...quiet, ...lists([], [sitting({ approval })]) }); // meetings alone are enough
   renderWithProviders(<RecordsGlance org={org("owner")} />);
-  expect((await screen.findByRole("link", { name: "Governance" })).closest("tr")!.textContent).toBe("GovernanceNothing pendingObjectives are on schedule and minutes are approved.");
+  expect((await screen.findByRole("link", { name: "Governance" })).closest("ul")!.getAttribute("aria-labelledby")).toBe("records-clear");
 });
 
 it("links what falls due to its page", async () => {

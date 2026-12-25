@@ -83,8 +83,18 @@ it("leads with what needs action and says that the explanation awaits legal revi
   expect(screen.getByText("The deadline passed on 20 Dec 2026").closest(".badge")?.getAttribute("data-severity")).toBe("overdue");
   expect(screen.getByRole("link", { name: "Example Cloud" }).getAttribute("href")).toBe("/app/supplier?org=primary&id=s1");
   expect(screen.getByText("No contract recorded")).toBeTruthy();
+  expect(screen.getByText(/1 clause not recorded/)).toBeTruthy(); // also with no contract in force (#750)
   expect(actions()).toEqual([]); // an auditor only reads
   expect(screen.queryByRole("link", { name: "New processing activity" })).toBeNull();
+});
+
+it("does not show a contract as settled while clauses are not recorded (#750)", async () => {
+  const processor = { supplier_id: "s1", name: "Nube Ejemplo", service: "Correo", ended_on: null, role: "processor" as const, covered: true, missing_terms: ["art28_3a"] };
+  stubApi({ ...page, [`GET ${base}/privacy/register`]: [200, register({ processors: [processor, { ...processor, supplier_id: "s2", name: "Gestoría", missing_terms: [] }] })] });
+  renderWithProviders(<PrivacyView org={org("auditor")} />);
+  expect((await screen.findByText("1 clause not recorded")).closest(".badge")?.getAttribute("data-severity")).toBe("missing");
+  expect(screen.getAllByText("Contract in force")).toHaveLength(1);
+  expect(screen.getByText("Contract in force").closest(".badge")?.getAttribute("data-severity")).toBe("done");
 });
 
 it("records a request without asking who the person is, once even on a double click", async () => {

@@ -70,7 +70,7 @@ function PolicyRow({ policy, orgId, admin }: { policy: Policy; orgId: string; ad
       <PolicyStatus policy={policy} />
       {/* A linked document is approved here; a text is approved on its page, where it can be read. */}
       {admin && linked ? <button type="button" className="dashboard-button" aria-expanded={open} onClick={() => setOpen(!open)}>{t("approve")}</button>
-        : linked ? null : <Link href={orgPolicy(orgId, policy.id)} className="dashboard-button">{t("open")}<span className="sr-only">{t("useTemplateWhich", { title: policy.title })}</span></Link>}
+        : null}
     </div>
     {open ? <ApproveForm policyId={policy.id} orgId={orgId} onDone={() => setOpen(false)} /> : null}
   </li>;

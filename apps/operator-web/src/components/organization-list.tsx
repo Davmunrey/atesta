@@ -32,10 +32,10 @@ export function OrganizationList() {
           <option value="">{t("all")}</option>{STATES.map((s) => <option key={s} value={s}>{t(`states.${s}`)}</option>)}</select></label>
         <label>{t("plan")}<select className="field" value={query.plan} onChange={(e) => go({ plan: e.target.value as ListQuery["plan"] })}>
           <option value="">{t("all")}</option>{PLANS.map((p) => <option key={p} value={p}>{t(`plans.${p}`)}</option>)}</select></label>
-        <button type="button" className="dashboard-button" aria-pressed={query.health} onClick={() => go({ health: !query.health })}>{t("needsAttention")}</button>
-        <button type="button" className="dashboard-button" aria-pressed={query.billing} onClick={() => go({ billing: !query.billing })}>{t("billingMissing")}</button>
         <label>{t("sort")}<select className="field" value={query.sort} onChange={(e) => go({ sort: e.target.value as ListQuery["sort"] })}>
           {SORTS.map((s) => <option key={s} value={s}>{t(`sorts.${s}`)}</option>)}</select></label>
+        <button type="button" className="dashboard-button" aria-pressed={query.health} onClick={() => go({ health: !query.health })}>{t("needsAttention")}</button>
+        <button type="button" className="dashboard-button" aria-pressed={query.billing} onClick={() => go({ billing: !query.billing })}>{t("billingMissing")}</button>
       </FilterBar>
       {list.isPending ? <Loading />
         : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
@@ -49,10 +49,10 @@ export function OrganizationList() {
               <th scope="col">{t("members")}</th><th scope="col">{t("connections")}</th><th scope="col">{t("lastActivity")}</th></tr></thead>
             <tbody>{list.data.rows.map((row) => <tr key={row.id}>
               <td><Link href={`/organization?id=${row.id}`} className="text-link underline">{row.name}</Link></td>
-              <td data-label={t("state")}><StateBadge state={row.state} /></td>
+              <td data-label={t("state")} data-plain><StateBadge state={row.state} /></td>
               <td data-label={t("plan")}><PlanName plan={row.plan} isDefault={row.plan_default} /></td>
               <td data-label={t("members")}>{format.number(row.members)}</td>
-              <td data-label={t("connections")}><HealthBadge health={row.health} /></td>
+              <td data-label={t("connections")} data-plain><HealthBadge health={row.health} /></td>
               <td data-label={t("lastActivity")}>{row.last_activity ? format.dateTime(new Date(row.last_activity), { dateStyle: "medium" }) : t("never")}</td>
             </tr>)}</tbody>
           </table></div>
