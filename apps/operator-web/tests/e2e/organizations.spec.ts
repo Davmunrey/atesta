@@ -15,12 +15,12 @@ test("staff find an organization by name, filter, page through the list and open
   await expect(results.getByRole("link")).toHaveText(["Clínica Norte S.L."]);
   await page.getByLabel("Status").selectOption("");
   await page.getByLabel("Name or identifier").fill("zzz");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText("No organization matches the search or the filters.")).toBeVisible();
   await everyView(page, "organization list empty");
   await page.getByRole("button", { name: "Clear the search and filters" }).click();
   await page.getByLabel("Name or identifier").fill("clínica");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await results.getByRole("link", { name: "Clínica Norte S.L." }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Clínica Norte S.L." })).toBeVisible();
   await expect(page.getByRole("region", { name: "Billing details" }).getByText("B12345678")).toBeVisible();
