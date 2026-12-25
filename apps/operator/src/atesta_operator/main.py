@@ -16,6 +16,7 @@ from atesta_api.platform import db
 from atesta_api.platform.errors import install_error_handlers
 from atesta_api.platform.guard import assert_safe_runtime_role
 from atesta_api.platform.headers import install_response_headers
+from atesta_api.platform.limits import install_request_limit
 from atesta_api.platform.logs import install_log_redaction
 from fastapi import FastAPI
 from sqlalchemy import Engine
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     install_log_redaction()  # rule 2: no exception text or query string in any log record
     created = FastAPI(title="Atesta operator API", version="0.0.0", lifespan=lifespan)
     install_error_handlers(created)
+    install_request_limit(created)
     install_response_headers(created)
     created.add_exception_handler(session.SessionEndedError, session.session_ended_handler)
     created.include_router(session.router)

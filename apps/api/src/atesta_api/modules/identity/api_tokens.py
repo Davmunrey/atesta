@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import and_, delete, func, select, update
 from sqlalchemy.orm import Session
 from starlette.types import ASGIApp, Receive, Send
 from starlette.types import Scope as Scope_
@@ -51,6 +51,7 @@ router = APIRouter()  # mounted under /v1 by routes.py
 TOKEN_PREFIX = "atesta_"  # noqa: S105 - a public marker, not a secret
 PREFIX_LENGTH = 12
 WINDOW = timedelta(seconds=60)
+KEY_ROLES = (Role.OWNER, Role.ADMIN)  # who creates keys, and whose keys work
 USAGE_SHOWN = 100
 # Set on the ASGI scope by the hosted MCP server's in-process hand-off only (`as_agent`): the
 # digest of an agent token it has already verified. A request from outside cannot set a scope
@@ -109,13 +110,14 @@ class TokenOut(BaseModel):
     expires_at: datetime
     last_used_at: datetime | None
     revoked_at: datetime | None
+    stopped: bool = False  # its creator no longer administers the organization, so it is refused
 
 
 class CreatedToken(TokenOut):
     token: str  # shown once; the API keeps only its SHA-256
 
 
-def _out(row: ApiToken, email: str) -> TokenOut:
+def _out(row: ApiToken, email: str, *, stopped: bool = False) -> TokenOut:
     return TokenOut(
         id=row.id,
         kind="oauth" if row.kind == "oauth" else "key",
@@ -130,6 +132,7 @@ def _out(row: ApiToken, email: str) -> TokenOut:
         expires_at=row.expires_at,
         last_used_at=row.last_used_at,
         revoked_at=row.revoked_at,
+        stopped=stopped,
     )
 
 
@@ -174,13 +177,24 @@ def create_token(
 def list_tokens(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))], session: DbSession
 ) -> list[TokenOut]:
+    now = datetime.now(UTC)
     rows = session.execute(
-        select(ApiToken, User.email)
+        select(ApiToken, User.email, Membership.role, Membership.access_expires_at)
         .join(User, User.id == ApiToken.created_by)
+        .outerjoin(
+            Membership,
+            and_(
+                Membership.organization_id == ApiToken.organization_id,
+                Membership.user_id == ApiToken.created_by,
+            ),
+        )
         .where(ApiToken.organization_id == member.organization_id)
         .order_by(ApiToken.created_at.desc(), ApiToken.id)
     )
-    return [_out(row, email) for row, email in rows]
+    return [
+        _out(row, email, stopped=not _administers(role, until, now))
+        for row, email, role, until in rows
+    ]
 
 
 @router.delete("/orgs/{org_id}/api-tokens/{token_id}", status_code=204)
@@ -201,7 +215,19 @@ def revoke_token(
     ).first()
     if revoked is None:
         raise error(404, "identity.not_found")
-    is_grant = revoked.kind == "oauth"
+    _record_revoked(session, member, token_id, *revoked)
+    return Response(status_code=204)
+
+
+def _record_revoked(
+    session: Session,
+    member: Member,
+    token_id: uuid.UUID,
+    prefix: str,
+    kind: str,
+    client_id: str | None,
+) -> None:
+    is_grant = kind == "oauth"
     record(
         session,
         organization_id=member.organization_id,
@@ -209,10 +235,25 @@ def revoke_token(
         target_type="api_token",
         target_id=str(token_id),
         actor_user_id=member.user_id,
-        metadata={"prefix": revoked.prefix}
-        | ({"client_id": revoked.oauth_client_id} if is_grant else {}),
+        metadata={"prefix": prefix} | ({"client_id": client_id} if is_grant else {}),
     )
-    return Response(status_code=204)
+
+
+def revoke_tokens_of(session: Session, member: Member, user_id: uuid.UUID) -> None:
+    """Revoke every key and grant a person created, when they stop administering the
+    organization: `member` is who removed or demoted them, or themselves when they leave."""
+    revoked = session.execute(
+        update(ApiToken)
+        .where(
+            ApiToken.organization_id == member.organization_id,
+            ApiToken.created_by == user_id,
+            ApiToken.revoked_at.is_(None),
+        )
+        .values(revoked_at=datetime.now(UTC), revoked_by=member.user_id)
+        .returning(ApiToken.id, ApiToken.prefix, ApiToken.kind, ApiToken.oauth_client_id)
+    ).all()
+    for token in revoked:
+        _record_revoked(session, member, *token)
 
 
 class AgentClient(BaseModel):
@@ -410,8 +451,8 @@ def as_agent(app: ASGIApp, digest: str) -> ASGIApp:
 
 
 def _grant(request: Request, session: DbSession, digest: str) -> ApiToken:
-    """The one active grant of a verified person and client, while that person is still an
-    owner or admin of its organization. Anything else is the 401 of a bad key."""
+    """The one active grant of a verified person and client. Anything else is the 401 of a bad
+    key."""
     enter_api_token_context(session, digest)
     now = datetime.now(UTC)
     found = session.scalars(
@@ -424,25 +465,28 @@ def _grant(request: Request, session: DbSession, digest: str) -> ApiToken:
     ).all()
     if len(found) != 1:  # none, or the same person and client in two organizations
         raise _error(401, "identity.api_token_invalid")
-    row = found[0]
-    enter_org_context(session, row.organization_id, ContextReason.API_TOKEN)
+    return found[0]
+
+
+def _administers(role: str | None, access_expires_at: datetime | None, now: datetime) -> bool:
+    return role in KEY_ROLES and (access_expires_at is None or access_expires_at > now)
+
+
+def _creator_administers(session: Session, row: ApiToken, now: datetime) -> bool:
+    """A key and a grant act for the person who created them, so both need that person to be an
+    owner or admin of the organization today (request-size-and-key-standing spec)."""
     standing = session.execute(
         select(Membership.role, Membership.access_expires_at).where(
             Membership.organization_id == row.organization_id,
             Membership.user_id == row.created_by,
         )
     ).first()
-    if (
-        standing is None
-        or Role(standing.role) not in (Role.OWNER, Role.ADMIN)
-        or (standing.access_expires_at is not None and standing.access_expires_at <= now)
-    ):
-        raise _error(401, "identity.api_token_invalid")
-    return row
+    return standing is not None and _administers(*standing, now)
 
 
 def require_api_token(request: Request, session: DbSession) -> ApiCaller:
-    """401 identity.api_token_invalid for a missing, unknown, revoked or expired key alike."""
+    """401 identity.api_token_invalid for a missing, unknown, revoked or expired key alike, and
+    for one whose creator no longer administers the organization."""
     now = datetime.now(UTC)
     agent = request.scope.get(AGENT_SCOPE_KEY)
     if isinstance(agent, str):
@@ -459,7 +503,9 @@ def require_api_token(request: Request, session: DbSession) -> ApiCaller:
         if found is None or found.revoked_at is not None or found.expires_at <= now:
             raise _error(401, "identity.api_token_invalid")
         row = found
-        enter_org_context(session, row.organization_id, ContextReason.API_TOKEN)
+    enter_org_context(session, row.organization_id, ContextReason.API_TOKEN)
+    if not _creator_administers(session, row, now):
+        raise _error(401, "identity.api_token_invalid")
     enforce(
         session,
         row.organization_id,

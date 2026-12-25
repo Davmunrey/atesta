@@ -62,7 +62,7 @@ from atesta_api.modules.compliance.client_topics import (
     core_topics,
     vocabulary,
 )
-from atesta_api.modules.compliance.imports import IMPORT_BODY, XLSX, read_upload
+from atesta_api.modules.compliance.imports import IMPORT_BODY, UPLOAD_BYTES, XLSX, read_upload
 from atesta_api.modules.compliance.models import (
     ClientAnswer,
     ClientQuestion,
@@ -76,6 +76,7 @@ from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Language
+from atesta_api.platform.limits import reads_up_to
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/client-questionnaires", tags=["compliance"])
 
@@ -689,6 +690,7 @@ def _parsed[T: BaseModel](model: type[T], raw: str) -> T:
 
 
 @router.post("/read", openapi_extra={"requestBody": IMPORT_BODY})
+@reads_up_to(UPLOAD_BYTES)
 async def read_client_file(request: Request, member: Contributor) -> ReadFile:
     """What would be read from the file. Nothing is recorded or kept."""
     filename, data, raw = await read_upload(request)
@@ -738,6 +740,7 @@ def _create(
 
 
 @router.post("", status_code=201, openapi_extra={"requestBody": IMPORT_BODY})
+@reads_up_to(UPLOAD_BYTES)
 async def create_client_questionnaire(
     request: Request, member: Contributor, session: DbSession
 ) -> ClientQuestionnaireOut:
@@ -897,6 +900,7 @@ def reuse_client_answers(
     response_class=Response,
     openapi_extra={"requestBody": IMPORT_BODY},
 )
+@reads_up_to(UPLOAD_BYTES)
 async def fill_client_file(
     questionnaire_id: uuid.UUID, request: Request, member: Contributor, session: DbSession
 ) -> Response:

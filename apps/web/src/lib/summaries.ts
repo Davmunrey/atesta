@@ -142,7 +142,7 @@ export function reportOpening(r: Report) {
 }
 
 export function tokenSummary(tokens: ApiToken[], now: Date) {
-  const active = tokens.filter((t) => !t.revoked_at && new Date(t.expires_at) > now).length;
+  const active = tokens.filter((t) => !t.revoked_at && !t.stopped && new Date(t.expires_at) > now).length;
   const used = tokens.map((t) => t.last_used_at).filter((d): d is string => Boolean(d)).sort();
   return { active, inactive: tokens.length - active, lastUsed: used.at(-1) ?? null };
 }

@@ -8067,6 +8067,11 @@ export interface components {
             revoked_at: string | null;
             /** Scopes */
             scopes: string[];
+            /**
+             * Stopped
+             * @default false
+             */
+            stopped: boolean;
             /** Token */
             token: string;
         };
@@ -14786,6 +14791,11 @@ export interface components {
             revoked_at: string | null;
             /** Scopes */
             scopes: string[];
+            /**
+             * Stopped
+             * @default false
+             */
+            stopped: boolean;
         };
         /** TopicName */
         TopicName: {

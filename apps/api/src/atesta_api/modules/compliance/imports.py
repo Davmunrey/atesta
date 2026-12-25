@@ -49,6 +49,7 @@ from atesta_api.platform.spreadsheet import (
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 FORM_OVERHEAD_BYTES = 1024 * 1024  # boundaries and the options, which can list every row
+UPLOAD_BYTES = MAX_BYTES + FORM_OVERHEAD_BYTES  # the whole request of a route taking a file
 SHOWN_CHARACTERS = 300
 _DASHES = "-–— "  # how people write "nothing here" in a cell
 
@@ -648,7 +649,7 @@ async def read_upload(request: Request) -> tuple[str, bytes, str]:
     declared = request.headers.get("content-length", "")
     if not declared.isdigit():
         raise _error(411, "import.length_required")
-    if int(declared) > MAX_BYTES + FORM_OVERHEAD_BYTES:
+    if int(declared) > UPLOAD_BYTES:
         raise _error(413, "import.file_too_large")
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         raise _error(422, "import.file_missing")

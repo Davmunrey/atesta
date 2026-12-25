@@ -128,6 +128,7 @@ Start with the question you have.
 - [readiness-cockpit](specs/readiness-cockpit.md)
 - [recorded-routines](specs/recorded-routines.md)
 - [reference-packs](specs/reference-packs.md)
+- [request-size-and-key-standing](specs/request-size-and-key-standing.md)
 - [requirement-register](specs/requirement-register.md)
 - [risk-analysis](specs/risk-analysis.md)
 - [risk-register](specs/risk-register.md)

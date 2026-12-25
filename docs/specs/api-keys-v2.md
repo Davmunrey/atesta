@@ -102,7 +102,7 @@ a key did, and nothing stops a runaway script from hammering the API.
   - `POST /api/v1/access-reviews`, which creates a review with its accounts. Deciding and
     closing a review stay with a person in the app.
 - [ ] **Authorship:** the author of what a key writes is the admin who created the key, as for
-  ingestion.
+  ingestion. The key works while that person is one (`request-size-and-key-standing.md`).
 - [ ] **Audit:** every write emits the route's usual audit event, plus `via: "api_token"`, the
   key's id and its prefix in the metadata.
 

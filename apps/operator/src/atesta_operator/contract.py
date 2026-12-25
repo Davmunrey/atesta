@@ -19,6 +19,7 @@ SHARED_CODES = frozenset(
         "request.invalid",
         "request.method_not_allowed",
         "request.not_found",
+        "request.too_large",
         "server.error",
     }
 )

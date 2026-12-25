@@ -37,6 +37,7 @@ from atesta_api.modules.evidence.store import (
 from atesta_api.modules.identity.api import Member, require_member
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
+from atesta_api.platform.limits import reads_up_to
 
 MAX_FILE_BYTES = 25 * 1024 * 1024
 FORM_OVERHEAD_BYTES = 64 * 1024  # boundaries, part headers, title and submission id
@@ -271,6 +272,7 @@ _UPLOAD_BODY = {
     status_code=201,
     openapi_extra={"requestBody": _UPLOAD_BODY},
 )
+@reads_up_to(MAX_FILE_BYTES + FORM_OVERHEAD_BYTES)
 async def upload_file(
     control_key: str,
     request: Request,

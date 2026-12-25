@@ -375,7 +375,8 @@
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
       "invalid": "Revisa los datos: hay un campo que no es válido.",
       "method_not_allowed": "Esta acción no está disponible. Recarga la página.",
-      "not_found": "No encontramos esa página o recurso."
+      "not_found": "No encontramos esa página o recurso.",
+      "too_large": "Es más de lo que podemos recibir de una vez. Envía menos texto o un archivo más pequeño."
     },
     "server": {
       "error": "Algo ha fallado por nuestra parte. Vuelve a intentarlo y, si se repite, contacta con soporte."

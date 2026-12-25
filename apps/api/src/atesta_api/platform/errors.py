@@ -17,7 +17,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from atesta_api.platform.headers import RESPONSE_HEADERS
 
 # {"code": ...} literals, so the contract export (atesta_api.contract) lists every code.
-_HTTP_DETAILS = {404: {"code": "request.not_found"}, 405: {"code": "request.method_not_allowed"}}
+_HTTP_DETAILS = {
+    404: {"code": "request.not_found"},
+    405: {"code": "request.method_not_allowed"},
+    413: {"code": "request.too_large"},
+}
 _OTHER_HTTP_DETAIL = {"code": "request.error"}
 
 
