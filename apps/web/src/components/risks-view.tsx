@@ -102,7 +102,7 @@ function RiskList({ orgId, register, method }: Section) {
           <td data-label={t("residual")}>{r.evaluation ? term(method.risks, r.evaluation.residual_level) : "—"}</td>
           <td data-label={t("treatment")}>{r.evaluation ? t(`evaluation.treatments.${r.evaluation.treatment}`) : "—"}
             {r.open_actions > 0 ? <span className="block text-sm text-muted">{t("openTasks", { count: r.open_actions })}</span> : null}</td>
-          <td data-label={t("state")}><RiskStatus risk={r} />
+          <td data-label={t("state")} data-plain><RiskStatus risk={r} />
             {r.evaluation && r.status === "open" && !r.review_overdue ? <span className="block text-sm text-muted">{t("reviewBy", { date: day(r.evaluation.review_on) })}</span> : null}</td>
         </tr>)}</tbody>
       </table></div>}

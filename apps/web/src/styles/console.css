@@ -691,7 +691,7 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
   .answer-correct > button { justify-self: start; }
   .question-list > li { border-bottom: 1px solid var(--color-border-subtle); }
   .question-row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem; width: 100%; min-height: 2.75rem; padding-block: 0.625rem; text-align: start; cursor: pointer; }
-  .question-row-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .question-row-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
   @media (min-width: 48rem) { .question-row-text { -webkit-line-clamp: 1; } }
   .question-row:hover .question-row-text { text-decoration: underline; text-underline-offset: 0.2em; }
   .question-row[aria-expanded="true"] { font-weight: 600; }

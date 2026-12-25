@@ -281,6 +281,10 @@ tr.row-detail > td { padding-top: 0; }
   /* In the signed-in apps the name sits beside its value, so a record is a few lines and a long list stays
      scannable. A float, because a cell holds text, badges and buttons in any number. */
   .console-page .table-region td[data-label]:not(:first-child, :empty) { display: flow-root; padding-inline-start: 6.75rem; }
+  /* A value that explains itself needs no name beside it, and one that says "none" takes no line (issue 759). */
+  .console-page .table-region td[data-label][data-plain]:not(:first-child, :empty) { display: inline-block; margin-inline-end: 0.75rem; padding-inline-start: 0; font-size: 0.875rem; }
+  .console-page .table-region td[data-label][data-plain]:not(:first-child)::before { content: none; }
+  .console-page .table-region td[data-label][data-none]:not(:first-child, :empty) { display: none; }
   .console-page .table-region td .badge { white-space: normal; }
   .console-page .table-region td[data-label]:not(:first-child)::before { float: inline-start; width: 6.25rem; margin-inline-start: -6.75rem; line-height: 1.5rem; }
 }
