@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.catalog import read_catalog
 from atesta_api.modules.compliance.catalog_preview import import_preview
 from atesta_api.modules.compliance.control_access import control_is_visible
+from atesta_api.modules.compliance.copy_keys import CopyKeys, configure_copies
 from atesta_api.modules.compliance.fixtures import load_catalog_fixture
 from atesta_api.modules.compliance.scoring import (
     FrameworkInfo,
@@ -102,6 +103,8 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.detail import router as detail_router
     from atesta_api.modules.compliance.document_readings import router as documents_router
     from atesta_api.modules.compliance.dossier import router as dossier_router
+    from atesta_api.modules.compliance.dossier_copies import public_router as copy_keys_router
+    from atesta_api.modules.compliance.dossier_copies import router as copies_router
     from atesta_api.modules.compliance.forms import router as forms_router
     from atesta_api.modules.compliance.goals import router as goals_router
     from atesta_api.modules.compliance.handover import router as handover_router
@@ -197,6 +200,8 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(org_reports_router)
     app.include_router(asset_import_router)
     app.include_router(dossier_router)
+    app.include_router(copies_router)
+    app.include_router(copy_keys_router)
     app.include_router(report_router)
     app.include_router(token_router)
     app.include_router(proposals_router)
@@ -204,6 +209,8 @@ def install_compliance(app: FastAPI) -> None:
 
 
 __all__ = [
+    "CopyKeys",
+    "configure_copies",
     "FrameworkInfo",
     "active_control_checks",
     "active_control_keys",

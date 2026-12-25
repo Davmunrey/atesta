@@ -1,0 +1,190 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { DossierDocument } from "@/components/dossier-view";
+import { VerifyCopy } from "@/components/public/verify-copy";
+import { VerifiableCopies } from "@/components/verifiable-copies";
+import { checkCopy, inGroups, type VerifiedCopy } from "@/lib/verifiable-copy";
+import fixture from "../fixtures/verifiable-copy.json";
+import { renderWithProviders, stubApi } from "./render";
+
+// A format 1 copy as the API signed it, with every kind of record. It must open for good: never regenerate it.
+const KEYS = "GET /api/v1/dossier-copy-keys";
+const [key] = fixture.keys as Parameters<typeof checkCopy>[1];
+const text = (file: object) => JSON.stringify(file);
+const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const decode = (part: string) => JSON.parse(Buffer.from(part, "base64url").toString()) as VerifiedCopy;
+const changed = { ...fixture.complete, payload: encode({ ...decode(fixture.complete.payload), organization: "Otra S.A." }) };
+
+beforeAll(() => { // jsdom's File does not read itself
+  for (const [name, read] of [["text", (b: ArrayBuffer) => new TextDecoder().decode(b)], ["arrayBuffer", (b: ArrayBuffer) => b]] as const)
+    if (!(name in File.prototype)) Object.defineProperty(File.prototype, name, { configurable: true, value(this: File) {
+      return new Promise((done) => { const r = new FileReader(); r.onload = () => done(read(r.result as ArrayBuffer)); r.readAsArrayBuffer(this); });
+    } });
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+const open = (label: string, content: string, name = "copia.json") =>
+  fireEvent.change(screen.getByLabelText(label), { target: { files: [new File([content], name)] } });
+
+it("tells the six answers apart, and gives the content of an authentic copy only", async () => {
+  expect(await checkCopy(text(fixture.complete), [key!])).toMatchObject({ state: "authentic", copy: { format: 1, contents: "complete" }, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) });
+  expect(await checkCopy(text(changed), [key!])).toEqual({ state: "changed" });
+  expect(await checkCopy(text({ ...fixture.complete, signature: fixture.applicability.signature }), [key!])).toEqual({ state: "changed" });
+  expect(await checkCopy(text(fixture.complete), [{ ...key!, kid: "another" }])).toEqual({ state: "unknownKey" });
+  for (const other of ["", "%PDF-1.7", "[]", "null", text({ payload: "a" }), text({ ...fixture.complete, payload: 1 }),
+    text({ ...fixture.complete, protected: encode({ alg: "none", kid: key!.kid, typ: "dossier-copy" }) }),
+    text({ ...fixture.complete, protected: encode({ alg: "ES256", kid: key!.kid, typ: "JWT" }) })])
+    expect(await checkCopy(other, [key!]), other.slice(0, 40)).toEqual({ state: "notACopy" });
+});
+
+it("says that a copy of a later format is authentic, without showing it", async () => {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const { x, y } = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  const file = { protected: encode({ alg: "ES256", kid: "new", typ: "dossier-copy" }), payload: encode({ format: 2 }) };
+  const signature = Buffer.from(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, pair.privateKey, new TextEncoder().encode(`${file.protected}.${file.payload}`))).toString("base64url");
+  expect(await checkCopy(text({ ...file, signature }), [{ ...key!, kid: "new", x: x!, y: y! }])).toMatchObject({ state: "newer" });
+});
+
+it("shows an authentic copy from its signed content, and sends nothing about the file", async () => {
+  const requests = stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  open("Copia verificable", text(fixture.complete));
+  expect(await screen.findByText("Auténtica")).toBeTruthy();
+  expect(screen.getByText(/^Salió de Atesta el 25 de diciembre de 2026 \(.+\) y nadie la ha cambiado\.$/)).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Registros periódicos (últimos 12 meses)" })).toBeTruthy();
+  expect(screen.getByText("Consultora Ejemplo")).toBeTruthy();
+  const { sha256 } = await checkCopy(text(fixture.complete), [key!]) as { sha256: string };
+  expect(screen.getByText(inGroups(sha256))).toBeTruthy();
+  expect(requests.map((r) => `${r.method} ${new URL(r.url).pathname}`)).toEqual([KEYS]);
+  expect(await requests[0]!.text()).toBe("");
+});
+
+it("shows nothing of a changed file, not even after an authentic one", async () => {
+  stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />, "en");
+  open("Verifiable copy", text(fixture.applicability));
+  expect(await screen.findByText("Authentic")).toBeTruthy();
+  expect(screen.getByText(/^This is an extract/)).toBeTruthy();
+  expect(screen.queryByText("Check the evidence too")).toBeNull();
+  open("Check another copy", text(changed), "other.json");
+  expect(await screen.findByText("This file is not the one Atesta issued.")).toBeTruthy();
+  expect(screen.queryByText("Signed content")).toBeNull();
+  expect(screen.queryByText(/Otra S\.A\./)).toBeNull();
+});
+
+it("never reads as a failed check when the keys do not arrive, and can try again", async () => {
+  stubApi({ [KEYS]: [[500, {}], [200, { keys: [] }], [200, { keys: fixture.keys }]] });
+  renderWithProviders(<VerifyCopy />);
+  open("Copia verificable", text(fixture.complete));
+  expect(await screen.findByText("Sin comprobar")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Volver a intentarlo" }));
+  await waitFor(() => expect(screen.getByText("Sin comprobar")).toBeTruthy());
+  fireEvent.click(await screen.findByRole("button", { name: "Volver a intentarlo" }));
+  expect(await screen.findByText("Auténtica")).toBeTruthy();
+});
+
+it("compares a document with the ones the copy lists", async () => {
+  stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  open("Copia verificable", text(fixture.complete));
+  await screen.findByText("Auténtica");
+  open("Documento recibido", fixture.document, "renombrado.pdf");
+  expect(await screen.findByText("Es el mismo documento")).toBeTruthy();
+  expect(screen.getByText("Coincide byte a byte con «politica.pdf», registrado con fecha 22 de noviembre de 2026 en las medidas op.acc.6 y org.1.")).toBeTruthy();
+  open("Documento recibido", `${fixture.document}.`, "otro.pdf");
+  expect(await screen.findByText("No está en esta copia")).toBeTruthy();
+  expect(screen.queryByText("Es el mismo documento")).toBeNull();
+});
+
+/** Records every field that is read and is not there. */
+function watched<T>(value: T, path: string, absent: Set<string>): T {
+  if (typeof value !== "object" || value === null) return value;
+  return new Proxy(value, { get(target, name, self) {
+    if (typeof name === "string" && !Array.isArray(target) && !(name in target)) absent.add(`${path}.${name}`);
+    const found: unknown = Reflect.get(target, name, self);
+    return typeof found === "function" || typeof name === "symbol" ? found : watched(found, Array.isArray(target) ? path : `${path}.${name}`, absent);
+  } });
+}
+
+// Fields the page learnt to read after format 1 was fixed: optional there, and listed in the API's `SHOWN`.
+const LATER: string[] = [];
+
+it.each(["complete", "applicability"] as const)("draws the %s copy without reading a field that it does not hold", (contents) => {
+  const copy = decode(fixture[contents].payload);
+  const absent = new Set<string>();
+  for (const locale of ["es", "en"] as const) {
+    renderWithProviders(<DossierDocument d={watched(copy.dossier, "dossier", absent)} organization={copy.organization} prepared={null} />, locale);
+    cleanup();
+  }
+  expect([...absent].filter((f) => !LATER.includes(f))).toEqual([]);
+});
+
+const org = { organization_id: "primary", organization_name: "Pruebas S.L.", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
+const url = "/api/v1/orgs/primary/frameworks/ens/dossier/copies";
+const panel = (role: "owner" | "auditor" = "owner") => {
+  renderWithProviders(<VerifiableCopies org={{ ...org, role } as Parameters<typeof VerifiableCopies>[0]["org"]} frameworkKey="ens" frameworkName="ENS" />);
+  fireEvent.click(screen.getByRole("button", { name: "Copia verificable" }));
+  return within(screen.getByRole("dialog"));
+};
+
+it("issues a copy, saves its file and gives the message to send with it", async () => {
+  const summary = { issued_at: "2026-12-25T09:30:00Z", contents: "applicability", sha256: "ab".repeat(32) };
+  const requests = stubApi({ [`GET ${url}`]: [[200, { available: true, copies: [] }], [200, { available: true, copies: [summary] }]],
+    [`POST ${url}`]: [201, { ...summary, file: fixture.applicability }] });
+  const saved: string[] = [];
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => undefined }));
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { saved.push(this.download); });
+  const dialog = panel();
+  expect(await dialog.findByText("Ninguna todavía.")).toBeTruthy();
+  fireEvent.click(dialog.getByRole("radio", { name: /Solo la declaración de aplicabilidad/ }));
+  fireEvent.click(dialog.getByRole("button", { name: "Crear y descargar" }));
+  const ready = await dialog.findByRole("group", { name: /Copia descargada/ });
+  expect(document.activeElement).toBe(ready);
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ contents: "applicability" });
+  expect(saved).toEqual(["aplicabilidad-verificable-ens-pruebas-s-l-2026-12-25.json"]);
+  expect(within(ready).getByText(/^Te envío la declaración de aplicabilidad de Pruebas S\.L\. \(ENS\)\. .+\/verificar: abre ahí el archivo/)).toBeTruthy();
+  expect(await dialog.findByText(inGroups(summary.sha256))).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Crear otra copia" }));
+  await waitFor(() => expect(document.activeElement).toBe(dialog.getByRole("radio", { name: /Solo la declaración/ })));
+});
+
+it("saves the file even if the panel closes first, and keeps the copy on screen when the list fails to refresh", async () => {
+  const summary = { issued_at: "2026-12-25T09:30:00Z", contents: "complete", sha256: "cd".repeat(32) };
+  const routes = { [`GET ${url}`]: [[200, { available: true, copies: [] }], [500, {}]], [`POST ${url}`]: [201, { ...summary, file: fixture.complete }] } as Parameters<typeof stubApi>[0];
+  const requests = stubApi(routes);
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => undefined }));
+  const dialog = panel();
+  fireEvent.click(await dialog.findByRole("button", { name: "Crear y descargar" }));
+  expect(await dialog.findByRole("group", { name: /Copia descargada/ })).toBeTruthy();
+  await waitFor(() => expect(requests.filter((r) => r.method === "GET")).toHaveLength(2));
+  await new Promise((done) => setTimeout(done, 50));
+  expect(dialog.getByRole("button", { name: "Descargar otra vez" })).toBeTruthy();
+  cleanup();
+  expect(click).toHaveBeenCalledTimes(1);
+
+  stubApi(routes);
+  const closing = panel();
+  fireEvent.click(await closing.findByRole("button", { name: "Crear y descargar" }));
+  cleanup();
+  await waitFor(() => expect(click).toHaveBeenCalledTimes(2));
+});
+
+it("reads an old copy as it stood on the day it was issued", () => {
+  const { dossier: d } = decode(fixture.complete.payload) as Extract<VerifiedCopy, { contents: "complete" }>;
+  const objective = { ...d.routines.objectives[0]!, outcome: null, on_target: true, due_on: "2025-02-01" };
+  const old = { ...d, generated_at: "2025-01-10T09:00:00Z", routines: { ...d.routines, objectives: [objective] } };
+  renderWithProviders(<DossierDocument d={old} organization="Pruebas S.L." prepared={null} />);
+  expect(screen.getByText(/En la meta/)).toBeTruthy();
+  expect(screen.queryByText(/Pasado de fecha/)).toBeNull();
+});
+
+it("lets an auditor read the list and says who issues, and says when there is no key", async () => {
+  stubApi({ [`GET ${url}`]: [[200, { available: true, copies: [] }], [200, { available: false, copies: [] }]] });
+  const asAuditor = panel("auditor");
+  expect(await asAuditor.findByText("Las crea un propietario o un administrador.")).toBeTruthy();
+  expect(asAuditor.queryByRole("button", { name: "Crear y descargar" })).toBeNull();
+  cleanup();
+  expect(await panel().findByText("Esta instalación todavía no puede emitir copias verificables.")).toBeTruthy();
+});

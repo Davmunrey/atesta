@@ -14,7 +14,7 @@ const WRITERS: Record<Format, (doc: DocumentFile) => string | Uint8Array<ArrayBu
 const slug = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 /** Plain letters, digits and hyphens: a name every file system takes. The date is never cut. */
-export const fileName = ({ name, stamp }: Pick<DocumentFile, "name" | "stamp">, format: Format) =>
+export const fileName = ({ name, stamp }: Pick<DocumentFile, "name" | "stamp">, format: Format | "json") =>
   `${slug(name).slice(0, 100).replace(/^-+|-+$/g, "")}-${slug(stamp)}.${format}`;
 
 export function saveDocument(doc: DocumentFile, format: Format): void {

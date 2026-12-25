@@ -15,6 +15,7 @@ import { ExpectedEvidence } from "./expected-evidence";
 import { AssessmentState } from "./measure-sheet";
 import { SectionTitle } from "./section-title";
 import { useOpenToPrint } from "./use-open-to-print";
+import { VerifiableCopies } from "./verifiable-copies";
 import { Icon } from "@atesta/ui/icons";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 
@@ -23,13 +24,13 @@ type Requirement = Dossier["requirements"][number];
 /** The sections in the page's order: the index and the headings read the same list. */
 const SECTIONS = ["summary", "applicability", "evidence", "routines", "closing"] as const;
 type Section = (typeof SECTIONS)[number];
+const EXTRACT: readonly Section[] = ["summary", "applicability", "closing"];
 const sectionId = (s: Section) => `dossier-${s}`;
 const measureId = (code: string) => `dossier-measure-${code}`;
 
 /** The auditor dossier (auditor-dossier spec): one printable document per framework. */
 export function DossierView({ org, frameworkKey }: { org: Membership; frameworkKey: string }) {
   const t = useTranslations("dossier");
-  const english = useLocale() === "en";
   const brand = useBrand(org.organization_id); // the cover carries it, so printing waits for it
   const query = useDossier(org.organization_id, frameworkKey);
   const describe = useDossierDocument();
@@ -40,23 +41,38 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const d = query.data;
-  const groups = evidenceGroups(d, english);
-  return <div className="dossier">
-    <div className="dossier-toolbar">
+  return <DossierDocument d={d} organization={org.organization_name} prepared={<PreparedWith orgId={org.organization_id} />}
+    ask={org.role === "auditor" ? (code) => <AskQuestion orgId={org.organization_id} frameworkKey={frameworkKey} code={code} /> : undefined}
+    toolbar={<div className="dossier-toolbar">
       <PageHeader crumbs={[...crumbs, { label: d.framework_name, href: orgFramework(org.organization_id, frameworkKey) }, { label: t("title") }]}
         title={t("title")} help={t("intro")}
         actions={<><button type="button" className="button-primary" onClick={() => window.print()} disabled={brand.isPending}>{t("print")}</button>
-          <DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} /></>} />
-    </div>
+          <DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} />
+          <VerifiableCopies org={org} frameworkKey={frameworkKey} frameworkName={d.framework_name} /></>} />
+    </div>} />;
+}
+
+/** The part of a dossier that a verifiable copy of the statement of applicability holds. */
+export type DossierExtract = Pick<Dossier, "framework_key" | "framework_name" | "framework_version" | "catalog_version" | "generated_at" | "applicability"> & { summary: Pick<Dossier["summary"], "counts"> };
+const isWhole = (d: Dossier | DossierExtract): d is Dossier => "requirements" in d;
+
+/** The document itself, for its page and for whoever checks a copy of it without an account
+ *  (verifiable-dossier spec). A field read here for the first time also goes in the API's list, `SHOWN`. */
+export function DossierDocument({ d, organization, prepared, ask, toolbar, fingerprint }: {
+  d: Dossier | DossierExtract; organization: string; prepared: ReactNode; ask?: (code: string) => ReactNode; toolbar?: ReactNode; fingerprint?: ReactNode;
+}) {
+  const english = useLocale() === "en";
+  const groups = isWhole(d) ? evidenceGroups(d, english) : [];
+  return <div className="dossier">
+    {toolbar}
     <div className="dossier-body">
-      <Index groups={groups} />
+      <Index groups={groups} sections={isWhole(d) ? SECTIONS : EXTRACT} />
       <div className="dossier-pages">
-        <Cover d={d} org={org} />
-        <Summary d={d} />
+        <Cover d={d} organization={organization} prepared={prepared} />
+        {isWhole(d) ? <Summary d={d} /> : <Counts d={d} />}
         <Applicability d={d} linked={new Set(groups.flatMap((g) => g.requirements.map((r) => r.code)))} />
-        <Evidence groups={groups} ask={org.role === "auditor" ? (code) => <AskQuestion orgId={org.organization_id} frameworkKey={frameworkKey} code={code} /> : undefined} />
-        <Routines d={d} />
-        <Closing d={d} />
+        {isWhole(d) ? <><Evidence groups={groups} ask={ask} /><Routines d={d} /></> : null}
+        <Closing d={d} fingerprint={fingerprint} />
       </div>
     </div>
   </div>;
@@ -64,41 +80,52 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
 
 /** The contents (issue 636): where it fits beside the document it stays in view; otherwise it waits
  *  folded behind its button, so the document comes first; on paper it is the first page's list. */
-function Index({ groups }: { groups: EvidenceGroup[] }) {
+function Index({ groups, sections }: { groups: EvidenceGroup[]; sections: readonly Section[] }) {
   const t = useTranslations("dossier");
   const [open, setOpen] = useState(false);
   const list = useId();
   return <nav className="dossier-index" aria-labelledby="dossier-index" data-open={open || undefined}><h2 id="dossier-index">{t("index")}</h2>
     <button type="button" className="dashboard-button dossier-index-button" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>{t(open ? "hideIndex" : "showIndex")}</button>
-    <ol id={list}>{SECTIONS.map((s) => <li key={s}><a href={`#${sectionId(s)}`}>{t(s)}</a>
+    <ol id={list}>{sections.map((s) => <li key={s}><a href={`#${sectionId(s)}`}>{t(s)}</a>
       {s === "evidence" && groups.length > 1 ? <ol>{groups.map((g) => <li key={g.id}><a href={`#${g.id}`} lang={g.lang}>{g.title}</a></li>)}</ol> : null}
     </li>)}</ol></nav>;
 }
 
-function Cover({ d, org }: { d: Dossier; org: Membership }) {
+function Cover({ d, organization, prepared }: { d: Dossier | DossierExtract; organization: string; prepared: ReactNode }) {
   const t = useTranslations("dossier");
   const format = useFormatter();
   return <section className="dossier-section dossier-cover" aria-labelledby="dossier-cover">
     <h2 id="dossier-cover" className="page-title">{d.framework_name}</h2>
     <dl className="dossier-facts">
-      <div><dt>{t("organization")}</dt><dd>{org.organization_name}</dd></div>
+      <div><dt>{t("organization")}</dt><dd>{organization}</dd></div>
       <div><dt>{t("generated")}</dt><dd>{format.dateTime(new Date(d.generated_at), { dateStyle: "long", timeStyle: "short" })}</dd></div>
     </dl>
-    <PreparedWith orgId={org.organization_id} />
+    {prepared}
+    {isWhole(d) ? null : <p className="notice">{t("extract")}</p>}
     <p className="notice">{t("notCertification")}</p>
+  </section>;
+}
+
+/** The figures, and in an extract nothing else. */
+function Counts({ d, children }: { d: Dossier | DossierExtract; children?: ReactNode }) {
+  const t = useTranslations("dossier");
+  const text = useDossierText();
+  const format = useFormatter();
+  const { counts } = d.summary;
+  return <section className="dossier-section" aria-labelledby={sectionId("summary")}>
+    <SectionTitle id={sectionId("summary")} title={t("summary")} help={t("summaryHelp")} />
+    {counts ? <dl className="dossier-counts">{text.counts(counts).map(([label, n]) =>
+      <div key={label}><dt>{label}</dt><dd className="tabular-nums">{format.number(n)}</dd></div>)}</dl> : <p>{t("noRequirements")}</p>}
+    {children}
   </section>;
 }
 
 function Summary({ d }: { d: Dossier }) {
   const t = useTranslations("dossier");
   const text = useDossierText();
-  const format = useFormatter();
-  const { counts, review, corrective_actions, routines } = d.summary;
+  const { review, corrective_actions, routines } = d.summary;
   const pending = text.pending(routines);
-  return <section className="dossier-section" aria-labelledby={sectionId("summary")}>
-    <SectionTitle id={sectionId("summary")} title={t("summary")} help={t("summaryHelp")} />
-    {counts ? <dl className="dossier-counts">{text.counts(counts).map(([label, n]) =>
-      <div key={label}><dt>{label}</dt><dd className="tabular-nums">{format.number(n)}</dd></div>)}</dl> : <p>{t("noRequirements")}</p>}
+  return <Counts d={d}>
     <h3>{t("review")}</h3>
     {review ? <p>{t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") })}<span className="block">{review.conclusions}</span></p>
       : <p className="text-muted">{t("noReview")}</p>}
@@ -108,10 +135,10 @@ function Summary({ d }: { d: Dossier }) {
         {a.status !== "open" && a.history[0] ? <span className="block">{a.history[0].note}</span> : null}</li>)}</ul></> : null}
     <h3>{t("routinesState")}</h3>
     {pending.length === 0 ? <p>{t("routinesClear")}</p> : <ul className="dossier-list">{pending.map((p) => <li key={p}>{p}</li>)}</ul>}
-  </section>;
+  </Counts>;
 }
 
-function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
+function Applicability({ d, linked }: { d: Dossier | DossierExtract; linked: Set<string> }) {
   const t = useTranslations("dossier");
   // A phone shows one short entry per measure; the decision and its reason are one press away for all.
   const [full, setFull] = useState(false);
@@ -203,7 +230,7 @@ function Routines({ d }: { d: Dossier }) {
   const text = useDossierText();
   return <section className="dossier-section" aria-labelledby={sectionId("routines")}>
     <h2 id={sectionId("routines")}>{t("routines")}</h2>
-    {text.records(d.routines).map(({ heading, none, entries }) => <div key={heading}>
+    {text.records(d.routines, d.generated_at).map(({ heading, none, entries }) => <div key={heading}>
       <h3>{heading}</h3>
       {entries.length === 0 ? <p className="text-muted">{none}</p>
         : <ul className="dossier-list">{entries.map(({ id, entry: [title, detail] }) => <li key={id}><strong>{title}</strong>: <span className="typed-lines">{detail}</span></li>)}</ul>}
@@ -212,13 +239,14 @@ function Routines({ d }: { d: Dossier }) {
 }
 
 /** What identifies the document and who signs it, after what it says (issue 636). */
-function Closing({ d }: { d: Dossier }) {
+function Closing({ d, fingerprint }: { d: Dossier | DossierExtract; fingerprint?: ReactNode }) {
   const t = useTranslations("dossier");
   return <section className="dossier-section" aria-labelledby={sectionId("closing")}>
     <h2 id={sectionId("closing")}>{t("closing")}</h2>
     <dl className="dossier-facts">
       <div><dt>{t("version")}</dt><dd>{d.framework_version}</dd></div>
       <div><dt>{t("catalog")}</dt><dd className="font-mono break-all">{d.catalog_version ?? "—"}</dd></div>
+      {fingerprint}
     </dl>
     <div className="dossier-signature" role="group" aria-label={t("signature")}>
       {(["name", "role", "date", "sign"] as const).map((k) => <p key={k}><span>{t(`signer.${k}`)}</span><span className="dossier-line" /></p>)}

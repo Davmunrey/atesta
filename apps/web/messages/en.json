@@ -668,6 +668,9 @@
       "no_text": "The document is a scanned image and has no text to read. Use the original PDF or type the data yourself.",
       "too_heavy": "The document is too large or complex. Save only the pages with the data and try again.",
       "busy": "Another document is being read. Wait a few seconds and try again."
+    },
+    "dossier": {
+      "copies_unavailable": "This installation cannot issue verifiable copies. Write to the Atesta team."
     }
   },
   "app": {
@@ -1333,6 +1336,7 @@
       "connection_revoked": "Connection revoked at the provider",
       "evidence_ingested": "A tool recorded evidence",
       "framework_dossier_viewed": "Opened the auditor dossier",
+      "framework_copy_issued": "Issued a verifiable copy of a dossier",
       "incident_created": "Recorded an incident",
       "incident_note": "Added a note to an incident",
       "incident_clock_met": "Marked an incident notice as sent",
@@ -2866,7 +2870,8 @@
     "showReasons": "Show decisions and justifications",
     "hideReasons": "Hide decisions and justifications",
     "closing": "Signature and technical details",
-    "openEvidence": "See the evidence for {code}"
+    "openEvidence": "See the evidence for {code}",
+    "extract": "This is an extract: only the counts and the statement of applicability. The complete dossier also holds the evidence and the records."
   },
   "portfolio": {
     "title": "Your organizations",
@@ -3592,7 +3597,8 @@
       "resources": "Resources",
       "legal": "Legal",
       "contact": "Contact",
-      "how": "How it works"
+      "how": "How it works",
+      "verify": "Check a dossier"
     },
     "customers": {
       "title": "Organizations using Atesta"
@@ -6127,7 +6133,8 @@
     },
     "judge": {
       "title": "The judgement is yours",
-      "body": "Atesta gives no grade, classifies no findings and approves no measure. It keeps what the organization declared, who reviewed it and with what evidence."
+      "body": "Atesta gives no grade, classifies no findings and approves no measure. It keeps what the organization declared, who reviewed it and with what evidence.",
+      "copy": "Were you sent a verifiable copy? <link>Check it here</link>, without an account."
     },
     "close": "Does your client not use Atesta yet?",
     "contact": "Write to us"
@@ -6247,6 +6254,10 @@
         "q3": {
           "q": "What does the external auditor not see?",
           "a": "The members, the invitations, the activity or the rehearsals. Tasks that came out of a rehearsal do appear in the dossier, as corrective actions."
+        },
+        "q4": {
+          "q": "How do I show that nobody changed the dossier?",
+          "a": "Create a verifiable copy from the dossier and send the file. Whoever receives it checks it on <link>this page</link>, without an account. It can hold the complete dossier or only the statement of applicability."
         }
       },
       "prueba": {
@@ -6366,6 +6377,10 @@
     "estado": {
       "title": "Service status · Atesta",
       "description": "How each part of Atesta works now, the open incidents and those solved in the last 30 days."
+    },
+    "verificar": {
+      "title": "Check a dossier · Atesta",
+      "description": "Check in your browser, without an account and without sending the file, that a dossier came from Atesta and that nobody has changed it."
     }
   },
   "trialEnd": {
@@ -6426,6 +6441,116 @@
       "governance": "Manage objectives, committees, minutes and the management review.",
       "documents": "Upload a certificate, a contract or a policy, and Atesta proposes its data with the page it comes from.",
       "batch": "Assess measures one after another and assign several at once."
+    }
+  },
+  "verifiable": {
+    "open": "Verifiable copy",
+    "title": "Verifiable copy",
+    "intro": "A signed file that an auditor or a customer checks without an account: if anyone changes a comma, it shows.",
+    "loading": "Reading the copies…",
+    "unavailable": "This installation cannot issue verifiable copies yet.",
+    "adminsOnly": "An owner or an administrator creates them.",
+    "choose": "What it holds",
+    "contents": {
+      "complete": "Complete dossier",
+      "applicability": "Only the statement of applicability"
+    },
+    "contentsHelp": {
+      "complete": "Everything you see in the dossier, including incidents, risks and suppliers. Meant for the auditor.",
+      "applicability": "The counts, and each measure with its decision and justification. Meant for a customer."
+    },
+    "create": "Create and download",
+    "ready": "Copy downloaded.",
+    "readyHelp": "Send {file} together with this message. Atesta does not keep the file.",
+    "message": {
+      "complete": "Here is the compliance dossier of {organization} ({framework}). You can check that it is authentic at {address}: open the file there. You need no account and the file is not sent to anyone.",
+      "applicability": "Here is the statement of applicability of {organization} ({framework}). You can check that it is authentic at {address}: open the file there. You need no account and the file is not sent to anyone."
+    },
+    "copyMessage": "Copy the message",
+    "saveAgain": "Download again",
+    "another": "Create another copy",
+    "issued": "Copies issued",
+    "noneIssued": "None yet.",
+    "fingerprint": "Fingerprint",
+    "fileName": {
+      "complete": "Verifiable dossier",
+      "applicability": "Verifiable applicability"
+    }
+  },
+  "verify": {
+    "title": "Check a dossier",
+    "sub": "Open the verifiable copy you were sent to find out whether it came from Atesta and whether anyone has changed it.",
+    "choose": "Verifiable copy",
+    "another": "Check another copy",
+    "chooseHelp": "The .json file you were sent. It is read in your browser and is not sent to anyone.",
+    "checking": "Checking…",
+    "retry": "Try again",
+    "state": {
+      "authentic": {
+        "badge": "Authentic",
+        "title": "It came from Atesta on {date} ({ago}) and nobody has changed it.",
+        "body": "What you read below is the signed content."
+      },
+      "changed": {
+        "badge": "Changed",
+        "title": "This file is not the one Atesta issued.",
+        "body": "Someone changed it, or it was damaged on the way. Do not use it, and ask the organization for another copy."
+      },
+      "unknownKey": {
+        "badge": "Unknown origin",
+        "title": "No Atesta key that we know signed it.",
+        "body": "Treat it as not authentic. Ask the organization for a new copy."
+      },
+      "notACopy": {
+        "badge": "Cannot be checked",
+        "title": "This file is not a verifiable copy.",
+        "body": "Only the .json file that Atesta creates from the dossier can be checked. A PDF, Word or Excel file carries no signature."
+      },
+      "unchecked": {
+        "badge": "Not checked",
+        "title": "We could not run the check.",
+        "body": "We could not read the file or Atesta’s public keys. This says nothing about the file."
+      },
+      "newer": {
+        "badge": "Authentic",
+        "title": "The signature is right, but this page cannot show the content.",
+        "body": "The copy is authentic, but we cannot show its content. Reload the page and open the file again."
+      }
+    },
+    "organization": "Organization",
+    "framework": "Framework",
+    "holds": "Holds",
+    "contents": {
+      "complete": "Complete dossier",
+      "applicability": "Statement of applicability"
+    },
+    "limits": "What this check proves",
+    "proves": {
+      "title": "What an authentic copy proves",
+      "origin": "That Atesta generated the dossier from what the organization had recorded.",
+      "whole": "That nothing was added, removed or changed.",
+      "date": "The date and time it was issued."
+    },
+    "not": {
+      "title": "What it does not prove",
+      "truth": "That what was declared is true. That is yours to judge.",
+      "identity": "Who is behind the organization’s name: Atesta does not verify it.",
+      "current": "That it is still current. There may be a later copy.",
+      "legal": "It is not a certification, an electronic signature or a time stamp."
+    },
+    "content": "Signed content",
+    "print": "Print or save as PDF",
+    "fingerprint": "Fingerprint of the copy (SHA-256)",
+    "document": {
+      "title": "Check the evidence too",
+      "choose": "Document you received",
+      "help": "A document sent to you separately. It is compared with the ones in the dossier, and it does not leave your browser either.",
+      "same": "It is the same document",
+      "sameBody": "It matches “{name}” byte for byte, recorded with the date {date} under {count, plural, one {measure {measures}} other {measures {measures}}}.",
+      "blocked": "Blocked by the malware scan",
+      "missing": "Not in this copy",
+      "missingBody": "No document in the copy matches “{name}”. It may be another version, or not among the 20 newest of its measure.",
+      "unreadable": "We could not read the document. Choose it again."
     }
   }
 }

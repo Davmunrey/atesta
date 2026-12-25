@@ -8,11 +8,12 @@ export type Entry = [title: string, detail: string];
 
 const OUTCOME = { achieved: "objectiveAchieved", not_achieved: "objectiveNotAchieved", dropped: "objectiveDropped" } as const;
 
-/** Closed with its outcome, past its date, or its last value against the target a person set. */
+/** Closed with its outcome, past its date, or its last value against the target a person set. A document reads it on
+ *  the day it was generated: opened a year later, a signed copy still says what it said (verifiable-dossier spec). */
 export function useObjectiveState() {
   const t = useTranslations("governance.objectives");
-  return (o: ObjectiveSummary) => o.outcome ? { state: OUTCOME[o.outcome], text: t(`outcomes.${o.outcome}`) }
-    : o.due_on < isoToday() ? { state: "objectiveOverdue", text: t("pastDate") } as const
+  return (o: ObjectiveSummary, today = isoToday()) => o.outcome ? { state: OUTCOME[o.outcome], text: t(`outcomes.${o.outcome}`) }
+    : o.due_on < today ? { state: "objectiveOverdue", text: t("pastDate") } as const
     : o.on_target === null ? { state: "objectiveUnmeasured", text: t("noValue") } as const
     : { state: o.on_target ? "objectiveOnTarget" : "objectiveOffTarget", text: t(o.on_target ? "onTarget" : "offTarget") } as const;
 }
@@ -43,9 +44,9 @@ export function useManagementText() {
       r.accepted_on && r.review_on ? t(r.overdue ? "reviewOverdue" : "accepted", { accepted: day(r.accepted_on), review: day(r.review_on) }) : t("notAccepted"),
       r.incomplete > 0 && t("incomplete", { count: r.incomplete }),
     ].filter(Boolean).join(" ")]),
-    objective: (o: ObjectiveSummary): Entry => [`${o.title} (${o.indicator})`, [
+    objective: (o: ObjectiveSummary, today?: string): Entry => [`${o.title} (${o.indicator})`, [
       `${g("last")}: ${o.last ? `${amount(o.last.value, o.unit)} (${day(o.last.measured_on)})` : g("noValue")}`,
-      `${g("target")}: ${target(o)}`, `${g("dueOn")}: ${day(o.due_on)}`, ...(o.last || o.outcome ? [state(o).text] : []),
+      `${g("target")}: ${target(o)}`, `${g("dueOn")}: ${day(o.due_on)}`, ...(o.last || o.outcome ? [state(o, today).text] : []),
     ].join(" · ")],
   };
 }

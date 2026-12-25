@@ -668,6 +668,9 @@
       "no_text": "El documento es una imagen escaneada y no tiene texto que leer. Usa el PDF original o escribe los datos a mano.",
       "too_heavy": "El documento es demasiado grande o complejo. Guarda solo las páginas con los datos y vuelve a intentarlo.",
       "busy": "Hay otro documento leyéndose. Espera unos segundos y vuelve a intentarlo."
+    },
+    "dossier": {
+      "copies_unavailable": "Esta instalación no puede emitir copias verificables. Escribe al equipo de Atesta."
     }
   },
   "app": {
@@ -1333,6 +1336,7 @@
       "connection_revoked": "Conexión revocada en el proveedor",
       "evidence_ingested": "Una herramienta registró una evidencia",
       "framework_dossier_viewed": "Abrió el dossier para el auditor",
+      "framework_copy_issued": "Emitió una copia verificable de un dossier",
       "incident_created": "Registró un incidente",
       "incident_note": "Añadió una anotación a un incidente",
       "incident_clock_met": "Marcó como enviado un aviso de incidente",
@@ -2866,7 +2870,8 @@
     "showReasons": "Ver decisiones y justificaciones",
     "hideReasons": "Ocultar decisiones y justificaciones",
     "closing": "Firma y datos técnicos",
-    "openEvidence": "Ver las evidencias de {code}"
+    "openEvidence": "Ver las evidencias de {code}",
+    "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros."
   },
   "portfolio": {
     "title": "Tus organizaciones",
@@ -3592,7 +3597,8 @@
       "resources": "Recursos",
       "legal": "Legal",
       "contact": "Contacto",
-      "how": "Cómo funciona"
+      "how": "Cómo funciona",
+      "verify": "Comprobar un dossier"
     },
     "customers": {
       "title": "Organizaciones que usan Atesta"
@@ -6127,7 +6133,8 @@
     },
     "judge": {
       "title": "El criterio es tuyo",
-      "body": "Atesta no pone nota, no clasifica hallazgos y no da ninguna medida por buena. Guarda lo que declaró la organización, quién lo revisó y con qué evidencia."
+      "body": "Atesta no pone nota, no clasifica hallazgos y no da ninguna medida por buena. Guarda lo que declaró la organización, quién lo revisó y con qué evidencia.",
+      "copy": "¿Te han enviado una copia verificable? <link>Compruébala aquí</link>, sin cuenta."
     },
     "close": "¿Tu cliente aún no usa Atesta?",
     "contact": "Escríbenos"
@@ -6247,6 +6254,10 @@
         "q3": {
           "q": "¿Qué no ve el auditor externo?",
           "a": "Los miembros, las invitaciones, la actividad ni los simulacros. Las tareas que salieron de un simulacro sí aparecen en el dossier, como acciones correctoras."
+        },
+        "q4": {
+          "q": "¿Cómo demuestro que nadie ha cambiado el dossier?",
+          "a": "Crea una copia verificable desde el dossier y envía el archivo. Quien lo recibe lo comprueba en <link>esta página</link>, sin cuenta. Puedes incluir el dossier completo o solo la declaración de aplicabilidad."
         }
       },
       "prueba": {
@@ -6366,6 +6377,10 @@
     "estado": {
       "title": "Estado del servicio · Atesta",
       "description": "Cómo funciona ahora cada parte de Atesta, las incidencias abiertas y las resueltas en los últimos 30 días."
+    },
+    "verificar": {
+      "title": "Comprobar un dossier · Atesta",
+      "description": "Comprueba en tu navegador, sin cuenta y sin enviar el archivo, que un dossier salió de Atesta y que nadie lo ha cambiado."
     }
   },
   "trialEnd": {
@@ -6426,6 +6441,116 @@
       "governance": "Gestiona objetivos, comités, actas y la revisión por la dirección.",
       "documents": "Sube un certificado, un contrato o una política y Atesta te propone sus datos con la página de la que salen.",
       "batch": "Evalúa las medidas una tras otra y asigna varias a la vez."
+    }
+  },
+  "verifiable": {
+    "open": "Copia verificable",
+    "title": "Copia verificable",
+    "intro": "Un archivo firmado que un auditor o un cliente comprueba sin cuenta: si alguien cambia una coma, se nota.",
+    "loading": "Leyendo las copias…",
+    "unavailable": "Esta instalación todavía no puede emitir copias verificables.",
+    "adminsOnly": "Las crea un propietario o un administrador.",
+    "choose": "Qué incluye",
+    "contents": {
+      "complete": "Dossier completo",
+      "applicability": "Solo la declaración de aplicabilidad"
+    },
+    "contentsHelp": {
+      "complete": "Todo lo que ves en el dossier, también incidentes, riesgos y proveedores. Pensado para el auditor.",
+      "applicability": "Los recuentos y cada medida con su decisión y su justificación. Pensado para un cliente."
+    },
+    "create": "Crear y descargar",
+    "ready": "Copia descargada.",
+    "readyHelp": "Envía {file} junto con este mensaje. Atesta no guarda el archivo.",
+    "message": {
+      "complete": "Te envío el dossier de cumplimiento de {organization} ({framework}). Puedes comprobar que es auténtico en {address}: abre ahí el archivo. No necesitas cuenta y el archivo no se envía a nadie.",
+      "applicability": "Te envío la declaración de aplicabilidad de {organization} ({framework}). Puedes comprobar que es auténtica en {address}: abre ahí el archivo. No necesitas cuenta y el archivo no se envía a nadie."
+    },
+    "copyMessage": "Copiar el mensaje",
+    "saveAgain": "Descargar otra vez",
+    "another": "Crear otra copia",
+    "issued": "Copias emitidas",
+    "noneIssued": "Ninguna todavía.",
+    "fingerprint": "Huella",
+    "fileName": {
+      "complete": "Dossier verificable",
+      "applicability": "Aplicabilidad verificable"
+    }
+  },
+  "verify": {
+    "title": "Comprueba un dossier",
+    "sub": "Abre la copia verificable que te han enviado y sabrás si salió de Atesta y si alguien la ha cambiado.",
+    "choose": "Copia verificable",
+    "another": "Comprobar otra copia",
+    "chooseHelp": "El archivo .json que te enviaron. Se lee en tu navegador y no se envía a nadie.",
+    "checking": "Comprobando…",
+    "retry": "Volver a intentarlo",
+    "state": {
+      "authentic": {
+        "badge": "Auténtica",
+        "title": "Salió de Atesta el {date} ({ago}) y nadie la ha cambiado.",
+        "body": "Lo que lees más abajo es el contenido firmado."
+      },
+      "changed": {
+        "badge": "Modificada",
+        "title": "Este archivo no es el que emitió Atesta.",
+        "body": "Alguien lo ha cambiado o se ha dañado al enviarlo. No lo uses y pide otra copia a la organización."
+      },
+      "unknownKey": {
+        "badge": "Origen desconocido",
+        "title": "No lo firmó ninguna clave de Atesta que conozcamos.",
+        "body": "Trátalo como no auténtico. Pide a la organización una copia nueva."
+      },
+      "notACopy": {
+        "badge": "No se puede comprobar",
+        "title": "Este archivo no es una copia verificable.",
+        "body": "Solo se comprueba el archivo .json que Atesta crea desde el dossier. Un PDF, un Word o un Excel no llevan firma."
+      },
+      "unchecked": {
+        "badge": "Sin comprobar",
+        "title": "No hemos podido hacer la comprobación.",
+        "body": "No hemos podido leer el archivo o las claves públicas de Atesta. Esto no dice nada sobre el archivo."
+      },
+      "newer": {
+        "badge": "Auténtica",
+        "title": "La firma es correcta, pero esta página no sabe mostrar el contenido.",
+        "body": "La copia es auténtica, pero no podemos mostrar su contenido. Recarga la página y vuelve a abrir el archivo."
+      }
+    },
+    "organization": "Organización",
+    "framework": "Marco",
+    "holds": "Incluye",
+    "contents": {
+      "complete": "Dossier completo",
+      "applicability": "Declaración de aplicabilidad"
+    },
+    "limits": "Qué prueba esta comprobación",
+    "proves": {
+      "title": "Qué prueba una copia auténtica",
+      "origin": "Que Atesta generó el dossier con lo que la organización tenía registrado.",
+      "whole": "Que no se ha añadido, quitado ni cambiado nada.",
+      "date": "La fecha y la hora en que se emitió."
+    },
+    "not": {
+      "title": "Qué no prueba",
+      "truth": "Que lo declarado sea cierto. Eso lo valoras tú.",
+      "identity": "Quién está detrás del nombre de la organización: Atesta no lo verifica.",
+      "current": "Que siga vigente. Puede haber una copia posterior.",
+      "legal": "No es una certificación, una firma electrónica ni un sello de tiempo."
+    },
+    "content": "Contenido firmado",
+    "print": "Imprimir o guardar en PDF",
+    "fingerprint": "Huella de la copia (SHA-256)",
+    "document": {
+      "title": "Comprueba también las evidencias",
+      "choose": "Documento recibido",
+      "help": "Un documento que te hayan enviado aparte. Se compara con los del dossier y tampoco sale de tu navegador.",
+      "same": "Es el mismo documento",
+      "sameBody": "Coincide byte a byte con «{name}», registrado con fecha {date} en {count, plural, one {la medida {measures}} other {las medidas {measures}}}.",
+      "blocked": "Bloqueado por el antimalware",
+      "missing": "No está en esta copia",
+      "missingBody": "Ningún documento de la copia coincide con «{name}». Puede ser otra versión, o no estar entre los 20 más recientes de su medida.",
+      "unreadable": "No hemos podido leer el documento. Vuelve a elegirlo."
     }
   }
 }

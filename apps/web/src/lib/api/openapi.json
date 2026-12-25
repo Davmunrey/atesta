@@ -5554,6 +5554,13 @@
         "maxLength": 120,
         "type": "string"
       },
+      "Contents": {
+        "enum": [
+          "complete",
+          "applicability"
+        ],
+        "type": "string"
+      },
       "ContinuityApprovalIn": {
         "properties": {
           "approved_on": {
@@ -6610,6 +6617,153 @@
           "title_en"
         ],
         "title": "ControlTitle",
+        "type": "object"
+      },
+      "CopiesOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/CopySummary"
+            },
+            "title": "Copies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available",
+          "copies"
+        ],
+        "title": "CopiesOut",
+        "type": "object"
+      },
+      "CopyIn": {
+        "properties": {
+          "contents": {
+            "$ref": "#/components/schemas/Contents"
+          }
+        },
+        "required": [
+          "contents"
+        ],
+        "title": "CopyIn",
+        "type": "object"
+      },
+      "CopyKey": {
+        "description": "A public JSON Web Key (RFC 7517).",
+        "properties": {
+          "alg": {
+            "const": "ES256",
+            "default": "ES256",
+            "title": "Alg",
+            "type": "string"
+          },
+          "crv": {
+            "const": "P-256",
+            "default": "P-256",
+            "title": "Crv",
+            "type": "string"
+          },
+          "kid": {
+            "title": "Kid",
+            "type": "string"
+          },
+          "kty": {
+            "const": "EC",
+            "default": "EC",
+            "title": "Kty",
+            "type": "string"
+          },
+          "use": {
+            "const": "sig",
+            "default": "sig",
+            "title": "Use",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "string"
+          },
+          "y": {
+            "title": "Y",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kid",
+          "x",
+          "y"
+        ],
+        "title": "CopyKey",
+        "type": "object"
+      },
+      "CopyKeySet": {
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/CopyKey"
+            },
+            "title": "Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "CopyKeySet",
+        "type": "object"
+      },
+      "CopyOut": {
+        "properties": {
+          "contents": {
+            "$ref": "#/components/schemas/Contents"
+          },
+          "file": {
+            "$ref": "#/components/schemas/SignedCopy"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issued_at",
+          "contents",
+          "sha256",
+          "file"
+        ],
+        "title": "CopyOut",
+        "type": "object"
+      },
+      "CopySummary": {
+        "properties": {
+          "contents": {
+            "$ref": "#/components/schemas/Contents"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issued_at",
+          "contents",
+          "sha256"
+        ],
+        "title": "CopySummary",
         "type": "object"
       },
       "CorrectedValue": {
@@ -23167,6 +23321,30 @@
         ],
         "type": "string"
       },
+      "SignedCopy": {
+        "description": "A flattened JSON Web Signature (RFC 7515, 7.2.2): the file itself.",
+        "properties": {
+          "payload": {
+            "title": "Payload",
+            "type": "string"
+          },
+          "protected": {
+            "title": "Protected",
+            "type": "string"
+          },
+          "signature": {
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payload",
+          "protected",
+          "signature"
+        ],
+        "title": "SignedCopy",
+        "type": "object"
+      },
       "SlackAuthorizeOut": {
         "properties": {
           "url": {
@@ -27040,6 +27218,28 @@
           "api-keys"
         ],
         "x-atesta-scope": "evidence:read"
+      }
+    },
+    "/api/v1/dossier-copy-keys": {
+      "get": {
+        "description": "The public keys that check a copy. About no customer, so it needs no session.",
+        "operationId": "dossier_copy_keys_api_v1_dossier_copy_keys_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyKeySet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Dossier Copy Keys",
+        "tags": [
+          "compliance"
+        ]
       }
     },
     "/api/v1/due": {
@@ -32451,6 +32651,129 @@
           }
         ],
         "summary": "Dossier",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier/copies": {
+      "get": {
+        "description": "What was issued, from the audit log: a member can tell whether a copy is one of theirs.",
+        "operationId": "issued_copies_api_v1_orgs__org_id__frameworks__framework_key__dossier_copies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issued Copies",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "issue_copy_api_v1_orgs__org_id__frameworks__framework_key__dossier_copies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issue Copy",
         "tags": [
           "compliance"
         ]

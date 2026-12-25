@@ -57,6 +57,7 @@ the pieces on separate pages, and assembling them by hand takes days.
 
 - Server-side PDF rendering and file attachments (evidence storage needs AWS).
 - Signing inside Atesta: the last section has an empty signature block, as in the applicability export.
+  A copy that a third party can check is in `verifiable-dossier.md`.
 
 ## Test plan
 

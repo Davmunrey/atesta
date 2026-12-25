@@ -132,7 +132,7 @@ export function useReportDocument() {
       { label: register ? r("analyses") : null, entries: management.analyses(report.risks) },
     ].filter((x) => x.entries.length > 0);
     const actions = short || !report.actions ? [] : text.actions(report.actions);
-    const objectives = short ? [] : report.objectives.map(management.objective);
+    const objectives = short ? [] : report.objectives.map((o) => management.objective(o));
     const due = short ? [] : report.due.map((i): [string, Cell] => [text.due(i), i.due_at ? { date: localDay(i.due_at, zone) } : i.due_on ? { date: i.due_on } : null]);
     const facts = short ? text.short(report) : [];
     const title = `${t("title")} · ${month}`;

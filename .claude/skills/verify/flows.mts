@@ -1,11 +1,13 @@
 /**
- * The five flows that must never break, through the real web, API and Postgres, with nothing
+ * The six flows that must never break, through the real web, API and Postgres, with nothing
  * mocked: a new company reaches its first assessed measure; a measure is assessed and reaches the
- * dossier and the CSV; a record reaches what falls due, the report and the dossier; another
+ * dossier and the CSV; a record reaches what falls due, the report and the dossier; a verifiable
+ * copy is checked by someone with no account, and a changed one is caught; another
  * organization reads nothing; a write from another origin is refused. Run it after stack.sh up.
  * Usage: node .claude/skills/verify/flows.mts
  */
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -111,6 +113,29 @@ await flow("a record reaches everything that reads it", async () => {
   return "due, in the report and in the dossier, and the approval settles it";
 });
 
+await flow("a third party checks a copy of the dossier", async () => {
+  await owner.goto(`${base}/app/dossier?org=${org}&framework=${FRAMEWORK}`);
+  await owner.getByRole("button", { name: "Copia verificable" }).click();
+  await owner.getByRole("radio", { name: /Dossier completo/ }).check();
+  const [download] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("button", { name: "Crear y descargar" }).click()]);
+  const file = JSON.parse(await readFile(await download.path(), "utf8")) as { payload: string };
+  const reader = await (await browser.newContext({ locale: "es-ES" })).newPage();
+  reader.setDefaultTimeout(10_000);
+  await reader.goto(`${base}/verificar`);
+  const check = (copy: object) => reader.locator("input[type=file]").first().setInputFiles({ name: "copia.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(copy)) });
+  await check(file);
+  await reader.getByText("Auténtica", { exact: true }).waitFor();
+  await reader.getByRole("heading", { name: "Evidencias por requisito" }).waitFor();
+  const content = Buffer.from(file.payload, "base64url").toString();
+  const changed = content.replace('"implementation":"not_implemented"', '"implementation":"implemented"');
+  assert.notEqual(changed, content, "nothing to change in the copy");
+  await check({ ...file, payload: Buffer.from(changed).toString("base64url") });
+  await reader.getByText("Modificada", { exact: true }).waitFor();
+  assert.equal(await reader.getByRole("heading", { name: "Evidencias por requisito" }).count(), 0, "a changed copy is shown");
+  await reader.context().close();
+  return "authentic with no account; one measure changed to implemented is caught";
+});
+
 /** The guided start (guided-start spec): from sign-up to the first assessed measure in 25 actions
  *  at most, counting every click, choice and field. The real questions, packs and scope form. */
 await flow("a new company starts", async () => {
@@ -158,7 +183,7 @@ await flow("another organization reads nothing", async () => {
   const created = await outsider.request.post(`${base}/api/v1/orgs`, { data: { name: "Otra organización" }, headers: { Origin: base } });
   assert.equal(created.status(), 201);
   const o = `${base}/api/v1/orgs/${org}`;
-  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/suppliers`, `${o}/supplier-questionnaires`, `${o}/authority-reports`, `${o}/internal-audits`, `${o}/audit-rehearsals`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/plan`, `${o}/tasks`, `${o}/support`, `${o}/report`, `${o}/export`, `${o}/export/files`, `${f}/register`, `${f}/dossier`, `${f}/applicability.csv`];
+  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/suppliers`, `${o}/supplier-questionnaires`, `${o}/authority-reports`, `${o}/internal-audits`, `${o}/audit-rehearsals`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/plan`, `${o}/tasks`, `${o}/support`, `${o}/report`, `${o}/export`, `${o}/export/files`, `${f}/register`, `${f}/dossier`, `${f}/dossier/copies`, `${f}/applicability.csv`];
   for (const path of paths) {
     // The owner's answer first: a path that fails for everyone would prove nothing.
     assert.equal((await owner.request.get(path)).status(), 200, `owner on ${path}`);

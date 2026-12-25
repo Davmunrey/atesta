@@ -221,6 +221,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dossier-copy-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dossier Copy Keys
+         * @description The public keys that check a copy. About no customer, so it needs no session.
+         */
+        get: operations["dossier_copy_keys_api_v1_dossier_copy_keys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/due": {
         parameters: {
             query?: never;
@@ -1666,6 +1686,27 @@ export interface paths {
         get: operations["dossier_api_v1_orgs__org_id__frameworks__framework_key__dossier_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Issued Copies
+         * @description What was issued, from the audit log: a member can tell whether a copy is one of theirs.
+         */
+        get: operations["issued_copies_api_v1_orgs__org_id__frameworks__framework_key__dossier_copies_get"];
+        put?: never;
+        /** Issue Copy */
+        post: operations["issue_copy_api_v1_orgs__org_id__frameworks__framework_key__dossier_copies_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7044,6 +7085,8 @@ export interface components {
             verified_at: string | null;
         };
         Contact: string;
+        /** @enum {string} */
+        Contents: "complete" | "applicability";
         /** ContinuityApprovalIn */
         ContinuityApprovalIn: {
             /**
@@ -7398,6 +7441,81 @@ export interface components {
             title_en: string | null;
             /** Title Es */
             title_es: string;
+        };
+        /** CopiesOut */
+        CopiesOut: {
+            /** Available */
+            available: boolean;
+            /** Copies */
+            copies: components["schemas"]["CopySummary"][];
+        };
+        /** CopyIn */
+        CopyIn: {
+            contents: components["schemas"]["Contents"];
+        };
+        /**
+         * CopyKey
+         * @description A public JSON Web Key (RFC 7517).
+         */
+        CopyKey: {
+            /**
+             * Alg
+             * @default ES256
+             * @constant
+             */
+            alg: "ES256";
+            /**
+             * Crv
+             * @default P-256
+             * @constant
+             */
+            crv: "P-256";
+            /** Kid */
+            kid: string;
+            /**
+             * Kty
+             * @default EC
+             * @constant
+             */
+            kty: "EC";
+            /**
+             * Use
+             * @default sig
+             * @constant
+             */
+            use: "sig";
+            /** X */
+            x: string;
+            /** Y */
+            y: string;
+        };
+        /** CopyKeySet */
+        CopyKeySet: {
+            /** Keys */
+            keys: components["schemas"]["CopyKey"][];
+        };
+        /** CopyOut */
+        CopyOut: {
+            contents: components["schemas"]["Contents"];
+            file: components["schemas"]["SignedCopy"];
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** CopySummary */
+        CopySummary: {
+            contents: components["schemas"]["Contents"];
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Sha256 */
+            sha256: string;
         };
         /** CorrectedValue */
         CorrectedValue: {
@@ -13138,6 +13256,18 @@ export interface components {
         };
         /** @enum {string} */
         Severity: "degraded" | "down";
+        /**
+         * SignedCopy
+         * @description A flattened JSON Web Signature (RFC 7515, 7.2.2): the file itself.
+         */
+        SignedCopy: {
+            /** Payload */
+            payload: string;
+            /** Protected */
+            protected: string;
+            /** Signature */
+            signature: string;
+        };
         /** SlackAuthorizeOut */
         SlackAuthorizeOut: {
             /** Url */
@@ -14686,6 +14816,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dossier_copy_keys_api_v1_dossier_copy_keys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyKeySet"];
                 };
             };
         };
@@ -17847,6 +17997,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dossier"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issued_copies_api_v1_orgs__org_id__frameworks__framework_key__dossier_copies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopiesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_copy_api_v1_orgs__org_id__frameworks__framework_key__dossier_copies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyOut"];
                 };
             };
             /** @description Validation Error */

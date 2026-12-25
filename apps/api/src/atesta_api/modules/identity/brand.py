@@ -141,3 +141,9 @@ def remove_brand(
             organization_id=member.organization_id, contact="", set_by=member.user_id
         )
         _set(session, member, row, "organization.brand_removed")
+
+
+def prepared_by(session: Session, organization_id: uuid.UUID) -> dict[str, str] | None:
+    """The name and contact that a document carries outside Atesta; never the logo."""
+    brand = current_brand(session, organization_id)
+    return {"name": brand.name or "", "contact": brand.contact or ""} if brand else None
