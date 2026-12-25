@@ -58,7 +58,7 @@ test("a save during a cut says so, keeps what was typed and works when pressed a
   await page.getByLabel("Organization name").fill("Cut Network Ltd");
   await context.setOffline(true);
   await page.getByRole("button", { name: "Create organization" }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Atesta could not be reached");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Grulla could not be reached");
   await expect(page.getByLabel("Organization name")).toHaveValue("Cut Network Ltd");
   await context.setOffline(false);
   await page.getByRole("button", { name: "Create organization" }).click();

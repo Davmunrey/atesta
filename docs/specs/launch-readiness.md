@@ -8,7 +8,7 @@
 
 ## Problem
 
-The owner compared Atesta with a public pre-launch checklist (2026-12-25). Most points were met or
+The owner compared Grulla with a public pre-launch checklist (2026-12-25). Most points were met or
 do not apply: there is no generative model, so no evaluations, token limits or model fallback, and
 no analytics, so no consent banner. The points below were missing.
 
@@ -41,7 +41,7 @@ no analytics, so no consent banner. The points below were missing.
 
 **Slow network (#775)**
 - [x] A browser test at a slow connection's speed: the console says that it is loading, then opens.
-- [x] Offline, a save fails and says that Atesta could not be reached. It is not held in silence and sent later.
+- [x] Offline, a save fails and says that Grulla could not be reached. It is not held in silence and sent later.
 - [x] A save that got no answer is not said to be lost: the message asks to check before repeating it.
 - [x] Offline, a page being opened says that there is no connection, and loads when it is back. A page already open
   stays, with what is half typed in it.
@@ -60,7 +60,7 @@ no analytics, so no consent banner. The points below were missing.
 
 ## Out of scope
 
-- **Alarms, the check from outside and answer times (#773, #784).** They depend on where Atesta is hosted, which is under
+- **Alarms, the check from outside and answer times (#773, #784).** They depend on where Grulla is hosted, which is under
   review. An alarm on the `page.fault` line goes with them.
 - **An image for shared links.** It carries the logo, so it goes with the brand's next change.
 - **A general request limit.** It belongs to the security review.

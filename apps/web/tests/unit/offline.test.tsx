@@ -10,7 +10,7 @@ import { api } from "@/lib/api/client";
 import { useTrainingLink } from "@/lib/api/routines";
 
 // Offline, a save fails and says so, and a read waits and says so (launch-readiness spec, #775).
-const UNREACHABLE = /^Atesta could not be reached/;
+const UNREACHABLE = /^Grulla could not be reached/;
 
 afterEach(() => {
   cleanup();
