@@ -129,7 +129,9 @@ function SideNav({ id, label, groups, current, collapsed, onNavigate, onEscape }
 }
 
 /** The account menu (workspace-ux spec): a quiet initial; who is signed in lives in the popover. */
-export function AccountMenu({ email, signOutHref, children }: { email: string; signOutHref: string; children?: ReactNode }) {
+export function AccountMenu({ email, signOutHref, onSignOut, children }: {
+  email: string; signOutHref: string; /** Empties what the tab kept for this person. */ onSignOut?: () => void; children?: ReactNode;
+}) {
   const t = useTranslations("app");
   const id = useId();
   const initial = (email.trim()[0] ?? "?").toLocaleUpperCase();
@@ -142,7 +144,7 @@ export function AccountMenu({ email, signOutHref, children }: { email: string; s
       {children}
       {/* On a phone the bar has no room for the language switch (console-redesign spec). */}
       <div className="account-locale"><LocaleSwitcher /></div>
-      <a href={signOutHref} className="account-signout">{t("signOut")}</a>
+      <a href={signOutHref} onClick={onSignOut} onAuxClick={(e) => { if (e.button === 1) onSignOut?.(); }} className="account-signout">{t("signOut")}</a>
     </div>
   </>;
 }

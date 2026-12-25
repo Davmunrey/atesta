@@ -324,3 +324,38 @@ test("an admin sets the audit date, reads where most is left, and stops followin
   await expect(page.getByRole("dialog")).toBeHidden(); // each tick is saved at once: nothing to ask
   await expect(page.getByText("1 marco que no sigues")).toBeVisible();
 });
+
+test("what is typed in a measure and not saved survives leaving the page, until it is cancelled or the person signs out", async ({ page }) => {
+  const org = await createOrganization(page);
+  await openWorkspace(page, org, { ...register, scope: SCOPE });
+  const row = page.locator("details.requirement-row").filter({ hasText: "R.R1" });
+  const write = async () => {
+    await row.locator("summary").first().click();
+    await row.getByRole("button", { name: "Evaluar esta medida" }).click();
+    await row.getByLabel("Justificación").fill("Lo prestamos desde marzo.");
+  };
+  await write();
+  await page.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Actividad", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Actividad", level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(row.locator("summary").first().getByText("Sin guardar")).toBeVisible();
+  await row.locator("summary").first().click();
+  await expect(row.getByLabel("Justificación")).toHaveValue("Lo prestamos desde marzo.");
+  await expect(row.getByText("Hemos recuperado lo que escribiste")).toBeVisible();
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`).toBe(true);
+    await expectAccessible(page, `recovered ${width}`);
+  }
+  await row.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await expect(row.getByText("Sin guardar")).toHaveCount(0);
+  expect(await page.evaluate(() => window.sessionStorage.getItem("atesta_measure_drafts:v1"))).toBeNull();
+
+  await page.reload();
+  await write();
+  await page.getByRole("button", { name: "Cuenta" }).click();
+  await page.route("**/auth/logout*", (route) => route.fulfill({ contentType: "text/html", body: "<title>out</title>" }));
+  await page.getByRole("link", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveTitle("out");
+  expect(await page.evaluate(() => window.sessionStorage.getItem("atesta_measure_drafts:v1"))).toBeNull();
+});

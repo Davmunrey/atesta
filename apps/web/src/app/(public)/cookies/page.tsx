@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { LOCALE_COOKIE, ONE_YEAR_SECONDS } from "@atesta/ui/i18n/locale";
 import { CHAT_LINK_KEY, CHAT_ORG_KEY } from "@/lib/chat-return";
 import { INVITE_KEY } from "@/lib/invite";
+import { DRAFTS_KEY } from "@/lib/measure-draft";
 import { ASSESSMENT_KEY, DRAFT_KEY } from "@/lib/supplier-link";
 
 // Browser tests compare these documented lifetimes with the real API's cookies.
@@ -59,6 +60,7 @@ export default function CookiesPage() {
               <p>{t.rich("storage.body", { key: () => <code className="font-mono text-sm">{INVITE_KEY}</code> })}</p>
               <p>{t.rich("storage.chat", { link: () => <code className="font-mono text-sm">{CHAT_LINK_KEY}</code>, org: () => <code className="font-mono text-sm">{CHAT_ORG_KEY}</code> })}</p>
               <p>{t.rich("storage.supplier", { key: () => <code className="font-mono text-sm">{ASSESSMENT_KEY}</code>, draft: () => <code className="font-mono text-sm">{DRAFT_KEY}</code> })}</p>
+              <p>{t.rich("storage.measure", { key: () => <code className="font-mono text-sm">{DRAFTS_KEY}</code> })}</p>
             </section>
             <section id="signin" aria-labelledby="signin-title">
               <h2 id="signin-title">{t("signin.title")}</h2>

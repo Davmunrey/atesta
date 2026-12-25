@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { orgDossier, orgImport } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers } from "@/lib/api/hooks";
 import {
@@ -16,6 +16,7 @@ import { focusIsLost, useFormFocus } from "@atesta/ui/focus";
 import { useGuideReference } from "./expected-evidence";
 import { type Role, isContributor } from "@/lib/permissions";
 import { CorrectiveActions } from "./corrective-actions";
+import { type DraftOf, keepDraft, readDraft, useHasDraft } from "@/lib/measure-draft";
 import { AssessmentFields, AssessmentIntro, AssessmentState } from "./measure-sheet";
 import { ConfirmExclusions } from "./confirm-exclusions";
 import { MaturityField, MaturityStep, useMaturityLabel } from "./maturity-step";
@@ -215,11 +216,17 @@ function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register
 }
 
 /** What the register shows in a requirement row's summary: the person's decision, else the proposal. */
-export function AssessmentBadge({ item }: { item: RegisterItem | undefined }) {
+export function AssessmentBadge({ item, children }: { item: RegisterItem | undefined; children?: ReactNode }) {
   const t = useTranslations("register");
   if (!item) return null;
   const overdue = isOverdue(item, isoToday());
-  return <span className="assessment-badges">{overdue ? <span className="overdue-flag"><Icon name="overdue" size={14} />{t("overdue")}</span> : null}<StateBadge item={item} /></span>;
+  return <span className="assessment-badges">{children}{overdue ? <span className="overdue-flag"><Icon name="overdue" size={14} />{t("overdue")}</span> : null}<StateBadge item={item} /></span>;
+}
+
+/** Something typed in this measure waits to be saved (issue 671). */
+export function UnsavedTag({ of }: { of: DraftOf }) {
+  const t = useTranslations("register");
+  return useHasDraft(of) ? <span className="tag">{t("unsaved")}</span> : null;
 }
 
 /** The person's decision, else "Pendiente" with the proposal as a hint. */
@@ -230,27 +237,49 @@ export function StateBadge({ item }: { item: RegisterItem }) {
 }
 
 /** The organization's own assessment of one requirement; the API decides who may write. */
-export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess = canEdit, startOpen = false, onSavedNext, scale = null }: Ctx & {
-  item: RegisterItem; canAssess?: boolean; startOpen?: boolean; scale?: Register["maturity_scale"]; /** Moves on to the next pending measure (guided-work spec). */ onSavedNext?: () => void;
+export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess = canEdit, startOpen = false, onSavedNext, scale = null, userId = "" }: Ctx & {
+  item: RegisterItem; canAssess?: boolean; startOpen?: boolean; scale?: Register["maturity_scale"]; /** Who types: what they leave unsaved is kept for them alone (issue 671). */ userId?: string; /** Moves on to the next pending measure (guided-work spec). */ onSavedNext?: () => void;
 }) {
   const t = useTranslations("register");
   const levelName = useMaturityLabel(scale);
   const format = useFormatter();
-  const save = useRecordAssessment(orgId, frameworkKey);
   const a = item.assessment;
-  const [editing, setEditing] = useState(startOpen && !item.assessment);
+  const base = a?.recorded_at ?? null;
+  const mine: DraftOf = { user: canAssess ? userId : "", orgId, frameworkKey, code: item.code };
+  const [recovered, setRecovered] = useState(() => readDraft(mine));
+  const [from, setFrom] = useState(recovered ? recovered.base : base); // the assessment these fields came from
+  const [editing, setEditing] = useState(recovered !== null || (startOpen && !item.assessment));
   const own = useFormFocus<HTMLDivElement>(editing);
   // Under the "Pendientes" filter a saved row leaves the list, and focus would leave with it.
   useEffect(() => () => queueMicrotask(() => { if (focusIsLost()) document.getElementById("requirements-heading")?.focus(); }), []);
-  const [form, setForm] = useState<AssessmentInput>({
+  const blank = (): AssessmentInput => ({
     applicability: a?.applicability ?? (item.proposal.decision === "not_applicable" ? "not_applicable" : "applies"),
     implementation: a?.implementation ?? "not_implemented",
     regularly_reviewed: a?.regularly_reviewed ?? false,
     justification: a?.justification ?? "", performed_by: a?.performed_by ?? "",
     performed_on: a?.performed_on ?? null, evidence_statement_ids: a?.evidence_statement_ids ?? [], notes: a?.notes ?? "", maturity: a?.maturity ?? null,
   });
+  const [form, show] = useState<AssessmentInput>(() => recovered?.form ?? blank());
   // A new assessment starts without a level: moving fast through the queue must not record one nobody chose.
-  const [chosen, setChosen] = useState(Boolean(a));
+  const [chosen, setChosen] = useState(recovered?.chosen ?? Boolean(a));
+  const setForm = (next: AssessmentInput, picked = chosen) => {
+    show(next);
+    setChosen(picked);
+    keepDraft(mine, { form: next, chosen: picked, base: from });
+  };
+  const forget = () => { keepDraft(mine, null); setRecovered(null); };
+  const cancel = () => { forget(); setEditing(false); };
+  /** Fills the form when it opens: what waits in the tab, else the assessment as it is now. */
+  const edit = () => {
+    const draft = readDraft(mine);
+    setRecovered(draft);
+    setFrom(draft ? draft.base : base);
+    show(draft?.form ?? blank());
+    setChosen(draft?.chosen ?? Boolean(a));
+    setEditing(true);
+  };
+  // Forgotten when the API has it, before the register is read again: its new date is this person's own.
+  const save = useRecordAssessment(orgId, frameworkKey, forget);
   const ids = { impl: useId(), by: useId(), on: useId(), just: useId(), notes: useId(), rev: useId() };
   const differs = item.proposal.decision !== "undecided" && item.proposal.decision !== form.applicability;
   const needsJustification = form.applicability === "not_applicable" || differs;
@@ -260,6 +289,7 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
     try { // awaited, not a mutate callback: under the "Pendientes" filter this row is gone once it is saved
       await save.mutateAsync({ code: item.code, body: { ...form, maturity: scale && form.applicability === "applies" ? form.maturity : null } });
     } catch { return; } // the form keeps what was typed and shows the error
+    forget();
     setEditing(false);
     announce(t("assessmentSaved", { code: item.code }));
     if (!stay) onSavedNext?.();
@@ -276,14 +306,15 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
       <p className="text-sm text-muted">{t("recordedAt", { date: format.dateTime(new Date(a.recorded_at), { dateStyle: "medium", timeStyle: "short" }) })}</p>
     </> : !canAssess ? <p className="text-sm text-muted">{t("pendingMember")}</p> : null}
     {/* One button through a first save, so the focus it was given stays on it. */}
-    {!canAssess ? null : !editing ? <button className={a ? "dashboard-button" : "button-primary"} data-opens-form onClick={() => setEditing(true)}>{t(a ? "update" : "assess")}</button>
+    {!canAssess ? null : !editing ? <button className={a ? "dashboard-button" : "button-primary"} data-opens-form onClick={edit}>{t(a ? "update" : "assess")}</button>
       : <form onSubmit={submit} className="register-form">
+        {recovered ? <p className="notice" role="status"><Icon name="pending" />{t(recovered.base === base ? "recovered" : "recoveredStale")}</p> : null}
         <fieldset><legend>{t("applicability")}</legend>
           {(["applies", "not_applicable"] as const).map((v) => <label key={v} className="radio"><input type="radio" name={`app-${item.code}`} checked={form.applicability === v} onChange={() => setForm({ ...form, applicability: v })} />{t(`proposal.${v}`)}</label>)}
         </fieldset>
         {form.applicability === "applies" ? <>
           <label htmlFor={ids.impl}>{t("implementation")}</label>
-          <select id={ids.impl} required value={chosen ? form.implementation : ""} onChange={(e) => { setChosen(true); setForm({ ...form, implementation: e.target.value as AssessmentInput["implementation"] }); }}>
+          <select id={ids.impl} required value={chosen ? form.implementation : ""} onChange={(e) => setForm({ ...form, implementation: e.target.value as AssessmentInput["implementation"] }, true)}>
             {chosen ? null : <option value="" disabled>{t("chooseImplementation")}</option>}
             {(["not_implemented", "partially_implemented", "implemented"] as const).map((v) => <option key={v} value={v}>{t(`states.${v}`)}</option>)}
           </select>
@@ -303,7 +334,7 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
         <div className="form-actions">
           {onSavedNext ? <button type="submit" className="button-primary" disabled={save.isPending}>{t("saveNext")}</button> : null}
           <button type="submit" value="stay" className={onSavedNext ? "dashboard-button" : "button-primary"} disabled={save.isPending}>{t("save")}</button>
-          <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button></div>
+          <button type="button" className="dashboard-button" onClick={cancel}>{t("cancel")}</button></div>
       </form>}
     </div>
   </div>;

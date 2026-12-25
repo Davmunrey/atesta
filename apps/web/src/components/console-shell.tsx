@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { signOutDrafts } from "@/lib/measure-draft";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
 import { useOverview, useTrial } from "@/lib/api/hooks";
@@ -133,7 +134,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <TopbarBrand orgId={org.organization_id} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
-    end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL}>
+    end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL} onSignOut={signOutDrafts}>
       {account ? <Link href={orgNotifications(account.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
     </AccountMenu></>}
     notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>

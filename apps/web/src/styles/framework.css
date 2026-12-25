@@ -316,6 +316,7 @@
   .owner-edit { min-height: 2.75rem; padding-inline: 0.25rem; }
   .owner-form { margin-bottom: 1rem; }
   .assessment-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; min-width: 0; }
+  .assessment-badges > .tag { margin-inline-start: 0; }
   .overdue-flag { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-danger); border: 1px solid currentColor; border-radius: 0.25rem; padding: 0 0.375rem; }
   .activity-target { display: block; font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
 }

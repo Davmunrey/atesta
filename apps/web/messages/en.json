@@ -31,10 +31,11 @@
       "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
     },
     "storage": {
-      "title": "Invitations and links",
+      "title": "Invitations, links and drafts",
       "body": "Opening an invitation keeps its code in tab storage under the name <key>invitation</key>, so it can be recovered after sign-in. This is not a cookie. It remains for the tab session and is removed when you accept the invitation.",
       "supplier": "If you answer a questionnaire as a supplier, the link’s code, your answers, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answers, and everything goes when you close the tab.",
-      "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished."
+      "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished.",
+      "measure": "What you type when you assess a measure and have not saved yet is kept in the tab under the name <key>drafts</key>, so that leaving the page does not lose it. It is removed when you save it, cancel, sign out or close the tab."
     },
     "signin": {
       "title": "Sign-in page",
@@ -1053,7 +1054,10 @@
     },
     "import": "Import from Excel",
     "haveLevels": "I already have the levels: enter them directly",
-    "chooseLevel": "Choose a level"
+    "chooseLevel": "Choose a level",
+    "unsaved": "Not saved",
+    "recovered": "We kept what you typed and did not save. Save it, or cancel to discard it.",
+    "recoveredStale": "We kept what you typed and did not save, but the measure has been assessed since. Check it before you save."
   },
   "insights": {
     "title": "Progress",
@@ -1405,7 +1409,9 @@
       "due": {
         "policy_review": "Review the policy “{title}” by {date}",
         "policy_unapproved": "Record the approval of the policy “{title}”",
+        "access_review": "Finish the access review “{title}” by {date}",
         "access_review_overdue": "Finish the access review “{title}” (due {date})",
+        "training_open": "Get everyone through the training “{title}” by {date}",
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
         "clockOverdue": "was due on {time}",

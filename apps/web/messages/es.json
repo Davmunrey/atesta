@@ -31,10 +31,11 @@
       "signedOut": "Guarda la hora a la que cerraste sesión, para que la sesión anterior no pueda volver a abrirse en este navegador. Se crea al cerrar sesión."
     },
     "storage": {
-      "title": "Invitaciones y enlaces",
+      "title": "Invitaciones, enlaces y borradores",
       "body": "Al abrir una invitación, su código se conserva en el almacenamiento de la pestaña con el nombre <key>invitación</key> para recuperarlo después del inicio de sesión. No es una cookie. Permanece durante la sesión de la pestaña y se elimina al aceptar la invitación.",
       "supplier": "Si respondes a un cuestionario como proveedor, el código del enlace, tus respuestas, tu nombre y tu correo se conservan en el almacenamiento de la pestaña con los nombres <key>código</key> y <draft>borrador</draft>, para no perderlos si recargas la página. El borrador se elimina al enviar las respuestas y todo desaparece al cerrar la pestaña.",
-      "chat": "Al conectar Slack o Teams se guardan en la pestaña, del mismo modo, el enlace que abriste (<link>enlace</link>) y la organización para la que añades Slack (<org>organización</org>). Permanecen durante la sesión de la pestaña y se eliminan al terminar de conectar."
+      "chat": "Al conectar Slack o Teams se guardan en la pestaña, del mismo modo, el enlace que abriste (<link>enlace</link>) y la organización para la que añades Slack (<org>organización</org>). Permanecen durante la sesión de la pestaña y se eliminan al terminar de conectar.",
+      "measure": "Lo que escribes al evaluar una medida y aún no has guardado se conserva en la pestaña con el nombre <key>borradores</key>, para no perderlo si sales de la página. Se elimina al guardarlo, al cancelar, al cerrar sesión o al cerrar la pestaña."
     },
     "signin": {
       "title": "Página de acceso",
@@ -1053,7 +1054,10 @@
     },
     "import": "Importar desde Excel",
     "haveLevels": "Ya tengo los niveles: indicarlos directamente",
-    "chooseLevel": "Elige un nivel"
+    "chooseLevel": "Elige un nivel",
+    "unsaved": "Sin guardar",
+    "recovered": "Hemos recuperado lo que escribiste sin guardar. Guárdalo, o cancela para descartarlo.",
+    "recoveredStale": "Hemos recuperado lo que escribiste sin guardar, pero la medida se ha evaluado después. Compruébalo antes de guardar."
   },
   "insights": {
     "title": "Evolución",
@@ -1405,7 +1409,9 @@
       "due": {
         "policy_review": "Revisar la política «{title}» antes del {date}",
         "policy_unapproved": "Registrar la aprobación de la política «{title}»",
+        "access_review": "Terminar la revisión de accesos «{title}» antes del {date}",
         "access_review_overdue": "Terminar la revisión de accesos «{title}» (vencía el {date})",
+        "training_open": "Conseguir que todos completen la formación «{title}» antes del {date}",
         "training_unclosed": "Cerrar la formación «{title}» y registrar la evidencia (terminaba el {date})",
         "incident_clock": "{clock} ({framework}) del incidente «{title}»: {when}",
         "clockOverdue": "venció el {time}",

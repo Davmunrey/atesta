@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { forgetOnSignOut, keepDraftsOf } from "@/lib/measure-draft";
 import { type ReactNode, createContext, use, useEffect } from "react";
 import { isLocale } from "@atesta/ui/i18n/locale";
 import { ApiError } from "@atesta/ui/api-error";
@@ -33,6 +34,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
       goTo(loginUrl(isLocale(locale) ? locale : "es", window.location.pathname + window.location.search));
     }
   }, [signedOut, locale]);
+
+  const userId = me.data?.id;
+  useEffect(() => { if (userId) keepDraftsOf(userId); }, [userId]);
+  useEffect(forgetOnSignOut, []);
 
   if (me.data) return <MeContext value={me.data}>{children}</MeContext>;
   if (me.error && !signedOut) return <ErrorMessage error={me.error} />;

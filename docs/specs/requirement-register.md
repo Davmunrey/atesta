@@ -226,6 +226,27 @@ were counted as pending work, and each had to be opened and justified by hand.
 - [ ] Every shipped pack comes out in the order its own file follows, which is the source's.
 - [ ] A requirement under no heading goes last. Nothing names a framework (rule 9).
 
+## Text typed and not saved (issue #671)
+
+**Problem.** The assessment form lived only in the page. A justification of ten lines was lost by following a link, going
+back, reloading or signing in again after the session ended.
+
+**Behaviour.**
+- [x] What a person types or chooses in a measure's assessment and has not saved stays in the tab. Coming back to that measure
+  opens the form with it, under a line that says so. Its row in the list says "Sin guardar" until then.
+- [x] When someone recorded an assessment meanwhile, the line says that too, before anything is saved over it.
+- [x] Saving or cancelling removes it. Signing out removes all of it, and another person who signs in on the same tab never
+  sees it: the store names its user, and a different one empties it.
+- [x] It is `sessionStorage`, stated on the cookies page: it ends with the tab, never reaches the server or a log, and without
+  storage the form works as before.
+
+**Why kept and not asked.** A question before leaving ("¿Salir y perderlos?") does not cover the back button inside the
+console or an expired session, and stops a person who only wanted to look something up.
+
+**Out of scope.** The other long forms. Policies ask before leaving; questionnaires and authority reports ask when the tab closes.
+
+**Tests.** `apps/web/tests/unit/measure-draft.test.tsx`, `apps/web/tests/e2e/self-assessment.spec.ts`.
+
 ## Out of scope
 
 - The web screens (next PR, same spec).
