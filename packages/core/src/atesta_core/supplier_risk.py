@@ -11,7 +11,7 @@ from fractions import Fraction
 from typing import Literal
 
 type AnswerValue = Literal["yes", "partial", "no", "not_applicable"]
-type RiskLevel = Literal["low", "medium", "high", "very_high"]
+type SupplierRiskLevel = Literal["low", "medium", "high", "very_high"]
 
 METHOD_VERSION = 1
 ESSENTIAL = 3  # the weight whose "no" raises the gap level
@@ -44,7 +44,7 @@ class SupplierRisk:
     gap_level: int
     raised_by_essential: bool
     score: int
-    level: RiskLevel
+    level: SupplierRiskLevel
     contributions: tuple[Contribution, ...]  # largest first
 
 
@@ -56,7 +56,7 @@ def _gap_level(gap: Fraction) -> int:
     return 1 + sum(gap >= Fraction(limit, 100) for limit in (10, 30, 60))
 
 
-def _level(score: int) -> RiskLevel:
+def _level(score: int) -> SupplierRiskLevel:
     if score <= 3:
         return "low"
     if score <= 6:

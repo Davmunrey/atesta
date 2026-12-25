@@ -111,6 +111,10 @@
       "webhook": {
         "subject": "Atesta: notices to another system are paused",
         "body": "{org}: Atesta has stopped sending notices (webhooks) to {host} because that address does not accept them. Changes made in the meantime will not be sent. Check the address and turn it back on in Integrations."
+      },
+      "chat": {
+        "subject": "Atesta: notices in {platform} paused",
+        "body": "{org}: Atesta stopped posting in a {platform} channel because it no longer exists or Atesta lost permission. Email notices still arrive. Connect the channel again in Integrations."
       }
     },
     "evidence_malware": {
@@ -147,7 +151,13 @@
       "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",
       "continuity_review": "Continuity of “{title}”: review on {date}",
-      "continuity_test": "Continuity of “{title}”: test on {date}"
+      "continuity_test": "Continuity of “{title}”: test on {date}",
+      "privacy_request": "Rights request “{title}”: time limit {date}",
+      "privacy_register_review": "Record of processing activities: confirm it by {date}",
+      "impact_review": "Impact assessment of “{title}”: review on {date}",
+      "objective": "Objective \"{title}\": due on {date}",
+      "objective_check": "Objective \"{title}\": a new value is due on {date}",
+      "meeting": "Meeting \"{title}\": planned for {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",
@@ -158,8 +168,7 @@
       "not_an_assessment": "Note: this is not a conformity assessment.",
       "scans": "Scans in the last 7 days: {ok} finished, {problems} with problems.",
       "connections": "Connections that are not active: {count}.",
-      "due": "Due in the next 7 days: {soon}. Overdue: {overdue}.",
-      "report": "The monthly report is ready: {url}"
+      "due": "Due in the next 7 days: {soon}. Overdue: {overdue}."
     },
     "service": {
       "organization_suspended": {
@@ -185,6 +194,52 @@
         "one": "{org}: in the latest scan of {provider}, 1 control that passed its check no longer does. “Now” shows which one and the measure that depends on it.",
         "many": "{org}: in the latest scan of {provider}, {count} controls that passed their checks no longer do. “Now” shows which ones and the measures that depend on them."
       }
+    },
+    "law_change": {
+      "subject": "Atesta: a law behind your frameworks has changed",
+      "body": "{org}: a law behind one of your frameworks has been amended: {act}.",
+      "amended_by": "Amended by: {title}. Published on {date}.",
+      "limits": "Atesta shows which provisions change and which measures may be affected. This notice reports the change: it does not interpret it and changes no assessment."
+    },
+    "chat": {
+      "due": "{org}: due soon ({count})",
+      "clock": "{org}: incident reporting deadlines running",
+      "assigned": "{org}: measures assigned to you ({count})",
+      "assigned_line": "{title}: due on {date}",
+      "more": "And {count} more in Atesta.",
+      "open": "Open in Atesta",
+      "ack": "Got it",
+      "acknowledged": "Seen by: {names}",
+      "test": "{org}: test message",
+      "test_body": "If you can read this, Atesta notices arrive here.",
+      "connect": "Connect to Atesta",
+      "link_first": "To record that you have seen this, link your account to Atesta first. The link is only for you and lasts one hour.",
+      "link_button": "Link my account",
+      "connect_here": "Open Atesta to finish connecting. The link is only for you and lasts one hour.",
+      "unavailable": "Atesta cannot record this: the notice is no longer active. Open Atesta to see where things stand.",
+      "recorded": "Atesta recorded that you have seen this. The task stays open until you close it in Atesta.",
+      "welcome": {
+        "title": "Atesta",
+        "channel": "I will post compliance due dates and incident reporting deadlines here. To start, an Atesta owner or admin has to connect this channel to their organization.",
+        "personal": "I will send you what falls due, deadlines and the measures assigned to you. To start, link your Atesta account. Your organization has to have connected a channel in this Teams workspace first.",
+        "limits": "I only send notices: I do not read conversations, files or the list of people."
+      }
+    },
+    "monthly": {
+      "subject": "Atesta: {month} report",
+      "intro": "{org}: this was {month}.",
+      "framework": "- {name}: {implemented} of {total} measures implemented ({change}) and {assessed} assessed, at the end of the month.",
+      "more": "{count} more than the month before",
+      "fewer": "{count} fewer than the month before",
+      "same": "same as the month before",
+      "done": "Activity recorded in the month: {count} (the month before, {previous}).",
+      "actions": "Corrective actions: {open} open, {overdue} overdue and {closed} closed in the month.",
+      "register": "Risks: {open} open and {above} above the acceptable limit.",
+      "risks": "Risk analyses: {current} in force and {overdue} with an overdue review.",
+      "objectives": "Objectives: {on} of {total} meet their target with the last value recorded.",
+      "due": "Due in the next 30 days: {soon}. Overdue: {overdue}. Pending with no date: {undated}.",
+      "not_an_assessment": "These are counts of what is recorded in Atesta, not a conformity assessment.",
+      "open": "Open the full report: {url}"
     }
   },
   "standing": {
@@ -397,5 +452,117 @@
       "register_file": "self-assessment",
       "supplier_file": "suppliers"
     }
+  },
+  "privacy": {
+    "confirmed_title": "Record of processing activities confirmed",
+    "confirmed": "Record of processing activities confirmed as current on {date} by {email}. Current activities: {activities}; with details to complete: {incomplete}.",
+    "notes": "Notes: {text}",
+    "reasons": "Reasons: {text}",
+    "impact_title": "Impact assessment: {name}",
+    "impact_decided": "Impact assessment of the activity “{name}”. Decision: {outcome}. Decided on {date}; recorded by {email}.",
+    "impact_risks": "Risks assessed: {total}; with a high risk after the measures: {high}.",
+    "impact_outcome": {
+      "proceed": "go ahead",
+      "consult": "consult the supervisory authority first",
+      "stop": "do not go ahead"
+    },
+    "request_title": "Rights request: {reference}",
+    "request_answered": "Request “{reference}”, right: {right}. Received on {received}; time limit {due}; answered on {answered}, {timing}. Outcome: {outcome}. Recorded by {email}.",
+    "on_time": "on time",
+    "late": "late",
+    "request_outcome": {
+      "granted": "granted",
+      "partial": "granted in part",
+      "refused": "refused with reasons",
+      "no_data": "no data about the person is processed",
+      "forwarded": "passed to the controller"
+    },
+    "breach": {
+      "closed": "Personal data breach. Role of the organization: {role}. It affects: {nature}. Risk for people: {risk}. {told}",
+      "role": {
+        "controller": "controller",
+        "processor": "processor"
+      },
+      "nature": {
+        "confidentiality": "confidentiality",
+        "integrity": "integrity",
+        "availability": "availability"
+      },
+      "risk": {
+        "unlikely": "unlikely",
+        "likely": "likely",
+        "high": "high",
+        "not_assessed": "not assessed"
+      },
+      "people_told": "The people affected were told on {date}.",
+      "controller_told": "The controller was told on {date}.",
+      "excepted": "People were not told: {title} ({cite}).",
+      "nobody_told": "No communication to the people or to the controller is recorded."
+    },
+    "csv": {
+      "controller": "Organization",
+      "contact": "Contact",
+      "representative": "Representative",
+      "officer": "Data protection officer",
+      "officer_contact": "Officer's contact",
+      "yes": "yes",
+      "no": "no",
+      "role": {
+        "controller": "controller",
+        "joint": "joint controller",
+        "processor": "processor"
+      },
+      "columns": {
+        "name": "Activity",
+        "role": "Role",
+        "others": "Joint controllers, or controllers on whose behalf it acts",
+        "purpose": "Purposes",
+        "people": "Categories of people",
+        "data": "Categories of data",
+        "special_data": "Special categories",
+        "criminal_data": "Criminal convictions and offences",
+        "legal_basis": "Legal basis",
+        "basis_detail": "Detail of the legal basis",
+        "special_basis": "Condition for special categories",
+        "recipients": "Recipients",
+        "processors": "Processors",
+        "transfers": "International transfers",
+        "safeguard": "Safeguard of the transfer",
+        "retention": "Time limits for erasure",
+        "security": "Security measures",
+        "updated_at": "Updated on",
+        "ended_on": "Ended on"
+      }
+    }
+  },
+  "law_changes": {
+    "action": "Regulatory change: {title}"
+  },
+  "objectives": {
+    "title": "Objective: {title}",
+    "closed": {
+      "achieved": "Objective \"{title}\" closed as achieved on {date}; recorded by {email}.",
+      "not_achieved": "Objective \"{title}\" closed as not achieved on {date}; recorded by {email}."
+    },
+    "target": {
+      "at_least": "Indicator: {indicator}. Target: at least {target} {unit} by {date}.",
+      "at_most": "Indicator: {indicator}. Target: at most {target} {unit} by {date}."
+    },
+    "last": "Last value: {value} {unit}, from {date}.",
+    "note": "Assessment: {text}"
+  },
+  "meetings": {
+    "title": {
+      "meeting": "Meeting minutes: {title}",
+      "management_review": "Management review: {title}"
+    },
+    "approved": {
+      "meeting": "Meeting \"{title}\", held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}.",
+      "management_review": "Management review \"{title}\", held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}."
+    },
+    "committee": "Committee: {name}.",
+    "attendees": "Attendees: {text}.",
+    "decisions": "Decisions: {text}.",
+    "no_decisions": "No decisions were recorded."
   }
 }

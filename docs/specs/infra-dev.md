@@ -31,8 +31,9 @@ settings, created from code so prod later gets the same settings by construction
     access and ID tokens 30 min, refresh 12 h, callback `http://localhost:3000/auth/callback`
     (the BFF runs in the API behind the Next.js dev rewrites, web spec), sign-out
     `http://localhost:3000/`;
-  - `aws_cognito_managed_login_branding` for the client with `use_cognito_provided_values =
-    true` until the brand is chosen;
+  - `aws_cognito_managed_login_branding` for the client with Atesta's look (#666): the settings and
+    logos in `infra/branding/`, shared with the staff pool. Colours are the design tokens, checked by
+    a test. AWS lets nobody change the page's wording or typeface; `lang` sets the language;
   - email: `COGNITO_DEFAULT` in dev only (builder's own addresses; prod uses SES DEVELOPER in
     eu-west-3, ADR-007 amendment 1).
 - [ ] Verification email template text lives in `infra/i18n/cognito.{es,en}.json`, Spanish
@@ -85,7 +86,9 @@ infra/
 |---|---|
 | `user_pool_tier` takes `LITE`, `ESSENTIALS`, `PLUS`; `deletion_protection` `ACTIVE`/`INACTIVE`; `case_sensitive`; `attributes_require_verification_before_update` must also be in `auto_verified_attributes` | AWS provider docs, `cognito_user_pool` |
 | `managed_login_version`: `1` classic hosted UI, `2` managed login; certificate only for custom domains | AWS provider docs, `cognito_user_pool_domain` |
-| `aws_cognito_managed_login_branding` with `client_id`, `user_pool_id`, `use_cognito_provided_values` | AWS provider docs |
+| `aws_cognito_managed_login_branding` with `client_id`, `user_pool_id`, `settings` (JSON) and `asset` | AWS provider docs |
+| Keys of `settings`; text cannot be edited in the branding editor; logos may be SVG; 2 MB per request | AWS docs, `CreateManagedLoginBranding` example and "The branding editor" (read 2026-12-24) |
+| `colorSchemeMode: DYNAMIC` follows the visitor's light or dark setting | Candidate: AWS documents the adaptive mode but its example shows only `LIGHT`. Check at the first apply |
 | S3 backend locking with `use_lockfile = true`, DynamoDB optional | OpenTofu docs, S3 backend |
 | A pool in eu-south-2 sends email through SES in eu-west-3 or eu-north-1 | AWS Cognito email Region table (2026-11-13 review) |
 

@@ -64,7 +64,7 @@ class CrosswalkOut(BaseModel):
     items: list[CrosswalkItem]
 
 
-def _state(assessment: AssessmentOut | None) -> RelatedState | None:
+def recorded_state(assessment: AssessmentOut | None) -> RelatedState | None:
     if assessment is None:
         return None
     if assessment.applicability == "not_applicable":
@@ -101,7 +101,7 @@ def _crosswalk(session: Session, member: Member, crosswalk: Crosswalk) -> Crossw
             main=main,
             title_es=title.title_es if title else None,
             title_en=title.title_en if title else None,
-            state=_state(recorded.get(code)),
+            state=recorded_state(recorded.get(code)),
         )
 
     return CrosswalkOut(

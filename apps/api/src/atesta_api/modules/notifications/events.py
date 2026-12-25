@@ -27,10 +27,12 @@ SCAN_PROBLEMS = frozenset({"scan.failed", "scan.blocked"})
 CONTROLS_WORSENED = "scan.controls_worsened"
 EVIDENCE_MALWARE = "evidence.file_malware_found"
 WEBHOOK_PAUSED = "webhook.paused"  # a connection alert: Atesta stopped telling another system
+CHAT_PAUSED = "chat.paused"  # the same, for a Slack or Teams channel
+CHAT_NAMES = {"slack": "Slack", "teams": "Microsoft Teams"}
 NOTIFIABLE = (
     frozenset(CONNECTION_ALERTS)
     | SCAN_PROBLEMS
-    | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CONTROLS_WORSENED}
+    | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CHAT_PAUSED, CONTROLS_WORSENED}
 )
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
 
@@ -103,6 +105,12 @@ def handle_event(
             provider=provider(details.get("provider")),
             count=str(details.get("controls")),
         )
+    elif event.action == CHAT_PAUSED:
+        kind, key = Kind.CONNECTION_ALERT, f"event:{event.id}"
+        link = f"/app/integrations?org={organization_id}"
+        platform = CHAT_NAMES.get(str(details.get("platform")), "")
+        subject = text(locale, "connection_alert.chat.subject", platform=platform)
+        body = text(locale, "connection_alert.chat.body", org=profile.name, platform=platform)
     else:
         if details.get("trigger") == "activation":
             return  # the admin is on the connections page, verifying

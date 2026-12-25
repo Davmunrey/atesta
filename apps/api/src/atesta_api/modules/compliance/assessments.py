@@ -3,7 +3,7 @@ answers, and the review a person records after checking them.
 
 The public endpoints follow the training link's rules (training.py): the token travels in the
 URL fragment and the request body, the API keeps only its SHA-256, and it opens one row through
-the policy assessment_token_read (ADR-012 amendment 14). What the supplier writes is untrusted
+the policy assessment_token_read (ADR-012 amendment 15). What the supplier writes is untrusted
 data (rule 5): stored once, returned to members, never logged or copied into audit metadata.
 Atesta contacts nobody and decides nothing: the level is arithmetic over checked answers.
 """
@@ -19,8 +19,8 @@ from atesta_core.supplier_risk import (
     Answered,
     AnswerValue,
     NothingAppliesError,
-    RiskLevel,
     SupplierRisk,
+    SupplierRiskLevel,
     assess,
 )
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -157,7 +157,7 @@ class SupplierRiskOut(BaseModel):
     gap_level: int
     raised_by_essential: bool
     score: int
-    level: RiskLevel
+    level: SupplierRiskLevel
     contributions: list[RiskContribution]  # largest first
 
 
@@ -190,7 +190,7 @@ class AssessmentSummary(BaseModel):
     answer_by: date
     created_at: datetime
     submitted_at: datetime | None
-    level: RiskLevel | None
+    level: SupplierRiskLevel | None
 
 
 class SupplierAssessmentOut(AssessmentSummary):
@@ -227,7 +227,7 @@ def _summary(state: AssessmentState) -> AssessmentSummary:
         answer_by=a.answer_by,
         created_at=a.created_at,
         submitted_at=state.response.submitted_at if state.response else None,
-        level=cast(RiskLevel, state.evaluation.level) if state.evaluation else None,
+        level=cast(SupplierRiskLevel, state.evaluation.level) if state.evaluation else None,
     )
 
 

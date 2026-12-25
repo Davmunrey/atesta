@@ -21,10 +21,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from atesta_api.platform.db import Base, TenantMixin
 
-OPTIONAL_SQL = "kind IN ('control_worsened', 'scan_problem', 'due_digest', 'weekly_summary')"
+OPTIONAL_SQL = (
+    "kind IN ('control_worsened', 'scan_problem', 'law_change', 'due_digest', 'weekly_summary',"
+    " 'monthly_report')"
+)
 KIND_SQL = (
     "kind IN ('connection_alert', 'evidence_malware', 'incident_clock', 'control_worsened',"
-    " 'scan_problem', 'due_digest', 'weekly_summary', 'service_notice')"
+    " 'scan_problem', 'law_change', 'due_digest', 'weekly_summary', 'monthly_report',"
+    " 'service_notice')"
 )
 SERVICE_NOTICE_KINDS_SQL = (
     "kind IN ('organization_suspended', 'organization_reactivated', 'export_requested',"
@@ -161,3 +165,140 @@ class WebhookDelivery(TenantMixin, Base):
     last_error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChatDestination(TenantMixin, Base):
+    """A Slack or Teams channel, or one person's own chat, that receives notices (chat-notices
+    spec, ADR-020). `credential` is what Slack gave, sealed; it is erased with the destination."""
+
+    __tablename__ = "chat_destinations"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("platform IN ('slack', 'teams')", name="platform"),
+        CheckConstraint("scope IN ('channel', 'person')", name="scope"),
+        CheckConstraint(
+            "kinds <@ ARRAY['due_digest', 'incident_clock', 'assignment']::text[]",
+            name="kinds_known",
+        ),
+        CheckConstraint(
+            "(scope = 'person') = (user_id IS NOT NULL AND external_user_id IS NOT NULL)",
+            name="person_named",
+        ),
+        CheckConstraint(
+            "scope = 'person' OR conversation_id IS NOT NULL", name="channel_has_conversation"
+        ),
+        CheckConstraint("removed_at IS NULL OR credential IS NULL", name="credential_erased"),
+        Index(
+            "uq_chat_destinations_channel",
+            "organization_id",
+            "platform",
+            "workspace_id",
+            "conversation_id",
+            unique=True,
+            postgresql_where=text("scope = 'channel' AND removed_at IS NULL"),
+        ),
+        Index(
+            "uq_chat_destinations_person",
+            "organization_id",
+            "platform",
+            "user_id",
+            unique=True,
+            postgresql_where=text("scope = 'person' AND removed_at IS NULL"),
+        ),
+        Index(
+            "uq_chat_destinations_account",
+            "organization_id",
+            "platform",
+            "workspace_id",
+            "external_user_id",
+            unique=True,
+            postgresql_where=text("scope = 'person' AND removed_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    platform: Mapped[str] = mapped_column(Text)
+    scope: Mapped[str] = mapped_column(Text)
+    user_id: Mapped[uuid.UUID | None]  # users.id; no FK (ADR-008)
+    workspace_id: Mapped[str] = mapped_column(Text)  # a Slack team, or the customer's Entra tenant
+    workspace_name: Mapped[str] = mapped_column(Text)
+    conversation_id: Mapped[str | None] = mapped_column(Text)
+    external_user_id: Mapped[str | None] = mapped_column(Text)
+    external_address: Mapped[str | None] = mapped_column(Text)  # Teams: the person's id for the bot
+    label: Mapped[str] = mapped_column(Text)
+    service_url: Mapped[str | None] = mapped_column(Text)
+    credential: Mapped[str | None] = mapped_column(Text)
+    kinds: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    created_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    assigned_through: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )  # assignments up to here were already told
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChatDelivery(TenantMixin, Base):
+    """One message to one destination: ids, times and a state. Its text is composed when sent."""
+
+    __tablename__ = "chat_deliveries"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "destination_id", "kind", "dedupe_key"),
+        ForeignKeyConstraint(
+            ["organization_id", "destination_id"],
+            ["chat_destinations.organization_id", "chat_destinations.id"],
+            name="fk_chat_deliveries_destination",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "kind IN ('due_digest', 'incident_clock', 'assignment', 'test')", name="kind"
+        ),
+        CheckConstraint("char_length(dedupe_key) BETWEEN 1 AND 2000", name="dedupe_key_length"),
+        CheckConstraint("status IN ('pending', 'sent', 'failed', 'cancelled')", name="status"),
+        CheckConstraint(
+            "(status = 'pending') = (next_attempt_at IS NOT NULL)", name="next_while_pending"
+        ),
+        Index(
+            "ix_chat_deliveries_organization_id_destination_id_created_at",
+            "organization_id",
+            "destination_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    destination_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    dedupe_key: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="pending")
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    next_attempt_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    last_error: Mapped[str | None] = mapped_column(Text)  # a code, never the platform's text
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChatAcknowledgement(TenantMixin, Base):
+    """A person pressed "Enterado" on a message. It says they saw it, and nothing else (ADR-005)."""
+
+    __tablename__ = "chat_acknowledgements"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "delivery_id", "user_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "delivery_id"],
+            ["chat_deliveries.organization_id", "chat_deliveries.id"],
+            name="fk_chat_acknowledgements_delivery",
+            ondelete="RESTRICT",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    delivery_id: Mapped[uuid.UUID]
+    user_id: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    acknowledged_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

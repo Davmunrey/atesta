@@ -1,0 +1,7 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.Localization.schema.json",
+  "name.short": "Atesta",
+  "name.full": "Atesta: compliance due dates and deadlines",
+  "description.short": "Compliance due dates and incident reporting deadlines, in your channel.",
+  "description.full": "Atesta writes in the channel you choose what falls due (reviews, policies, suppliers and assigned measures) and the legal deadlines for reporting an incident. Each person can link their account to receive their own notices and press “Got it”.\n\nAtesta only sends its own messages. It does not read conversations or files and does not look up the list of people. Pressing “Got it” records that somebody has seen a notice: it assesses no measure and closes no task.\n\nYou need an Atesta account. To start, add the app to a channel and press “Connect to Atesta” in the message it leaves. An owner or admin of your organization in Atesta confirms it."
+}

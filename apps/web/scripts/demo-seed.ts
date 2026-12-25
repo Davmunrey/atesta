@@ -14,7 +14,7 @@ const demo = JSON.parse(readFileSync(new URL("./demo/es.json", import.meta.url),
 const starter = JSON.parse(readFileSync(new URL("../src/content/supplier-questionnaire-starter.json", import.meta.url), "utf8"));
 const FRAMEWORK = "ens_rd311_2022";
 
-async function call(api: APIRequestContext, method: "GET" | "POST", path: string, data?: unknown, expected = [200, 201]) {
+async function call(api: APIRequestContext, method: "GET" | "POST" | "PUT", path: string, data?: unknown, expected = [200, 201]) {
   const response = await api.fetch(`${base}${path}`, { method, data, headers: { Origin: base } });
   if (!expected.includes(response.status())) throw new Error(`${method} ${path} -> ${response.status()} ${await response.text()}`);
   return response.status() === 204 ? null : response.json();
@@ -82,12 +82,18 @@ const incident = await call(api, "POST", `${o}/incidents`, { title: inc.title, a
 await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note", note: inc.note });
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const supplierIds: Record<string, string> = {};
 const { title, intro, questions } = starter.es;
 const questionnaire = await call(api, "POST", `${o}/supplier-questionnaires`, { title, intro, questions });
 for (const s of demo.suppliers) {
   const supplier = await call(api, "POST", `${o}/suppliers`, s.profile);
+  supplierIds[s.profile.name] = supplier.id;
   for (const { starts_days_ago, ends_in_days, ...document } of s.documents) {
-    await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
+    const added = await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
+    if (document.kind === "contract") {
+      const contract = added.documents.find((d: { kind: string }) => d.kind === "contract").id;
+      await call(api, "PUT", `${o}/suppliers/${supplier.id}/processing`, { ...demo.privacy.processing, document_id: contract });
+    }
   }
   if (s.review) await call(api, "POST", `${o}/suppliers/${supplier.id}/reviews`, { ...s.review, reviewed_on: today });
   const a = s.assessment;
@@ -114,6 +120,31 @@ for (const c of demo.continuity) {
   if (c.approval) await call(api, "POST", `${o}/continuity/${service.id}/approvals`, { ...c.approval, version_id: service.version_id, approved_on: today });
   for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
 }
+
+for (const { due_in_days, value, ...goal } of demo.objectives) {
+  const objective = await call(api, "POST", `${o}/objectives`, { ...goal, due_on: daysFromNow(due_in_days), framework_key: goal.source === "manual" ? null : FRAMEWORK });
+  if (value !== undefined) await call(api, "POST", `${o}/objectives/${objective.id}/measurements`, { value, measured_on: today });
+}
+
+const committee = await call(api, "POST", `${o}/committees`, demo.committee);
+const sitting = await call(api, "POST", `${o}/meetings`, { ...demo.management_review, held_on: today, committee_id: committee.id, attendees: demo.committee.members });
+for (const { action_in_days, ...decision } of demo.decisions) {
+  const { decision_rows } = await call(api, "POST", `${o}/meetings/${sitting.id}/decisions`, decision);
+  if (action_in_days) await call(api, "POST", `${o}/meetings/${sitting.id}/decisions/${decision_rows.at(-1).id}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(action_in_days) });
+}
+
+const privacy = demo.privacy;
+await call(api, "PUT", `${o}/privacy/profile`, privacy.profile);
+for (const { suppliers, screening, assessment, ...fields } of privacy.activities) {
+  const activity = await call(api, "POST", `${o}/privacy/activities`, { ...fields, supplier_ids: suppliers.map((name: string) => supplierIds[name]) });
+  if (screening) await call(api, "POST", `${o}/privacy/activities/${activity.id}/impact/screenings`, screening);
+  if (assessment) await call(api, "POST", `${o}/privacy/activities/${activity.id}/impact/assessments`, assessment);
+}
+for (const { received_days_ago, answer, ...fields } of privacy.requests) {
+  const request = await call(api, "POST", `${o}/privacy/requests`, { ...fields, received_on: daysFromNow(-received_days_ago) });
+  if (answer) await call(api, "POST", `${o}/privacy/requests/${request.id}/entries`, { kind: "answered", happened_on: daysFromNow(-answer.days_ago), outcome: answer.outcome, note: answer.note });
+}
+await call(api, "PUT", `${o}/incidents/${incident.id}/breach`, privacy.breach);
 
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });

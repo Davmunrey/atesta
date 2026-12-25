@@ -23,7 +23,7 @@
 
   /* Page header (PageHeader, Breadcrumbs): breadcrumbs, the title with its highlighter tab, the
      description and the actions. */
-  .page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; max-width: 26ch; }
+  .page-title { overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; max-width: 26ch; }
   .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.375rem; font-size: 0.8125rem; color: var(--color-muted); }
   .breadcrumbs li + li::before { content: "/"; margin-right: 0.375rem; color: var(--color-border); }
   .breadcrumbs a { color: var(--color-muted); text-underline-offset: 0.2em; }
@@ -35,7 +35,7 @@
   .page-header-text { display: grid; gap: 0.375rem; min-width: 0; max-width: 72ch; }
   /* Signed-in titles are interface text: the sans, a fixed size, no ornament (console-redesign spec). */
   .page-header .page-title { max-width: 40ch; margin: 0; font-family: var(--font-sans); font-size: 1.625rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
-  .page-description { max-width: 72ch; color: var(--color-muted); font-size: 0.9375rem; }
+  .page-description { max-width: 72ch; overflow-wrap: anywhere; color: var(--color-muted); font-size: 0.9375rem; }
   .page-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
   /* Panels (Panel): white on the grey page, a subtle border, a header. Never nested. */
@@ -45,7 +45,7 @@
   .panel-title { font-size: 1rem; font-weight: 600; }
   .panel-description { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--color-muted); }
   .panel-body { padding: 1rem 1.25rem 1.25rem; min-width: 0; }
-  .panel-actions { display: flex; gap: 0.5rem; }
+  .panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   /* Prose panels (settings): paragraphs, forms and actions keep a steady gap. */
   .panel-flow .panel-body > * + * { margin-top: 0.75rem; }
   .panel-grid > .page-header { margin-bottom: 0; }
@@ -141,6 +141,8 @@
   /* What only informs (a trial's end, an auditor's access) is one quiet line; what blocks keeps its box. */
   .notices .notice:not([data-severity]) { padding: 0; border: 0; background: none; color: var(--color-muted); font-size: 0.8125rem; }
   @media (max-width: 40rem) { .notices { padding: 0.75rem 1rem 0; } }
+  /* A notice speaks to the person at the screen, not to who reads the paper. */
+  @media print { .notices { display: none; } }
   .notice:not([data-severity]) > svg { width: 1rem; height: 1rem; }
   .notice { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem 1rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-panel); font-size: 0.875rem; }
   .notice[data-severity="overdue"] { color: var(--color-danger); border-color: var(--color-danger); }
@@ -246,7 +248,7 @@ tr.row-detail > td { padding-top: 0; }
   /* 16px fields: iOS zooms the page into anything smaller. */
   input, select, textarea { font-size: 1rem; }
   /* 44px targets for controls outside running text. */
-  button, select, input:not([type="checkbox"], [type="radio"]), summary, .topbar-locale button { min-height: 2.75rem; }
+  button, a.dashboard-button, select, input:not([type="checkbox"], [type="radio"]), summary, .topbar-locale button { min-height: 2.75rem; }
   /* Checkboxes and radios: 24px boxes (WCAG 2.5.8); their labels widen the target. */
   input:is([type="checkbox"], [type="radio"]) { width: 1.5rem; height: 1.5rem; min-height: 0; }
   summary { padding-block: 0.5rem; }

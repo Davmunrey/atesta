@@ -1,14 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { Question, RiskLevel, SupplierRisk } from "@/lib/api/supplier-assessments";
+import type { Question, SupplierRiskLevel, SupplierRisk } from "@/lib/api/supplier-assessments";
 import { Badge } from "@atesta/ui/badge";
 import { percent } from "@atesta/ui/format";
 
-const STATE = { low: "riskLow", medium: "riskMedium", high: "riskHigh", very_high: "riskVeryHigh" } as const satisfies Record<RiskLevel, string>;
+const STATE = { low: "riskLow", medium: "riskMedium", high: "riskHigh", very_high: "riskVeryHigh" } as const satisfies Record<SupplierRiskLevel, string>;
 
 /** `named` says "Riesgo alto" where nothing beside it says that the level is a risk. */
-export function RiskBadge({ level, named = false }: { level: RiskLevel; named?: boolean }) {
+export function RiskBadge({ level, named = false }: { level: SupplierRiskLevel; named?: boolean }) {
   const t = useTranslations("assessments.risk");
   return <Badge state={STATE[level]}>{t(`${named ? "named" : "levels"}.${level}`)}</Badge>;
 }

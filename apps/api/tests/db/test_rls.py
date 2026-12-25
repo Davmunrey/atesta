@@ -175,6 +175,8 @@ d AS (INSERT INTO supplier_documents (id, organization_id, supplier_id, kind, ti
   recorded_by) SELECT gen_random_uuid(), :o, id, 'contract', 't', current_date, :u FROM s)
 INSERT INTO supplier_reviews (id, organization_id, supplier_id, reviewed_on, outcome, impact,
   recorded_by) SELECT gen_random_uuid(), :o, id, current_date, 'acceptable', 'i', :u FROM s;
+INSERT INTO law_change_reviews (id, organization_id, change_id, outcome, recorded_by)
+  VALUES (gen_random_uuid(), :o, gen_random_uuid(), 'no_action', :u);
 WITH a AS (INSERT INTO internal_audits (id, organization_id, created_by)
   VALUES (gen_random_uuid(), :o, :u) RETURNING id),
 v AS (INSERT INTO internal_audit_versions (id, organization_id, audit_id, title, scope, criteria,
@@ -198,6 +200,31 @@ a AS (INSERT INTO continuity_approvals (id, organization_id, service_id, version
 INSERT INTO continuity_tests (id, organization_id, service_id, version_id, tested_on, kind,
   scenario, outcome, recorded_by)
   SELECT gen_random_uuid(), :o, service_id, id, current_date, 'desk', 's', 'worked', :u FROM v;
+INSERT INTO supplier_processing (id, organization_id, supplier_id, role, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'processor', :u FROM suppliers WHERE organization_id = :o;
+INSERT INTO incident_breaches (id, organization_id, incident_id, role, nature, facts, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'controller', '{integrity}', 'f', :u FROM incidents
+  WHERE organization_id = :o;
+INSERT INTO privacy_profiles (id, organization_id, controller, contact, review_months, recorded_by)
+  VALUES (gen_random_uuid(), :o, 'n', 'c', 12, :u);
+INSERT INTO privacy_reviews (id, organization_id, reviewed_on, recorded_by)
+  VALUES (gen_random_uuid(), :o, current_date, :u);
+WITH a AS (INSERT INTO processing_activities (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO processing_activity_versions (id, organization_id, activity_id, name, role,
+  purpose, people, data, legal_basis, special_data, criminal_data, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'controller', 'p', 'p', 'd', 'b', false, false, :u FROM a),
+s AS (INSERT INTO impact_screenings (id, organization_id, activity_id, needed, reasoning,
+  recorded_by) SELECT gen_random_uuid(), :o, id, true, 'r', :u FROM a),
+t AS (INSERT INTO impact_assessments (id, organization_id, activity_id, description, necessity,
+  risks, recorded_by) SELECT gen_random_uuid(), :o, id, 'd', 'n', '[{}]', :u FROM a RETURNING id)
+INSERT INTO impact_decisions (id, organization_id, assessment_id, outcome, reasoning, decided_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'proceed', 'r', current_date, :u FROM t;
+WITH r AS (INSERT INTO privacy_requests (id, organization_id, reference, "right", received_on,
+  due_on, recorded_by)
+  VALUES (gen_random_uuid(), :o, 'r', 'access', current_date, current_date, :u) RETURNING id)
+INSERT INTO privacy_request_updates (id, organization_id, request_id, kind, happened_on, note,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'note', current_date, 'n', :u FROM r;
 WITH f AS (INSERT INTO form_rows (id, organization_id, framework_key, table_code, created_by)
   VALUES (gen_random_uuid(), :o, 'f', 't', :u) RETURNING id)
 INSERT INTO form_row_versions (id, organization_id, row_id, cells, recorded_by)
@@ -272,6 +299,32 @@ INSERT INTO risk_evaluations (id, organization_id, risk_id, method, impact, like
     current_date + 1, :u FROM r;
 INSERT INTO risk_appetites (id, organization_id, method, limits, approver_name, approved_on,
   recorded_by) VALUES (gen_random_uuid(), :o, 'm', '{}', 'n', current_date, :u);
+WITH c AS (INSERT INTO chat_destinations (id, organization_id, platform, scope, workspace_id,
+  workspace_name, conversation_id, label, kinds, created_by) VALUES (gen_random_uuid(), :o,
+  'slack', 'channel', 'T1', 'w', 'C1', '#c', '{due_digest}', :u) RETURNING id),
+d AS (INSERT INTO chat_deliveries (id, organization_id, destination_id, kind, dedupe_key)
+  SELECT gen_random_uuid(), :o, id, 'due_digest', 'rls' FROM c RETURNING id)
+INSERT INTO chat_acknowledgements (id, organization_id, delivery_id, user_id)
+  SELECT gen_random_uuid(), :o, id, :u FROM d;
+WITH o AS (INSERT INTO objectives (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO objective_versions (id, organization_id, objective_id, title, indicator, unit,
+  source, direction, target, due_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', 'i', '%', 'manual', 'at_least', 1, current_date, :u FROM o)
+INSERT INTO objective_measurements (id, organization_id, objective_id, value, measured_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 1, current_date, :u FROM o;
+WITH c AS (INSERT INTO committees (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+w AS (INSERT INTO committee_versions (id, organization_id, committee_id, name, members, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'm', :u FROM c),
+m AS (INSERT INTO meetings (id, organization_id, kind, created_by)
+  VALUES (gen_random_uuid(), :o, 'meeting', :u) RETURNING id),
+v AS (INSERT INTO meeting_versions (id, organization_id, meeting_id, committee_id, title, held_on,
+  recorded_by) SELECT gen_random_uuid(), :o, m.id, c.id, 't', current_date, :u FROM m, c),
+d AS (INSERT INTO meeting_decisions (id, organization_id, meeting_id, title, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', :u FROM m)
+INSERT INTO meeting_approvals (id, organization_id, meeting_id, approver_name, approved_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'n', current_date, :u FROM m;
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

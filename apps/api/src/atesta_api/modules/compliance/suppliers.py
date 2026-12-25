@@ -15,7 +15,7 @@ from typing import Annotated, Literal, cast
 from zoneinfo import ZoneInfo
 
 from atesta_core.dates import add_months
-from atesta_core.supplier_risk import RiskLevel, exposure
+from atesta_core.supplier_risk import SupplierRiskLevel, exposure
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select, update
@@ -191,7 +191,7 @@ class SupplierSummary(SupplierProfile):
     certificates: int  # in force today
     expired: int  # past their end date and not withdrawn
     next_expiry_on: date | None  # the soonest end date still ahead
-    risk: RiskLevel | None  # the latest evaluation's; None until one is recorded
+    risk: SupplierRiskLevel | None  # the latest evaluation's; None until one is recorded
     risk_outdated: bool  # the record changed so that its exposure is another one
 
 
@@ -371,7 +371,7 @@ def _summary(row: _Row, today: date) -> SupplierSummary:
         certificates=sum(d.kind == "certificate" for d in live),
         expired=sum(_expired(d, today) for d in row.documents),
         next_expiry_on=min(ahead, default=None),
-        risk=cast(RiskLevel, row.evaluation.level) if row.evaluation else None,
+        risk=cast(SupplierRiskLevel, row.evaluation.level) if row.evaluation else None,
         risk_outdated=row.evaluation is not None and row.evaluation.exposure != row.exposure,
     )
 
@@ -522,7 +522,7 @@ class SupplierRiskView:
     supplier_id: uuid.UUID
     name: str
     service: str
-    level: RiskLevel
+    level: SupplierRiskLevel
     score: int
     exposure: int
     gap_level: int
@@ -538,7 +538,7 @@ def supplier_risks(session: Session, org: uuid.UUID) -> list[SupplierRiskView]:
             supplier_id=row.supplier.id,
             name=row.profile.name,
             service=row.profile.service,
-            level=cast(RiskLevel, found.level),
+            level=cast(SupplierRiskLevel, found.level),
             score=found.score,
             exposure=found.exposure,
             gap_level=found.gap_level,

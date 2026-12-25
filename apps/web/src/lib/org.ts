@@ -45,15 +45,32 @@ export const orgTrainingCampaign = (orgId: string, id: string): string =>
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Reads a document and proposes its data (document-reading spec), for a supplier or for a policy. */
+export const orgReadDocument = (orgId: string, about: { supplier?: string; policy?: true } = {}): string =>
+  `/app/read-document?org=${encodeURIComponent(orgId)}${about.supplier ? `&supplier=${encodeURIComponent(about.supplier)}` : ""}${about.policy ? "&for=policy" : ""}`;
+export const orgLawChanges = (orgId: string): string => `/app/law-changes?org=${encodeURIComponent(orgId)}`;
 export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
 export const orgAudit = (orgId: string, id: string): string =>
   `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Objectives, committees and meetings share one page (governance spec). */
+export const orgGovernance = (orgId: string): string => `/app/governance?org=${encodeURIComponent(orgId)}`;
+export const orgObjective = (orgId: string, id: string): string =>
+  `/app/objective?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgMeeting = (orgId: string, id: string): string =>
+  `/app/meeting?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 /** Where a spreadsheet comes in: a framework's self-assessment, or the suppliers without one. */
 export const orgImport = (orgId: string, framework?: string): string =>
   `/app/import?org=${encodeURIComponent(orgId)}${framework ? `&framework=${encodeURIComponent(framework)}` : ""}`;
+export const orgPrivacy = (orgId: string): string => `/app/privacy?org=${encodeURIComponent(orgId)}`;
+export const orgPrivacyRegister = (orgId: string): string => `/app/privacy-register?org=${encodeURIComponent(orgId)}`;
+/** One processing activity; without an id, the form that records a new one. */
+export const orgActivityRecord = (orgId: string, id?: string): string =>
+  `/app/processing-activity?org=${encodeURIComponent(orgId)}${id ? `&id=${encodeURIComponent(id)}` : ""}`;
+export const orgPrivacyRequest = (orgId: string, id: string): string =>
+  `/app/privacy-request?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgQuestionnaires = (orgId: string): string => `/app/supplier-questionnaires?org=${encodeURIComponent(orgId)}`;
 /** The editor: of one questionnaire, or of a new one. */
 export const orgQuestionnaire = (orgId: string, id?: string): string =>

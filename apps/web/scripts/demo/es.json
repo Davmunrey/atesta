@@ -270,6 +270,136 @@
       }
     }
   ],
+  "privacy": {
+    "profile": {
+      "controller": "Construcciones Demo Atesta S.L.",
+      "contact": "Calle de Ejemplo 1, Madrid. privacidad@demo.example.test",
+      "officer": "",
+      "officer_contact": "",
+      "review_months": 12
+    },
+    "processing": {
+      "role": "processor",
+      "terms": [
+        "art28_3a",
+        "art28_3b",
+        "art28_3c",
+        "art28_3e",
+        "art28_3f",
+        "art28_3g",
+        "art28_3h"
+      ],
+      "subcontracting": "general"
+    },
+    "activities": [
+      {
+        "name": "Clientes y presupuestos",
+        "role": "controller",
+        "purpose": "Preparar presupuestos, ejecutar las obras y facturarlas.",
+        "people": "Clientes y personas de contacto",
+        "data": "Nombre, contacto, dirección de la obra y facturación",
+        "special_data": false,
+        "criminal_data": false,
+        "legal_basis": "art6_b",
+        "basis_detail": "Contrato de obra y su preparación a petición del cliente",
+        "recipients": "Agencia Tributaria y entidades bancarias",
+        "retention": "Mientras dure la relación y los plazos legales de facturación.",
+        "security": "Acceso con doble factor, permisos por equipo y copia semanal.",
+        "suppliers": [
+          "Nube Ejemplo"
+        ],
+        "screening": {
+          "criteria": [],
+          "needed": false,
+          "reasoning": "No se cumple ningún criterio: pocos datos, sin perfiles ni categorías especiales."
+        }
+      },
+      {
+        "name": "Nóminas y personal",
+        "role": "controller",
+        "purpose": "Pagar las nóminas y cumplir las obligaciones laborales.",
+        "people": "Personas empleadas",
+        "data": "Identificación, cuenta bancaria, contrato y bajas",
+        "special_data": true,
+        "criminal_data": false,
+        "legal_basis": "art6_c",
+        "basis_detail": "Obligaciones laborales y de Seguridad Social",
+        "special_basis": "art9_b",
+        "recipients": "Seguridad Social y Agencia Tributaria",
+        "suppliers": [
+          "Gestoría Ejemplo"
+        ]
+      },
+      {
+        "name": "Control de acceso a las obras con cámaras",
+        "role": "controller",
+        "purpose": "Proteger los materiales y a las personas en las obras.",
+        "people": "Personal, subcontratas y visitantes",
+        "data": "Imagen",
+        "special_data": false,
+        "criminal_data": false,
+        "legal_basis": "art6_f",
+        "basis_detail": "Seguridad de las personas y los bienes",
+        "retention": "Un mes, salvo que haya un incidente.",
+        "security": "Grabaciones cifradas y acceso de dos personas.",
+        "suppliers": [],
+        "screening": {
+          "criteria": [
+            "aepd_3",
+            "aepd_9"
+          ],
+          "needed": true,
+          "reasoning": "Observación continuada de personas empleadas y del público."
+        },
+        "assessment": {
+          "description": "Cámaras en los accesos a tres obras, con grabación continua y acceso de dos personas.",
+          "necessity": "Las rondas no evitaron los robos. Las cámaras no cubren vestuarios ni zonas de descanso.",
+          "risks": [
+            {
+              "risk": "Uso de las imágenes para controlar el rendimiento de la plantilla",
+              "likelihood": "medium",
+              "severity": "high",
+              "measures": "Acceso limitado a dos personas, con registro de cada consulta.",
+              "remaining": "low"
+            }
+          ]
+        }
+      }
+    ],
+    "requests": [
+      {
+        "reference": "2026-014",
+        "right": "access",
+        "received_days_ago": 12,
+        "channel": "Correo electrónico"
+      },
+      {
+        "reference": "2026-009",
+        "right": "erasure",
+        "received_days_ago": 45,
+        "channel": "Formulario web",
+        "answer": {
+          "days_ago": 30,
+          "outcome": "partial",
+          "note": "Se suprimen los datos comerciales y se bloquean las facturas."
+        }
+      }
+    ],
+    "breach": {
+      "role": "controller",
+      "nature": [
+        "confidentiality"
+      ],
+      "facts": "Una persona escribió su contraseña en una página falsa y hubo un acceso ajeno al buzón durante dos horas.",
+      "people": "Clientes con correos en ese buzón",
+      "people_count": 40,
+      "data": "Nombre, contacto y presupuestos",
+      "consequences": "Intentos de suplantación.",
+      "measures": "Contraseña cambiada, sesiones revocadas y doble factor obligatorio.",
+      "risk": "likely",
+      "risk_reasoning": "Los correos permiten suplantar a la empresa ante sus clientes."
+    }
+  },
   "audits": [
     {
       "plan": {
@@ -361,6 +491,52 @@
       },
       "approval": null,
       "tests": []
+    }
+  ],
+  "objectives": [
+    {
+      "title": "Tener implantadas las medidas del ENS",
+      "indicator": "Medidas implantadas, ENS",
+      "unit": "%",
+      "source": "implemented",
+      "direction": "at_least",
+      "target": 90,
+      "due_in_days": 180
+    },
+    {
+      "title": "Contener antes los incidentes",
+      "indicator": "Horas hasta contener un incidente",
+      "unit": "horas",
+      "source": "manual",
+      "direction": "at_most",
+      "target": 8,
+      "check_months": 3,
+      "due_in_days": 150,
+      "value": 11
+    }
+  ],
+  "committee": {
+    "name": "Comité de seguridad de la información",
+    "purpose": "Decidir sobre riesgos, medidas y presupuesto de seguridad.",
+    "members": "Marta Ejemplo, dirección\nLuis Ejemplo, responsable de seguridad\nAna Ejemplo, responsable de sistemas"
+  },
+  "management_review": {
+    "kind": "management_review",
+    "title": "Revisión por la dirección",
+    "agenda": "Estado de los marcos\nIncidentes y auditorías\nObjetivos del año",
+    "minutes": "Se revisan las cifras de los registros. La dirección mantiene los objetivos y prioriza las bajas de usuarios.",
+    "context_changes": "Un cliente público exige la conformidad con el ENS antes de renovar.",
+    "feedback": "Dos clientes han preguntado por las copias de seguridad.",
+    "improvements": "Automatizar el aviso de bajas desde recursos humanos."
+  },
+  "decisions": [
+    {
+      "title": "Contratar una prueba de restauración externa",
+      "detail": "Antes del verano, con un informe por escrito.",
+      "action_in_days": 60
+    },
+    {
+      "title": "Mantener la revisión trimestral de accesos"
     }
   ]
 }

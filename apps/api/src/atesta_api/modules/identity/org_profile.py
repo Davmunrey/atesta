@@ -56,6 +56,13 @@ def organization_profile(session: Session, organization_id: uuid.UUID) -> Organi
     return OrganizationProfile(name=row.name, locale="en" if row.locale == "en" else "es")
 
 
+def organization_created_at(session: Session, organization_id: uuid.UUID) -> datetime:
+    """When the organization joined Atesta, read in its own context."""
+    return session.execute(
+        select(Organization.created_at).where(Organization.id == organization_id)
+    ).scalar_one()
+
+
 def recipients(
     session: Session, organization_id: uuid.UUID, roles: frozenset[Role]
 ) -> list[Recipient]:

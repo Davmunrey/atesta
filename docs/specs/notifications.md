@@ -7,7 +7,8 @@
   - `scanner-connectors.md` (connection and scan events);
   - `management-report.md`, `hosted-environment.md` (the `ses` module), `i18n-complete.md`,
     `claims-honesty.md`, `rbac.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). No email has been sent in production.
 
 ## Problem
 
@@ -59,6 +60,7 @@ receive every type by default and can turn off each non-critical type.
 | `scan_problem` | Audit events `scan.failed`, `scan.blocked` of a non-activation scan, once per connection and day | Owners, admins | Yes |
 | `due_digest` | Daily at 08:00 Europe/Madrid, when at least one item hits 30, 7 or 1 day before its date | Owners and admins: every item. Members: items of their assigned measures | Yes |
 | `weekly_summary` | Monday 08:00 Europe/Madrid | Owners, admins | Yes |
+| `monthly_report` | First of the month, 08:00 Europe/Madrid, about the month that ended (#607; replaces the monthly link of the weekly summary) | Owners, admins | Yes |
 
 Auditors never receive email. A person in several organizations receives each organization's
 email separately.
@@ -215,8 +217,8 @@ email separately.
       unreachable endpoint, the delivery stays `queued` and the job runs again.
   - The wait is the age of the oldest queued delivery: 5 minutes, then doubling, at most 4 hours
     (1 hour for an incident clock, whose warnings are owed for 3 hours).
-    A delivery older than 24 hours ends as `failed` at its next try. One retry waits per job
-    (queueing lock `retry:<task>:<ids>`), and its arguments are ids only.
+    A delivery older than 24 hours (three days for the monthly report) ends as `failed` at its next
+    try. One retry waits per job (queueing lock `retry:<task>:<ids>`), and its arguments are ids only.
   - A claim takes a new or a `queued` delivery. `sent`, `failed` and `suppressed` are final, so
     nobody is sent the same notice twice. A delivery claimed again gets one try, not 5, so an
     outage does not hold the worker.
@@ -237,7 +239,8 @@ email separately.
 
 ## Out of scope
 
-- SMS, Slack, Teams or webhooks.
+- SMS. Slack and Teams have their own spec (`chat-notices.md`), and so do webhooks
+  (`api-integrators.md`): both use the due items and the clocks of this one.
 - Choosing days, times or thresholds per organization.
 - HTML email.
 - Notices to auditors or to people outside the organization.

@@ -5,7 +5,8 @@
   - #332: scopes, rate limits, the usage log and the admin UI;
   - #341: the read routes for keys;
   - #333: the write routes for keys, with the MCP server.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

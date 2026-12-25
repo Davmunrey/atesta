@@ -46,6 +46,7 @@ service is not deployed. Each row names what stands in the way; the tables below
 | A criminal who wants the customers' tenants | Steal the connector's credential and use it against many customers | Read-only grants, checked before every scan; secrets never reach the scanner logs |
 | Whoever steals a session or an API key | Act as that person or tool | Sealed HttpOnly cookies and the origin check; keys have scopes and an end date, are stored hashed and can be revoked |
 | Whoever writes a document, a finding or a supplier's text | Run code in a reader's browser, or steer an AI answer | Text is rendered as text under a strict Content Security Policy; content is data, never instructions (rule 5) |
+| Whoever obtains or guesses a supplier's questionnaire link | Read what the organization holds, or answer in the supplier's name | A 256-bit token that is kept only as a hash and expires; it shows the questionnaire and nothing else, and takes one submission. Whoever holds the link can answer: a person reviews the answers before they count |
 | Whoever compromises a dependency or a CI action | Ship their code inside Atesta | Locked and cooled-down versions, actions pinned by commit, a reviewed pull request for every change |
 
 ## Controls and what holds them
@@ -56,6 +57,7 @@ service is not deployed. Each row names what stands in the way; the tables below
 | Only identity sets the tenant context | ADR-012 | import-linter contract in `pyproject.toml`, run by `uv run lint-imports`; `apps/api/tests/test_import_contracts.py` |
 | Modules talk only through their `api.py` | rule 8, ADR-008 | import-linter contracts in `pyproject.toml` |
 | Read-only connectors: the scanner app's grants are checked against the connection's allowlist before every scan; anything extra fails closed | rule 1 | `scanner/atesta_scanner/verify_m365.py`, `scanner/tests/test_verify_m365.py`, `apps/api/tests/db/test_connection_verification.py` |
+| A supplier's link reads one questionnaire and adds one response | ADR-012 amendment 15 | `apps/api/tests/db/test_supplier_assessments.py` (`test_the_link_policy_reads_one_row_and_writes_nothing`, `test_the_link_shows_only_the_questionnaire`, `test_the_token_is_stored_as_a_hash_and_never_travels_in_a_query`) |
 | Secrets never reach scanner logs | rule 2 | `scanner/tests/test_scrub.py` |
 | Raw resource dumps never leave the scan container | scanner-connectors spec D10 | `scanner/tests/test_strip.py` |
 | Session tokens live only in AES-GCM sealed, HttpOnly cookies; PKCE, state and nonce checked; tokens never logged | web-shell spec | `apps/api/src/atesta_api/modules/identity/bff.py`, `apps/api/tests/db/test_bff.py` |
@@ -98,8 +100,8 @@ for a control.
   held through groups and Azure RBAC stay candidates until the live golden test, and tokens issued
   before a revocation are not seen. Every report lists these limits
   (`scanner/atesta_scanner/verify_m365.py`, `M365_LIMITS`).
-- **Google has no verifier yet.** Google scans fail closed (`scanner/atesta_scanner/run.py`,
-  `verify_job`), so no Google connection is scanned until its verifier exists.
+- **Neither verifier has met a real tenant.** Both are tested with recorded and invented answers
+  (`scanner/tests/test_verify_m365.py`, `test_verify_google.py`); the live check is #300.
 - **Capability links.** A link whose path is itself the capability ("anyone with the link") cannot
   be told apart from a normal link; only credentials in the query or fragment are refused
   (`evidence/links.py`).
@@ -136,8 +138,10 @@ for a control.
   audit events.
 - **What is never stored:** customer passwords, write-capable credentials, customer document
   contents in logs.
-- **Retention and deletion:** not yet specified. A retention and offboarding policy is a release
-  gate before the first customer.
+- **Retention and deletion:** the periods decided so far are in
+  [docs/data-model.md](docs/data-model.md#how-long-data-is-kept), and offboarding in
+  `docs/runbooks/offboarding.md`. A legal review of the whole policy is a gate before the first
+  customer.
 
 ## Repository hardening
 

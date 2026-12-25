@@ -16,9 +16,12 @@ from atesta_core.clocks import ClockRule, ClockState, clock_states
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.models import Framework, Incident, IncidentUpdate, Requirement
+from atesta_api.modules.compliance.privacy_models import IncidentBreach
+from atesta_api.modules.compliance.privacy_rules import find, privacy_rules
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.evidence.api import record_attestation
@@ -184,7 +187,8 @@ class IncidentSummary(BaseModel):
     aware_at: datetime
     classified_at: datetime | None  # when it was classified as significant, if recorded
     significant: bool
-    personal_data: bool
+    personal_data: bool  # flagged, or a personal data breach was recorded later
+    breach_recorded: bool  # what the breach was is documented (privacy-register spec)
     created_at: datetime
     closed_at: datetime | None
     next_due_at: datetime | None
@@ -215,22 +219,48 @@ def _updates_by_incident(
     return found
 
 
+def current_breaches(
+    session: Session, org: uuid.UUID, ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, IncidentBreach]:
+    """The latest record of each incident's personal data breach (breaches.py writes them)."""
+    rows = session.scalars(
+        select(IncidentBreach)
+        .where(IncidentBreach.organization_id == org, IncidentBreach.incident_id.in_(ids))
+        .ext(distinct_on(IncidentBreach.incident_id))
+        .order_by(
+            IncidentBreach.incident_id,
+            IncidentBreach.recorded_at.desc(),
+            IncidentBreach.id.desc(),
+        )
+    )
+    return {b.incident_id: b for b in rows}
+
+
 def _classification(updates: list[IncidentUpdate]) -> IncidentUpdate | None:
     return next((u for u in updates if u.kind == "classified"), None)
 
 
 def _clocks(
-    incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]
+    incident: Incident,
+    updates: list[IncidentUpdate],
+    defs: list[ClockDef],
+    breach: IncidentBreach | None,
 ) -> list[ClockOut]:
+    """A person who records that a risk is unlikely, or that the organization is only the
+    processor, stops the clocks that need personal data; one already met stays. Those clocks count
+    from when it knew of the breach, if that came after the incident (#611)."""
+    stopped = breach is not None and (breach.risk == "unlikely" or breach.role == "processor")
     met = {u.clock_ref: u.recorded_at for u in updates if u.clock_ref is not None}
     classified = _classification(updates)
+    known = breach.aware_at if breach is not None and breach.aware_at else incident.aware_at
     states: dict[str, ClockState] = {
         s.ref: s
+        for personal in (False, True)
         for s in clock_states(
-            [d.rule for d in defs],
-            aware_at=incident.aware_at,
+            [d.rule for d in defs if (d.rule.needs == "personal_data") is personal],
+            aware_at=known if personal else incident.aware_at,
             significant=incident.significant or classified is not None,
-            personal_data=incident.personal_data,
+            personal_data=incident.personal_data or breach is not None,
             met=met,
             now=datetime.now(UTC),
             classified_at=classified.classified_at if classified else None,
@@ -251,6 +281,7 @@ def _clocks(
         )
         for d in defs
         if (s := states.get(d.rule.ref)) is not None
+        and not (stopped and d.rule.needs == "personal_data" and s.state != "met")
     ]
 
 
@@ -260,8 +291,13 @@ def _rating(update: IncidentUpdate) -> RatingOut | None:
     return RatingOut.model_validate(update, from_attributes=True)
 
 
-def _out(incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]) -> IncidentOut:
-    clocks = _clocks(incident, updates, defs)
+def _out(
+    incident: Incident,
+    updates: list[IncidentUpdate],
+    defs: list[ClockDef],
+    breach: IncidentBreach | None,
+) -> IncidentOut:
+    clocks = _clocks(incident, updates, defs, breach)
     closed = next((u.recorded_at for u in updates if u.kind == "closed"), None)
     pending = [c.due_at for c in clocks if c.state in ("running", "overdue") and c.due_at]
     classified = _classification(updates)
@@ -271,7 +307,8 @@ def _out(incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]
         aware_at=incident.aware_at,
         classified_at=classified.classified_at if classified else None,
         significant=incident.significant or classified is not None,
-        personal_data=incident.personal_data,
+        personal_data=incident.personal_data or breach is not None,
+        breach_recorded=breach is not None,
         created_at=incident.created_at,
         closed_at=closed,
         next_due_at=None if closed else min(pending, default=None),
@@ -300,6 +337,17 @@ def _incident(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> Incid
     return row
 
 
+def incident_state(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> IncidentOut:
+    """One incident as it stands: its entries, its breach record and its clocks."""
+    incident = _incident(session, org, incident_id)
+    return _out(
+        incident,
+        _updates(session, org, [incident_id]),
+        clock_defs(session),
+        current_breaches(session, org, [incident_id]).get(incident_id),
+    )
+
+
 def classified_at(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> datetime | None:
     """When the organization classified the incident as significant, if it recorded it."""
     found = _classification(_updates(session, org, [incident_id]))
@@ -320,9 +368,10 @@ def open_incidents(
         select(Incident).where(Incident.organization_id == org, ~closed.exists())
     ).all()
     updates = _updates_by_incident(session, org, incidents)
+    breaches = current_breaches(session, org, [i.id for i in incidents])
     if defs is None:
         defs = clock_defs(session)
-    return [_out(i, updates[i.id], defs) for i in incidents]
+    return [_out(i, updates[i.id], defs, breaches.get(i.id)) for i in incidents]
 
 
 type Via = Mapping[str, str] | None  # an API key's audit metadata (api-keys-v2 spec)
@@ -341,6 +390,11 @@ def _schedule_notices(
         schedule_clock_notices(session, org, out.id, _timings(out, defs), now=datetime.now(UTC))
 
 
+def refresh_notices(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> None:
+    """After a change that may start a clock; stopped clocks are dropped when their job runs."""
+    _schedule_notices(session, org, incident_state(session, org, incident_id), clock_defs(session))
+
+
 def incident_clocks(
     session: Session, org: uuid.UUID, incident_id: uuid.UUID
 ) -> IncidentClocks | None:
@@ -351,7 +405,7 @@ def incident_clocks(
     if incident is None:
         return None
     defs = clock_defs(session)
-    out = _out(incident, _updates(session, org, [incident_id]), defs)
+    out = incident_state(session, org, incident_id)
     timings = {t.ref: t for t in _timings(out, defs)}
     return IncidentClocks(
         incident_id=incident.id,
@@ -411,7 +465,7 @@ def record_incident(
         },
     )
     defs = clock_defs(session)
-    out = _out(incident, updates, defs)
+    out = _out(incident, updates, defs, None)
     _schedule_notices(session, org, out, defs)
     return out
 
@@ -449,9 +503,14 @@ def list_incidents(
         )
     )
     updates = _updates_by_incident(session, org, incidents)
+    breaches = current_breaches(session, org, [i.id for i in incidents])
     defs = clock_defs(session)
     return [
-        IncidentSummary(**_out(i, updates[i.id], defs).model_dump(exclude={"clocks", "updates"}))
+        IncidentSummary(
+            **_out(i, updates[i.id], defs, breaches.get(i.id)).model_dump(
+                exclude={"clocks", "updates"}
+            )
+        )
         for i in incidents
     ]
 
@@ -517,13 +576,43 @@ def incident_criteria(
 def read_incident(
     incident_id: uuid.UUID, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> IncidentOut:
-    org = member.organization_id
-    incident = _incident(session, org, incident_id)
-    return _out(incident, _updates(session, org, [incident_id]), clock_defs(session))
+    return incident_state(session, member.organization_id, incident_id)
+
+
+def _breach_sentence(lang: Locale, breach: IncidentBreach) -> str:
+    def say(key: str, **values: object) -> str:
+        return message(lang, f"privacy.breach.{key}").format(**values)
+
+    excepted = find(privacy_rules().breach_exceptions, breach.not_told_reason)
+    told = (
+        say("people_told", date=breach.people_told_on.isoformat())
+        if breach.people_told_on
+        else say("controller_told", date=breach.controller_told_on.isoformat())
+        if breach.controller_told_on
+        else say(
+            "excepted",
+            title=excepted.title_en if lang == "en" else excepted.title_es,
+            cite=excepted.cite_en if lang == "en" else excepted.cite_es,
+        )
+        if excepted
+        else say("nobody_told")
+    )
+    return say(
+        "closed",
+        role=say(f"role.{breach.role}"),
+        nature=", ".join(say(f"nature.{n}") for n in breach.nature),
+        risk=say(f"risk.{breach.risk or 'not_assessed'}"),
+        told=told,
+    )
 
 
 def _closing_statement(
-    lang: Locale, incident: Incident, clocks: list[ClockOut], at: datetime, email: str
+    lang: Locale,
+    incident: Incident,
+    clocks: list[ClockOut],
+    at: datetime,
+    email: str,
+    breach: IncidentBreach | None,
 ) -> str:
     parts = [
         message(lang, "routines.incident_closed").format(
@@ -553,6 +642,8 @@ def _closing_statement(
                 timing=timing,
             )
         )
+    if breach is not None:
+        parts.append(_breach_sentence(lang, breach))
     return " ".join(parts)
 
 
@@ -576,7 +667,8 @@ def add_incident_update(
 ) -> IncidentOut:
     incident = _incident(session, org, incident_id)
     defs = clock_defs(session)
-    before = _out(incident, _updates(session, org, [incident_id]), defs)
+    breach = current_breaches(session, org, [incident_id]).get(incident_id)
+    before = _out(incident, _updates(session, org, [incident_id]), defs, breach)
     if before.closed_at is not None:
         raise _error(409, "compliance.incident_closed")
     if body.kind == "clock":
@@ -604,7 +696,7 @@ def add_incident_update(
         session.add(update)
         session.flush()
         session.refresh(update)
-    after = _out(incident, _updates(session, org, [incident_id]), defs)
+    after = _out(incident, _updates(session, org, [incident_id]), defs, breach)
     if body.kind == "closed":
         email, locale = person(session, author)
         lang: Locale = "en" if locale == "en" else "es"
@@ -614,7 +706,9 @@ def add_incident_update(
             author=author,
             control_key=INCIDENT_CONTROL,
             title=message(lang, "routines.incident_title").format(title=incident.title),
-            statement=_closing_statement(lang, incident, after.clocks, update.recorded_at, email),
+            statement=_closing_statement(
+                lang, incident, after.clocks, update.recorded_at, email, breach
+            ),
         )
     record(
         session,

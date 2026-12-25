@@ -9,6 +9,7 @@ API-key check call it after entering the organization's context, so no route can
   `billing.trial_ended`; owners can still close, and anyone keeps their notification choices.
 """
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -27,7 +28,15 @@ OWNERS_WHILE_SUSPENDED = frozenset(
     {("GET", f"{ORG}/export"), *CLOSURE, ("GET", f"{ORG}/billing-profile")}
 )
 OWNER_WRITES_AFTER_TRIAL = frozenset(CLOSURE)
-WRITES_AFTER_TRIAL = frozenset({("PUT", f"{ORG}/notifications/preferences")})  # a person's choice
+DESTINATION = "/chat/{destination_id}"  # notices in Slack or Teams
+WRITES_AFTER_TRIAL = frozenset(  # what each person is told, and where
+    {
+        ("PUT", f"{ORG}/notifications/preferences"),
+        ("PUT", ORG + DESTINATION),
+        ("DELETE", ORG + DESTINATION),
+    }
+)
+_DESTINATION = re.compile(r"/chat/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
 WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
@@ -70,7 +79,8 @@ def enforce(
     matched exactly against the allowlists filled with this organization: anything else is
     refused. `language` adds the message an API key's caller reads (api-keys-v2 spec)."""
     state = standing(session, org_id)
-    call = (method, path.replace(str(org_id), "{org_id}"))
+    named = path.replace(str(org_id), "{org_id}")
+    call = (method, _DESTINATION.sub(DESTINATION, named))
     if state.suspended and not (owner and call in OWNERS_WHILE_SUSPENDED):
         raise _refused({"code": "identity.organization_suspended"}, language)
     if (

@@ -109,6 +109,7 @@ from atesta_api.modules.identity.models import Role
 from atesta_api.modules.identity.org_profile import (
     OrganizationProfile,
     Recipient,
+    organization_created_at,
     organization_profile,
     recipients,
 )
@@ -288,6 +289,7 @@ __all__ = [
     "is_suspended",
     "member_read",
     "normalize_email",
+    "organization_created_at",
     "organization_profile",
     "own_organizations",
     "person",

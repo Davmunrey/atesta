@@ -2,8 +2,11 @@
 
 import os
 
+import httpx
 from atesta_api.modules.notifications.api import (
     WebhookKeys,
+    chat_config_from_env,
+    configure_chat,
     configure_mail,
     configure_webhooks,
     mail_config_from_env,
@@ -28,7 +31,9 @@ def main() -> None:
     configure_mail(mail_config_from_env(os.environ))  # none configured: nothing is sent
     configure_webhooks(WebhookKeys.from_env())  # no key: none is queued or sent
     file_scans.configure(file_scans.config_from_env(os.environ))  # none: the poll does nothing
-    build_app(url, sslmode).run_worker()
+    with httpx.Client() as client:
+        configure_chat(chat_config_from_env(client))  # no key: nothing goes to Slack or Teams
+        build_app(url, sslmode).run_worker()
 
 
 if __name__ == "__main__":

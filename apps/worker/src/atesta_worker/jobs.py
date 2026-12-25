@@ -7,21 +7,50 @@ from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from atesta_api.modules.compliance.api import due_items, incident_clocks, weekly_compliance
+from atesta_api.modules.compliance.api import (
+    assigned_measures,
+    due_items,
+    incident_clocks,
+    law_notices,
+    monthly_facts,
+    weekly_compliance,
+)
 from atesta_api.modules.connections.api import inactive_connection_count
 from atesta_api.modules.identity.api import expire_key_usage
 from atesta_api.modules.notifications.api import (
+    ChatNotice,
+    ChatWork,
     WeeklyFacts,
+    assigned_notice,
+    assignment_windows,
+    clock_notice,
+    compose_request,
+    defer_assigned,
     defer_daily,
+    due_for,
+    due_notice,
+    finish_chat,
     finish_delivery,
     handle_event,
+    is_report_day,
     is_retry_slot,
     is_send_slot,
     notice_days,
+    open_delivery,
+    owed_notices,
     pending_service_notices,
+    queue_assigned_chat,
+    queue_clock_chat,
+    queue_due_chat,
+    read_clock_key,
+    reported_month,
     retry_daily_mail,
+    sample_notice,
+    send_chat,
     send_clock_notices,
     send_due_digest,
+    send_law_notices,
+    send_monthly_report,
     send_service_notice,
     send_webhook,
     send_weekly_summary,
@@ -158,14 +187,21 @@ def notify_clock(organization_id: str, incident_id: str) -> None:
     with org_session(organization_id) as session:
         view = incident_clocks(session, uuid.UUID(organization_id), uuid.UUID(incident_id))
         if view is not None:
-            send_clock_notices(session, uuid.UUID(organization_id), view, now=datetime.now(UTC))
+            now = datetime.now(UTC)
+            queue_clock_chat(session, uuid.UUID(organization_id), view, now=now)
+            send_clock_notices(session, uuid.UUID(organization_id), view, now=now)
 
 
 def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
-    """The due digest and, on Monday, the weekly summary; whatever mail could not take is tried
-    again later the same day."""
+    """The due digest, new amendments, on Monday the weekly summary and, at the start of a month,
+    the report on the one that ended. Whatever mail could not take is tried again: an amendment
+    every day until someone reviews it, the rest later the same day."""
     today = now.astimezone(MADRID).date()
-    send_due_digest(session, org, due_items(session, org, notice_days(today)), now=now)
+    items = due_items(session, org, notice_days(today))
+    queue_due_chat(session, org, items, now=now)
+    send_due_digest(session, org, items, now=now)
+    amendments = law_notices(session, org)
+    send_law_notices(session, org, amendments, now=now)
     if today.weekday() == 0:
         week = weekly_compliance(session, org, today=today)
         facts = WeeklyFacts(
@@ -176,7 +212,11 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
             overdue=week.overdue,
         )
         send_weekly_summary(session, org, facts, now=now)
-    retry_daily_mail(session, org, now=now)
+    if is_report_day(today):
+        report = monthly_facts(session, org, reported_month(today))
+        if report is not None:
+            send_monthly_report(session, org, report, now=now)
+    retry_daily_mail(session, org, now=now, amendments=[a.id for a in amendments])
 
 
 def retry_daily(organization_id: str) -> None:
@@ -188,9 +228,10 @@ def retry_daily(organization_id: str) -> None:
 
 
 def notify_daily(organization_id: str) -> None:
-    """The organization's daily job. 08:00 in Madrid: the due digest, and on Monday the weekly
-    summary; then re-arm. After that, in its own transaction, the key usage log loses the rows
-    older than 90 days (issue 353), so mail and retention never hold each other back."""
+    """The organization's daily job. 08:00 in Madrid: the due digest, new amendments, the weekly
+    summary on Monday and the monthly report at the start of a month; then re-arm. After that, in
+    its own transaction, the key usage log loses the rows older than 90 days (issue 353), so mail
+    and retention never hold each other back."""
     org = uuid.UUID(organization_id)
     now = datetime.now(UTC)
     with org_session(organization_id) as session:
@@ -219,6 +260,62 @@ def deliver_webhook(organization_id: str, delivery_id: str) -> None:
     outcome = send_webhook(request)
     with org_session(organization_id) as session:
         finish_delivery(session, org, delivery, outcome, now=datetime.now(UTC))
+
+
+def notify_assigned(organization_id: str) -> None:
+    """Tell each linked person what others assigned to them since they were last told
+    (chat-notices spec)."""
+    org = uuid.UUID(organization_id)
+    with org_session(organization_id) as session:
+        now, again = datetime.now(UTC), False
+        for person, since, until in assignment_windows(session, org, now=now):
+            if person.user_id is not None:
+                found = assigned_measures(session, org, person.user_id, since, until)
+                queue_assigned_chat(session, person, since, until, bool(found))
+                again |= bool(assigned_measures(session, org, person.user_id, since, now))
+        if again:  # what was assigned while this job waited asked for no job of its own
+            defer_assigned(session, org)
+
+
+def _chat_notice(session: Session, work: ChatWork, now: datetime) -> ChatNotice | None:
+    """What a chat message says now, from the same facts as the emails; None when it no longer
+    applies: another day, a deadline met, a measure passed on."""
+    org, profile = work.organization_id, work.profile
+    if work.kind == "due_digest":
+        today = now.astimezone(MADRID).date()
+        if work.key != today.isoformat():
+            return None
+        items = due_items(session, org, notice_days(today))
+        return due_notice(due_for(items, work.user_id, work.role), profile, org)
+    if work.kind == "incident_clock":
+        incident_id, told = read_clock_key(work.key)
+        view = incident_clocks(session, org, incident_id)
+        if view is None or view.closed:
+            return None
+        still = told & owed_notices(view, now)
+        return clock_notice(view, still, profile, org, named=work.user_id is not None)
+    if work.kind == "assignment" and work.user_id is not None:
+        since, until = (datetime.fromisoformat(moment) for moment in work.key.split("/"))
+        measures = assigned_measures(session, org, work.user_id, since, until)
+        return assigned_notice(measures, profile, org)
+    return sample_notice(profile, org, channel=work.user_id is None)
+
+
+def deliver_chat(organization_id: str, delivery_id: str) -> None:
+    """One attempt at one Slack or Teams message (chat-notices spec): two short transactions
+    around a request to the platform. The outcome defers the next attempt, if any."""
+    org, delivery = uuid.UUID(organization_id), uuid.UUID(delivery_id)
+    now = datetime.now(UTC)
+    with org_session(organization_id) as session:
+        work = open_delivery(session, org, delivery, now=now)
+        if work is None:
+            return
+        request = compose_request(session, work, _chat_notice(session, work, now), now=now)
+    if request is None:
+        return
+    outcome = send_chat(request)
+    with org_session(organization_id) as session:
+        finish_chat(session, org, delivery, outcome, now=datetime.now(UTC))
 
 
 def poll_file_scans(timestamp: int) -> None:
@@ -277,6 +374,8 @@ def make_blueprint() -> Blueprint:
     blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)
     # A failed attempt defers the next one itself; only lost database work is retried here.
     blueprint.task(name="deliver_webhook", queue="webhooks", retry=transient)(deliver_webhook)
+    blueprint.task(name="notify_assigned", queue="notifications", retry=transient)(notify_assigned)
+    blueprint.task(name="deliver_chat", queue="notifications", retry=transient)(deliver_chat)
     # Every minute; an unfinished message stays in SQS, so the job itself is never retried.
     poll = blueprint.task(name="poll_file_scans", queue="files")
     blueprint.periodic(cron="* * * * *")(poll(poll_file_scans))

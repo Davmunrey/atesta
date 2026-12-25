@@ -3,16 +3,18 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { OUTCOMES, type Supplier, type SupplierDocument, type SupplierDocumentInput, type SupplierReviewInput, TERMS, useAddSupplierDocument, useReviewSupplier, useSupplier, useUpdateSupplier, useWithdrawSupplierDocument } from "@/lib/api/suppliers";
-import { type Membership, orgHome, orgSuppliers } from "@/lib/org";
+import { type Membership, orgHome, orgReadDocument, orgSuppliers } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { announce } from "@atesta/ui/announcer";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { useFormFocus } from "@atesta/ui/focus";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ReadDocumentLink } from "./document-reader";
 import { SupplierAssessments } from "./supplier-assessments";
 import { SupplierFollowups } from "./supplier-followups";
 import { SupplierForm, isoToday } from "./supplier-form";
+import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
 
 function useDay() {
@@ -40,6 +42,7 @@ export function SupplierView({ org, supplierId }: { org: Membership; supplierId:
         : <ul className="policy-list">{s.documents.map((d) => <DocumentRow key={d.id} document={d} supplierId={s.id} orgId={orgId} canAct={isContributor(org.role)} />)}</ul>}
     </Panel>
     {open && isContributor(org.role) ? <AddDocument supplier={s} orgId={orgId} /> : null}
+    <SupplierProcessingPanel supplier={s} org={org} />
     <Panel title={t("reviews")} description={t("reviewsHelp")}>
       {s.reviews.length === 0 ? <p className="text-muted">{t("noReviews")}</p> : <Reviews supplier={s} />}
     </Panel>
@@ -123,7 +126,7 @@ function AddDocument({ supplier, orgId }: { supplier: Supplier; orgId: string })
       starts_on: starts, expires_on: text("expires_on") || null, terms: data.getAll("terms") as SupplierDocumentInput["terms"], replaces: text("replaces") || null,
     }, { onSuccess: () => { form.reset(); setStarts(isoToday()); } });
   }
-  return <Panel title={t("addDocument")} description={t("addDocumentHelp")}>
+  return <Panel title={t("addDocument")} description={t("addDocumentHelp")} actions={<ReadDocumentLink href={orgReadDocument(orgId, { supplier: supplier.id })}>{t("fillFromDocument")}</ReadDocumentLink>}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-kind`}>{t("kind")}</label>
         <select id={`${id}-kind`} value={kind} onChange={(e) => setKind(e.target.value as SupplierDocumentInput["kind"])}>

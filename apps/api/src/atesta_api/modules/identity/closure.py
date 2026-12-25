@@ -41,6 +41,8 @@ def _plain(value: object) -> Any:
         return str(value)
     if isinstance(value, datetime | date):
         return value.isoformat()
+    if isinstance(value, list):  # an array column, such as the suppliers of an activity
+        return [_plain(item) for item in value]
     return value
 
 

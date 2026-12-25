@@ -7,6 +7,7 @@ import { ApiError } from "@atesta/ui/api-error";
 import { useMeQuery } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/schema";
 import { loginUrl } from "@atesta/ui/auth";
+import { keepChatLink } from "@/lib/chat-return";
 import { goTo } from "@/lib/navigation";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
@@ -28,6 +29,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (signedOut) {
+      keepChatLink(); // the way back from sign-in has no fragment
       goTo(loginUrl(isLocale(locale) ? locale : "es", window.location.pathname + window.location.search));
     }
   }, [signedOut, locale]);

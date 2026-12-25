@@ -18,6 +18,15 @@ export const STATE_SEVERITY = {
   // Business continuity (business-continuity spec): the service, and each test by the outcome a person chose.
   continuityUnapproved: "missing", continuityReviewOverdue: "overdue", continuityUntested: "missing", continuityTestOverdue: "overdue", continuityCurrent: "done", continuityEnded: "pending",
   testWorked: "done", testProblems: "missing", testFailed: "overdue", objectiveMet: "done", objectiveMissed: "overdue",
+  // Governance (governance spec): an objective against its target, and a meeting until its minutes are approved.
+  objectiveOnTarget: "done", objectiveOffTarget: "missing", objectiveUnmeasured: "pending", objectiveOverdue: "overdue",
+  objectiveAchieved: "done", objectiveNotAchieved: "missing", objectiveDropped: "pending",
+  meetingPlanned: "pending", meetingUnapproved: "overdue", meetingApproved: "done", meetingCancelled: "pending", decisionWithdrawn: "pending",
+  // Privacy registers (privacy-register spec): facts still to record are "missing", never a verdict.
+  activityComplete: "done", activityIncomplete: "missing", activityEnded: "pending",
+  impactNotScreened: "missing", impactNotNeeded: "done", impactUndecided: "missing", impactDecided: "done", impactConsult: "missing", impactStop: "overdue",
+  requestOpen: "pending", requestOverdue: "overdue", requestAnswered: "done", requestAnsweredLate: "overdue",
+  processorCovered: "done", processorUncovered: "missing", breachDocumented: "done", breachUndocumented: "missing",
   // Official forms (official-forms spec): a table or a row; what blocks stops the file.
   formBlocked: "overdue", formIncomplete: "missing", formComplete: "done", formEmpty: "pending",
   // Supplier assessments (supplier-assessment spec): a questionnaire sent, and the risk evaluated from it.
@@ -30,6 +39,7 @@ export const STATE_SEVERITY = {
   riskUnevaluated: "missing", riskAboveLimit: "overdue", riskAcceptedAbove: "missing", riskNoLimit: "pending", riskWithinLimit: "done", riskClosed: "pending",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
   webhookActive: "done", webhookFailing: "missing", webhookPaused: "overdue",
+  chatActive: "done", chatPaused: "overdue",
   deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",
   measureOverdue: "overdue",
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",

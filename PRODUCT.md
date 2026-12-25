@@ -10,7 +10,8 @@ and the test behind each row. Read it before describing the product. In short:
 - **The working product is the organization's own record.** An organization sets its ENS scope,
   assesses each measure itself, records evidence statements and files, manual reviews, access
   reviews, policies, training, incidents, suppliers, internal audits,
-  business continuity and risks, and prints a statement of applicability, an auditor
+  business continuity, risks, objectives and management meetings, keeps its record of processing activities,
+  impact assessments, rights requests and data breaches, and prints a statement of applicability, an auditor
   dossier and a monthly report. Roles are owner, admin, member and a time-boxed external auditor.
 - **Automation is partial and says so.** Scans feed technical observations on common controls.
   Every ENS measure keeps a documentary control, so a scan alone never makes a measure pass, and

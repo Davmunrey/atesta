@@ -76,8 +76,62 @@ def test_pool_recovery_password_and_email_schema() -> None:
 
 def test_managed_login_v2_with_branding() -> None:
     assert COGNITO["aws_cognito_user_pool_domain.this"]["managed_login_version"] == 2
-    branding = COGNITO["aws_cognito_managed_login_branding.web"]
-    assert branding["use_cognito_provided_values"] is True
+    for branding in (
+        COGNITO["aws_cognito_managed_login_branding.web"],
+        STAFF["aws_cognito_managed_login_branding.operator"],
+    ):
+        # Atesta's look in both pools (#666). Cognito refuses its own values next to settings.
+        assert "use_cognito_provided_values" not in branding
+        assert "branding/managed-login.json" in branding["settings"]
+        assets = {(a["category"], a["color_mode"]): a["bytes"] for a in branding["asset"]}
+        assert set(assets) == {
+            ("FORM_LOGO", "LIGHT"),
+            ("FORM_LOGO", "DARK"),
+            ("FAVICON_SVG", "DYNAMIC"),
+        }
+        for source in assets.values():
+            name = re.search(r"branding/([\w.-]+)", source)
+            assert name and (INFRA / "branding" / name[1]).is_file(), source
+
+
+def _colours(node: Any, mode: str = "") -> list[tuple[str, str]]:
+    if isinstance(node, dict):
+        return [c for k, v in node.items() for c in _colours(v, k if k.endswith("Mode") else mode)]
+    return [(mode, node)] if isinstance(node, str) and re.fullmatch(r"[0-9a-f]{8}", node) else []
+
+
+def _contrast(one: str, other: str) -> float:
+    def luminance(colour: str) -> float:
+        parts = [int(colour[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+        linear = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    high, low = sorted((luminance(one), luminance(other)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def test_the_sign_in_page_uses_the_design_tokens_and_reads_in_both_modes() -> None:
+    settings = json.loads((INFRA / "branding/managed-login.json").read_text())
+    css = (INFRA.parent / "packages/ui/src/styles/tokens.css").read_text()
+    light, dark = css.split("prefers-color-scheme: dark", 1)
+    dark = dark.split("}", 1)[0]
+    tokens = {
+        mode: set(re.findall(r"--color-[\w-]+: #([0-9a-f]{6});", part))
+        for mode, part in (("lightMode", light), ("darkMode", dark))
+    }
+    colours = _colours(settings)
+    assert len(colours) > 60
+    for mode, colour in colours:
+        assert colour.endswith("ff") and colour[:6] in tokens[mode], (mode, colour)
+    parts, classes = settings["components"], settings["componentClasses"]
+    for mode in tokens:
+        ground = parts["form"][mode]["backgroundColor"]
+        text = [*parts["pageText"][mode].values(), classes["inputLabel"][mode]["textColor"]]
+        text += [state["textColor"] for state in classes["link"][mode].values()]
+        pairs = [(colour, ground) for colour in text]
+        for button in ("primaryButton", "secondaryButton"):
+            pairs += [(s["textColor"], s["backgroundColor"]) for s in parts[button][mode].values()]
+        assert min(_contrast(*pair) for pair in pairs) >= 4.5, mode
 
 
 def test_app_client_is_public_pkce_without_admin_scope() -> None:
