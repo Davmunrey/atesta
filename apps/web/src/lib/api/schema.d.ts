@@ -9952,6 +9952,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** NotStarted */
+        NotStarted: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
         /** ObjectiveChangeIn */
         ObjectiveChangeIn: {
             /** Check Months */
@@ -11678,8 +11685,12 @@ export interface components {
             generated_at: string;
             /** History */
             history: components["schemas"]["MonthDone"][];
+            /** Joined Month */
+            joined_month: string;
             /** Month */
             month: string;
+            /** Not Started */
+            not_started: components["schemas"]["NotStarted"][];
             /** Objectives */
             objectives: components["schemas"]["ObjectiveSummary"][];
             register_risks: components["schemas"]["RegisterFacts"] | null;

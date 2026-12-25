@@ -56,13 +56,12 @@
     "soon": "Próximamente",
     "frameworks": {
       "title": "La misma evidencia, también para NIS2, RGPD y DORA",
-      "body": "Se guarda una vez, en un control común: una comprobación que piden varios marcos. Cada marco adicional es un módulo aparte.",
-      "consultancies": "¿Llevas el ENS de varios clientes? Una organización por cliente y un solo usuario para ti.",
-      "consultanciesLink": "Atesta para consultoras"
+      "body": "Se guarda una vez, en un control común: una comprobación que piden varios marcos. Cada marco adicional es un módulo aparte."
     },
     "close": {
       "title": "Trae el pliego y sales con tu lista de medidas",
-      "body": "En una llamada vemos tu categoría, las medidas que te tocan y cómo las llevarías en Atesta."
+      "body": "En una llamada vemos tu categoría, las medidas que te tocan y cómo las llevarías en Atesta.",
+      "diagnosis": "Hacer antes el autodiagnóstico"
     },
     "sample": "Datos de ejemplo",
     "view": {
@@ -123,6 +122,67 @@
           "nis2": "NIS2",
           "gdpr_art32": "RGPD",
           "dora": "DORA"
+        }
+      },
+      "breadth": {
+        "risks": {
+          "ransomware": {
+            "name": "Un ataque cifra los servidores",
+            "level": "Importante"
+          },
+          "client": {
+            "name": "El cliente principal deja de pagar",
+            "level": "Apreciable"
+          },
+          "law": {
+            "name": "Cambia la norma que regula un contrato",
+            "level": "Bajo"
+          }
+        },
+        "suppliers": {
+          "table": "Proveedores",
+          "cloud": {
+            "name": "Nube Ejemplo",
+            "service": "Correo y archivos en la nube"
+          },
+          "payroll": {
+            "name": "Gestoría Ejemplo",
+            "service": "Nóminas y contabilidad"
+          }
+        },
+        "audits": {
+          "table": "Auditorías internas",
+          "access": {
+            "name": "Altas, bajas y permisos de usuarios",
+            "scope": "Cuentas de correo y del ERP",
+            "auditor": "Consultora Ejemplo"
+          },
+          "backups": {
+            "name": "Copias de seguridad y restauración",
+            "scope": "Servidor de archivos y ERP"
+          }
+        },
+        "continuity": {
+          "table": "Continuidad de negocio",
+          "erp": {
+            "name": "ERP",
+            "purpose": "Pedidos, facturas y almacén"
+          },
+          "mail": {
+            "name": "Correo electrónico",
+            "purpose": "Comunicación con clientes y proveedores"
+          }
+        },
+        "governance": {
+          "incidents": {
+            "name": "Contener antes los incidentes",
+            "indicator": "Horas hasta contener un incidente"
+          },
+          "training": {
+            "name": "Formar a la plantilla",
+            "indicator": "Personas que confirmaron la formación",
+            "value": "{value, plural, one {# persona} other {# personas}}"
+          }
         }
       }
     },
@@ -204,6 +264,59 @@
       "today": {
         "q": "¿Puedo usarlo hoy?",
         "a": "Todavía no está abierto al público. Escríbenos y te lo enseñamos en una llamada, con datos de ejemplo."
+      },
+      "excel": {
+        "q": "¿Puedo traer lo que ya tengo en Excel?",
+        "a": "Sí. Importas tu autoevaluación y tus proveedores desde Excel o CSV, y ves qué va a entrar antes de guardarlo."
+      }
+    },
+    "breadth": {
+      "title": "No solo el ENS: riesgos, proveedores, auditorías y dirección",
+      "body": "Cada uno tiene su registro. Lo que revisas o apruebas de proveedores, auditorías, continuidad y gobierno queda como evidencia.",
+      "risks": {
+        "title": "Riesgos",
+        "line": "Cuánto pesa cada uno, qué haces con él y cuál supera el límite que fija la dirección."
+      },
+      "suppliers": {
+        "title": "Proveedores",
+        "line": "De quién dependes, qué contrato o certificado lo cubre y cuándo toca revisarlo."
+      },
+      "audits": {
+        "title": "Auditorías internas",
+        "line": "Qué auditas, qué se encontró y qué acción correctora lo cierra."
+      },
+      "continuity": {
+        "title": "Continuidad",
+        "line": "En cuánto tiempo debe volver cada servicio y qué pasó la última vez que se probó."
+      },
+      "governance": {
+        "title": "Gobierno",
+        "line": "Objetivos con su meta, comités y decisiones, con el acta de cada reunión."
+      },
+      "report": {
+        "title": "Informe mensual",
+        "line": "Una página para la dirección: dónde estás, qué ha empeorado y qué hay que decidir."
+      },
+      "also": "También políticas, formación, accesos, incidentes y privacidad, un plan con fechas para las tareas de cada persona y un simulacro de auditoría.",
+      "frameworks": "El catálogo tiene siete marcos, todos en borrador: ENS, NIS2, DORA, RGPD, LOPDGDD, ISO 27001 y SOC 2."
+    },
+    "why": {
+      "title": "Por qué Atesta, según quién seas",
+      "company": {
+        "who": "Llevas el ENS de tu empresa",
+        "claim": "Trabajas sobre el texto del BOE, no sobre un resumen",
+        "body": "Cada medida dice qué pide la ley, qué evidencias se esperan y en qué página de la guía del CCN están. Atesta te señala la siguiente."
+      },
+      "consultancy": {
+        "who": "Llevas el de tus clientes",
+        "claim": "Un solo usuario para todos, y cada cliente aislado",
+        "body": "La cartera enseña qué cliente tiene tareas vencidas. Cada uno saca su dossier, con su nombre.",
+        "link": "Atesta para consultoras"
+      },
+      "auditor": {
+        "who": "Auditas a otros",
+        "claim": "Entras a leer, sin esperar carpetas por correo",
+        "body": "Tu acceso no cambia la evaluación de nadie y tiene fecha de fin. Ves el texto oficial junto a lo que decidió la organización, con su fecha y su evidencia."
       }
     }
   },
@@ -2706,6 +2819,7 @@
     },
     "status": "Estado de los marcos",
     "noFrameworks": "Ningún marco en curso.",
+    "notStarted": "Elegidos, sin alcance ni medidas evaluadas: {list}.",
     "framework": "Marco",
     "assessed": "Evaluadas",
     "implemented": "Implantadas",
@@ -2747,11 +2861,13 @@
     "whereText": "<link>{framework}</link>: {done} de {total, plural, one {# medida implantada} other {# medidas implantadas}}, {change}. {bare, plural, =0 {Todas tienen evidencia.} one {# de ellas no tiene evidencia.} other {# de ellas no tienen evidencia.}}",
     "whereNone": "<link>{framework}</link>: ninguna medida implantada, de {value}.",
     "whereNothing": "Ningún marco en curso. <link>Elige con cuál empezar</link>.",
+    "whereChosen": "Elegidos, sin alcance ni medidas evaluadas: {list}. <link>Empieza por {framework}</link>.",
     "worse": "Qué ha empeorado",
     "worseFewer": "{value, plural, one {# medida implantada menos} other {# medidas implantadas menos}} en <link>{framework}</link>",
     "worseIncidents": "<link>Más incidentes</link>: {now}, frente a {before}",
     "worseLate": "<link>{value, plural, one {# asunto venció} other {# asuntos vencieron}}</link> en el mes, sin resolver",
     "worseNothing": "Nada: no hay menos medidas implantadas, ni más incidentes, ni vencimientos nuevos.",
+    "worseFirst": "Aún no hay un mes anterior con el que comparar.",
     "decide": "Qué hay que decidir",
     "decideText": "Hoy falta <list></list>.",
     "decidePolicies": "<link>aprobar {value, plural, one {# política} other {# políticas}}</link>",
@@ -3245,7 +3361,8 @@
           "desc": "Conecta un agente con permisos de lectura"
         }
       },
-      "feature": "Una evidencia sirve a varios marcos: ENS, NIS2, RGPD."
+      "feature": "Una evidencia sirve a varios marcos: ENS, NIS2, RGPD.",
+      "diagnosis": "Autodiagnóstico"
     },
     "footer": {
       "tagline": "Preparación de auditorías. No certifica cumplimiento.",
@@ -3326,7 +3443,8 @@
       "body": "Cinco preguntas, una por dimensión. Cada una cita la guía del CCN en la que se apoya.",
       "note": "Orienta, no decide: la categoría la valora y la documenta tu organización.",
       "loading": "Cargando el asistente…",
-      "error": "No se pudo cargar el asistente. El resto de la página sigue disponible."
+      "error": "No se pudo cargar el asistente. El resto de la página sigue disponible.",
+      "measures": "Ver las medidas que te tocan"
     },
     "measures": {
       "title": "{count, plural, one {# medida} other {Las # medidas}}",
@@ -3338,6 +3456,35 @@
     },
     "close": "Prepara el ENS con Atesta.",
     "product": "Ver el producto"
+  },
+  "diagnostico": {
+    "title": "¿Qué medidas del <hl>ENS</hl> te tocan?",
+    "sub": "Cinco preguntas y tienes tu lista. Gratis, sin registro y sin dejar tu correo: las respuestas no salen de tu navegador.",
+    "scale": {
+      "low": {
+        "level": "Bajo",
+        "harm": "Daño limitado"
+      },
+      "medium": {
+        "level": "Medio",
+        "harm": "Daño grave"
+      },
+      "high": {
+        "level": "Alto",
+        "harm": "Daño muy grave"
+      },
+      "source": "Escala de daño: CCN-STIC 803 (2025-06), apartado 2.1, p. 7."
+    },
+    "see": "{count, plural, one {Ver # medida} other {Ver las # medidas}}",
+    "result": "{count, plural, one {Te toca # medida} other {Te tocan # medidas}} de {total}",
+    "category": "Tu sistema sería de categoría <c>{category}</c>. Junto a cada medida está lo que pide la tabla oficial: «aplica» o los refuerzos que añade.",
+    "note": "Es una orientación. Tus riesgos, tus activos o un perfil de cumplimiento pueden cambiar la lista, y la valoración la aprueba tu organización.",
+    "rule": "Exigencia",
+    "copy": "Copiar la lista para Excel",
+    "close": {
+      "title": "Ya sabes qué. Vemos juntos cómo",
+      "body": "En una llamada repasamos tu lista y cómo la llevarías en Atesta."
+    }
   },
   "connections": {
     "title": "Conexiones",

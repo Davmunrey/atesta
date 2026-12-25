@@ -7,7 +7,7 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  * laptop width, under light and dark emulation. Public pages are light only (landing-legal spec,
  * L4), so dark emulation must still render the light theme. Each page shares one header.
  */
-const PAGES = ["/", "/producto", "/ens", "/seguridad", "/consultoras", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
+const PAGES = ["/", "/producto", "/ens", "/seguridad", "/consultoras", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
 
 // One test per width and theme, side by side: together they are the longest check of the suite.
 test.describe.configure({ mode: "parallel" });
@@ -87,4 +87,54 @@ test("the header steps aside on scroll down and returns on scroll up, never unde
   for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(150); }
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(800);
   await expect(header).toHaveAttribute("data-hidden", "false");
+});
+
+test("the self-diagnosis goes from five answers to a list, on a phone and a laptop (A7, #686)", async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ver cuáles me tocan" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Qué medidas del ENS te tocan?");
+    const questions = page.getByRole("radiogroup");
+    await expect(questions).toHaveCount(5);
+    for (const question of await questions.all()) await question.getByRole("radio", { name: "BAJO" }).check();
+    await page.getByRole("link", { name: "Ver las 52 medidas" }).click();
+    const title = page.getByRole("heading", { level: 2, name: "Te tocan 52 medidas de 73" });
+    await expect(title).toBeInViewport();
+    // The sticky header does not cover it.
+    const [header, box] = [await page.locator(".public-site-header").boundingBox(), await title.boundingBox()];
+    expect(box!.y).toBeGreaterThanOrEqual(Math.max(0, header!.y + header!.height));
+    await expect(page.locator(".diagnosis-list li")).toHaveCount(52);
+    // ALTO has the longest rules of the table: none runs over its measure's code.
+    for (const question of await questions.all()) await question.getByRole("radio", { name: "ALTO" }).check();
+    await expect(page.locator(".diagnosis-list li")).toHaveCount(73);
+    const clipped = await page.locator(".diagnosis-list a").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
+    expect(clipped).toEqual([]);
+    await expectPolished(page, `/diagnostico answered ${width}`);
+  }
+});
+
+test("each register of the landing is polished on a phone and a laptop (A7, #685)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    for (const tab of await page.locator(".breadth").getByRole("tab").all()) {
+      await tab.click();
+      await expect(page.locator(".breadth").getByRole("tabpanel")).toHaveCount(1);
+      await expectPolished(page, `${await tab.textContent()} ${width}`);
+    }
+  }
+});
+
+test("the public header keeps to one row at every width, in both languages (#686)", async ({ page }) => {
+  await page.goto("/diagnostico");
+  for (const language of ["Español", "English"]) {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.getByRole("button", { name: language }).first().click();
+    for (const width of [375, 768, 1024, 1100, 1200, 1216, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect((await page.locator(".public-site-header").boundingBox())!.height, `${language} ${width}`).toBeLessThan(100);
+    }
+  }
 });

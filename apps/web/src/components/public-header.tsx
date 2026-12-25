@@ -18,7 +18,7 @@ function Item({ item }: { item: MenuItem }) {
  * The header every public page shares (ui-polish issue 301; landing-legal A3, issue 371): skip link,
  * lockup, the product and docs menus as disclosures (Esc and an outside click close them), the
  * language switcher and the two actions. It hides on scroll down and returns on scroll up, never
- * under reduced motion or while a menu is open. Below 64rem everything sits in one "Menú" panel.
+ * under reduced motion or while a menu is open. Up to 75rem everything sits in one "Menú" panel.
  * Each public main element carries id="content".
  */
 export function PublicHeader() {

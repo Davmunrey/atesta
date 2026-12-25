@@ -65,6 +65,31 @@
 
   .ens-flow { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel); }
 
+  /* /diagnostico (A7): the questions beside the scale, then the list under its official groups. */
+  .diagnosis .landing-title { max-width: 12ch; }
+  .diagnosis-copy { display: grid; align-content: start; }
+  .diagnosis-scale { display: grid; margin-block: 2rem 0.75rem; border-top: 1px solid var(--color-border-subtle); }
+  .diagnosis-scale div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-border-subtle); }
+  .diagnosis-scale dt { font-weight: 600; }
+  .diagnosis-scale dd { color: var(--color-muted); }
+  .diagnosis-jump { justify-self: start; margin-block: 0.25rem 0.5rem; }
+  .diagnosis-groups { display: grid; align-content: start; }
+  .diagnosis-list { padding-bottom: 1rem; }
+  .diagnosis-list li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; min-height: 2.75rem; }
+  .diagnosis-list a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
+  .diagnosis-rule { font-size: 0.875rem; color: var(--color-muted); white-space: nowrap; }
+  @media (max-width: 40rem) {
+    .diagnosis-list li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; padding-block: 0.375rem; }
+    .diagnosis-rule { grid-column: 2; white-space: normal; }
+    .diagnosis-list a { grid-row: 1 / span 2; align-self: start; align-items: flex-start; }
+  }
+  @media (min-width: 64rem) {
+    .diagnosis { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .diagnosis-copy { position: sticky; top: 7rem; }
+    .diagnosis-result { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .diagnosis-result .page-band-copy { position: sticky; top: 7rem; }
+  }
+
   /* The 73 measures: one disclosure per official group, each table scrolling in its own region. */
   .ens-frameworks { display: grid; gap: 3rem; }
   .ens-framework { display: grid; }

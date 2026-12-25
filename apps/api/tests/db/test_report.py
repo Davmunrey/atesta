@@ -126,6 +126,29 @@ def test_recording_an_incident_counts_and_its_clocks_fall_due(
     assert any(d.get("clock") for d in due) and report["due"] == due
 
 
+def test_a_chosen_framework_is_named_until_it_starts(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = auth(subs["owner"])
+
+    def report() -> Any:
+        return client.get(f"/api/v1/orgs/{org}/report", headers=owner).json()
+
+    assert report()["not_started"] == []  # nobody has chosen, so nothing is claimed
+    assert report()["joined_month"] == local_today().strftime("%Y-%m")
+    goal = f"/api/v1/orgs/{org}/frameworks/{pack}/goal"
+    assert client.post(goal, json={"followed": True}, headers=owner).status_code == 201
+    # The other active frameworks have no goal: followed, but nobody chose them.
+    assert [f["key"] for f in report()["not_started"]] == [pack]
+    client.post(base(org, pack) + "/scope", json={"axis_values": SCOPE}, headers=owner)
+    started = report()
+    assert pack in {f["key"] for f in started["frameworks"]}
+    assert pack not in {f["key"] for f in started["not_started"]}
+    assert client.post(goal, json={"followed": False}, headers=owner).status_code == 201
+    assert pack not in {f["key"] for f in report()["not_started"]}
+
+
 def test_the_status_lists_each_framework_in_progress_as_it_is_now(
     client: TestClient, superuser: Engine, pack: str
 ) -> None:

@@ -55,7 +55,7 @@ export function Story({ catalog, category, onCategory, mail }: {
         <div className="story-hero-copy">
           <h1 id="landing-title" className="landing-title">{t.rich("headline", { total, hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="#categoria" className="landing-signin">{t("more")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/diagnostico" className="landing-signin">{t("more")}</a></div>
         </div>
         <MeasureMap story={story} />
       </section>
@@ -88,7 +88,7 @@ export function Story({ catalog, category, onCategory, mail }: {
           </label>)}</div>
         </fieldset>
         <p className="story-figure" role="status"><strong>{format.number(applying(category))}</strong> <span>{s("category.result")}</span></p>
-        <p className="story-note">{s("category.note")} <a href="/ens#categoria">{s("category.help")}</a></p>
+        <p className="story-note">{s("category.note")} <a href="/diagnostico">{s("category.help")}</a></p>
       </>, <MeasureMap story={story} category={category} />)}
 
       {scene("measure", "una-medida", <>
