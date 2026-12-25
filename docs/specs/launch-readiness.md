@@ -1,7 +1,7 @@
 # Spec: what a launch checklist found missing
 
 - Issues: #785 (terms), #772 (broken pages), #774 (restore), #775 (slow network), #776
-  (structured data), #777 (cookies page). Deleting an account (#778) has its own spec,
+  (structured data), #777 (cookies page), #801 (share image). Deleting an account (#778) has its own spec,
   [account-deletion](account-deletion.md).
 - Requirement ids: NFR-08, NFR-11 (docs/prd.md)
 - Status: built
@@ -50,6 +50,10 @@ no analytics, so no consent banner. The points below were missing.
 **Structured data (#776)**
 - [x] The home page carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`) made from the
   texts the page shows. No price, rating, review or customer.
+
+**Image of a shared link (#801)**
+- [x] Every public page names one 1200 x 630 image, with its size and a text alternative, for Open Graph and X. It
+  holds the mark, the name and the home's headline. `apps/web/scripts/share-image.ts` draws it.
 
 **Cookies page (#777)**
 - [x] It names every cookie and storage key of the web app, and a test finds any new one it leaves out.
