@@ -167,10 +167,10 @@ class Simulator:
         return self._api.post(address, content=body, headers=self.sign_slack(body))
 
     def slash(self, person: str, text: str = "") -> httpx.Response:
-        """`/atesta`, typed in a channel. What answers is seen by this person only."""
+        """`/grulla`, typed in a channel. What answers is seen by this person only."""
         who, channel = PEOPLE[person], next(iter(SLACK_CHANNELS))
         form = {
-            "command": "/atesta",
+            "command": "/grulla",
             "text": text,
             "team_id": SLACK_TEAM,
             "team_domain": "demo-company",
@@ -416,7 +416,7 @@ def create_app(sim: Simulator) -> FastAPI:
 
 
 def _invalid_view(view: Mapping[str, Any]) -> list[str]:
-    """The documented limits that a form of Atesta could cross."""
+    """The documented limits that a form of Grulla could cross."""
     wrong = []
     if len(view["blocks"]) > 100:
         wrong.append("blocks")
@@ -451,9 +451,9 @@ def _slack(app: FastAPI, sim: Simulator) -> None:
         )
         return (
             "<!doctype html><title>Slack (simulator)</title><h1>Slack (simulator)</h1>"
-            f"<p>Atesta asks for: {html.escape(scope)}</p>"
+            f"<p>Grulla asks for: {html.escape(scope)}</p>"
             f'<form method="post" action="/slack/allow">{hidden}'
-            f"<label>Where should Atesta post? <select name=channel>{options}</select></label>"
+            f"<label>Where should Grulla post? <select name=channel>{options}</select></label>"
             "<button>Allow</button></form>"
         )
 
@@ -644,9 +644,9 @@ def _page(app: FastAPI, sim: Simulator) -> None:
         others = " · ".join(f'<a href="/?person={k}">{p.name}</a>' for k, p in PEOPLE.items())
         places = [
             *(("slack", c, f"Slack {name}") for c, name in SLACK_CHANNELS.items()),
-            ("slack", f"D{who.slack}", f"Slack, mensajes de Atesta a {who.name}"),
+            ("slack", f"D{who.slack}", f"Slack, mensajes de Grulla a {who.name}"),
             *(("teams", c, f"Teams, channel {name}") for c, name in TEAMS_CHANNELS.items()),
-            ("teams", f"a:{person}", f"Teams, chat of Atesta with {who.name}"),
+            ("teams", f"a:{person}", f"Teams, chat of Grulla with {who.name}"),
         ]
         body = "".join(_place(sim, *place, person) for place in places)
         body = _acts(person) + _slack_views(sim, person) + _dialog(sim, person) + body
@@ -726,10 +726,10 @@ Typed = Annotated[dict[str, str], Depends(_typed)]
 def _acts(person: str) -> str:
     """The places where a person writes."""
     acts = (
-        ("slash", "/atesta", "Send /atesta"),
+        ("slash", "/grulla", "Send /grulla"),
         ("home", None, "Open the Home tab"),
         ("choose_slack", "A message from somebody else", "Slack: Record an incident"),
-        ("say", "Write to Atesta in Teams", "Teams: send in private"),
+        ("say", "Write to Grulla in Teams", "Teams: send in private"),
         ("choose_teams", "A message from somebody else", "Teams: Record an incident"),
     )
     shown = "".join(
@@ -830,7 +830,7 @@ def _place(sim: Simulator, platform: str, conversation: str, name: str, person: 
     shown = "".join(_message(m, person) for m in sim.messages(platform, conversation, person))
     add = ""
     if platform == "teams":
-        add = _form("/add", "Add Atesta here", person=person, conversation=conversation)
+        add = _form("/add", "Add Grulla here", person=person, conversation=conversation)
     shown = shown or "<p><small>Empty</small></p>"
     return f"<section><h2>{html.escape(name)}</h2>{add}{shown}</section>"
 

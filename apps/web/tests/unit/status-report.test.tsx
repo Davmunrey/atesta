@@ -52,7 +52,7 @@ it("records the level a person chooses, and none when the measure does not apply
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
   fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
   const level = screen.getByLabelText("Maturity level") as HTMLSelectElement;
-  expect(level.value).toBe(""); // Atesta proposes none
+  expect(level.value).toBe(""); // Grulla proposes none
   fireEvent.change(level, { target: { value: "L1" } });
   fireEvent.submit(level.closest("form")!);
   expect(await (await post(requests)).clone().json()).toMatchObject({ applicability: "applies", maturity: "L1" });

@@ -59,7 +59,7 @@ def health() -> dict[str, str]:
 def create_app() -> FastAPI:
     """A fresh app; the contract export uses its own so test-only routes never leak into it."""
     install_log_redaction()  # uvicorn logs unhandled errors with exc_info (rule 2)
-    created = FastAPI(title="Atesta API", version="0.0.0", lifespan=lifespan)
+    created = FastAPI(title="Grulla API", version="0.0.0", lifespan=lifespan)
     install_error_handlers(created)
     install_request_limit(created)
     install_response_headers(created)

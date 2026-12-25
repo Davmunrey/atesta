@@ -168,7 +168,7 @@ type Faq = { reviewed_by: string | null; entries: { id: string; question: string
 
 function faqDocs(faq: Faq): Doc[] {
   const reviewed = Boolean(faq.reviewed_by);
-  return faq.entries.map((entry) => ({ id: `faq:${entry.id}`, kind: "faq", framework: null, code: null, title: text(null, entry.question), text: text(null, entry.answer), items: [], keywords: ["Atesta", ...(entry.keywords ?? [])], cite: [{ kind: "faq", id: entry.id, reviewed }] }));
+  return faq.entries.map((entry) => ({ id: `faq:${entry.id}`, kind: "faq", framework: null, code: null, title: text(null, entry.question), text: text(null, entry.answer), items: [], keywords: ["Grulla", ...(entry.keywords ?? [])], cite: [{ kind: "faq", id: entry.id, reviewed }] }));
 }
 
 /** Builds the index from a catalog folder and the FAQ. Pure apart from reading files. */

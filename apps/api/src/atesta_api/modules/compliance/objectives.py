@@ -77,7 +77,7 @@ class ObjectiveIn(BaseModel):
             raise ValueError("an indicator read from a self-assessment names its framework")
         if self.source != "manual":
             if self.check_months is not None:
-                raise ValueError("Atesta reads this indicator: nobody has to measure it")
+                raise ValueError("Grulla reads this indicator: nobody has to measure it")
             if self.unit != PERCENT or not 0 <= self.target <= 100:
                 raise ValueError("this indicator is a percentage")
         return self

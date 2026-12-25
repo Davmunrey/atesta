@@ -36,7 +36,7 @@ export function evidenceTemplate(useCase: UseCase, format: TemplateFormat, origi
   const statement = JSON.stringify(text.statement);
   if (format === "powershell") {
     return [
-      `# Atesta: ${text.title}. ${text.when}`,
+      `# Grulla: ${text.title}. ${text.when}`,
       `# ${text.secret}`,
       `$ErrorActionPreference = "Stop"`,
       `$body = @{`,
@@ -47,7 +47,7 @@ export function evidenceTemplate(useCase: UseCase, format: TemplateFormat, origi
       `  external_id = "${id}-" + (Get-Date -Format "yyyy-MM-dd")`,
       `} | ConvertTo-Json`,
       `Invoke-RestMethod -Method Post -Uri "${endpoint}" \``,
-      `  -Headers @{ Authorization = "Bearer $env:ATESTA_TOKEN" } \``,
+      `  -Headers @{ Authorization = "Bearer $env:GRULLA_TOKEN" } \``,
       `  -ContentType "application/json; charset=utf-8" \``,
       `  -Body ([System.Text.Encoding]::UTF8.GetBytes($body))`,
     ].join("\n");
@@ -55,12 +55,12 @@ export function evidenceTemplate(useCase: UseCase, format: TemplateFormat, origi
   if (format === "bash") {
     return [
       `#!/usr/bin/env bash`,
-      `# Atesta: ${text.title}. ${text.when}`,
+      `# Grulla: ${text.title}. ${text.when}`,
       `# ${text.secret}`,
       `set -euo pipefail`,
       `EXTERNAL_ID="${id}-$(date +%F)"`,
       `curl --fail-with-body -sS -X POST "${endpoint}" \\`,
-      `  -H "Authorization: Bearer \${ATESTA_TOKEN:?ATESTA_TOKEN is not set}" \\`,
+      `  -H "Authorization: Bearer \${GRULLA_TOKEN:?GRULLA_TOKEN is not set}" \\`,
       `  -H "Content-Type: application/json" \\`,
       `  --data @- <<JSON`,
       `{"control": "${control}", "title": ${title}, "statement": ${statement}, "source": "cron", "external_id": "$EXTERNAL_ID"}`,
@@ -68,15 +68,15 @@ export function evidenceTemplate(useCase: UseCase, format: TemplateFormat, origi
     ].join("\n");
   }
   return [
-    `# Atesta: ${text.title}. ${text.when}`,
+    `# Grulla: ${text.title}. ${text.when}`,
     `# ${text.secret}`,
-    `- name: Atesta evidence`,
+    `- name: Grulla evidence`,
     `  if: success()`,
     `  env:`,
-    `    ATESTA_TOKEN: \${{ secrets.ATESTA_TOKEN }}`,
+    `    GRULLA_TOKEN: \${{ secrets.GRULLA_TOKEN }}`,
     `  run: |`,
     `    curl --fail-with-body -sS -X POST "${endpoint}" \\`,
-    `      -H "Authorization: Bearer \${ATESTA_TOKEN}" \\`,
+    `      -H "Authorization: Bearer \${GRULLA_TOKEN}" \\`,
     `      -H "Content-Type: application/json" \\`,
     `      -d "$(jq -n --arg ref "\${GITHUB_SERVER_URL}/\${GITHUB_REPOSITORY}/actions/runs/\${GITHUB_RUN_ID}" --arg id "${id}-\${GITHUB_RUN_ID}-\${GITHUB_RUN_ATTEMPT}" '{control: "${control}", title: ${title}, statement: ${statement}, source: "github-actions", reference_url: $ref, external_id: $id}')"`,
   ].join("\n");

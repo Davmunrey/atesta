@@ -9,7 +9,7 @@ type Schema = {
   minLength?: number; maxLength?: number; minimum?: number; maximum?: number; maxItems?: number;
   properties?: Record<string, Schema>; required?: string[];
 };
-type Op = { operationId: string; tags?: string[]; "x-atesta-scope"?: string; requestBody?: { content: Record<string, { schema: Schema }> } };
+type Op = { operationId: string; tags?: string[]; "x-grulla-scope"?: string; requestBody?: { content: Record<string, { schema: Schema }> } };
 
 const schemas = (contract as unknown as { components: { schemas: Record<string, Schema> } }).components.schemas;
 const resolve = (s: Schema): Schema => (s.$ref ? schemas[s.$ref.split("/").pop()!] ?? {} : s);
@@ -41,7 +41,7 @@ export function keyOperations(): Operation[] {
       const body = op.requestBody?.content["application/json"]?.schema;
       const shape = body ? resolve(body) : undefined;
       return {
-        id: op.operationId, method: method.toUpperCase(), path, scope: op["x-atesta-scope"] ?? null,
+        id: op.operationId, method: method.toUpperCase(), path, scope: op["x-grulla-scope"] ?? null,
         body: Object.entries(shape?.properties ?? {}).map(([name, field]) => ({
           name, type: typeOf(field), required: shape?.required?.includes(name) ?? false, limits: limits(field),
         })),

@@ -4,7 +4,7 @@
 git ls-files .claude/skills | grep -vE 'VENDORED\\.(md|sha256)$|^\\.claude/skills/verify/' \\
   | xargs shasum -a 256 | sort -k2
 
-Atesta's own skills (OWN_SKILLS) are reviewed as our code in each pull request, so they have no
+Grulla's own skills (OWN_SKILLS) are reviewed as our code in each pull request, so they have no
 manifest line and no row in VENDORED.md. They still need a name, a description and no hooks.
 """
 

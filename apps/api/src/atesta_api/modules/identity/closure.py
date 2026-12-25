@@ -28,7 +28,7 @@ router = APIRouter(prefix="/orgs/{org_id}")  # mounted under /v1 by routes.py
 
 GRACE = timedelta(days=30)
 CLOSURE_TASK = "atesta:email_closure"  # the worker's namespaced name; a worker test pins it
-FORMAT = "atesta-organization-export/1"
+FORMAT = "grulla-organization-export/1"
 # Columns that only reference secrets, seal them or hash them. They never leave the database
 # (CLAUDE.md rule 2).
 EXCLUDED = {
@@ -102,7 +102,7 @@ def export_organization(
         json.dumps(body, ensure_ascii=False, indent=1),
         media_type="application/json",
         headers={
-            "content-disposition": f'attachment; filename="atesta-export-{org_id}-{stamp}.json"'
+            "content-disposition": f'attachment; filename="grulla-export-{org_id}-{stamp}.json"'
         },
     )
 

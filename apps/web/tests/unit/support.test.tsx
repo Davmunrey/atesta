@@ -37,7 +37,7 @@ it("shows what the team receives, with the last error seen, and names the day", 
   expect(await screen.findByText("We will reply by Monday 28 December at the latest.")).toBeTruthy();
   fireEvent.change(screen.getByRole("textbox", { name: "Your message" }), { target: { value: "¿Cómo exporto?" } });
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
-  expect(await screen.findByRole("heading", { name: "Conversation with Atesta" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Conversation with Grulla" })).toBeTruthy();
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ body: "¿Cómo exporto?", page: "/app/framework", error_code: "compliance.review_changed" });
 });
 
@@ -46,7 +46,7 @@ it("reads an answer and marks the conversation as solved", async () => {
   renderWithProviders(<Panel />);
   fireEvent.click(await screen.findByRole("button", { name: /¿Cómo exporto\?.*Replied/ }));
   expect(screen.getByText("Since dossier.")).toBeTruthy();
-  expect(screen.getByText(/The Atesta team/)).toBeTruthy();
+  expect(screen.getByText(/The Grulla team/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Mark as solved" }));
   await vi.waitFor(() => expect(requests.some((r) => r.url.endsWith("/solution"))).toBe(true));
 });

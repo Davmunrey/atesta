@@ -76,7 +76,7 @@ class AgentOAuth:
             "authorization_servers": [self.issuer],
             "scopes_supported": [self.scope],
             "bearer_methods_supported": ["header"],
-            "resource_name": "Atesta",
+            "resource_name": "Grulla",
         }
 
     def challenge(self) -> str:

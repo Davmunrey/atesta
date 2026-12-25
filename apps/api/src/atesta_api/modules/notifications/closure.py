@@ -114,7 +114,7 @@ def send_certificate(config: MailConfig, certificate: Certificate, recipient: st
     config.mailer.send(
         compose_to_outsider(
             to=recipient,
-            sender=f"Atesta <{config.sender_address}>",
+            sender=f"Grulla <{config.sender_address}>",
             subject=text("certificate.subject", **values),
             lines=[
                 text("certificate.intro", **values),

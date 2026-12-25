@@ -101,7 +101,7 @@ def test_who_is_given_work_reads_the_notice_in_the_language_of_the_organization(
             handle_event(session, uuid.UUID(org), event, now=datetime.now(UTC))
     [message] = mailer.sent
     assert "te han asignado trabajo" in message.subject + message.body
-    assert "Atesta te envía este aviso" in message.body
+    assert "Grulla te envía este aviso" in message.body
 
 
 def test_the_answers_to_a_questionnaire_are_in_its_own_language(

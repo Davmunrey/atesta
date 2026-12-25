@@ -1,11 +1,11 @@
 {
   "brand": {
-    "name": "Atesta"
+    "name": "Grulla"
   },
   "portal": {
     "name": "Operations portal",
     "shortName": "Operations",
-    "title": "Atesta · Operations portal",
+    "title": "Grulla · Operations portal",
     "nav": {
       "label": "Portal sections",
       "customers": "Customers",
@@ -25,7 +25,7 @@
     },
     "signIn": {
       "title": "Operations portal",
-      "body": "For the Atesta team only. Sign in with your team account: it will ask for your passkey or your verification code.",
+      "body": "For the Grulla team only. Sign in with your team account: it will ask for your passkey or your verification code.",
       "action": "Sign in"
     },
     "noAccess": {
@@ -103,7 +103,7 @@
       "other": "Other reason"
     },
     "closureStarted": "Closure",
-    "closureBy": "Started on {date} by {origin, select, owner {an owner} other {Atesta}}",
+    "closureBy": "Started on {date} by {origin, select, owner {an owner} other {Grulla}}",
     "eraseAfter": "Can be erased from",
     "erasure": "Erasure request",
     "erasureStates": {
@@ -118,7 +118,7 @@
     "note": "Plan note",
     "planSet": "Set on",
     "billing": "Billing details",
-    "noBilling": "Atesta has not recorded their billing details yet.",
+    "noBilling": "Grulla has not recorded their billing details yet.",
     "billingState": "Status",
     "complete": "Complete",
     "incomplete": "Incomplete",
@@ -199,7 +199,7 @@
     "exportAsked": "The owners have been emailed.",
     "startClosure": "Start the closure",
     "cancelClosure": "Cancel the closure",
-    "closingSince": "Atesta started the closure on {date}; it can be erased from {erase}.",
+    "closingSince": "Grulla started the closure on {date}; it can be erased from {erase}.",
     "closedByOwner": "An owner requested this closure: only they can cancel it. It can be erased from {erase}.",
     "erasure": "Erasure",
     "erasureHelp": "Erases the organization's data once the closure date has passed. It needs another admin's approval.",
@@ -281,7 +281,7 @@
   },
   "team": {
     "title": "Team",
-    "description": "Who on the Atesta team uses the portal, and in which role. Accounts are created in the team's user pool, by the runbook.",
+    "description": "Who on the Grulla team uses the portal, and in which role. Accounts are created in the team's user pool, by the runbook.",
     "list": "Team members",
     "email": "Email",
     "role": "Role",
@@ -421,12 +421,12 @@
     },
     "turns": {
       "question": "Customer",
-      "answer": "The Atesta team",
+      "answer": "The Grulla team",
       "solved": "The customer marked it as solved"
     },
     "conversation": "Conversation",
     "answer": "Your answer",
-    "answerHint": "The person who asked, the owners and the administrators can read it. It is signed by the Atesta team. An email tells them there is an answer, without its text.",
+    "answerHint": "The person who asked, the owners and the administrators can read it. It is signed by the Grulla team. An email tells them there is an answer, without its text.",
     "send": "Send the answer",
     "context": "Context",
     "page": "Page",

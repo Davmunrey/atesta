@@ -18,7 +18,7 @@ connect an agent. They ask support, or guess.
   cannot drift.
   - It lists every operation that an API key may call (tag `api-keys`), grouped by the
     permission it needs.
-  - The permission comes from the contract (`x-atesta-scope`), which the API sets from each
+  - The permission comes from the contract (`x-grulla-scope`), which the API sets from each
     route's `require_scope`.
 - [ ] **Each operation shows:**
   - its method and path;
@@ -65,7 +65,7 @@ connect an agent. They ask support, or guess.
 
 ## Design notes
 
-- **Contract:** the API adds `x-atesta-scope` to each key route in OpenAPI, and the ingestion
+- **Contract:** the API adds `x-grulla-scope` to each key route in OpenAPI, and the ingestion
   route joins the tag `api-keys`.
 - **Web:** `lib/api-reference.ts` reads the contract; the pages are static client components
   under `app/(public)/docs/`.

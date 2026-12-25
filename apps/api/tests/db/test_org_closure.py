@@ -49,7 +49,7 @@ def test_the_owner_exports_only_their_organization_without_secrets(
     assert response.status_code == 200, response.text
     assert "attachment" in response.headers["content-disposition"]
     data = response.json()
-    assert data["format"] == "atesta-organization-export/1"
+    assert data["format"] == "grulla-organization-export/1"
     assert data["organization"]["id"] == org
     tables = data["tables"]
     assert {row["organization_id"] for rows in tables.values() for row in rows} == {org}

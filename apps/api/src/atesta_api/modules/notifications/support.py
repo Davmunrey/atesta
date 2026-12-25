@@ -266,7 +266,7 @@ def email_support_team(session: Session, organization_id: uuid.UUID, message_id:
     config.mailer.send(
         compose_to_outsider(
             to=SUPPORT_ADDRESS,
-            sender=str(Address(display_name="Atesta", addr_spec=config.sender_address)),
+            sender=str(Address(display_name="Grulla", addr_spec=config.sender_address)),
             subject=words("support_team.subject", date=date_),
             lines=[words("support_team.body", date=date_)],
             why=words("support_team.why"),

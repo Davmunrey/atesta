@@ -10,7 +10,7 @@ import pytest
 from atesta_api.modules.notifications.api import EVENT_TYPES
 from atesta_api.public_contract import breaking_changes, public_document
 
-PUBLISHED = Path(__file__).resolve().parents[3] / "apps/web/public/openapi/atesta-v1.json"
+PUBLISHED = Path(__file__).resolve().parents[3] / "apps/web/public/openapi/grulla-v1.json"
 UPDATE = os.environ.get("ATESTA_UPDATE_API_CONTRACT") == "1"
 
 
@@ -48,7 +48,7 @@ def _document() -> dict[str, Any]:
             "/a/{id}": {
                 "post": {
                     "operationId": "make",
-                    "x-atesta-scope": "a:write",
+                    "x-grulla-scope": "a:write",
                     "parameters": [
                         {"in": "path", "name": "id", "required": True, "schema": {"type": "string"}}
                     ],
@@ -115,7 +115,7 @@ def _changed(where: str, value: object) -> dict[str, Any]:
     [
         (OPERATION, GONE, "POST /a/{id}: removed"),
         (f"{OPERATION}.operationId", "create", "POST /a/{id}: operationId renamed"),
-        (f"{OPERATION}.x-atesta-scope", "b:write", "POST /a/{id}: asks for another scope"),
+        (f"{OPERATION}.x-grulla-scope", "b:write", "POST /a/{id}: asks for another scope"),
         (f"{OPERATION}.requestBody", GONE, "POST /a/{id}: request body removed"),
         (f"{OPERATION}.responses", {"200": {}}, "POST /a/{id}: answer 201 removed"),
         (

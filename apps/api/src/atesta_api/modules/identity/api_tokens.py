@@ -48,7 +48,7 @@ from atesta_api.platform.i18n import message
 
 router = APIRouter()  # mounted under /v1 by routes.py
 
-TOKEN_PREFIX = "atesta_"  # noqa: S105 - a public marker, not a secret
+TOKEN_PREFIX = "grulla_"  # noqa: S105 - a public marker, not a secret
 PREFIX_LENGTH = 12
 WINDOW = timedelta(seconds=60)
 KEY_ROLES = (Role.OWNER, Role.ADMIN)  # who creates keys, and whose keys work
@@ -595,7 +595,7 @@ def _scope_of(dependant: Dependant) -> tuple[bool, str | None]:
 
 
 def annotate_scopes(router: APIRouter) -> None:
-    """Name each key route's permission in OpenAPI (x-atesta-scope), for the public API
+    """Name each key route's permission in OpenAPI (x-grulla-scope), for the public API
     reference (#334). Call it on a router once its routes are defined, before it is included.
     Routes that take no key, and GET /api/v1/key, carry none."""
     for route in router.routes:
@@ -603,7 +603,7 @@ def annotate_scopes(router: APIRouter) -> None:
             continue
         keyed, scope = _scope_of(route.dependant)
         if keyed and scope is not None:
-            route.openapi_extra = {**(route.openapi_extra or {}), "x-atesta-scope": scope}
+            route.openapi_extra = {**(route.openapi_extra or {}), "x-grulla-scope": scope}
 
 
 ApiTokenCaller = Annotated[ApiCaller, Depends(require_api_token)]

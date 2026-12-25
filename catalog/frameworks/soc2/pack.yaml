@@ -4,15 +4,15 @@ version: 2017-tsc-2022.draft1
 jurisdiction: international; engagement-specific
 source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
 license_notes: AICPA criteria are copyrighted. The pack stores criterion identifiers only, with titles
-  and guides written by Atesta. No Trust Services Criteria text or point of focus is reproduced.
+  and guides written by Grulla. No Trust Services Criteria text or point of focus is reproduced.
 status: draft
 attributes:
   content_state: reference
   assessment_enabled: false
   summary_es: Los 61 criterios de los Trust Services Criteria por su identificador, cada uno con una guía
-    escrita por Atesta y las evidencias que conviene reunir. No contiene el texto de los criterios. SOC
+    escrita por Grulla y las evidencias que conviene reunir. No contiene el texto de los criterios. SOC
     2 es un informe de un auditor, no una certificación. Mapeos candidatos pendientes de revisión cualificada.
-  summary_en: The 61 Trust Services Criteria by identifier, each with a guide written by Atesta and the
+  summary_en: The 61 Trust Services Criteria by identifier, each with a guide written by Grulla and the
     evidence worth gathering. It does not contain the text of the criteria. SOC 2 is an auditor's report,
     not a certification. Candidate mappings await qualified review.
   scope_es: Define sistema, servicios, compromisos, límites, proveedores y categorías del encargo con

@@ -77,7 +77,7 @@ def _too_old(
 
 def sender(profile: OrganizationProfile, address: str) -> str:
     """ "Atesta · <organization>": quoted as RFC 5322 needs, so a name cannot break the header."""
-    return str(Address(display_name=f"Atesta · {profile.name}", addr_spec=address))
+    return str(Address(display_name=f"Grulla · {profile.name}", addr_spec=address))
 
 
 def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words

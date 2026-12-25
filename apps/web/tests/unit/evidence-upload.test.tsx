@@ -39,7 +39,7 @@ it("states the limits and that files are scanned for malware before a file is ch
   await startUpload();
   expect(document.activeElement).toBe(screen.getByLabelText("File"));
   expect(screen.getByText("PDF, PNG, JPG, TXT, CSV, DOCX or XLSX. Up to 25 MB.")).toBeTruthy();
-  expect(screen.getByText("Atesta scans each file for malware before it can be downloaded.")).toBeTruthy();
+  expect(screen.getByText("Grulla scans each file for malware before it can be downloaded.")).toBeTruthy();
   expect(screen.queryByText(/no lo analiza/)).toBeNull();
   expect(screen.getByLabelText("File").getAttribute("accept")).toBe(".csv,.docx,.jpeg,.jpg,.pdf,.png,.txt,.xlsx");
   expect((screen.getByRole("button", { name: "Upload file" }) as HTMLButtonElement).disabled).toBe(true);

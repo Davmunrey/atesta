@@ -248,7 +248,7 @@ def slack_action(
 def slack_command_received(
     request: Request, body: Body, session: DbSession, tasks: BackgroundTasks
 ) -> Response | dict[str, Any]:
-    """`/atesta`: only the person who typed it sees the answer."""
+    """`/grulla`: only the person who typed it sees the answer."""
     now = datetime.now(UTC)
     config = _slack_request(request, body, now)
     answer = slack_command(session, config, _form(body), tasks, now=now)

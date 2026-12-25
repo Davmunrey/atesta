@@ -149,6 +149,7 @@ function Tile({ sheet, tone }: { sheet: Sheet; tone?: string }) {
 export function RehearsalStory({ catalog, mail }: { catalog: HomeCatalog; mail: string }) {
   const t = useTranslations("landing");
   const s = useTranslations("landing.rehearsal");
+  const brand = useTranslations("brand");
   const names = useTranslations("landing.view.map.names");
   const r = useTranslations("rehearsals");
   const root = useRef<HTMLDivElement>(null);
@@ -175,6 +176,7 @@ export function RehearsalStory({ catalog, mail }: { catalog: HomeCatalog; mail: 
           <h1 id="landing-title" className="landing-title">{t.rich("headline", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub")} <span className="story-names">{t("frameworksLine")}</span></p>
           <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="#how-it-works" className="landing-signin">{t("more")}</a></div>
+          <p className="story-say">{brand("say")}</p>
         </div>
       </section>
       <section className="story-tender" id="how-it-works" data-scene="sample" aria-labelledby="sample-title">

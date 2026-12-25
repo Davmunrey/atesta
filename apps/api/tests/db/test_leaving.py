@@ -81,14 +81,14 @@ def test_owners_are_emailed_when_a_closure_starts_and_when_it_is_cancelled(
     [mail] = mailer.sent
     assert (mail.to, mail.subject) == (
         _address(superuser, client, owner_sub),
-        "Atesta: you have started closing Org",
+        "Grulla: you have started closing Org",
     )
     assert "cancel the closure" in mail.body and f"/app/settings?org={org}" in mail.body
     assert client.delete(f"/api/v1/orgs/{org}/closure", headers=auth(owner_sub)).status_code == 204
     cancelled = _events_to_email(superuser, org)[1]
     assert _tell(db_commit, org, started)  # overtaken: says nothing more
     assert _tell(db_commit, org, cancelled)
-    assert [m.subject for m in mailer.sent[1:]] == ["Atesta: the closure of Org is cancelled"]
+    assert [m.subject for m in mailer.sent[1:]] == ["Grulla: the closure of Org is cancelled"]
     assert "Nothing was deleted" in mailer.sent[1].body
 
 
@@ -100,7 +100,7 @@ def test_a_closure_cancelled_before_the_email_leaves_only_the_last_word(
     client.delete(f"/api/v1/orgs/{org}/closure", headers=auth(subs["owner"]))
     for event in _events_to_email(superuser, org):
         assert _tell(db_commit, org, event)
-    assert [m.subject for m in mailer.sent] == ["Atesta: the closure of Org is cancelled"]
+    assert [m.subject for m in mailer.sent] == ["Grulla: the closure of Org is cancelled"]
 
 
 def test_when_mail_is_down_the_email_is_owed(
@@ -136,7 +136,7 @@ def test_owners_are_reminded_a_week_and_a_day_before_the_erasure(
         before = len(mailer.sent)
         _remind(db_commit, org, asked + timedelta(days=day))
         sent += [(day, m.subject.split(" is deleted")[0]) for m in mailer.sent[before:]]
-    assert sent == [(23, "Atesta: Org"), (29, "Atesta: last notice, Org")]
+    assert sent == [(23, "Grulla: Org"), (29, "Grulla: last notice, Org")]
 
 
 def test_a_reminder_missed_on_its_day_goes_on_the_next_and_none_once_cancelled(

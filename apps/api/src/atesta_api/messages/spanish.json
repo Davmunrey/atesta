@@ -1,6 +1,6 @@
 {
   "statement": {
-    "not_a_certification": "Generado por Atesta a partir de los registros de la propia organización. No es una certificación."
+    "not_a_certification": "Generado por Grulla a partir de los registros de la propia organización. No es una certificación."
   },
   "applicability": {
     "framework": "Marco",
@@ -34,7 +34,7 @@
     "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
     "policy_title": "Aprobación de política: {title}",
     "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {email}.",
-    "policy_text": " Texto guardado en Atesta, número {number}.",
+    "policy_text": " Texto guardado en Grulla, número {number}.",
     "policy_hash": " Huella SHA-256 del documento: {sha256}.",
     "training_title": "Formación: {title}",
     "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {email}.",
@@ -73,14 +73,14 @@
   "notifications": {
     "footer": {
       "prepared_with": "Tu organización prepara su cumplimiento con {who}.",
-      "why": "Atesta te envía este aviso por tu papel en la organización. Solo incluye títulos, fechas y enlaces; los detalles están en la aplicación.",
+      "why": "Grulla te envía este aviso por tu papel en la organización. Solo incluye títulos, fechas y enlaces; los detalles están en la aplicación.",
       "optional": "Para dejar de recibir este tipo de aviso: {url}",
       "critical": "Es un aviso de seguridad para propietarios y administradores; no se puede desactivar.",
-      "service": "Es un aviso sobre tu servicio de Atesta; no se puede desactivar."
+      "service": "Es un aviso sobre tu servicio de Grulla; no se puede desactivar."
     },
-    "open": "Ábrelo en Atesta: {url}",
+    "open": "Ábrelo en Grulla: {url}",
     "work_assigned": {
-      "subject": "Atesta: te han asignado trabajo",
+      "subject": "Grulla: te han asignado trabajo",
       "body": "{org}: te han asignado trabajo. En «Plan» está qué es y para cuándo."
     }
   },

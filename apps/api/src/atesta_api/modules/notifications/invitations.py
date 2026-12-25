@@ -57,7 +57,7 @@ def send_invitation(
     config.mailer.send(
         compose_to_outsider(
             to=found.to,
-            sender=str(Address(display_name="Atesta", addr_spec=config.sender_address)),
+            sender=str(Address(display_name="Grulla", addr_spec=config.sender_address)),
             subject=text("invitation.subject", org=org),
             lines=lines,
             why=text("invitation.why"),

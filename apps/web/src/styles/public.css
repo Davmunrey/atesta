@@ -27,7 +27,7 @@
     .mega-panel { max-height: calc(100dvh - 5rem); overflow-y: auto; }
   }
 
-  .public-footer { background: var(--color-ink); color: var(--color-on-ink); }
+  .public-footer { --color-stone: var(--color-stone-on-ink); background: var(--color-night); color: var(--color-on-ink); }
   .public-footer-inner { display: grid; gap: 2.5rem; padding: 3.5rem max(1.25rem, calc((100% - 73.5rem) / 2)) 2.5rem; }
   @media (min-width: 64rem) { .public-footer-inner { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
   .public-footer-brand p { margin-top: 0.75rem; color: var(--color-on-ink-muted); max-width: 32ch; }

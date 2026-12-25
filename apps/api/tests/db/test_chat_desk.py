@@ -54,7 +54,7 @@ def desk(chat: Chat, pack: str) -> Iterator[Chat]:
 
 
 def link_slack(chat: Chat, who: str, person: str) -> None:
-    """From `/atesta` without an account to linked."""
+    """From `/grulla` without an account to linked."""
     assert chat.sim.slash(person).status_code == 200
     link = link_in(chat.sim.messages("slack", SLACK_CHANNEL, person)[-1])
     made = chat.call("POST", "/links", who, {"link": link})
@@ -406,7 +406,7 @@ def test_a_mention_in_a_teams_channel_is_answered_without_data(chat: Chat) -> No
     review(chat)
     chat.teams()
     link_teams(chat, "owner", "ana")
-    chat.sim.say_teams("ana", "<at>Atesta</at> ¿qué vence?", TEAMS_CHANNEL)
+    chat.sim.say_teams("ana", "<at>Grulla</at> ¿qué vence?", TEAMS_CHANNEL)
     said = chat.said(TEAMS_CHANNEL, "teams")[-1]
     assert "in private" in said and "Accesos" not in said
 
@@ -602,7 +602,7 @@ def test_the_account_policy_reads_only_its_own_links(desk: Chat) -> None:
 
 
 def test_a_request_not_signed_by_slack_does_nothing(desk: Chat) -> None:
-    for path, body in (("commands", b"command=/atesta"), ("events", b'{"type":"event_callback"}')):
+    for path, body in (("commands", b"command=/grulla"), ("events", b'{"type":"event_callback"}')):
         headers = {**desk.sim.sign_slack(body), "x-slack-signature": "v0=00"}
         address = f"/api/v1/chat/slack/{path}"
         assert desk.client.post(address, content=body, headers=headers).status_code == 401

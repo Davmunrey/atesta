@@ -1,4 +1,4 @@
-"""Conversations with the Atesta team (customer-experience spec, #718), on real PostgreSQL."""
+"""Conversations with the Grulla team (customer-experience spec, #718), on real PostgreSQL."""
 
 import uuid
 from datetime import UTC, date, datetime, timedelta

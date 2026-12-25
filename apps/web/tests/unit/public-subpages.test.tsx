@@ -21,7 +21,7 @@ it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", 
   renderWithProviders(<Page />);
   const card = document.querySelector("main#content .public-card");
   expect(card).toBeTruthy();
-  expect(card?.querySelector("svg.brand-seal")).toBeTruthy();
+  expect(card?.querySelector("svg.brand-mark")).toBeTruthy();
 });
 
 it("the 404 explains, links home, to Producto and to ENS, and opens the assistant from the card", () => {

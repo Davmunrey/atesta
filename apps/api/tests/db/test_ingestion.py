@@ -66,7 +66,7 @@ def test_a_token_records_evidence_once_per_external_id(
     org, subs = org_with(client, superuser)
     created = _token(client, org, subs["owner"])
     token = created["token"]
-    assert token.startswith("atesta_") and created["prefix"] == token[:12]
+    assert token.startswith("grulla_") and created["prefix"] == token[:12]
     first = client.post(INGEST, json=_body(control, external_id="run-1"), headers=_bearer(token))
     assert first.status_code == 201, first.text
     again = client.post(INGEST, json=_body(control, external_id="run-1"), headers=_bearer(token))
@@ -117,7 +117,7 @@ def test_every_bad_token_gets_the_same_401(
     for headers in (
         {},
         {"Authorization": "Basic abc"},
-        _bearer("atesta_" + "x" * 43),
+        _bearer("grulla_" + "x" * 43),
         _bearer(revoked["token"]),
         _bearer(expired["token"]),
         auth(subs["owner"]),  # a person's session token is not an API token

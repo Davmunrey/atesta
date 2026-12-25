@@ -188,8 +188,8 @@ test("organization navigation, local fonts and long content work across sizes an
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
         // The route attribute can update before the browser applies its selected styles.
         const active = nav.getByRole("link", { name, exact: true });
-        await expect(active).toHaveCSS("color", "rgb(20, 20, 20)");
-        await expect(active).toHaveCSS("background-color", "rgb(255, 229, 138)");
+        await expect(active).toHaveCSS("color", "rgb(29, 31, 34)");
+        await expect(active).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(135, 215, 190)" : "rgb(197, 239, 223)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${width} ${colorScheme}`).toBe(true);
         await expectAccessible(page, `${name} ${width} ${colorScheme}`);
         if (width < 1024) await page.getByRole("button", { name: "Hide the menu" }).click();

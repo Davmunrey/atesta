@@ -33,7 +33,7 @@ it("leads with what to review: the act, its provisions and the measures with the
   expect(within(item).getByText("Implemented")).toBeTruthy();
   expect(within(item).getByText("Not recorded")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Record the decision" })).toBeNull(); // a member only reads
-  expect(screen.getByText("Atesta does not report changes to: ISO and SOC 2.")).toBeTruthy();
+  expect(screen.getByText("Grulla does not report changes to: ISO and SOC 2.")).toBeTruthy();
   expect(screen.getByText("15 Feb 2026")).toBeTruthy();
 });
 
@@ -61,15 +61,15 @@ it("keeps reviewed and earlier changes with their decision, and says when none i
   expect(within(item).getByText("Action needed")).toBeTruthy();
   expect(within(item).getByText("Actualizar la política")).toBeTruthy();
   expect(within(item).getByRole("link", { name: "Corrective action in Framework" }).getAttribute("href")).toBe("/app/framework?org=primary&framework=fw#corrective-actions");
-  expect(within(item).getByText("It affects none of the measures in Atesta.")).toBeTruthy();
+  expect(within(item).getByText("It affects none of the measures in Grulla.")).toBeTruthy();
   expect(actions()).toEqual([]);
 });
 
 it("says so when no law behind the frameworks is watched", async () => {
   stubApi({ [`GET ${base}`]: [200, { acts: [], unwatched: ["SOC 2"], changes: [] }] });
   renderWithProviders(<LawChangesView org={org("auditor")} />);
-  expect(await screen.findByText("None of your frameworks relies on a law that Atesta watches.")).toBeTruthy();
-  expect(screen.getByText("Atesta does not report changes to: SOC 2.")).toBeTruthy();
+  expect(await screen.findByText("None of your frameworks relies on a law that Grulla watches.")).toBeTruthy();
+  expect(screen.getByText("Grulla does not report changes to: SOC 2.")).toBeTruthy();
   expect(screen.queryByText("There are no regulatory changes to review.")).toBeNull();
 });
 
@@ -93,7 +93,7 @@ it("is reached from the frameworks page, and stays out of it when no law is watc
   expect(container.textContent).toBe("");
 });
 
-it.each([["unknown", /Atesta cannot tell which measures it affects/], ["elsewhere", /It affects measures of a framework you do not follow or your plan does not include/]] as const)("does not say none is affected when that is %s", async (affected, words) => {
+it.each([["unknown", /Grulla cannot tell which measures it affects/], ["elsewhere", /It affects measures of a framework you do not follow or your plan does not include/]] as const)("does not say none is affected when that is %s", async (affected, words) => {
   stubApi({ [`GET ${base}`]: [200, answer({ changes: [change({ affected, frameworks: [] })] })] });
   renderWithProviders(<LawChangesView org={org("member")} />);
   expect(await screen.findByText(words)).toBeTruthy();

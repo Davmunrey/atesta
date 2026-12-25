@@ -14,6 +14,7 @@ import pytest
 from atesta_api.main import create_app
 from atesta_api.modules.identity.api import AgentOAuth, AgentToken, as_agent, grant_digest
 from atesta_api.modules.identity.cognito import InvalidTokenError
+from atesta_mcp.remote import AGENT_HEADER
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from mcp import Client
@@ -229,9 +230,9 @@ def test_an_oauth_token_and_the_hand_off_header_open_nothing_from_outside(
     digest = grant_digest(ISSUER, CLIENT_ID, subs["owner"])
     token = agent_token(subs["owner"])
     assert client.get(KEY, headers={"Authorization": f"Bearer {token}"}).status_code == 401
-    assert client.get(KEY, headers={"X-Atesta-Agent": digest}).status_code == 401
+    assert client.get(KEY, headers={AGENT_HEADER.decode(): digest}).status_code == 401
     # A key's secret never matches a grant: the digest is not a usable key either.
-    assert client.get(KEY, headers={"Authorization": f"Bearer atesta_{digest}"}).status_code == 401
+    assert client.get(KEY, headers={"Authorization": f"Bearer grulla_{digest}"}).status_code == 401
 
 
 @pytest.fixture
@@ -269,7 +270,7 @@ async def test_the_hosted_server_challenges_then_serves_a_verified_agent(
             smuggled = await bare.post(
                 "/mcp/",
                 json=ping,
-                headers={"X-Atesta-Agent": grant_digest(ISSUER, CLIENT_ID, subs["owner"])},
+                headers={AGENT_HEADER.decode(): grant_digest(ISSUER, CLIENT_ID, subs["owner"])},
             )
         for refused in (nothing, forged, smuggled):
             assert refused.status_code == 401
@@ -279,7 +280,7 @@ async def test_the_hosted_server_challenges_then_serves_a_verified_agent(
             base_url="http://testserver",
             headers={
                 "Authorization": f"Bearer {agent_token(subs['owner'])}",
-                "X-Atesta-Agent": "0" * 64,  # ignored: the gate strips it before verifying
+                AGENT_HEADER.decode(): "0" * 64,  # ignored: the gate strips it before verifying
             },
         )
         async with Client(streamable_http_client("http://testserver/mcp/", http_client=http)) as s:

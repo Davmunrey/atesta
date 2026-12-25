@@ -52,7 +52,7 @@ it("gives each page its own title and description in, short enough for a result"
   expect(new Set(all.map((m) => m.title)).size).toBe(all.length);
   expect(new Set(all.map((m) => m.description)).size).toBe(all.length);
   expect(all.filter((m) => m.title.length > 70 || m.description.length > 170)).toEqual([]);
-  expect(all.filter((m) => !m.title.includes("Atesta") && !/· Atesta$/.test(m.title))).toEqual([]);
+  expect(all.filter((m) => !m.title.includes("Grulla") && !/· Grulla$/.test(m.title))).toEqual([]);
 });
 
 it("serves Spanish metadata with a canonical address, and refuses a page missing from the map", () => {

@@ -95,7 +95,7 @@ def test_suspension_queues_a_notice_the_worker_sends_once_to_owners_and_admins(
     send_service_notices(0)  # a second run sends nothing more
     mails = to(mailer, o)
     assert sorted(m.to for m in mails) == sorted([people["owner"], people["admin"]])
-    assert mails[0].subject == f"Atesta: {o.name} is suspended"
+    assert mails[0].subject == f"Grulla: {o.name} is suspended"
     assert "hello@atesta.cloud" in mails[0].body and "it cannot be turned off" in mails[0].body
     assert "List-Unsubscribe" not in mails[0].headers  # nobody can turn it off
     assert outbox(superuser, o.id)[0].sent_at is not None
@@ -161,8 +161,8 @@ def test_reactivation_and_closure_notices(
     send_service_notices(0)
     mails = to(mailer, o)
     assert {m.subject for m in mails} == {
-        f"Atesta: the closure of {o.name} has started",
-        f"Atesta: {o.name} is active again",
+        f"Grulla: the closure of {o.name} has started",
+        f"Grulla: {o.name} is active again",
     }
     closure = [m for m in mails if "closure" in m.subject]
     assert [m.to for m in closure] == [people["owner"]]  # owners only
@@ -172,7 +172,7 @@ def test_reactivation_and_closure_notices(
     [cancelled] = [m for m in to(mailer, o) if m not in mails]
     assert (cancelled.to, cancelled.subject) == (
         people["owner"],
-        f"Atesta: the closure of {o.name} is cancelled",
+        f"Grulla: the closure of {o.name} is cancelled",
     )
 
 
@@ -191,7 +191,7 @@ def test_the_export_request_asks_the_owners_and_shows_in_activity(
     send_service_notices(0)
     mails = to(mailer, o)
     assert [m.to for m in mails] == [people["owner"]]
-    assert mails[0].subject == f"Atesta asks you to export {o.name}'s data"
+    assert mails[0].subject == f"Grulla asks you to export {o.name}'s data"
     assert "Settings, under “Export the data”" in mails[0].body
 
 
@@ -235,7 +235,7 @@ def test_a_notice_whose_news_no_longer_holds_is_not_sent(
     client.post(url, json=body, headers=admin)
     client.request("DELETE", url, json={"reason": "Mistake undone"}, headers=admin)
     send_service_notices(0)
-    assert {m.subject for m in to(mailer, o)} == {f"Atesta: {o.name} is active again"}
+    assert {m.subject for m in to(mailer, o)} == {f"Grulla: {o.name} is active again"}
     assert all(sent is not None for _, sent in outbox(superuser, o.id))
 
 

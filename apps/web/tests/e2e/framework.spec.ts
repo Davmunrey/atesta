@@ -42,7 +42,7 @@ test("evidence form supports keyboard submission and responsive themes", async (
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.locator("body")).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(18, 21, 26)" : "rgb(255, 255, 255)");
+      await expect(page.locator("body")).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(21, 23, 26)" : "rgb(255, 255, 255)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await settled(page);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -108,9 +108,9 @@ test("framework register supports navigation, guidance, filters and responsive t
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const dark = colorScheme === "dark";
-      await expect(page.locator("body")).toHaveCSS("background-color", dark ? "rgb(18, 21, 26)" : "rgb(255, 255, 255)");
-      await expect(row.locator("summary strong")).toHaveCSS("color", dark ? "rgb(242, 243, 245)" : "rgb(21, 23, 28)");
-      await expect(page.getByRole("contentinfo").getByRole("link", { name: /Cookies/ })).toHaveCSS("color", dark ? "rgb(173, 179, 191)" : "rgb(85, 91, 102)");
+      await expect(page.locator("body")).toHaveCSS("background-color", dark ? "rgb(21, 23, 26)" : "rgb(255, 255, 255)");
+      await expect(row.locator("summary strong")).toHaveCSS("color", dark ? "rgb(242, 243, 245)" : "rgb(29, 31, 34)");
+      await expect(page.getByRole("contentinfo").getByRole("link", { name: /Cookies/ })).toHaveCSS("color", dark ? "rgb(173, 179, 191)" : "rgb(86, 90, 96)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await settled(page);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -225,7 +225,7 @@ test("a member uploads an evidence file, sees its malware scan and downloads it 
   await expect(control.getByText("PDF, PNG, JPG, TXT, CSV, DOCX or XLSX. Up to 25 MB.")).toBeVisible();
   await control.getByLabel("File").setInputFiles({ name: "politica-de-acceso.pdf", mimeType: "application/pdf", buffer: bytes });
   await expect(control.getByLabel("Evidence name")).toHaveValue("politica-de-acceso");
-  await expect(control.getByText("Atesta scans each file for malware before it can be downloaded.")).toBeVisible();
+  await expect(control.getByText("Grulla scans each file for malware before it can be downloaded.")).toBeVisible();
   await control.getByLabel("Evidence name").fill("Política de acceso");
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });

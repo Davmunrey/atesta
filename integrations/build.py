@@ -5,7 +5,7 @@ uv run python integrations/build.py --base-url https://app.example.com --teams-a
 --check also validates the Teams manifest against the schema that Microsoft publishes (it needs
 network access).
 
-It writes slack-manifest.json, to paste in Slack, and atesta-teams.zip, to upload to Teams. Nothing
+It writes slack-manifest.json, to paste in Slack, and grulla-teams.zip, to upload to Teams. Nothing
 in them is secret.
 """
 
@@ -48,7 +48,7 @@ def build(base_url: str, app_id: str, out: Path) -> list[Path]:
     if not GUID.fullmatch(app_id):
         raise ValueError("--teams-app-id is a lowercase GUID")
     out.mkdir(parents=True, exist_ok=True)
-    slack, teams = out / "slack-manifest.json", out / "atesta-teams.zip"
+    slack, teams = out / "slack-manifest.json", out / "grulla-teams.zip"
     slack.write_text(_json(slack_manifest(base_url)), encoding="utf-8")
     with zipfile.ZipFile(teams, "w", zipfile.ZIP_DEFLATED) as package:
         package.writestr("manifest.json", _json(teams_manifest(base_url, app_id)))

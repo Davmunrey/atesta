@@ -86,7 +86,7 @@ it("keeps the preview when a reading fails, and says what may not be a question"
   fireEvent.change(panel.getByLabelText("Client's file"), { target: { files: [new File(["x"], "a.xlsx")] } });
   expect(await panel.findByText("1 line may be a section heading")).toBeTruthy();
   expect(panel.getByText("Hay doble factor")).toBeTruthy();
-  expect(panel.getByText(/Atesta does not tick them: use the table/)).toBeTruthy();
+  expect(panel.getByText(/Grulla does not tick them: use the table/)).toBeTruthy();
   expect(within(panel.getByLabelText("Answer")).getByRole<HTMLOptionElement>("option", { name: "B · Pregunta", hidden: true }).disabled).toBe(true);
   fireEvent.click(panel.getByLabelText("Treat them as questions"));
   expect(await panel.findByRole("alert")).toBeTruthy();
@@ -125,7 +125,7 @@ it("saves the proposal a person accepts and goes on to the next question without
   expect(await screen.findByText("Proposal: Yes")).toBeTruthy();
   await open(/¿Hacen copias/);
   expect(screen.getByLabelText<HTMLInputElement>("Yes").checked).toBe(true);
-  expect(screen.getByText("It comes from your records in Atesta.")).toBeTruthy();
+  expect(screen.getByText("It comes from your records in Grulla.")).toBeTruthy();
   expect(screen.getByText(/1 implemented measure of this topic does not have it up to date/)).toBeTruthy();
   expect(screen.getByText(/Marco Alfa · Implemented · an automated check fails · it has no evidence/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
@@ -205,7 +205,7 @@ it("lets a person say what the question is about", async () => {
   await screen.findByText("¿Hacen copias?");
   await open(/¿Hacen copias/);
   const topic = screen.getByLabelText<HTMLSelectElement>("Topic of the question");
-  expect(topic.selectedOptions[0]!.textContent).toBe("The one Atesta detects: none");
+  expect(topic.selectedOptions[0]!.textContent).toBe("The one Grulla detects: none");
   fireEvent.change(topic, { target: { value: "mfa" } });
   expect(await screen.findByText("no measure of your frameworks is about this topic")).toBeTruthy();
   expect(await sent(requests)).toEqual({ topic: "mfa" });

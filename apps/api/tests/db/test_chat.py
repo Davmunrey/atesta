@@ -87,7 +87,7 @@ class Chat:
     def teams(self, who: str = "owner") -> Any:
         self.sim.add_teams("ana", TEAMS_CHANNEL)
         welcome = self.sim.messages("teams", TEAMS_CHANNEL)[-1]
-        press(self.sim, welcome, "Connect to Atesta", "ana")
+        press(self.sim, welcome, "Connect to Grulla", "ana")
         private = self.sim.messages("teams", TEAMS_CHANNEL, "ana")[-1]
         return self.call("POST", "/links", who, {"link": link_in(private)})
 
@@ -268,7 +268,7 @@ def test_teams_is_connected_from_the_message_the_bot_leaves(chat: Chat) -> None:
     chat.sim.add_teams("ana", TEAMS_CHANNEL)
     (welcome,) = chat.shown("teams", TEAMS_CHANNEL)
     assert "I do not read conversations" in fake_chat.words(welcome)
-    press(chat.sim, welcome, "Connect to Atesta", "ana")
+    press(chat.sim, welcome, "Connect to Grulla", "ana")
     private = chat.sim.messages("teams", TEAMS_CHANNEL, "ana")[-1]
     link = {"link": link_in(private)}
     assert chat.sim.messages("teams", TEAMS_CHANNEL, "luis") == [welcome]  # only who pressed
@@ -317,7 +317,7 @@ def test_a_person_is_linked_only_where_their_organization_has_a_channel(chat: Ch
     assert chat.call("POST", "/links", "stranger", link, org=other).status_code == 400
     # In Teams the personal chat offers a link with no organization: this one has no channel there.
     chat.sim.add_teams("ana")
-    press(chat.sim, chat.shown("teams", "a:ana")[-1], "Connect to Atesta", "ana")
+    press(chat.sim, chat.shown("teams", "a:ana")[-1], "Connect to Grulla", "ana")
     link = {"link": link_in(chat.sim.messages("teams", "a:ana", "ana")[-1])}
     refused = chat.call("POST", "/links", "adm", link)
     assert (refused.status_code, refused.json()["detail"]["code"]) == (

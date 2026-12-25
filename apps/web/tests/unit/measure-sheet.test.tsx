@@ -90,14 +90,14 @@ it("opens the measure a link points to (#req-<code>)", async () => {
   await vi.waitFor(() => expect(row.open).toBe(true));
 });
 
-it("offers the expected evidence open on public pages, naming the Atesta team, and as a disclosure elsewhere", () => {
+it("offers the expected evidence open on public pages, naming the Grulla team, and as a disclosure elsewhere", () => {
   renderWithProviders(<>
     <ExpectedEvidence evidence={{ ...evidence, reviewed_by: "Revisor", reviewed_on: "2026-11-23" }} variant="sample" />
     <ExpectedEvidence evidence={evidence} variant="print" />
   </>);
   const [sample, print] = [...document.querySelectorAll(".expected-evidence")];
   expect(sample!.tagName).toBe("DIV");
-  expect(sample!.textContent).toContain("reviewed by the Atesta team");
+  expect(sample!.textContent).toContain("reviewed by the Grulla team");
   expect(sample!.textContent).not.toContain("Revisor");
   expect(print!.tagName).toBe("DETAILS");
   expect(print!.classList.contains("catalog-disclosure")).toBe(true);

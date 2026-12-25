@@ -1,63 +1,63 @@
 ---
-name: Atesta
-description: Paper, ink and restrained highlighting for reviewing recorded audit evidence.
+name: Grulla
+description: Charcoal, grey and mint, white panels and a watching crane, for reviewing recorded audit evidence.
 colors:
   bg: "#ffffff"
-  surface: "#f3f4f6"
-  fg: "#15171c"
-  muted: "#555b66"
+  surface: "#f0f1f2"
+  fg: "#1d1f22"
+  muted: "#565a60"
   border: "#868c98"
-  accent: "#ffe58a"
-  accent-fg: "#141414"
-  primary: "#15171c"
+  accent: "#c5efdf"
+  accent-fg: "#1d1f22"
+  primary: "#26282b"
   primary-fg: "#ffffff"
-  link: "#2347c5"
+  link: "#33373c"
   danger: "#b3261e"
   success: "#1b6b45"
   warning: "#7d5200"
   danger-fg: "#ffffff"
-  focus: "#2347c5"
-  chart: "#3a55c9"
-  dark-bg: "#12151a"
-  dark-surface: "#242830"
+  focus: "#26282b"
+  chart: "#14907f"
+  dark-bg: "#15171a"
+  dark-surface: "#292c30"
   dark-fg: "#f2f3f5"
   dark-muted: "#adb3bf"
   dark-border: "#737a88"
-  dark-link: "#a9bbff"
+  dark-link: "#a9e5d2"
   dark-danger: "#ff9d94"
-  dark-success: "#86d3a5"
+  dark-success: "#b9dd7c"
   dark-warning: "#edc06a"
   dark-danger-fg: "#15171c"
-  dark-focus: "#ffe58a"
-  dark-chart: "#6f86ff"
+  dark-focus: "#87d7be"
+  dark-chart: "#1f9e8a"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Source Serif 4, serif"
     fontSize: "clamp(2rem, 4vw, 3rem)"
     fontWeight: 500
     lineHeight: 1.12
     letterSpacing: "-0.025em"
   dashboard-title:
-    fontFamily: "IBM Plex Sans, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "1.625rem"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.015em"
   title:
-    fontFamily: "IBM Plex Sans, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 500
     lineHeight: 1.3
   body:
-    fontFamily: "IBM Plex Sans, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "IBM Plex Sans, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "0.875rem"
   metadata:
-    fontFamily: "IBM Plex Sans, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "0.8125rem"
   data:
     fontFamily: "IBM Plex Mono, monospace"
@@ -116,20 +116,36 @@ components:
     padding: "1.5rem"
 ---
 
-# Design System: Atesta
+# Design System: Grulla
+
+> **Rebrand (`docs/specs/brand-grulla.md`):** the product is called Grulla; `atesta` stays as the name of the code.
+> Where this note and an older section below differ, this one wins.
+> - **Colour:** charcoal `#26282b` (near Pantone 19-4007 Anthracite, approximate on screen) is the primary action on
+>   light ground, the links, the focus, the console's bar and the bands of the public pages; `#17191b` is the public
+>   footer. Greys do the rest. Red, green and amber only state an outcome.
+> - **Mint `#87d7be` (Pantone 13-5714) is the one accent:** the stone of the mark, the action on charcoal, the key phrase
+>   on charcoal and the primary action in dark mode. It is never text or a thin line on white (1.68:1): there the pale
+>   `accent` is a ground under ink, and the stone is `#4fc3a1`. `accent` replaces the yellow in every place the older text
+>   calls "the highlighter".
+> - **Mint is not "done".** Done is the success pair, with its icon and words; in dark mode it is lime so that it cannot
+>   be taken for the accent.
+> - **Type:** Source Serif 4 for the wordmark, the titles of public pages and quoted law; Figtree for the console, the
+>   buttons and running text; IBM Plex Mono for codes. A quotation is told from our own words by its marks, its rule and its source.
+> - **Console titles** stay in the sans.
 
 > **Console redesign, 2026-12-24 (#570, `docs/specs/console-redesign.md`; direction approved by the
 > owner):** the signed-in apps leave the paper. Where this section and an older one below differ, this one wins.
 > - **Palette:** white panels on a cool grey page, neutral greys, ink top bar, light and dark. The public pages
 >   (`.public-surface` in tokens.css) took the same neutrals the same day, always light (#588): see "Brand system".
-> - **Type:** Plex Sans throughout. Page titles are 1.625rem, weight 600, with no highlighter tab. Newsreader stays in
+> - **Type:** Figtree throughout. Page titles are 1.625rem, weight 600, with no highlighter tab. Source Serif 4 stays in
 >   the wordmark and, on public pages, in the law's own words.
 > - **Primary action:** `primary` on `primary-fg`: ink in light mode, the highlighter in dark mode. Public pages
->   use ink on light ground and the CTA yellow on ink. At most one per region.
+>   use charcoal on light ground and mint on charcoal. At most one per region.
 > - **Highlighter:** it marks the current place in the navigation, the pressed filter and the home's key figure. It is
 >   not a button colour in light mode and not a sign of "done": done is the success pair.
 > - **Badges:** a tinted pill, icon plus text. Each state colour keeps 4.5:1 on its own tint (`*-soft`).
-> - **Links:** a row's name is ink at weight 500, underlined on hover; links inside sentences stay underlined.
+> - **Links:** a row's name is ink at weight 500, underlined on hover; every other link is underlined (`.text-link`), because its
+>   colour is close to the text's.
 > - **Shape and density:** panels use the large radius (0.75rem), still with a border and no shadow. With a mouse,
 >   controls are 2.375rem tall; on touch they stay at 44px. The page is at most 82rem wide.
 > - **Home:** "Now" first, and beside it from 75rem "Frameworks": the lead framework's measures assessed, a segmented bar
@@ -144,7 +160,7 @@ components:
 >   On a phone the language switch is in the account menu.
 
 > **Owner decision, 2026-11-23 (#163):** the authenticated app adopts a console structure, "estilo Microsoft, AWS",
-> with Atesta's brand: an ink top bar with global search, grouped side navigation with drawn icons,
+> with Grulla's brand: an ink top bar with global search, grouped side navigation with drawn icons,
 > breadcrumbs and page headers, content in panels, a KPI strip and status badges. Panels replace the
 > earlier "ruled ledger, no cards" rule *inside the app only*; panels never nest, rows inside them stay
 > ruled. Colours and type are unchanged; new tokens: `page`, `panel`, `border-subtle` and `topbar-*`
@@ -159,7 +175,7 @@ The approved identity uses warm paper, dark ink, editorial headings and a yellow
 This record describes implemented styles, not the future landing composition. Source authority: `packages/ui/src/styles/tokens.css`, `packages/ui/src/styles/base.css`, `packages/ui/src/styles/components.css`, `apps/web/src/app/globals.css` and `apps/web/src/styles/dashboard.css`; inherited identity: decisions L4/L5 in `docs/specs/landing-legal.md`. The dashboard composition and behavior remain in `docs/specs/dashboard-overview.md`.
 
 **Key Characteristics:**
-- Newsreader page titles paired with IBM Plex Sans interface text and IBM Plex Mono identifiers.
+- Source Serif 4 page titles paired with Figtree interface text and IBM Plex Mono identifiers.
 - Flat paper surfaces, fine rules and restrained rounding.
 - Yellow selection; text labels accompany semantic result colors.
 - A ruled framework ledger with disclosure in place and a quieter collection summary.
@@ -170,13 +186,13 @@ Warm neutrals establish the reading surface; the highlighter marks location and 
 
 ### Primary
 
-`accent` is the highlighter, paired with `accent-fg` for selected navigation and primary actions. `link` supplies functional blue, including collection progress and the input caret. These are distinct roles, not interchangeable decoration.
+`accent` is the highlighter, paired with `accent-fg` for selected navigation and primary actions. `link` supplies functional charcoal, including collection progress and the input caret. These are distinct roles, not interchangeable decoration.
 
 ### Charts
 
 `chart` is the one hue for single-series data marks (lines, bars, columns), distinct from `link`
 so data never reads as a link. It passed the dataviz palette validator on both surfaces (lightness
-band, chroma floor, contrast ≥ 3:1): `#3a55c9` on `bg` and `#6f86ff` on `dark-bg`. Charts stay
+band, chroma floor, contrast ≥ 3:1): `#14907f` on `panel` and `#1f9e8a` on the dark panel. Charts stay
 single-series; counts that compete for colour become figures instead (insights spec).
 
 ### Neutral
@@ -185,17 +201,17 @@ single-series; counts that compete for colour become figures instead (insights s
 
 Inside console panels, `surface` is the second level (table header rows, row hover, inline forms) and `panel` the first; they must differ in both themes. Dark `surface` is `#2d2c28` (ui-polish spec, 2026-11-23), one step above the dark panel `#22221f`; muted text keeps 7.2:1 on it. Print forces the light palette on white paper whatever the screen's scheme.
 
-Frontmatter `dark-*` entries record the existing dark-mode overrides of the corresponding CSS tokens, not additional application tokens. The authenticated workspace follows the operating system. Public surfaces explicitly retain the light palette. Accent and accent foreground remain unchanged in dark mode; focus changes from blue to the highlighter.
+Frontmatter `dark-*` entries record the existing dark-mode overrides of the corresponding CSS tokens, not additional application tokens. The authenticated workspace follows the operating system. Public surfaces explicitly retain the light palette. In dark mode the accent, the primary action, links and focus are mint.
 
 **The Paired State Rule.** Change foreground and background together; state changes must retain readable contrast.
 
 ## Typography
 
-Self-hosted Newsreader supplies display type; IBM Plex Sans supplies text and controls; IBM Plex Mono supplies recorded catalog versions and other codes. Dashboard section headings remain sans serif so the organization title is the strongest typographic landmark.
+Self-hosted Source Serif 4 supplies display type; Figtree supplies text and controls; IBM Plex Mono supplies recorded catalog versions and other codes. Dashboard section headings remain sans serif so the organization title is the strongest typographic landmark.
 
 The frontmatter records the reused hierarchy. Dashboard titles reduce to (2rem) at the small-screen breakpoint. Scores use (0.9375rem), result counts (1.375rem) and evidence totals (2rem); these are dashboard data roles, not a replacement display scale. Counts, percentages and dates use tabular numerals where specified. Supporting copy is bounded at (60ch) for empty states and (72ch) for the assessment note.
 
-**The Identifier Rule.** Reserve monospace for identifiers; human-readable labels and numerical summaries retain Plex Sans.
+**The Identifier Rule.** Reserve monospace for identifiers; human-readable labels and numerical summaries retain Figtree.
 
 ## Layout
 
@@ -344,18 +360,15 @@ Its parts are shared too, so no other component draws them: the state badge (`As
 Introduced with the landing (#323, landing-legal amendment A1, accepted by the owner on 2026-11-23) and adopted by the
 console (#330).
 
-**Mark.** A double seal ring around three ledger lines, with the middle line on the highlighter: a
-record that has been attested. Original work, geometry only, in `apps/web/public/brand/atesta-mark.svg`
-(fixed colours, for use outside the app) and `components/brand-mark.tsx` (`currentColor` plus the
-highlighter token, for use inside it). It is also the favicon (`app/icon.svg`).
-- **Size:** at least 1rem.
-- **Colour:** ink on paper, paper on ink. The highlighter line stays yellow on both grounds.
-- **Treatment:** never recoloured, rotated, outlined or set inside another shape.
+**Mark.** A crane standing on one leg with a stone in its raised claw: in the bestiaries, the bird on watch
+drops the stone if it falls asleep, and the noise wakes it. Original work, in `apps/web/public/brand/grulla-mark.svg`
+(fixed colours, for use outside the app) and `BrandMark` in `@atesta/ui` (`currentColor` plus the stone).
+- **Size:** the whole crane from 1.5rem; below that, `small` draws the head and the stone. The small version is the favicon.
+- **Colour:** charcoal on white, white on charcoal. The stone is `stone` on light ground and `stone-on-ink` on charcoal.
+- **Treatment:** never without the stone, in flight, with a face, or in a state colour. In the lockup it faces the name.
 
-**Lockup.** The mark (2rem) beside the live wordmark ("Atesta" in Newsreader 600, 1.75rem, tracking
--0.04em), with a 0.625rem gap. The lockup links home; the mark is decorative, and the link's name
-carries the brand. No SVG wordmark exists, because the wordmark is set live in the self-hosted
-face.
+**Lockup.** The mark (2.25rem) beside the live wordmark, "Grulla" in Source Serif 4 600, shown in lower case by CSS so
+that assistive technology still reads a name. The lockup links home and the mark is decorative.
 
 **Signature motif: the highlighter stroke.** One motif, used in four places only:
 - the key phrase of the hero headline, as a band behind the lower half of the letters;
@@ -366,16 +379,16 @@ face.
 It never marks state; status keeps its icon and label. On load it draws once, left to right; reduced
 motion shows it drawn.
 
-**Ink band.** The landing opens on ink. On other public pages ink is the closing band, which ends on a hairline in `--color-on-ink-muted` so it never merges with the ink footer. Muted text on ink uses `--color-on-ink-muted`, focus rings the CTA yellow. The assistant launcher keeps a 2px keyline, so it stays visible on ink.
+**Ink band.** The landing opens on ink. On other public pages ink is the closing band, which ends on a hairline in `--color-on-ink-muted` so it never merges with the ink footer. Muted text on ink uses `--color-on-ink-muted`, focus rings are white. The assistant launcher keeps a 2px keyline, so it stays visible on ink.
 
-**Two voices (public pages, A6).** Atesta speaks in the sans (`--font-display` is IBM Plex Sans on `.public-surface`). The law's own words are set in Newsreader (`--font-law`), so a quotation is recognisable before it is read. Never set Atesta's copy in the serif; the wordmark is the one exception.
+**Titles and quotations (public pages).** Titles and the law's own words are both set in Source Serif 4. A quotation always carries its quotation marks or its rule, and its source, so it is never taken for our copy.
 
 | Role | Face | Size |
 |---|---|---|
-| Hero headline | IBM Plex Sans 600 | up to 4.5rem, tracking -0.035em, about 14ch |
-| Section titles | IBM Plex Sans 600 | up to 3.25rem, at most 16ch |
-| The law's words | Newsreader 400 | up to 2.375rem |
-| Text and UI | IBM Plex Sans | 1rem |
+| Hero headline | Source Serif 4 600 | up to 4.5rem, tracking -0.035em, about 14ch |
+| Section titles | Source Serif 4 600 | up to 3.25rem, at most 16ch |
+| The law's words | Source Serif 4 400 | up to 2.375rem |
+| Text and UI | Figtree | 1rem |
 | Measure codes | IBM Plex Mono | 0.8125rem and up |
 
 The floor stays 13px at rest; tiles scaled by the story are decoration.
@@ -386,17 +399,17 @@ The floor stays 13px at rest; tiles scaled by the story are decoration.
 |---|---|---|
 | Ground | `--color-bg` | #f6f7f9 |
 | Panels and frames | `--color-panel` | #ffffff |
-| Ink, text, the primary button and ink bands | `--color-fg` / `--color-ink` | #15171c |
-| Muted text | `--color-muted` | #555b66 |
-| Highlighter, the motif | `--color-accent` | #ffe58a |
-| Yellow, the request on ink and the landing's close | `--color-cta` | #ffd23f |
-| Links and focus | `--color-link` | #2347c5 |
-| Muted text on ink | `--color-on-ink-muted` | #b6bac3 |
+| Ink, text, the primary button and ink bands | `--color-fg` / `--color-ink` | #1d1f22 / #26282b |
+| Muted text | `--color-muted` | #565a60 |
+| Highlighter, the motif | `--color-accent` | #c5efdf |
+| Mint, the request on ink and the landing's close | `--color-cta` | #87d7be |
+| Links; focus | `--color-link`; `--color-focus` | #33373c; #26282b |
+| Muted text on ink | `--color-on-ink-muted` | #c9ccd0 |
 
 Every pair is checked by `tests/unit/contrast.test.ts`.
 
 **In the console (#330).** The motif is used sparingly:
-- **Top bar:** the lockup on ink (mark at 1.5rem, wordmark Newsreader 600).
+- **Top bar:** the lockup on ink (mark at 1.5rem, wordmark Source Serif 4 600).
 - **Page titles:** the highlighter tab under every page title.
 - **Key figure:** one per page, the home's measures assessed (on the lead framework's line). In light mode it gets the band behind ink. In dark mode it is set in the accent yellow with no band, because light text on yellow fails contrast. In print it is plain.
 

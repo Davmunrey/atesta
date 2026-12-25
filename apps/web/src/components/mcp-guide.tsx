@@ -36,8 +36,8 @@ export function McpGuide() {
   const t = useTranslations("mcpGuide");
   const configId = useId();
   const origin = useSyncExternalStore(noChanges, () => window.location.origin, () => "https://…");
-  const config = JSON.stringify({ mcpServers: { atesta: { command: "atesta-mcp", env: {
-    ATESTA_API_URL: origin, ATESTA_API_KEY: "atesta_…" } } } }, null, 2);
+  const config = JSON.stringify({ mcpServers: { grulla: { command: "grulla-mcp", env: {
+    GRULLA_API_URL: origin, GRULLA_API_KEY: "grulla_…" } } } }, null, 2);
   return <main id="content" tabIndex={-1} className="policy-page">
     <div className="policy-heading">
       <h1 className="page-title">{t("title")}</h1>

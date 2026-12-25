@@ -13,7 +13,7 @@ export function useTypefaceReady(): boolean {
     if (!document.fonts) return;
     let current = true;
     const done = () => { if (current) setReady(true); };
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-plex-sans") || "sans-serif";
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-figtree") || "sans-serif";
     document.fonts.load(`1rem ${family}`).then(done, done);
     return () => { current = false; };
   }, []);

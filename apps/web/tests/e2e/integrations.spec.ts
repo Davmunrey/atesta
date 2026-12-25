@@ -20,7 +20,7 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   await page.getByRole("dialog", { name: "New token" }).getByRole("checkbox", { name: "Record evidence" }).check();
   await page.getByRole("button", { name: "Create the token" }).click();
   const token = await page.getByLabel("API token").inputValue();
-  expect(token).toMatch(/^atesta_[\w-]{40,}$/);
+  expect(token).toMatch(/^grulla_[\w-]{40,}$/);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `integrations ${width}`).toBe(true);

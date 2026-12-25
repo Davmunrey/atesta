@@ -28,7 +28,7 @@ import httpx
 SECRET_PREFIX = "whsec_"  # noqa: S105 - the format's public marker, not a secret
 DEADLINE_SECONDS = 10.0
 PORT = 443
-USER_AGENT = "Atesta-Webhooks/1"
+USER_AGENT = "Grulla-Webhooks/1"
 # A DNS name whose last label starts with a letter: never an IP address in any notation.
 _HOST = re.compile(
     r"(?=.{4,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])"

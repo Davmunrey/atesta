@@ -1,5 +1,5 @@
 {
-  "organization": "Atesta Demo Construction Ltd",
+  "organization": "Grulla Demo Construction Ltd",
   "owner": "demo.owner@example.test",
   "assessed": 40,
   "assessor": "IT manager",
@@ -272,7 +272,7 @@
   ],
   "privacy": {
     "profile": {
-      "controller": "Atesta Demo Construction Ltd",
+      "controller": "Grulla Demo Construction Ltd",
       "contact": "1 Example Street, Madrid. privacy@demo.example.test",
       "officer": "",
       "officer_contact": "",

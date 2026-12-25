@@ -15,9 +15,9 @@ to somebody, to move a date or to report an incident, whose legal deadlines are 
 
 | | Slack | Microsoft Teams | Who |
 | --- | --- | --- | --- |
-| See what is due and how each framework stands | `/atesta`, or the Home tab | Write anything in the app's personal chat | Owners and admins everything; members their own dates |
+| See what is due and how each framework stands | `/grulla`, or the Home tab | Write anything in the app's personal chat | Owners and admins everything; members their own dates |
 | Assign a measure, or change its date | A button in the panel and in the due digest, and a form | The same | Owners and admins |
-| Report an incident | `/atesta incidente`, a button, or "Registrar un incidente" on a message | A button, or the same action on a message | Any member |
+| Report an incident | `/grulla incidente`, a button, or "Registrar un incidente" on a message | A button, or the same action on a message | Any member |
 | Add evidence | A link that opens Atesta | The same | Any member |
 
 Assessing, approving and signing stay in Atesta (ADR-005). A channel can also receive the weekly

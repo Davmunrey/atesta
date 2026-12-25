@@ -15,7 +15,7 @@ class AtestaError(Exception):
         self.status, self.code, self.message, self.retry_after = status, code, message, retry_after
 
     def describe(self) -> str:
-        text = f"Atesta API refused the call (HTTP {self.status}, code {self.code})."
+        text = f"Grulla API refused the call (HTTP {self.status}, code {self.code})."
         if self.message:
             text += f" {self.message}"
         if self.retry_after:

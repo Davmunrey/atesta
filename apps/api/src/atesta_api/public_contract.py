@@ -16,7 +16,7 @@ from atesta_api.modules.notifications.api import EVENT_TYPES
 type Json = dict[str, Any]
 
 KEY_TAG = "api-keys"
-SCOPE = "x-atesta-scope"
+SCOPE = "x-grulla-scope"
 _REF = "#/components/schemas/"
 # The body every refused request answers with. FastAPI documents its own 422 body, which
 # Atesta replaces, so the published file states the real one.

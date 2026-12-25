@@ -474,7 +474,7 @@ def test_every_token_route_refuses_a_caller_without_a_key(
 ) -> None:
     """A person's session is not a key, and no key is no access (api-keys-v2 spec)."""
     _, subs = org_with(client, superuser)
-    for headers in ({}, auth(subs["owner"]), {"Authorization": "Bearer atesta_" + "x" * 43}):
+    for headers in ({}, auth(subs["owner"]), {"Authorization": "Bearer grulla_" + "x" * 43}):
         status, code = _call(client, method, _url(path, str(uuid.uuid4())), headers)
         assert (status, code) == (401, "identity.api_token_invalid"), headers
 
@@ -525,7 +525,7 @@ def test_every_org_route_refuses_expired_access(client: TestClient, superuser: E
 
 
 def test_the_contract_names_each_token_routes_permission() -> None:
-    """The public API reference (#334) is built from these: tag api-keys and x-atesta-scope."""
+    """The public API reference (#334) is built from these: tag api-keys and x-grulla-scope."""
     paths = create_app().openapi()["paths"]
     tagged = {
         (method.upper(), path)
@@ -534,7 +534,7 @@ def test_the_contract_names_each_token_routes_permission() -> None:
         if "api-keys" in op.get("tags", [])
     }
     assert tagged == TOKEN_ROUTES
-    scopes = {(m, p): paths[p][m.lower()].get("x-atesta-scope") for m, p in TOKEN_ROUTES}
+    scopes = {(m, p): paths[p][m.lower()].get("x-grulla-scope") for m, p in TOKEN_ROUTES}
     assert scopes.pop(("GET", "/api/v1/key")) is None
     assert set(scopes.values()) == {
         "compliance:read",

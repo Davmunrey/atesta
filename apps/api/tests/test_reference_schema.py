@@ -1,4 +1,4 @@
-"""A requirement is official text or Atesta's own guide, never both (reference-packs spec)."""
+"""A requirement is official text or Grulla's own guide, never both (reference-packs spec)."""
 
 from collections.abc import Callable
 from pathlib import Path

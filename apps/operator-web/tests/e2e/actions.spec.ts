@@ -32,7 +32,7 @@ test("an admin suspends and reactivates, starts the closure and requests erasure
   await (await act(page, "Export and closure", "Ask the owners to export")).getByRole("button", { name: "Ask the owners to export" }).click();
   await expect(page.getByText("The owners have been emailed.")).toBeVisible();
   await (await act(page, "Export and closure", "Start the closure", { name: true })).getByRole("button", { name: "Start the closure" }).click();
-  await expect(page.getByRole("region", { name: "Export and closure" }).getByText(/Atesta started the closure/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Export and closure" }).getByText(/Grulla started the closure/)).toBeVisible();
   await (await act(page, "Erasure", "Request erasure", { name: true })).getByRole("button", { name: "Request erasure" }).click();
   const erasure = page.getByRole("region", { name: "Erasure" });
   await expect(erasure.getByText("Waiting for approval")).toBeVisible();

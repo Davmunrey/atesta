@@ -23,7 +23,7 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 }), where).toHaveCount(1);
       await expect(page.locator("[role=status]:text-matches('Loading')"), where).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "Back to Atesta home" }), where).toBeVisible();
+      await expect(page.getByRole("link", { name: "Back to Grulla home" }), where).toBeVisible();
       await expect(page.locator("main#content"), where).toHaveCount(1);
       const theme = await page.evaluate(() => {
         const surface = document.querySelector(".public-surface")!;

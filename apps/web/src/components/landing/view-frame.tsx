@@ -14,7 +14,7 @@ export function ViewFrame({ label, context, paper = false, children }: { label: 
   const labelled = useContext(SampleLabelled);
   return <figure className={`landing-view${paper ? " lm-paper" : ""}`} aria-label={label}>
     <div className="lv-bar-top">
-      <BrandMark className="lv-seal" />
+      <BrandMark small className="lv-seal" />
       {context ? <span className="lv-context">{context}</span> : null}
       {labelled ? null : <span className="lv-sample">{t("sample")}</span>}
     </div>

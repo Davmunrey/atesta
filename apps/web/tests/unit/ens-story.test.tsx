@@ -31,7 +31,7 @@ it("tells the story of the 73 measures whole, then the cycle, the categories, th
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
     "The ENS arrives with the tender", "All 73, each in its place", "They may not all apply to you",
     "What the law asks, next to what you do", "What is missing and who owns it", "The auditor gets a single dossier",
-    "The audit comes back, at least every two years", "Three categories", "Which category am I in?", "The 73 measures", "Prepare the ENS with Atesta.",
+    "The audit comes back, at least every two years", "Three categories", "Which category am I in?", "The 73 measures", "Prepare the ENS with Grulla.",
   ]);
   expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...SCENES]);
   const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
@@ -40,8 +40,8 @@ it("tells the story of the 73 measures whole, then the cycle, the categories, th
 
 it("leads with the 73 measures and asks for access by email", () => {
   page();
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The ENS is 73 measures. Atesta puts them in order.");
-  for (const link of screen.getAllByRole("link", { name: "Request access" })) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Access%20to%20Atesta`);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The ENS is 73 measures. Grulla puts them in order.");
+  for (const link of screen.getAllByRole("link", { name: "Request access" })) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Access%20to%20Grulla`);
   for (const name of ["See which ones apply to me", "I don't know my category"]) expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/ens-check");
 });
 

@@ -40,13 +40,13 @@ it("turns both pages on in the site map", () => {
   expect(LINKS.map((l) => l.href)).toEqual(expect.arrayContaining(["/security", "/consultancies"]));
 });
 
-it("/security says hosting is designed for eu-south-2, not live, and draws what Atesta can touch", () => {
+it("/security says hosting is designed for eu-south-2, not live, and draws what Grulla can touch", () => {
   renderWithProviders(<Seguridad />);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   const main = screen.getByRole("main");
   expect(main.textContent).toContain("designed to be deployed in AWS eu-south-2 (Aragón)");
   expect(main.textContent).not.toMatch(/Muñoz|Davmunrey/);
-  const diagram = screen.getByRole("figure", { name: /What Atesta can touch/i });
+  const diagram = screen.getByRole("figure", { name: /What Grulla can touch/i });
   for (const name of ["Microsoft 365", "Google Workspace"]) {
     const item = within(diagram).getByText(name).closest("li") as HTMLElement;
     expect(item.textContent).toContain("Coming soon");
@@ -73,10 +73,10 @@ it("/consultancies shows a sample portfolio with the console's own column names 
   for (const name of names) expect(name).toMatch(/Example/);
 });
 
-it("/consultancies prints a sample cover with the consultancy beside the Atesta mark, and says who can remove it (A8)", () => {
+it("/consultancies prints a sample cover with the consultancy beside the Grulla mark, and says who can remove it (A8)", () => {
   renderWithProviders(<Consultoras />);
   const cover = screen.getByRole("figure", { name: en.consultancies.brand.view });
   expect(cover.textContent).toContain("Sample data");
   expect(cover.textContent).toContain(`${en.consultancyBrand.preparedWith} Example Consultancy`);
-  expect(screen.getByText(/beside the Atesta name, not instead of it.*can remove it/)).toBeTruthy();
+  expect(screen.getByText(/beside the Grulla name, not instead of it.*can remove it/)).toBeTruthy();
 });

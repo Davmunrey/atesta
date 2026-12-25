@@ -2,12 +2,13 @@
    non-modal popover dialog in the top layer, so it inherits the light public palette on the landing
    and the operating system's scheme in the app. Rows inside the panel stay ruled (DESIGN.md). */
 @layer components {
-  .assistant-launcher { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 50; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--color-fg); border-radius: var(--radius-md); background: var(--color-fg); color: var(--color-bg); font-weight: 500; }
+  .assistant-launcher { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 50; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--color-night, var(--color-topbar)); border-radius: var(--radius-md); background: var(--color-night, var(--color-topbar)); color: var(--color-topbar-fg); font-weight: 500; --color-stone: var(--color-stone-on-ink); }
   .assistant-launcher:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-  .assistant-launcher:focus-visible { outline-offset: 3px; }
+  /* Mint against dark bands, with the dark button and its light keyline inside it on light ones. */
+  .assistant-launcher:focus-visible { outline: 3px solid var(--color-stone-on-ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 7px var(--color-night, var(--color-topbar)); }
   /* The space kept for the launcher belongs to the footer, so the page ends on it (issue 374). */
   body:has(.assistant-launcher) :is(.site-footer, .public-footer) { padding-block-end: 5.5rem; }
-  .assistant-launcher .brand-seal { width: 1.25rem; height: 1.25rem; }
+  .assistant-launcher .brand-mark { width: 1.25rem; height: 1.25rem; }
   /* A paper keyline keeps the ink launcher visible over ink bands (A4). */
   .assistant-launcher { box-shadow: 0 0 0 2px var(--color-bg); }
   /* The seal alone beside the ENS questions too: with its label it covered one at 1280px (issue 760). */

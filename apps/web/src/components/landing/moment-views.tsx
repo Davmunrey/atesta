@@ -97,7 +97,7 @@ export function ApiView() {
   const tools = useTranslations("mcpGuide.tools.list");
   return <ViewFrame label={t("label")}>
     <div className="lv-body la-api">
-      <pre className="la-code"><code>{"GET /api/v1/gaps\nAuthorization: Bearer atesta_…"}</code></pre>
+      <pre className="la-code"><code>{"GET /api/v1/gaps\nAuthorization: Bearer grulla_…"}</code></pre>
       <p className="lm-label">{t("tools")}</p>
       <ul className="la-tools">{API_TOOLS.map((name) => <li key={name} data-tool={name}><span className="lv-code">{name}</span><span>{tools(name)}</span></li>)}</ul>
     </div>

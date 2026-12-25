@@ -22,7 +22,7 @@ it("names itself the operations portal, in both languages", async () => {
   expect((await screen.findByTestId("page")).textContent).toBe("support@atesta.test");
   const bar = screen.getByRole("banner");
   expect(within(bar).getByText("Operations portal")).toBeTruthy();
-  expect(within(bar).getByRole("link", { name: "Atesta · Operations portal" }).getAttribute("href")).toBe("/");
+  expect(within(bar).getByRole("link", { name: "Grulla · Operations portal" }).getAttribute("href")).toBe("/");
   cleanup();
   renderWithProviders(<PortalShell><Email /></PortalShell>);
   expect(await screen.findByText("Operations portal")).toBeTruthy();

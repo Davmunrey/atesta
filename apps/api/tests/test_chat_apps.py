@@ -1,5 +1,5 @@
 """Slack and Teams without a database (chat-notices spec, ADR-020): who a request comes from, where
-Atesta may post, what a message can and cannot contain, and what a platform's answer means."""
+Grulla may post, what a message can and cannot contain, and what a platform's answer means."""
 
 import json
 import secrets
@@ -452,7 +452,7 @@ def test_a_long_list_shows_ten_and_counts_the_rest() -> None:
     notice = texts.due_notice(_items(14), PROFILE, ORG)
     assert notice is not None and (len(notice.lines), notice.more) == (10, 4)
     for message in (texts.slack_message(notice, WEB, "v"), texts.teams_card(notice, WEB)):
-        assert "And 4 more in Atesta." in json.dumps(message, ensure_ascii=False)
+        assert "And 4 more in Grulla." in json.dumps(message, ensure_ascii=False)
     assert notice.title == "Empresa Demo: due soon (14)"
     assert texts.due_notice([], PROFILE, ORG) is None
     assert texts.assigned_notice([], PROFILE, ORG) is None

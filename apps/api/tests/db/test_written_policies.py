@@ -1,4 +1,4 @@
-"""Policies written in Atesta (written-policies spec), on real PostgreSQL with RLS."""
+"""Policies written in Grulla (written-policies spec), on real PostgreSQL with RLS."""
 
 import hashlib
 from concurrent.futures import ThreadPoolExecutor

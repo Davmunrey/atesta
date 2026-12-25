@@ -6,7 +6,7 @@ es:
   - "Versión del contenido: {version}. Mapeos por revisar: {pending}. Ya firmados: {signed}."
   - ""
   - "Qué se os pide"
-  - "Atesta relaciona cada medida con uno o varios controles propios. Un control dice qué revisar o qué configuración leer. Decidid si cada relación es correcta. No se os pide evaluar a ninguna organización."
+  - "Grulla relaciona cada medida con uno o varios controles propios. Un control dice qué revisar o qué configuración leer. Decidid si cada relación es correcta. No se os pide evaluar a ninguna organización."
   - ""
   - "Cómo hacerlo"
   - "1. Empezad por la hoja Preguntas. Son {questions} decisiones que afectan a varios mapeos."
@@ -21,12 +21,12 @@ es:
   - ""
   - "Cómo leer la cobertura"
   - "Completa: la guía o los checks del control tratan todos los requisitos base de la medida, al menos en términos generales. Parcial: tratan algunos. Sin cobertura directa: ninguno."
-  - "La cobertura y la justificación son una propuesta de Atesta y nadie cualificado las ha revisado. Corregidlas donde no estéis de acuerdo."
+  - "La cobertura y la justificación son una propuesta de Grulla y nadie cualificado las ha revisado. Corregidlas donde no estéis de acuerdo."
   - "Los controles automáticos leen la configuración de Microsoft 365 o Google Workspace. Nunca bastan por sí solos: cada medida conserva una revisión documental."
   - ""
-  - "Solo se pueden editar las celdas amarillas. Cada fila lleva una huella de su contenido: si el texto cambia en Atesta después de generar este archivo, la fila no se podrá firmar."
+  - "Solo se pueden editar las celdas amarillas. Cada fila lleva una huella de su contenido: si el texto cambia en Grulla después de generar este archivo, la fila no se podrá firmar."
   mapping_columns: ["Nº", "Medida", "Título", "Exigencia", "Control", "Tipo", "Cobertura", "Por qué, y qué falta", "Requisitos base sin tratar", "Refuerzos exigibles sin tratar", "Cambio propuesto", "Preguntas", "Decisión", "Comentario"]
-  question_columns: ["Pregunta", "Cuestión", "Propuesta de Atesta", "Mapeos afectados", "Decisión", "Comentario"]
+  question_columns: ["Pregunta", "Cuestión", "Propuesta de Grulla", "Mapeos afectados", "Decisión", "Comentario"]
   text_columns: ["Medida", "Código", "Texto oficial", "Controles que lo tratan"]
   control_columns: ["Control", "Título", "Tipo", "Guía completa", "Checks automáticos"]
   signed_note: "Ya firmados en esta medida: {controls}"
@@ -43,7 +43,7 @@ en:
   - "Content version: {version}. Mappings to review: {pending}. Already signed: {signed}."
   - ""
   - "What we ask of you"
-  - "Atesta links each measure to one or more of its own controls. A control says what to review or which setting to read. Decide whether each link is right. You are not asked to assess any organization."
+  - "Grulla links each measure to one or more of its own controls. A control says what to review or which setting to read. Decide whether each link is right. You are not asked to assess any organization."
   - ""
   - "How to do it"
   - "1. Start with the Questions sheet. It holds {questions} decisions that affect several mappings."
@@ -58,12 +58,12 @@ en:
   - ""
   - "How to read the coverage"
   - "Complete: the control's guide or checks address every base requirement of the measure, at least in general terms. Partial: they address some. No direct coverage: none."
-  - "The coverage and the reasons are Atesta's proposal, and nobody qualified has reviewed them. Correct them wherever you disagree."
+  - "The coverage and the reasons are Grulla's proposal, and nobody qualified has reviewed them. Correct them wherever you disagree."
   - "Automated controls read Microsoft 365 or Google Workspace settings. They are never enough alone: every measure keeps a documentary review."
   - ""
-  - "Only the yellow cells can be edited. Each row carries a fingerprint of its content: if the text changes in Atesta after this file is built, the row cannot be signed."
+  - "Only the yellow cells can be edited. Each row carries a fingerprint of its content: if the text changes in Grulla after this file is built, the row cannot be signed."
   mapping_columns: ["No.", "Measure", "Title", "Required", "Control", "Type", "Coverage", "Why, and what is missing", "Base requirements not addressed", "Required reinforcements not addressed", "Proposed change", "Questions", "Decision", "Comment"]
-  question_columns: ["Question", "Issue", "Atesta's proposal", "Mappings affected", "Decision", "Comment"]
+  question_columns: ["Question", "Issue", "Grulla's proposal", "Mappings affected", "Decision", "Comment"]
   text_columns: ["Measure", "Code", "Official text", "Controls that address it"]
   control_columns: ["Control", "Title", "Type", "Full guide", "Automated checks"]
   signed_note: "Already signed for this measure: {controls}"

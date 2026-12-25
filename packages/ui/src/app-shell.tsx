@@ -119,7 +119,7 @@ export function AppShell({ home, label, nav, navSettled = true, navLabel, tabs, 
         onClick={(e) => (desktop ? setCollapsed(!collapsed) : toggleDrawer(e.currentTarget, !drawer))}>
         <Icon name="menu" />
       </button> : null}
-      <Link href={home} className="topbar-brand" aria-label={label ? `${brand("name")} · ${label.full}` : brand("name")}><BrandMark /><span>{brand("name")}</span></Link>
+      <Link href={home} className="topbar-brand" aria-label={label ? `${brand("name")} · ${label.full}` : brand("name")}><BrandMark /><span className="brand-word">{brand("name")}</span></Link>
       {/* The full name, or its short form on a phone; the brand link already reads it out. */}
       {label ? <span className="topbar-label" aria-hidden="true"><span>{label.full}</span><span>{label.short}</span></span> : null}
       {topbar ?? <span className="topbar-spacer" />}

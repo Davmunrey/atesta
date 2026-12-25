@@ -222,13 +222,13 @@ it("tells an admin where to authorize both clients, with exact scopes to copy", 
   }
 });
 
-it("says Atesta is still preparing the accounts before provisioning", async () => {
+it("says Grulla is still preparing the accounts before provisioning", async () => {
   stubApi({
     [`GET ${base}`]: [200, [google({ status: "pending_provisioning" })]],
     [`GET ${base}/g1`]: [200, googleDetail({ status: "pending_provisioning" }, false)],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  expect(await screen.findByText(/Atesta is preparing your organization's read-only accounts/)).toBeTruthy();
+  expect(await screen.findByText(/Grulla is preparing your organization's read-only accounts/)).toBeTruthy();
   expect(screen.queryByText("111111111111111111111")).toBeNull();
   expect(screen.getByRole("textbox", { name: "Super admin email" })).toBeTruthy(); // can name it already
 });
@@ -269,7 +269,7 @@ it("names the Google step when disconnecting", async () => {
   stubApi({ [`GET ${base}`]: [200, [google({ status: "active", tenant_id: "C0fixture1", google_subject_set: true, primary_domain: "example.es" })]] });
   renderWithProviders(<ConnectionsView org={membership("owner")} />);
   fireEvent.click(await screen.findByRole("button", { name: "Disconnect Contoso Workspace" }));
-  expect(screen.getByText(/To remove the access too, delete Atesta's two entries in domain-wide delegation in the Google Admin console/)).toBeTruthy();
+  expect(screen.getByText(/To remove the access too, delete Grulla's two entries in domain-wide delegation in the Google Admin console/)).toBeTruthy();
 });
 
 it("reads the Google steps in English", async () => {

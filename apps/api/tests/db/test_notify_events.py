@@ -2,7 +2,7 @@
 
 Connection alerts and incident clocks go to owners and admins and cannot be turned off; scan
 problems are optional and sent at most once per connection and Madrid day. Every email is in the
-organization's language, from "Atesta · <organization>", and holds no customer detail beyond
+organization's language, from "Grulla · <organization>", and holds no customer detail beyond
 titles, dates and links.
 """
 
@@ -118,10 +118,10 @@ def test_a_revoked_connection_alerts_owners_and_admins_once_in_the_org_language(
     admin_email = client.get("/api/v1/me", headers=auth(subs["adm"])).json()["email"]
     assert sorted(m.to for m in mailer.sent) == sorted([owner_email, admin_email])
     message = mailer.sent[0]
-    assert message.sender == "Atesta · Org <avisos@example.com>"
+    assert message.sender == "Grulla · Org <avisos@example.com>"
     assert "List-Unsubscribe" not in message.headers  # critical: no way out
     assert f"https://app.example.com/app/connections?org={org}" in message.body
-    assert message.subject.startswith("Atesta:") and "Microsoft 365" in message.body
+    assert message.subject.startswith("Grulla:") and "Microsoft 365" in message.body
     assert "no longer has access" in message.body
 
 

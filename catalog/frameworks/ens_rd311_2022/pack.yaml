@@ -95,8 +95,8 @@ attributes:
     - es: "El sistema toma en cada dimensión el nivel más alto de sus activos, y su categoría sigue a la dimensión más alta."
       en: "The system takes, in each dimension, the highest level among its assets, and its category follows the highest dimension."
       ref: {guide: CCN-STIC 803, edition: 2025-06, section: '4.1', page: 12}
-    - es: "Atesta no guarda esta hoja. Documentad las valoraciones y sus razones, y que las aprueben los responsables de la información y de los servicios."
-      en: "Atesta does not keep this worksheet. Document the valuations and their reasons, and have the information and service owners approve them."
+    - es: "Grulla no guarda esta hoja. Documentad las valoraciones y sus razones, y que las aprueben los responsables de la información y de los servicios."
+      en: "Grulla does not keep this worksheet. Document the valuations and their reasons, and have the information and service owners approve them."
       ref: {guide: CCN-STIC 803, edition: 2025-06, section: '4.5', page: 15}
     reviewed_by: David Muñoz
     reviewed_on: 2026-11-23

@@ -67,7 +67,7 @@ await app.goto(integrations);
 await app.getByRole("button", { name: "Add to Slack" }).click();
 await app.waitForURL(`${sim}/oauth/v2/authorize**`);
 await app.getByRole("button", { name: "Allow" }).click();
-await app.getByText("Atesta can now post in #compliance").waitFor();
+await app.getByText("Grulla can now post in #compliance").waitFor();
 assert.equal(new URL(app.url()).search, "", "Slack's code stays in the address bar");
 await picture(app, "slack-connected");
 await app.goto(integrations);
@@ -78,10 +78,10 @@ console.log("ok  Slack: channel connected and test message received");
 // 2. A Teams channel, from the bot's own message.
 const add = await context.newPage();
 await add.goto(sim);
-await add.locator("section", { hasText: "Teams, channel Compliance" }).getByRole("button", { name: "Add Atesta here" }).click();
+await add.locator("section", { hasText: "Teams, channel Compliance" }).getByRole("button", { name: "Add Grulla here" }).click();
 const welcome = await place("Teams, channel Compliance", "I do not read conversations");
-await welcome.message.getByRole("button", { name: "Connect to Atesta" }).click();
-await follow(await place("Teams, channel Compliance", "Only you see this"), "Connect to Atesta", "Connect the channel", /Atesta can now post in Compliance/);
+await welcome.message.getByRole("button", { name: "Connect to Grulla" }).click();
+await follow(await place("Teams, channel Compliance", "Only you see this"), "Connect to Grulla", "Connect the channel", /Grulla can now post in Compliance/);
 console.log("ok  Teams: channel connected from the bot's message");
 
 // 3. An incident's deadline reaches both, without its title.
@@ -96,7 +96,7 @@ for (const title of ["Slack #compliance", "Teams, channel Compliance"]) {
   // 4. The first press only offers to link the account; after linking, it leaves the name.
   await message.getByRole("button", { name: "Got it" }).click();
   const slack = title.startsWith("Slack");
-  await follow(await place(title, "ink your account to Atesta"), "Link my account", "Link my account", /is linked/);
+  await follow(await place(title, "ink your account to Grulla"), "Link my account", "Link my account", /is linked/);
   const again = await place(title, "incident reporting deadlines");
   await again.message.getByRole("button", { name: "Got it" }).click();
   const seen = await place(title, /Seen by: Ana Pérez/, slack ? "ana" : "luis"); // in Teams, others see it too
@@ -118,7 +118,7 @@ assert.equal(found.closed_at, null, "a press closed the incident");
 const { page, message } = await place("Slack #compliance", "incident reporting deadlines", "luis");
 await message.getByRole("button", { name: "Got it" }).click();
 await page.close();
-const offered = await place("Slack #compliance", "ink your account to Atesta", "luis");
+const offered = await place("Slack #compliance", "ink your account to Grulla", "luis");
 const href = await offered.message.getByRole("link", { name: "Link my account" }).getAttribute("href");
 const other = await (await browser.newContext({ locale: "en-GB" })).newPage();
 await other.goto(href!);
@@ -126,11 +126,11 @@ await signIn(other);
 await other.getByText("The Slack account “Luis Gil”").waitFor();
 console.log("ok  a link opened signed out still works after signing in");
 
-// 7. Slack: what is due, in the answer to /atesta and in the Home tab; then a measure assigned.
+// 7. Slack: what is due, in the answer to /grulla and in the Home tab; then a measure assigned.
 const chatPage = await context.newPage();
 const section = (name: string) => chatPage.locator("section", { has: chatPage.getByRole("heading", { name, exact: true }) });
 await chatPage.goto(`${sim}/?person=ana`);
-await chatPage.getByRole("button", { name: "Send /atesta" }).click();
+await chatPage.getByRole("button", { name: "Send /grulla" }).click();
 const panel = section("Slack #compliance").locator("article", { hasText: "How each framework stands" }).last();
 assert.match(await panel.innerText(), /\d+ of \d+ measures assessed/);
 await chatPage.getByRole("button", { name: "Open the Home tab" }).click();
@@ -176,7 +176,7 @@ await dialog.getByRole("button", { name: "Report" }).click();
 await dialog.getByText("Incident reported.").waitFor();
 assert.equal(await count(), before + 2);
 await chatPage.getByRole("button", { name: "Teams: send in private" }).click();
-await section("Teams, chat of Atesta with Ana Pérez").getByText("How each framework stands").last().waitFor();
+await section("Teams, chat of Grulla with Ana Pérez").getByText("How each framework stands").last().waitFor();
 await picture(chatPage, "teams-desk");
 console.log("ok  incidents reported from a message in Slack and in Teams; Teams answers in private");
 await browser.close();

@@ -31,7 +31,7 @@ export function AssistantLauncher({ surface, orgId, invite, unread = 0, openTeam
     <>
       {invite ? <button type="button" className="landing-cta" popoverTarget={`assistant-${id}`}>{invite}</button> : null}
       <button type="button" className="assistant-launcher" popoverTarget={`assistant-${id}`}>
-        <BrandMark />
+        <BrandMark small />
         {surface === "app" ? <Icon name="help" size={22} className="icon-assistant" /> : null}
         <span>{t(app ? "help" : "open")}{unread > 0 ? <span className="sr-only">, {t("team.unread", { count: unread })}</span> : null}</span>
         {unread > 0 ? <i className="support-unread" aria-hidden="true" /> : null}

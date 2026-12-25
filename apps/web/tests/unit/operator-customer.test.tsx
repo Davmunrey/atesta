@@ -45,7 +45,7 @@ it("replaces every organization page for a suspended member, without the organiz
   expect(screen.getByText("To find out more, talk to one of your organization's owners.")).toBeTruthy();
   expect(screen.queryByText("Page")).toBeNull();
   expect(screen.queryByRole("navigation", { name: "Organization sections" })).toBeNull();
-  expect(screen.queryByRole("combobox", { name: "Search Atesta" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Search Grulla" })).toBeNull();
   expect(screen.queryByText(/Reason/)).toBeNull();
   expect(requests.some((r) => new URL(r.url).pathname.endsWith("/trial"))).toBe(false);
 });
@@ -107,28 +107,28 @@ it("shows the billing details read-only in Ajustes", async () => {
   expect(within(details).queryByRole("textbox")).toBeNull();
 });
 
-it("explains that Atesta has not recorded billing details yet", async () => {
+it("explains that Grulla has not recorded billing details yet", async () => {
   stubApi({ "GET /api/v1/orgs/primary/billing-profile": [404, { detail: { code: "billing.no_profile" } }] });
   renderWithProviders(<SettingsView org={membership("owner")} />);
-  expect(await screen.findByText("Atesta has not recorded your billing details yet.")).toBeTruthy();
+  expect(await screen.findByText("Grulla has not recorded your billing details yet.")).toBeTruthy();
 });
 
 it("shows an operator closure without a cancel button, and who to write to", () => {
   stubApi({});
   renderWithProviders(<SettingsView org={membership("owner", { closure_erase_after: "2026-12-23T10:00:00Z", closure_origin: "operator" })} />);
-  expect(screen.getByText("Atesta started this closure. To cancel it, write to hello@atesta.cloud.")).toBeTruthy();
+  expect(screen.getByText("Grulla started this closure. To cancel it, write to hello@atesta.cloud.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Cancel the closure" })).toBeNull();
 });
 
 // --- Activity ---------------------------------------------------------------------------------
 
-it("shows operator actions as the Atesta team, never a person", async () => {
+it("shows operator actions as the Grulla team, never a person", async () => {
   stubApi({ "GET /api/v1/orgs/primary/activity": [200, { days: 30, daily: [], events: [
     { occurred_at: "2026-11-20T09:00:00Z", actor_email: null, actor_kind: "atesta", action: "operator.plan_changed", target_type: "organization", target_id: "primary" },
     { occurred_at: "2026-11-19T09:00:00Z", actor_email: null, actor_kind: "system", action: "scan.failed", target_type: "scan", target_id: "x" },
   ] }] });
   renderWithProviders(<ActivityView org={membership("owner")} />);
   const row = (await screen.findByText("Changed the plan")).closest("tr")!;
-  expect(within(row).getByText("Atesta team")).toBeTruthy();
+  expect(within(row).getByText("Grulla team")).toBeTruthy();
   expect(screen.getByText("System")).toBeTruthy();
 });

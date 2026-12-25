@@ -72,7 +72,7 @@ def health() -> dict[str, str]:
 
 def create_app() -> FastAPI:
     install_log_redaction()  # rule 2: no exception text or query string in any log record
-    created = FastAPI(title="Atesta operator API", version="0.0.0", lifespan=lifespan)
+    created = FastAPI(title="Grulla operator API", version="0.0.0", lifespan=lifespan)
     install_error_handlers(created)
     install_request_limit(created)
     install_response_headers(created)

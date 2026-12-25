@@ -41,7 +41,7 @@ it("says why nothing needs action, without a zero or a total", async () => {
 });
 
 it("does not make the last use of a key a headline figure", async () => {
-  const token = { id: "t", name: "CI", prefix: "atesta_x", scopes: ["evidence:write"], rate_limit_per_minute: 60, read_only: false, created_at: "2026-11-01T00:00:00Z",
+  const token = { id: "t", name: "CI", prefix: "grulla_x", scopes: ["evidence:write"], rate_limit_per_minute: 60, read_only: false, created_at: "2026-11-01T00:00:00Z",
     created_by_email: "a@example.test", expires_at: "2999-01-01T00:00:00Z", revoked_at: null, last_used_at: "2026-11-20T10:00:00Z" };
   stubApi({ "GET /api/v1/orgs/primary/api-tokens": [200, [token]] });
   renderWithProviders(<IntegrationsView org={owner} />);
