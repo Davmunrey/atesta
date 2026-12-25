@@ -5,6 +5,7 @@ import { AssistantLauncher } from "@/components/assistant/launcher";
 import { BrandMark } from "@atesta/ui/brand-mark";
 import { FrameworkMappingTable } from "@/components/framework-mapping";
 import { PageIndex } from "@/components/public/page-index";
+import { TrySection } from "@/components/public/rehearsal-try";
 import { legalEntity } from "@/content/legal-entity";
 import type { FrameworkPageCatalog, Group, Item } from "@/lib/catalog/frameworks";
 
@@ -33,6 +34,7 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
   const landing = useTranslations("landing");
   const name = names(catalog.key as "nis2");
   const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(t("subject", { name }))}`;
+  const tried = useTranslations("rehearsal.try");
   const requirements = t("list.title", { count: catalog.count });
   return (
     <main id="content" tabIndex={-1} className="landing framework-page">
@@ -40,10 +42,10 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
         <div className="page-hero-copy">
           <h1 id="framework-title" className="landing-title">{page.rich("title", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{page("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a><a href={catalog.source} className="landing-signin">{t("source")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a>{catalog.check ? <a href={catalog.check} className="landing-signin">{t("check")}</a> : null}<a href={catalog.source} className="landing-signin">{t("source")}</a></div>
           <p className="page-status">{t("draft")}</p>
         </div>
-        <PageIndex items={[{ id: "in-atesta", label: t("how") }, { id: "rehearsal", label: t("rehearsal.title") }, { id: "requirements", label: requirements }, { id: "shared", label: t("shared.title") }, { id: "scope", label: t("fit.title") }]} />
+        <PageIndex items={[{ id: "in-atesta", label: t("how") }, { id: "rehearsal", label: t("rehearsal.title") }, ...(catalog.example ? [{ id: "try", label: tried("title") }] : []), { id: "requirements", label: requirements }, { id: "shared", label: t("shared.title") }, { id: "scope", label: t("fit.title") }]} />
       </section>
 
       <section id="in-atesta" className="page-band" aria-labelledby="framework-how">
@@ -63,6 +65,8 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
           <p><a href="/#how-it-works" className="landing-signin">{t("rehearsal.link")}</a></p>
         </div>
       </section>
+
+      {catalog.example ? <TrySection /> : null}
 
       <section id="requirements" className="page-band framework-split" aria-labelledby="framework-list">
         <div className="page-band-copy">

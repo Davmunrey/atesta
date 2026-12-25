@@ -19,5 +19,7 @@ export const LINKS = [
   ...(PAGES.security ? [{ key: "security", href: "/security" }] : []),
   ...(PAGES.consultancies ? [{ key: "consultancies", href: "/consultancies" }] : []),
 ] as const;
-/** One page for each framework, the ENS first (A8): the "Normas" menu and the footer list them. */
-export const FRAMEWORKS = frameworks.map(({ key, href }) => ({ key: key as "ens" | "iso27001" | "nis2" | "dora" | "gdpr", href }));
+/** One page for each framework, in the order of `content/frameworks.json` (A8, A10): the "Frameworks" menu and the footer list them. */
+export const FRAMEWORKS = frameworks.map(({ key, href }) => ({ key: key as "iso27001" | "soc2" | "ens" | "nis2" | "dora" | "gdpr", href }));
+/** The self-checks of the frameworks that list their questions there (A10). The ENS has its own, `/ens-check`. */
+export const CHECKS = FRAMEWORKS.filter(({ key }) => frameworks.some((f) => f.key === key && f.check.length > 0)).map(({ key, href }) => ({ key, href: `${href}/self-check` }));

@@ -43,23 +43,23 @@ it("tells an audit rehearsal, then the frameworks, the registers, the readers an
   landing();
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
     "The auditor picks the sample. You do not.", "It asks what nobody had checked", "Every gap gets a name and a date",
-    "Repeat the sample and see what you have fixed", "Record it once and it counts in five frameworks", "A page for each framework",
+    "Repeat the sample and see what you have fixed", "Record it once and it counts in six frameworks", "A page for each framework",
     "Everything else, in the same place", "Why Grulla, depending on your role", "Before you write to us", "Bring your next audit and we will rehearse it with you",
   ]);
   expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...REHEARSAL_SCENES]);
 });
 
-it("leads with the audit, names the five frameworks and asks for access by email", () => {
+it("leads with the audit, names the six frameworks and asks for access by email", () => {
   landing();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Walk into the audit knowing what you will be asked.");
-  expect(screen.getByText("ENS, ISO 27001, NIS2, DORA and GDPR.")).toBeTruthy();
+  expect(screen.getByText("ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR.")).toBeTruthy();
   const requests = screen.getAllByRole("link", { name: "Request access" });
   expect(requests).toHaveLength(2);
   for (const link of requests) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Access%20to%20Grulla`);
   expect(document.querySelector(screen.getByRole("link", { name: "See a rehearsal" }).getAttribute("href")!)).toBeTruthy();
 });
 
-it("draws the sheets from the packs: five frameworks, the ten of the sample, and the ones a shared control answers", () => {
+it("draws the sheets from the packs: six frameworks, the ten of the sample, and the ones a shared control answers", () => {
   const { sheets, frameworks } = catalog;
   expect(sheets).toHaveLength(80);
   expect(new Set(sheets.map((s) => `${s.framework} ${s.code}`)).size).toBe(80);
@@ -123,10 +123,10 @@ it("links each framework to its page and calls them all drafts", () => {
   landing();
   const section = screen.getByRole("heading", { level: 2, name: "A page for each framework" }).closest("section")!;
   expect(within(section).getAllByRole("link").map((a) => [a.querySelector("strong")!.textContent, a.getAttribute("href")])).toEqual([
-    ["ENS", "/ens"], ["ISO 27001", "/frameworks/iso-27001"], ["NIS2", "/frameworks/nis2"], ["DORA", "/frameworks/dora"], ["GDPR", "/frameworks/gdpr"]]);
+    ["ISO 27001", "/frameworks/iso-27001"], ["SOC 2", "/frameworks/soc-2"], ["ENS", "/ens"], ["NIS2", "/frameworks/nis2"], ["DORA", "/frameworks/dora"], ["GDPR", "/frameworks/gdpr"]]);
   expect(section.textContent).toContain("73 requirements");
   expect(en.landing.frameworks.note).toMatch(/^All of them are drafts, awaiting qualified review/);
-  for (const pack of [...catalog.frameworks.map((f) => f.pack), "lopdgdd", "soc2"]) expect(yaml<{ status: string }>(`frameworks/${pack}/pack.yaml`).status, `${pack} is no longer a draft: change the note`).toBe("draft");
+  for (const pack of [...catalog.frameworks.map((f) => f.pack), "lopdgdd"]) expect(yaml<{ status: string }>(`frameworks/${pack}/pack.yaml`).status, `${pack} is no longer a draft: change the note`).toBe("draft");
 });
 
 it("shows the ENS incident duty, art. 33.7 of RD 311/2022, with no invented deadline", () => {
@@ -259,7 +259,7 @@ it("says why Grulla to a company, a consultancy and an auditor", () => {
   expect(within(section).getByRole("link", { name: "Grulla for consultancies" }).getAttribute("href")).toBe("/consultancies");
 });
 
-it("sends whoever has the ENS to the self-diagnosis (issue 686)", () => {
+it("sends whoever has ISO 27001 to its self-check (A10)", () => {
   landing();
-  expect(screen.getByRole("link", { name: "Is it the ENS? Take the free self-check first" }).getAttribute("href")).toBe("/ens-check");
+  expect(screen.getByRole("link", { name: "Is it ISO 27001? Take the free self-check first" }).getAttribute("href")).toBe("/frameworks/iso-27001/self-check");
 });

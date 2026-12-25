@@ -73,16 +73,17 @@
       "lines": {
         "ens_rd311_2022": "With the official text, the CCN's evidence guide and a free self-check.",
         "iso27001_2022": "Clauses 4 to 10 and Annex A, with our own guides and your statement of applicability.",
+        "soc2": "The 61 criteria, with our own guides, to prepare the report an independent auditor issues.",
         "nis2": "Governance, risk management and the deadlines to report an incident.",
         "dora": "ICT risk, incidents and providers, with the register of information.",
         "gdpr_art32": "Principles, rights, security and breaches, alongside your record of processing."
       },
-      "note": "All of them are drafts, awaiting qualified review. The catalog also has SOC 2, the LOPDGDD, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0 and ISO 27017, 27018, 27701 and 42001."
+      "note": "All of them are drafts, awaiting qualified review. Also in the catalog: LOPDGDD, Cyber Resilience Act, EU AI Act, NIST CSF 2.0, ISO 27017, 27018, 27701 and 42001."
     },
     "close": {
       "title": "Bring your next audit and we will rehearse it with you",
       "body": "Tell us which frameworks you are being asked for and we will show you a rehearsal with sample data.",
-      "diagnosis": "Is it the ENS? Take the free self-check first"
+      "diagnosis": "Is it ISO 27001? Take the free self-check first"
     },
     "sample": "Sample data",
     "view": {
@@ -137,13 +138,14 @@
         "caption": "Common control: {control}",
         "framework": "Framework",
         "requirement": "Requirement",
-        "note": "Draft mapping, awaiting qualified review. References to a law link to their source; the ISO 27001 titles are written by Grulla.",
+        "note": "Draft mapping, awaiting qualified review. References to a law link to their source; the ISO 27001 and SOC 2 titles are written by Grulla.",
         "names": {
           "ens_rd311_2022": "ENS",
           "nis2": "NIS2",
           "gdpr_art32": "GDPR",
           "dora": "DORA",
-          "iso27001_2022": "ISO 27001"
+          "iso27001_2022": "ISO 27001",
+          "soc2": "SOC 2"
         }
       },
       "breadth": {
@@ -362,12 +364,12 @@
         "body": "The same measures, against today's records. It helps you prepare: it does not predict the audit's result."
       },
       "frameworks": {
-        "title": "Record it once and it counts in five frameworks",
-        "body": "Reviewing who has access to what appears in the ENS, ISO 27001, NIS2, DORA and the GDPR, each in its own words. In Grulla it is a single record.",
+        "title": "Record it once and it counts in six frameworks",
+        "body": "Reviewing who has access to what appears in ISO 27001, SOC 2, the ENS, NIS2, DORA and the GDPR, each in its own words. In Grulla it is a single record.",
         "note": "The mappings between frameworks are a draft, awaiting qualified review."
       }
     },
-    "frameworksLine": "ENS, ISO 27001, NIS2, DORA and GDPR."
+    "frameworksLine": "ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR."
   },
   "errors": {
     "compliance": {
@@ -3974,8 +3976,9 @@
       "diagnosis": "ENS self-check",
       "frameworks": "Frameworks",
       "names": {
-        "ens": "ENS",
         "iso27001": "ISO 27001",
+        "soc2": "SOC 2",
+        "ens": "ENS",
         "nis2": "NIS2",
         "dora": "DORA",
         "gdpr": "GDPR"
@@ -3985,9 +3988,12 @@
         "iso27001": "Information security",
         "nis2": "Essential and important entities",
         "dora": "Financial entities",
-        "gdpr": "Personal data"
+        "gdpr": "Personal data",
+        "soc2": "Service providers and their customers"
       },
-      "diagnosisLine": "See which ENS measures apply to you"
+      "diagnosisLine": "See which ENS measures apply to you",
+      "selfCheck": "{name} self-check",
+      "selfCheckLine": "What could you show tomorrow?"
     },
     "footer": {
       "tagline": "Audit readiness. It does not certify compliance.",
@@ -4232,8 +4238,25 @@
           "title": "Breaches",
           "body": "The 72-hour deadline and the documentation of each one, in the same incident."
         }
+      },
+      "soc2": {
+        "title": "SOC 2: the records <hl>behind the report</hl>",
+        "sub": "The 61 Trust Services Criteria by their identifier, each with its status, its owner and what proves it. The report is issued by an independent auditor (CPA), not by Grulla.",
+        "p1": {
+          "title": "Only the categories you promise",
+          "body": "The common criteria are part of every report. If availability, confidentiality, processing integrity or privacy is outside yours, you mark it as not applicable and say why."
+        },
+        "p2": {
+          "title": "Records that cover the period",
+          "body": "A Type 2 report covers months, not one day. Access reviews, training, incidents and supplier reviews are kept with their date."
+        },
+        "p3": {
+          "title": "If you already work with ISO 27001",
+          "body": "What you record on a common control shows up in both. The mapping between them is a draft."
+        }
       }
-    }
+    },
+    "check": "Take the free self-check"
   },
   "ensCheck": {
     "title": "Which <hl>ENS</hl> measures apply to you?",
@@ -4524,7 +4547,7 @@
   },
   "consultancies": {
     "title": "Your clients' compliance, <hl>under your name</hl>",
-    "sub": "For consultancies and IT teams: one sign-in, each client in its own organization, and a portfolio that shows who has overdue work. For the ENS, ISO 27001, NIS2, DORA or the GDPR, whichever each client needs.",
+    "sub": "For consultancies and IT teams: one sign-in, each client in its own organization, and a portfolio that shows who has overdue work. For ISO 27001, SOC 2, the ENS, NIS2, DORA or the GDPR, whichever each client needs.",
     "example": "See a sample portfolio",
     "how": "How working with several clients goes",
     "p1": {
@@ -6566,7 +6589,7 @@
     },
     "try": {
       "title": "Try it: four sample questions",
-      "body": "They belong to the sample company. Answer as if it were yours: could you show it tomorrow?",
+      "body": "The sample company is preparing ISO 27001. Answer as if it were yours: could you show it tomorrow?",
       "note": "Nothing is stored or sent, and it predicts no result.",
       "progress": "{answered, plural, =0 {You have not answered yet.} other {Answered {answered} of {total}.}} {missing, plural, =0 {} one {You cannot show 1.} other {You cannot show #.}}",
       "plan": "What would go into the plan, with an owner and a date",
@@ -6773,7 +6796,7 @@
   "meta": {
     "home": {
       "title": "Grulla: walk into the audit knowing what you will be asked",
-      "description": "Compliance in one place for ENS, ISO 27001, NIS2, DORA and GDPR, with a rehearsal that tells you what an auditor would object to in your records."
+      "description": "Compliance in one place for ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR, with a rehearsal that tells you what an auditor would object to in your records."
     },
     "product": {
       "title": "Product: from the requirement to the dossier · Grulla",
@@ -6858,6 +6881,14 @@
     "verify": {
       "title": "Check a dossier · Grulla",
       "description": "Check in your browser, without an account and without sending the file, that a dossier came from Grulla and that nobody has changed it."
+    },
+    "soc2": {
+      "title": "SOC 2: the criteria and the records behind the report · Grulla",
+      "description": "The 61 Trust Services Criteria by identifier, with our own guides, your status for each and the dated records an independent auditor will ask for."
+    },
+    "iso27001Check": {
+      "title": "ISO 27001 self-check: what could you show tomorrow · Grulla",
+      "description": "Twelve questions and a list of the evidence you still have to gather for ISO 27001. Free, without an account, and nothing is sent."
     }
   },
   "trialEnd": {
@@ -7419,6 +7450,24 @@
     "left": "This task has left your queue.",
     "nothingLeft": "Nothing else is waiting.",
     "home": "Go to Home"
+  },
+  "selfCheck": {
+    "title": "What could you show an <hl>{name}</hl> auditor tomorrow?",
+    "sub": "{count, plural, one {# question} other {# questions}} and you have the list of what is missing. Free, with no sign-up and no email: your answers stay in your browser.",
+    "note": "The titles and the evidence come from Grulla's own guides, not the standard's text, and await qualified review. These are {asked} of its {total, plural, one {# reference} other {# references}}: enough to start, not the whole audit.",
+    "show": "To show:",
+    "questions": "Could you show it?",
+    "plan": "What you have to gather",
+    "clear": "You could show these. An auditor may ask about any of the other {rest}.",
+    "copy": "Copy the list for Excel",
+    "code": "Reference",
+    "subject": "Subject",
+    "evidence": "Evidence",
+    "all": "{total, plural, one {See the reference} other {See all # references}}",
+    "close": {
+      "title": "Now you know what is missing. Give it an owner and a date",
+      "body": "Write to us and we will show you how Grulla turns each gap into a task, with sample data."
+    }
   },
   "reportLink": {
     "unavailable": "Link unavailable",

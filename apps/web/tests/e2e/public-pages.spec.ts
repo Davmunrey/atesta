@@ -7,7 +7,7 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  * laptop width, under light and dark emulation. Public pages are light only (landing-legal spec,
  * L4), so dark emulation must still render the light theme. Each page shares one header.
  */
-const PAGES = ["/", "/product", "/ens", "/frameworks/iso-27001", "/frameworks/nis2", "/frameworks/dora", "/frameworks/gdpr", "/security", "/consultancies", "/audit-rehearsal", "/auditors", "/help", "/contact", "/status", "/verify", "/ens-check", "/cookies", "/legal-notice", "/privacy", "/terms", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/report", "/report#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
+const PAGES = ["/", "/product", "/ens", "/frameworks/iso-27001", "/frameworks/iso-27001/self-check", "/frameworks/soc-2", "/frameworks/nis2", "/frameworks/dora", "/frameworks/gdpr", "/security", "/consultancies", "/audit-rehearsal", "/auditors", "/help", "/contact", "/status", "/verify", "/ens-check", "/cookies", "/legal-notice", "/privacy", "/terms", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/report", "/report#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
 
 // One test per width and theme, side by side: together they are the longest check of the suite.
 test.describe.configure({ mode: "parallel" });
@@ -150,9 +150,33 @@ test("a visitor answers a sample rehearsal by keyboard, on a phone and a laptop 
   expect(writes).toEqual([]);
 });
 
+test("the ISO 27001 self-check goes from the menu to a list of what is missing, by keyboard (A10)", async ({ page }) => {
+  const writes: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET") writes.push(request.url()); });
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/frameworks/iso-27001");
+    await page.getByRole("link", { name: "Take the free self-check" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What could you show an ISO 27001 auditor tomorrow?");
+    const questions = page.locator("main").getByRole("group");
+    await expect(questions).toHaveCount(12);
+    await questions.nth(0).getByRole("radio", { name: "I can show it" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(questions.nth(0).getByRole("radio", { name: "I cannot show it" })).toBeChecked();
+    for (let i = 1; i < 12; i++) await questions.nth(i).getByRole("radio", { name: "I cannot show it" }).check({ force: true });
+    await expect(page.locator(".rehearsal-result")).toContainText("Answered 12 of 12. You cannot show 12.");
+    await expect(page.locator(".rehearsal-result li")).toHaveCount(12);
+    await expectPolished(page, `self-check answered ${width}`);
+    await page.getByRole("button", { name: "Start again" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(questions.nth(0).getByRole("radio").first()).toBeFocused();
+  }
+  expect(writes).toEqual([]);
+});
+
 test("a visitor reaches each framework's page from the menu, by keyboard (A8, #707)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  for (const [name, heading] of [["ENS", /73 measures/], ["ISO 27001", /ISO.27001/], ["NIS2", /NIS2/], ["DORA", /DORA/], ["GDPR", /GDPR/]] as const) {
+  for (const [name, heading] of [["ISO 27001", /ISO.27001/], ["SOC 2", /SOC.2/], ["ENS", /73 measures/], ["NIS2", /NIS2/], ["DORA", /DORA/], ["GDPR", /GDPR/]] as const) {
     await page.goto("/");
     await page.getByRole("button", { name: "Frameworks" }).focus();
     await page.keyboard.press("Enter");

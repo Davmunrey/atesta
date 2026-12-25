@@ -17,8 +17,10 @@ export type MappingRow = { framework: string; items: Item[] };
 export type FrameworkMapping = { control: { id: string; title_es: string; title_en: string }; rows: MappingRow[] };
 export type FrameworkPageCatalog = {
   key: string; pack: string; source: string; count: number; groups: Group[]; related: Related[];
+  /** The address of its self-check, and whether the sample rehearsal is of this framework (A10). */ check: string | null; example: boolean;
   scope: string; limits: string; /** The pack holds the official text, and not only references to it. */ official: boolean; mapping: FrameworkMapping;
 };
+export type SelfCheck = { key: string; href: string; total: number; questions: { code: string; title: string; evidence: string }[] };
 export type FrameworkRow = { key: string; pack: string; href: string; count: number };
 /** A sheet of the home's story: a real requirement, whether the sample draws it and whether the shared control answers it. */
 export type Sheet = { code: string; label: string; framework: string; sampled: boolean; shared: boolean };
@@ -27,7 +29,7 @@ export type HomeCatalog = {
   /** The two first things the official guide lists for the measure in question. */ guide: Evidence[]; /** What the guide lists for the whole sample, three per measure at most. */ requests: number;
 };
 
-type Requirement = { id: string; title_es: string; title_en: string | null; source: string; attributes: { official_text_es?: string; expected_evidence?: { reviewed_by?: string | null; items: Evidence[] } } };
+type Requirement = { id: string; title_es: string; title_en: string | null; source: string; attributes: { official_text_es?: string; guidance_en?: string; expected_evidence?: { reviewed_by?: string | null; items: Evidence[] } } };
 type Pack = { name: string; status: string; source: string; attributes: { groups_es: { prefix: string; title: string; title_en?: string }[]; scope_en: string; limitations_en: string } };
 type Mapping = { requirement_id: string; control_id: string };
 
@@ -61,6 +63,22 @@ function mapping(catalog: string, id: string): FrameworkMapping {
 export const slugOf = (href: string) => href.split("/").at(-1)!;
 export const frameworkSlugs = () => pages.filter((p) => p.href.startsWith("/frameworks/")).map((p) => slugOf(p.href));
 
+export const checkSlugs = () => pages.filter((p) => p.check.length > 0).map((p) => slugOf(p.href));
+
+/** The self-check's questions (A10): the pack's own title and the evidence its own guide ends with. */
+export function loadSelfCheck(slug: string, catalog = CATALOG): SelfCheck {
+  const page = pages.find((p) => p.href === `/frameworks/${slug}` && p.check.length > 0);
+  if (!page) throw new Error(`No self-check is called ${slug}`);
+  const requirements = new Map(requirementsOf(catalog, page.pack).map((r) => [r.id, r]));
+  const questions = page.check.map((code) => {
+    const r = requirements.get(code);
+    const evidence = r?.attributes.guidance_en?.split(/\bEvidence: /)[1]?.trim();
+    if (!r?.title_en || !evidence) throw new Error(`${page.pack}: ${code} has no title or evidence in its guide`);
+    return { code, title: r.title_en, evidence: evidence.charAt(0).toUpperCase() + evidence.slice(1) };
+  });
+  return { key: page.key, href: page.href, total: requirements.size, questions };
+}
+
 export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPageCatalog {
   const page = pages.find((p) => p.href === `/frameworks/${slug}`);
   if (!page) throw new Error(`No framework page is called ${slug}`);
@@ -74,8 +92,10 @@ export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPag
   if (orphan) throw new Error(`${page.pack}: ${orphan.id} has no group`);
   return {
     key: page.key, pack: page.pack, source: pack.source, count: requirements.length,
-    groups: groups.map((g) => ({ prefix: /^c\d/.test(g.prefix) ? "" : labelOf(g.prefix), title_es: g.title, title_en: g.title_en ?? null, items: requirements.filter((r) => groupOf(r.id) === g.prefix).map((r) => item(r, pack.source)) })).filter((g) => g.items.length > 0),
+    // "CC1 · Culture and governance" already carries its number.
+    groups: groups.map((g) => ({ prefix: /^c\d/.test(g.prefix) || g.title.includes(" · ") ? "" : labelOf(g.prefix), title_es: g.title, title_en: g.title_en ?? null, items: requirements.filter((r) => groupOf(r.id) === g.prefix).map((r) => item(r, pack.source)) })).filter((g) => g.items.length > 0),
     related: page.related.map((key) => ({ pack: key, name: packOf(catalog, key).name, count: requirementsOf(catalog, key).length })),
+    check: page.check.length > 0 ? `${page.href}/self-check` : null, example: page.pack === fixture.rehearsal.example.framework,
     scope: pack.attributes.scope_en, limits: pack.attributes.limitations_en,
     official: requirements.every((r) => r.attributes.official_text_es), mapping: mapping(catalog, fixture.rehearsal.control),
   };
@@ -94,7 +114,7 @@ function sheetsOf(catalog: string, pack: string, count: number, sampled: readonl
 
 export function loadHome(catalog = CATALOG): HomeCatalog {
   const { sample, focus } = fixture.rehearsal;
-  const [asked] = pages; // the rehearsal in the story is of the framework whose guide Atesta holds
+  const asked = pages.find((p) => p.pack === fixture.rehearsal.framework); // the one whose official guide Atesta holds
   const requirements = new Map(requirementsOf(catalog, asked!.pack).map((r) => [r.id, r]));
   const evidence = (code: string) => {
     const expected = requirements.get(code)?.attributes.expected_evidence;

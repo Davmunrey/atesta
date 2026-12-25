@@ -12,8 +12,8 @@ import { between, ramp } from "./stage-layout";
 import { type StageScript, useStage } from "./use-stage";
 
 const { asked, focus, sample, solved, access, training, due } = fixture.rehearsal;
-export type Asked = keyof typeof asked;
-export const ASKED = Object.keys(asked) as Asked[];
+type Asked = keyof typeof asked;
+const ASKED = Object.keys(asked) as Asked[];
 const raised = (code: string) => asked[code as Asked] as "shown" | "missing" | undefined;
 
 /** How a sampled measure stands once its questions are answered, and after the work is done. */
@@ -48,26 +48,32 @@ function rehearsalScript({ sheets, frameworks }: HomeCatalog): StageScript<Rehea
   };
 }
 
-/** What each question says, in the console's own words (audit-rehearsal spec). */
-export function useQuestions() {
+/** What the records raise, by kind (audit-rehearsal spec), over the sample company's records. */
+export type Raised = "accounts_to_remove" | "supplier_unreviewed" | "unanswered" | "training_reach";
+const KIND: Record<Asked, Raised> = { "op.acc.4": "accounts_to_remove", "op.ext.2": "supplier_unreviewed", "mp.info.5": "unanswered", "mp.per.4": "training_reach" };
+
+/** What each question and its task say, in the console's own words. */
+export function useRaised() {
   const t = useTranslations("rehearsals.raised");
   const task = useTranslations("rehearsals.task");
   const v = useTranslations("landing.view.rehearsal");
   const format = useFormatter();
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
-  const text: Record<Asked, string> = {
-    "op.acc.4": t("accounts_to_remove", { title: v("access"), date: day(access.on), count: access.count }),
-    "op.ext.2": t("supplier_unreviewed", { title: v("supplier") }),
-    "mp.info.5": t("unanswered"),
-    "mp.per.4": t("training_reach", { title: v("training"), date: day(training.on), count: training.count }),
-  };
-  const tasks: Record<Asked, string> = {
-    "op.acc.4": task("accounts_to_remove", { title: v("access") }),
-    "op.ext.2": task("supplier_unreviewed", { title: v("supplier") }),
-    "mp.info.5": task("unanswered", { code: "mp.info.5" }),
-    "mp.per.4": task("training_reach", { title: v("training") }),
-  };
-  return { text, day, tasks };
+  const text = (kind: Raised) => ({
+    accounts_to_remove: t("accounts_to_remove", { title: v("access"), date: day(access.on), count: access.count }),
+    supplier_unreviewed: t("supplier_unreviewed", { title: v("supplier") }),
+    unanswered: t("unanswered"),
+    training_reach: t("training_reach", { title: v("training"), date: day(training.on), count: training.count }),
+  })[kind];
+  const title = { accounts_to_remove: v("access"), supplier_unreviewed: v("supplier"), training_reach: v("training") };
+  return { day, text, task: (kind: Raised, code: string) => kind === "unanswered" ? task(kind, { code }) : task(kind, { title: title[kind] }) };
+}
+
+/** The four questions of the story's own sample. */
+function useQuestions() {
+  const { day, text, task } = useRaised();
+  const each = (say: (kind: Raised, code: Asked) => string) => Object.fromEntries(ASKED.map((code) => [code, say(KIND[code], code)])) as Record<Asked, string>;
+  return { day, text: each(text), tasks: each(task) };
 }
 
 function CardHead({ code, title }: { code: string; title: string }) {
@@ -140,7 +146,7 @@ function Tile({ sheet, tone }: { sheet: Sheet; tone?: string }) {
 }
 
 /**
- * The home's story (landing-legal amendment A8, issue 706): an audit rehearsal, from the sheets of five
+ * The home's story (landing-legal amendment A8, issue 706): an audit rehearsal, from the sheets of six
  * frameworks to one sample, one question, its task and the same sample again. One stage stays in
  * place behind the scenes; it is decorative for assistive technology, because each scene's copy
  * carries its meaning. With reduced motion, on a very short screen or without scripting there is no

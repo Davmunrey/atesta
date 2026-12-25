@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { AsksCard } from "@/components/landing/rehearsal-story";
 import { PageIndex } from "@/components/public/page-index";
-import { RehearsalTry } from "@/components/public/rehearsal-try";
+import { TrySection } from "@/components/public/rehearsal-try";
 import { legalEntity } from "@/content/legal-entity";
 import type { HomeCatalog } from "@/lib/catalog/frameworks";
 
@@ -32,15 +32,7 @@ export function RehearsalPage({ catalog }: { catalog: HomeCatalog }) {
         <PageIndex items={[{ id: "try", label: t("try.title") }, { id: "sample", label: t("draw.title") }, { id: "questions", label: t("asks.title") }, { id: "answers", label: t("answer.title") }, { id: "limits", label: t("never.title") }]} />
       </section>
 
-      <section id="try" className="page-band framework-split" aria-labelledby="try-title">
-        <div className="page-band-copy">
-          <h2 id="try-title" className="landing-h2">{t("try.title")}</h2>
-          <p className="product-body">{t("try.body")}</p>
-          <p className="lv-legend">{t("try.note")}</p>
-          <p><span className="story-sample">{landing("sample")}</span></p>
-        </div>
-        <RehearsalTry />
-      </section>
+      <TrySection />
 
       <section id="sample" className="page-band" aria-labelledby="sample-title">
         <h2 id="sample-title" className="landing-h2">{t("draw.title")}</h2>

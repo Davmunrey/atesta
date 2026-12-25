@@ -522,6 +522,24 @@ todas las páginas a poner, sitemap, absolutamente todo lo necesario"; what the 
 
 **Copy budget:** `/producto` 550 words.
 
+Amendment A10: ISO 27001 and SOC 2 for whoever arrives without the ENS (#821). Status: **built** under the owner's
+delegation of product decisions (24/12/2026: "Adelante con todo, tú siempre decides"). The home still opens with the
+rehearsal of A8 and its ENS sample, because only the ENS has an official evidence guide in the catalog.
+
+- [x] The menu, the footer, the home's list and its last scene go in the order of `content/frameworks.json`: ISO 27001,
+      SOC 2, the ENS, NIS2, DORA and the GDPR. The home keeps 80 sheets, now of six frameworks.
+- [x] **`/frameworks/soc-2`:** the component of A8 over the pack `soc2`. It says that the report is an independent
+      auditor's (CPA), that a Type 2 covers a period, and that the pack is a draft without the text of the criteria.
+- [x] **`/frameworks/<slug>/self-check`:** for each framework that lists requirement codes under `check` in that file; today,
+      twelve of ISO 27001. Each question is the pack's own title and the evidence its own guide ends with, so no word of
+      the standard is shown (rule 10, `reference-packs.md`). The answers are the rehearsal's: "I can show it" or "I cannot
+      show it".
+- [x] The result is the list of what is missing, to copy into a spreadsheet. No score, no percentage, no "ready". It says
+      how many references it leaves out, that the guides await qualified review and that nothing is sent. Nothing is stored.
+- [x] The sample rehearsal of `/audit-rehearsal` (A9, #722) is of ISO 27001, and the ISO page shows it too. Each question sits on a
+      requirement mapped to the common control of the register it comes from.
+- **Copy budget:** the self-check 200 words.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

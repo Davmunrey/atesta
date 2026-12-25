@@ -31,11 +31,11 @@ it("keeps each page's own copy within 200 words, and claims no certification", (
 });
 
 it("has a page for each framework but the ENS, which has its own", () => {
-  expect(frameworkSlugs()).toEqual(["iso-27001", "nis2", "dora", "gdpr"]);
+  expect(frameworkSlugs()).toEqual(["iso-27001", "soc-2", "nis2", "dora", "gdpr"]);
   expect(() => loadFrameworkPage("ens", CATALOG)).toThrow();
 });
 
-it.each(["iso-27001", "nis2", "dora", "gdpr"])("/frameworks/%s lists every requirement of its pack once, and says it is a draft", (slug) => {
+it.each(["iso-27001", "soc-2", "nis2", "dora", "gdpr"])("/frameworks/%s lists every requirement of its pack once, and says it is a draft", (slug) => {
   const catalog = loadFrameworkPage(slug, CATALOG);
   const requirements = pack(catalog.pack);
   renderWithProviders(<FrameworkPage catalog={catalog} />);
@@ -49,7 +49,7 @@ it.each(["iso-27001", "nis2", "dora", "gdpr"])("/frameworks/%s lists every requi
   for (const r of requirements) expect(items.some((li) => li.textContent!.includes(r.title_en ?? r.title_es)), r.id).toBe(true);
   // Every link of the index of the page has somewhere to go.
   for (const a of main.querySelectorAll('a[href^="#"]')) expect(document.querySelector(a.getAttribute("href")!)).toBeTruthy();
-  expect(within(main).getByRole("table").querySelectorAll("tbody tr")).toHaveLength(5);
+  expect(within(main).getByRole("table").querySelectorAll("tbody tr")).toHaveLength(6);
   expect(main.textContent).toContain(en.landing.view.map.note);
   expect(main.textContent).not.toMatch(/Muñoz/);
 });
@@ -69,8 +69,8 @@ it("says whose words the titles are: the law's, or Grulla's where the standard i
   expect(document.querySelectorAll('.framework-items [lang="es"]')).toHaveLength(0);
 });
 
-it("lists the five frameworks in the menu and the footer", () => {
-  expect(FRAMEWORKS.map((f) => f.href)).toEqual(["/ens", "/frameworks/iso-27001", "/frameworks/nis2", "/frameworks/dora", "/frameworks/gdpr"]);
+it("lists the six frameworks in the menu and the footer", () => {
+  expect(FRAMEWORKS.map((f) => f.href)).toEqual(["/frameworks/iso-27001", "/frameworks/soc-2", "/ens", "/frameworks/nis2", "/frameworks/dora", "/frameworks/gdpr"]);
   renderWithProviders(<><PublicHeader /><PublicFooter /></>);
   const button = screen.getByRole("button", { name: "Frameworks" });
   const panel = document.getElementById(button.getAttribute("aria-controls")!)!;

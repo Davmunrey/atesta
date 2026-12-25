@@ -13,7 +13,7 @@ import { PageTitle } from "@/components/public/page-title";
 import { RehearsalPage } from "@/components/public/rehearsal-page";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
-import { frameworkSlugs, loadHome } from "@/lib/catalog/frameworks";
+import { checkSlugs, frameworkSlugs, loadHome } from "@/lib/catalog/frameworks";
 import { pageMetadata } from "@/lib/page-metadata";
 import { ORIGIN, SITE } from "@/lib/site";
 import { securityTxt } from "../../scripts/security-txt";
@@ -31,7 +31,7 @@ const PAGES = ["(public)", "(guest)"].flatMap((group) => files(join(app, group))
 
 it("lists every page a search engine may show, and no page opened from a private link", () => {
   const listed = SITE.map((p) => p.path);
-  const open = PAGES.filter((p) => !p.source.includes("robots: { index: false }")).flatMap((p) => p.route.includes("[slug]") ? frameworkSlugs().map((slug) => p.route.replace("[slug]", slug)) : [p.route]);
+  const open = PAGES.filter((p) => !p.source.includes("robots: { index: false }")).flatMap((p) => p.route.includes("[slug]") ? (p.route.endsWith("/self-check") ? checkSlugs() : frameworkSlugs()).map((slug) => p.route.replace("[slug]", slug)) : [p.route]);
   expect(listed.toSorted()).toEqual(open.toSorted());
   for (const route of ["/invite", "/training", "/report", "/unsubscribe", "/signin", "/supplier-questionnaire", "/evidence", "/trust"]) expect(listed).not.toContain(route);
   expect(sitemap().map((e) => e.url)).toEqual(listed.map((p) => `${ORIGIN}${p}`));

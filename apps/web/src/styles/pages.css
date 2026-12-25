@@ -156,6 +156,8 @@
   .rehearsal-try { display: grid; gap: 1.75rem; justify-items: start; }
   .rehearsal-try .story-choice { width: 100%; padding-bottom: 1.75rem; border-bottom: 1px solid var(--color-border-subtle); }
   .rehearsal-try .story-choice legend { max-width: 60ch; font-size: 1.125rem; line-height: 1.45; }
+  .choice-detail { display: block; margin-top: 0.25rem; font-size: 0.9375rem; font-weight: 400; color: var(--color-muted); }
+  .self-check-note { margin-block: 1.5rem 0.5rem; }
   .rehearsal-try .story-choice > div { width: fit-content; max-width: 100%; }
   .rehearsal-result { border: 1px solid var(--color-border); display: grid; gap: 0.625rem; width: 100%; padding: 1.25rem 1.5rem; border-radius: var(--radius-md); background: var(--color-panel); }
   .rehearsal-result ul { display: grid; gap: 0.5rem; }

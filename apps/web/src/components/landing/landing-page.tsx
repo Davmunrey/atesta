@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { legalEntity } from "@/content/legal-entity";
 import type { HomeCatalog } from "@/lib/catalog/frameworks";
+import { CHECKS } from "@/components/public/site-map";
 import { Breadth } from "./breadth";
 import { RehearsalStory } from "./rehearsal-story";
 
@@ -63,7 +64,7 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
         <h2 id="landing-close" className="landing-close-title">{t("close.title")}</h2>
         <div>
           <p className="landing-close-body">{t("close.body")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/ens-check" className="landing-signin">{t("close.diagnosis")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href={CHECKS[0]!.href} className="landing-signin">{t("close.diagnosis")}</a></div>
           <p className="landing-close-mail">{legalEntity.email}</p>
         </div>
       </section>

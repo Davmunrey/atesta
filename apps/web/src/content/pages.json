@@ -12,12 +12,20 @@
     "key": "rehearsal"
   },
   {
-    "path": "/ens",
-    "key": "ens"
-  },
-  {
     "path": "/frameworks/iso-27001",
     "key": "iso27001"
+  },
+  {
+    "path": "/frameworks/iso-27001/self-check",
+    "key": "iso27001Check"
+  },
+  {
+    "path": "/frameworks/soc-2",
+    "key": "soc2"
+  },
+  {
+    "path": "/ens",
+    "key": "ens"
   },
   {
     "path": "/frameworks/nis2",
