@@ -11,7 +11,7 @@ const base = "/api/v1/orgs/primary/api-tokens";
 const TOKEN = "atesta_" + "k".repeat(43);
 const row = (over: object) => ({
   id: "t1", name: "GitHub Actions", prefix: "atesta_kkkkk", scopes: ["evidence:write"], rate_limit_per_minute: 60, read_only: false, created_by_email: "ana@example.com",
-  created_at: "2026-11-01T10:00:00Z", expires_at: "2099-01-30T10:00:00Z", last_used_at: null, revoked_at: null, ...over,
+  created_at: "2026-11-01T10:00:00Z", expires_at: "2099-01-30T10:00:00Z", last_used_at: null, revoked_at: null, stopped: false, ...over,
 });
 
 it("shows a new token once, with a curl example, and never lists it again", async () => {
@@ -43,13 +43,15 @@ it("shows revoked and expired tokens, and revokes an active one", async () => {
       row({}),
       row({ id: "t2", name: "Copias", revoked_at: "2026-11-10T10:00:00Z" }),
       row({ id: "t3", name: "Escáner", expires_at: "2026-11-02T10:00:00Z", last_used_at: "2026-11-01T12:00:00Z" }),
+      row({ id: "t4", name: "Backup", stopped: true }),
     ]],
     [`DELETE ${base}/t1`]: [204, null],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
   expect(await screen.findByText("Revoked on 10 Nov 2026")).toBeTruthy();
   expect(screen.getByText("Expired on 2 Nov 2026")).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: /^Revoke the token/ })).toHaveLength(2);
+  expect(screen.getAllByRole("button", { name: /^Revoke the token/ })).toHaveLength(3);
+  expect(screen.getByText("Stopped: its creator is no longer an administrator")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Revoke the token GitHub Actions" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "DELETE")) throw new Error("no DELETE"); });
 });

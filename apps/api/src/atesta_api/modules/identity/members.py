@@ -10,6 +10,7 @@ from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.access import check_end_date, end_date, end_of
+from atesta_api.modules.identity.api_tokens import revoke_tokens_of
 from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
 from atesta_api.modules.identity.deps import (
     Member,
@@ -168,6 +169,7 @@ def detach_member(session: Session, member: Member, user_id: uuid.UUID) -> None:
         actor_user_id=member.user_id,
         metadata={"role": target},
     )
+    revoke_tokens_of(session, member, user_id)
 
 
 @router.delete("/{user_id}", status_code=204)

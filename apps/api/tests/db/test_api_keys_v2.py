@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from .conftest import auth
-from .test_members import org_with
+from .test_members import events, org_with, uid
 from .test_rbac import _add, _future
 
 INGEST = "/api/v1/ingest/evidence"
@@ -283,3 +283,50 @@ def test_usage_grants(superuser: Engine, table: str, expected: set[str]) -> None
             )
         )
     assert grants == expected
+
+
+def test_a_key_works_while_its_creator_administers_the_organization(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser, ana="admin")
+    key = make_key(client, org, subs["ana"], ["compliance:read"])
+    member = f"/api/v1/orgs/{org}/members/{uid(client, subs['ana'])}"
+    owner = auth(subs["owner"])
+
+    def listed() -> tuple[bool, bool]:
+        [row] = client.get(f"/api/v1/orgs/{org}/api-tokens", headers=owner).json()
+        return row["stopped"], row["revoked_at"] is not None
+
+    def works() -> bool:
+        response = client.get("/api/v1/key", headers=bearer(key["token"]))
+        if response.status_code == 401:
+            assert response.json()["detail"]["code"] == "identity.api_token_invalid"
+        return response.status_code == 200
+
+    assert (works(), listed()) == (True, (False, False))
+    client.patch(member, json={"role": "member"}, headers=owner).raise_for_status()
+    assert (works(), listed()) == (False, (True, False))
+    client.patch(member, json={"role": "admin"}, headers=owner).raise_for_status()
+    assert (works(), listed()) == (True, (False, False))  # a wrong choice can be put right
+
+
+@pytest.mark.parametrize("how", ["removed", "departure", "left"])
+def test_a_key_is_revoked_when_its_creator_goes(
+    client: TestClient, superuser: Engine, how: str
+) -> None:
+    org, subs = org_with(client, superuser, ana="admin")
+    key = make_key(client, org, subs["ana"], ["compliance:read"])
+    kept = make_key(client, org, subs["owner"], ["compliance:read"])
+    member = f"/api/v1/orgs/{org}/members/{uid(client, subs['ana'])}"
+    if how == "departure":
+        response = client.post(
+            f"{member}/departure", json={"hand_to": {}}, headers=auth(subs["owner"])
+        )
+    else:
+        response = client.delete(member, headers=auth(subs["ana" if how == "left" else "owner"]))
+    assert response.status_code == 204
+    assert client.get("/api/v1/key", headers=bearer(key["token"])).status_code == 401
+    assert client.get("/api/v1/key", headers=bearer(kept["token"])).status_code == 200
+    rows = client.get(f"/api/v1/orgs/{org}/api-tokens", headers=auth(subs["owner"])).json()
+    assert [row["id"] for row in rows] == [kept["id"]]  # someone who left is no longer listed
+    assert events(superuser, org, "api_token.revoked") == 1

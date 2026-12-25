@@ -7742,6 +7742,11 @@
             "title": "Scopes",
             "type": "array"
           },
+          "stopped": {
+            "default": false,
+            "title": "Stopped",
+            "type": "boolean"
+          },
           "token": {
             "title": "Token",
             "type": "string"
@@ -27073,6 +27078,11 @@
             },
             "title": "Scopes",
             "type": "array"
+          },
+          "stopped": {
+            "default": false,
+            "title": "Stopped",
+            "type": "boolean"
           }
         },
         "required": [
