@@ -21,7 +21,7 @@ variable "cidr" {
 }
 
 variable "nat_per_az" {
-  description = "One NAT gateway per zone (prod) or a single shared one (dev, cheaper)."
+  description = "One NAT gateway per zone, or a single shared one (cheaper; if its zone fails, nothing goes out)."
   type        = bool
   default     = false
 }
@@ -137,8 +137,8 @@ data "aws_region" "current" {}
 # internet, yet Fargate pulls its image and ships its logs through the task's own network
 # interface, without the container's proxy (AWS, "Amazon ECR interface VPC endpoints"; "Fargate
 # task networking"). These endpoints carry that traffic and the wrapper's Secrets Manager reads;
-# S3 already has its gateway. Private DNS sends every task in the VPC through them. Dev keeps one
-# zone (any subnet reaches it), prod one per zone, as the NAT gateways.
+# S3 already has its gateway. Private DNS sends every task in the VPC through them. They stand in
+# one zone (any subnet reaches it) or in both, as the NAT gateways.
 locals {
   endpoint_subnets = var.nat_per_az ? aws_subnet.private[*].id : [aws_subnet.private[0].id]
 }

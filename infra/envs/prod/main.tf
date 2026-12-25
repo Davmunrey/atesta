@@ -188,7 +188,7 @@ module "platform" {
   name                  = "atesta-prod"
   multi_az              = true
   backup_retention_days = 35
-  nat_per_az            = true
+  nat_per_az            = false # one way out to start with: review it before the first deploy (#791, runbook 5b)
   dns_firewall_action   = "ALERT"
   api_count             = 2
   worker_count          = 1

@@ -10,6 +10,7 @@ Everything here is code in `infra/` and `.github/workflows/deploy.yml`; nothing 
 |---|---|---|
 | CloudFront in front of the API, or not | Edge locations are global; the app is single-origin, so it routes `/api` and `/auth` through the same distribution. Accept it in ADR-007 amendment 1, or choose another option | PR #254, "For the owner" |
 | ECS on Fargate under ENS High | The ENS High scope lists ECS but not Fargate by name. Check the certificate in AWS Artifact (needs an account) | hosted-environment spec, "Still open" |
+| One way out to the internet in prod, or two | It sets a quarter of the cost and what a zone failure stops. The code has one | 5b |
 | The domain | Certificates, CloudFront aliases, the Cognito callback and SES all need it | below |
 
 ## 1. Accounts (owner only)
@@ -188,6 +189,22 @@ confirmation link to that address; click it once, or the scan failure-rate alarm
    them in `envs/dev/main.tf`, in a PR.
 4. Require the `images` check in the live main-branch ruleset. The repository copy,
    `.github/rulesets/main-branch.json`, already lists it.
+
+## 5b. One way out or two: review it before the first prod deploy
+
+Prod is written with one way out to the internet (#791): one NAT gateway, interface endpoints in
+one zone and one egress proxy. Decide again before the first prod deploy, and again before a
+contract promises availability.
+
+| `nat_per_az` in `infra/envs/prod/main.tf` | Cost a month (section 9) | If one zone fails |
+|---|---|---|
+| `false` (now) | about 236 USD | If it is the zone with the way out: nobody new signs in, scans and email stop, and no container can start, until it is changed and deployed |
+| `true` | about 318 USD | The other zone keeps its own way out |
+
+What does not change: the database and its standby in two zones, the backups, the encryption and
+the egress filter. To change it, set the value, through a pull request and the deploy workflow.
+Changing it during a zone failure has not been rehearsed: AWS may refuse what is created in the
+failed zone.
 
 ## 6. First deploy
 
@@ -399,17 +416,17 @@ handful of organizations, one scan a day each. Taxes are not included.
 | Fargate API, 0.25 vCPU and 0.5 GB per task | $0.046552 per vCPU-hour, $0.005112 per GB-hour | 1 task: 10.36 | 2 tasks: 20.72 |
 | Fargate worker, 0.25 vCPU and 1 GB (issue 781) | same | 12.23 | 12.23 |
 | Fargate scans, 2 vCPU and 4 GB ($0.1136 per hour) | same | 75 h: 8.52 | 150 h: 17.03 |
-| Fargate egress proxy, 0.25 vCPU and 0.5 GB per task (issue 454) | same | 1 task: 10.36 | 2 tasks: 20.72 |
+| Fargate egress proxy, 0.25 vCPU and 0.5 GB per task (issue 454) | same | 1 task: 10.36 | 1 task: 10.36 |
 | Fargate operator service, 0.25 vCPU and 0.5 GB (ADR-017) | same | 1 task: 10.36 | 1 task: 10.36 |
 | Fargate erasure runner, 0.25 vCPU and 0.5 GB, about 1 minute every 6 hours | same | 0.03 | 0.03 |
-| Interface endpoints: ecr.api, ecr.dkr, logs, secretsmanager (issue 454) | $0.011 per endpoint-zone hour, plus $0.01 per GB (VPC file, read 2026-11-24) | 1 zone: 32.12 | 2 zones: 64.24 |
-| Cloud Map name for the proxy | $0.10 per registered task (Cloud Map file, publication `20261106193843`); $0.50 per hosted zone (Route 53 file, publication `20261118191548`) | 0.60 | 0.70 |
+| Interface endpoints: ecr.api, ecr.dkr, logs, secretsmanager (issue 454) | $0.011 per endpoint-zone hour, plus $0.01 per GB (VPC file, read 2026-11-24) | 1 zone: 32.12 | 1 zone: 32.12 |
+| Cloud Map name for the proxy | $0.10 per registered task (Cloud Map file, publication `20261106193843`); $0.50 per hosted zone (Route 53 file, publication `20261118191548`) | 0.60 | 0.60 |
 | DNS firewall and its 9 listed domains (issue 458) | $0.60 per million queries inspected, $0.0005 per domain (Route 53 file, publication 2026-11-18); its query log is in the CloudWatch Logs row | up to 1 M: 0.60 | up to 1 M: 0.60 |
 | RDS PostgreSQL db.t4g.micro | $0.018 per hour Single-AZ, $0.035 Multi-AZ | 13.14 | 25.55 |
 | RDS gp3 storage, 20 GB | $0.127 per GB-month, $0.254 Multi-AZ | 2.54 | 5.08 |
 | RDS backups beyond the database size | $0.095 per GB-month | 0 | about 10 GB: 0.95 |
-| NAT gateway | $0.048 per hour plus $0.048 per GB | 1 gateway, 20 GB: 36.00 | 2 gateways, 50 GB: 72.48 |
-| Public IPv4 addresses (NAT, load balancer) | $0.005 per hour each | 3: 10.95 | 4: 14.60 |
+| NAT gateway | $0.048 per hour plus $0.048 per GB | 1 gateway, 20 GB: 36.00 | 1 gateway, 50 GB: 37.44 |
+| Public IPv4 addresses (NAT, load balancer) | $0.005 per hour each | 3: 10.95 | 3: 10.95 |
 | Application Load Balancer | $0.0252 per hour plus $0.008 per LCU-hour | about 0.5 LCU: 21.32 | about 1 LCU: 24.24 |
 | KMS keys | $1 per key-month (more after rotations) | 5: 5.00 | 5: 5.00 |
 | Secrets Manager | $0.40 per secret-month | 8: 3.20 | 13 (with connectors): 5.20 |
@@ -422,20 +439,21 @@ handful of organizations, one scan a day each. Taxes are not included.
 | S3, ECR, SES | $0.023 and $0.10 per GB-month; SES per message | about 2.00 | about 3.00 |
 | CloudFront | always-free tier: 1 TB and 10 M requests a month | 0 | 0 |
 | Malware scanning of the evidence bucket (below) | free tier: 1,000 objects and 1 GB a month | 0 | 0 |
-| **Total** | | **about 187** | **about 318** |
+| **Total** | | **about 187** | **about 236** |
 
 **Against the budget alerts.**
 - **Dev** alerts at 150, 250 and 400. Its estimate (about 187) passes the first one while it is awake all month.
-- **Prod** alerts at 250, 350 and 450 (owner decision, #286). Its estimate (about 318, or about
-  344 with db.t4g.small Multi-AZ) passes the first one, and the larger database the second.
+- **Prod** alerts at 250, 350 and 450 (owner decision, #286). Its estimate (about 236) is under the first one.
+  With two ways out (5b, about 318) or db.t4g.small Multi-AZ (about 262) it passes the first.
 - **The operator portal** (#499 to #502) adds about 13 a month to each: its service, three
   secrets, the runner and the alarms. Its distribution shares CloudFront's free tier.
-- **What raised them:** the scan egress filter (issue 454) adds about 43 in dev and 86 in prod,
+- **What raised them:** the scan egress filter (issue 454) adds about 43 a month to each,
   mostly interface endpoints. Moving the thresholds is the owner's decision.
 
 **What moves the total most:**
-- **NAT gateways** are about a fifth to a quarter of it. They stay: Cognito, Microsoft Graph and
-  Google APIs need the internet, and the API and the egress proxy reach them through NAT.
+- **The NAT gateway** is about a sixth to a fifth of it. It stays: Cognito, Microsoft Graph and
+  Google APIs need the internet, and the API and the egress proxy reach them through NAT. One or two is
+  the choice of 5b.
 - **Interface endpoints** (issue 454) are what lets a scan task run with no route to the
   internet: Fargate pulls the image and ships logs through the task's own interface. Four
   endpoints are the minimum; KMS and STS need none, because S3, Secrets Manager and the

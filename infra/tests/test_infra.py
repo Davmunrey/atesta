@@ -605,7 +605,11 @@ def test_prod_uses_the_same_platform_as_dev_with_prod_sizes() -> None:
     dev, prod = _modules("dev")["platform"], _modules("prod")["platform"]
     assert dev["source"] == prod["source"] == "../../modules/platform"
     assert (dev["multi_az"], dev["backup_retention_days"], dev["nat_per_az"]) == (False, 14, False)
-    assert (prod["multi_az"], prod["backup_retention_days"], prod["nat_per_az"]) == (True, 35, True)
+    assert (prod["multi_az"], prod["backup_retention_days"], prod["nat_per_az"]) == (
+        True,
+        35,
+        False,
+    )
     assert prod["api_count"] >= 2
     platform = {k: v for m in load("modules/platform/main.tf")["module"] for k, v in m.items()}
     assert platform["database"]["kms_key_arn"] == "${module.kms.database_key_arn}"

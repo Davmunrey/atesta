@@ -132,7 +132,7 @@ variable "awake" {
 }
 
 variable "egress_count" {
-  description = "Egress proxy tasks: one in dev, one per zone in prod."
+  description = "Egress proxy tasks: one, or one per zone with a NAT gateway in each."
   type        = number
   default     = 1
 }
