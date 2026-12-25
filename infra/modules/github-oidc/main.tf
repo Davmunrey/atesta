@@ -151,6 +151,15 @@ data "aws_iam_policy_document" "apply" {
     ]
     resources = ["*"]
   }
+  # The check from outside (modules/uptime). Health checks have no name to scope by.
+  statement {
+    sid = "HealthChecks"
+    actions = [
+      "route53:CreateHealthCheck", "route53:GetHealthCheck", "route53:UpdateHealthCheck",
+      "route53:DeleteHealthCheck", "route53:ListTagsForResource", "route53:ChangeTagsForResource",
+    ]
+    resources = ["*"]
+  }
   statement {
     sid       = "OwnRules"
     actions   = ["events:*"]

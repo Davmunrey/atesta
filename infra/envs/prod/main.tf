@@ -34,6 +34,15 @@ provider "aws" {
   }
 }
 
+# Only the check from outside (modules/uptime): Route 53 metrics exist in this region alone.
+provider "aws" {
+  alias  = "virginia"
+  region = "us-east-1"
+  default_tags {
+    tags = { project = "atesta", env = "prod", managed_by = "opentofu" }
+  }
+}
+
 variable "state_bucket" {
   type = string
 }
@@ -196,6 +205,16 @@ module "platform" {
     app_client_id = module.staff_cognito.app_client_id
     domain        = module.staff_cognito.domain
   }
+}
+
+# Asks from outside that the service answers (issue 784). No customer data: ADR-007 holds.
+module "uptime" {
+  source      = "../../modules/uptime"
+  count       = var.images == null || var.edge == null ? 0 : 1
+  providers   = { aws = aws.virginia }
+  name        = "atesta-prod"
+  hostname    = var.edge.aliases[0]
+  alert_email = var.budget_email
 }
 
 output "platform" {
