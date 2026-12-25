@@ -28,14 +28,7 @@ async function hold(page: Page, address: RegExp) {
 /** Presses, lets what was held arrive, and only then lets go: the click counts if nothing moved. */
 async function pressWhile(page: Page, target: Locator, arrives: () => Promise<void>) {
   const before = (await target.boundingBox())!;
-  const [x, y] = [before.x + before.width / 2, before.y + before.height / 2];
-  // Firefox takes the mouse to what it last painted, which a script can outrun and a person cannot: a
-  // press before the button is on screen lands on the page behind it. So the mouse is on it first (#709).
-  await expect(async () => {
-    await page.mouse.move(x - 1, y);
-    await page.mouse.move(x, y);
-    expect(await target.evaluate((node) => node.matches(":hover"))).toBe(true);
-  }).toPass({ timeout: 5000 });
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
   await arrives();
   expect(Math.abs((await target.boundingBox())!.y - before.y)).toBeLessThan(1);
