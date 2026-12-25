@@ -456,6 +456,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/incidents/situations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Incident Situations
+         * @description Cases with deadlines of their own, for the updates of kind situation.
+         */
+        get: operations["list_incident_situations_api_v1_incidents_situations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/incidents/{incident_id}": {
         parameters: {
             query?: never;
@@ -2734,6 +2754,26 @@ export interface paths {
         };
         /** List Exchanges */
         get: operations["list_exchanges_api_v1_orgs__org_id__incidents_exchanges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/incidents/situations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Incident Situations
+         * @description Cases with deadlines of their own in the active frameworks, and which can be recorded.
+         */
+        get: operations["incident_situations_api_v1_orgs__org_id__incidents_situations_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7783,6 +7823,8 @@ export interface components {
             title_en: string;
             /** Title Es */
             title_es: string;
+            /** Waits For */
+            waits_for?: string | null;
         };
         /** ClosureIn */
         ClosureIn: {
@@ -10532,6 +10574,8 @@ export interface components {
             personal_data: boolean;
             /** Significant */
             significant: boolean;
+            /** Situations */
+            situations?: string[];
             /** Title */
             title: string;
         };
@@ -10574,6 +10618,23 @@ export interface components {
             unfollowed: components["schemas"]["UnfollowedFramework"][];
             /** Updates */
             updates: components["schemas"]["UpdateOut"][];
+        };
+        /**
+         * IncidentSituation
+         * @description A case of an act with deadlines of its own, which a person records on an incident with the
+         *     time it was known (incident-situations spec). `after` offers it once that other one is
+         *     recorded. The official text says what counts; the person decides (ADR-005).
+         */
+        IncidentSituation: {
+            /** After */
+            after?: string | null;
+            /** Key */
+            key: string;
+            text: components["schemas"]["CriterionText"];
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
         };
         /** IncidentSummary */
         IncidentSummary: {
@@ -12273,6 +12334,8 @@ export interface components {
             /** Incident Criteria */
             incident_criteria?: components["schemas"]["IncidentCriterion"][];
             incident_exchange?: components["schemas"]["IncidentExchange"] | null;
+            /** Incident Situations */
+            incident_situations?: components["schemas"]["IncidentSituation"][];
             /** Limitations En */
             limitations_en: string;
             /** Limitations Es */
@@ -14029,7 +14092,8 @@ export interface components {
          * @description A reporting deadline copied from the official text (recorded-routines spec). It starts when
          *     the organization became aware of the incident, when it classified the incident as significant
          *     (`starts: classified`), or when the clock named in `after` was met. A classified clock may
-         *     keep an outer limit in hours from awareness, which lapses when classification is later.
+         *     keep an outer limit in hours from awareness, which lapses when classification is later. A clock
+         *     may instead need, or start from, a situation the pack names (incident-situations spec).
          */
         ReportingClock: {
             /** After */
@@ -14040,11 +14104,8 @@ export interface components {
             key: string;
             /** Months */
             months?: number | null;
-            /**
-             * Needs
-             * @enum {string}
-             */
-            needs: "significant" | "personal_data";
+            /** Needs */
+            needs: string;
             /** Outer Limit Hours */
             outer_limit_hours?: number | null;
             /** Requirement */
@@ -14052,13 +14113,14 @@ export interface components {
             /**
              * Starts
              * @default aware
-             * @enum {string}
              */
-            starts: "aware" | "classified";
+            starts: string;
             /** Title En */
             title_en: string;
             /** Title Es */
             title_es: string;
+            /** Unless */
+            unless?: string[];
         };
         /** ReportsOut */
         ReportsOut: {
@@ -14939,6 +15001,35 @@ export interface components {
             protected: string;
             /** Signature */
             signature: string;
+        };
+        /**
+         * SituationOut
+         * @description A case with deadlines of its own that a framework names, with its official text. Only those
+         *     of a framework the organization follows can be recorded.
+         */
+        SituationOut: {
+            /** After */
+            after: string | null;
+            /** Followed */
+            followed: boolean;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Ref */
+            ref: string;
+            /** Section */
+            section: string;
+            /** Source */
+            source: string;
+            /** Text En */
+            text_en: string | null;
+            /** Text Es */
+            text_es: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
         };
         /** SlackAuthorizeOut */
         SlackAuthorizeOut: {
@@ -16240,14 +16331,18 @@ export interface components {
             /** Clock */
             clock?: string | null;
             kind: components["schemas"]["UpdateKind"];
+            /** Known At */
+            known_at?: string | null;
             /**
              * Note
              * @default
              */
             note: string;
+            /** Situation */
+            situation?: string | null;
         };
         /** @enum {string} */
-        UpdateKind: "note" | "clock" | "closed" | "classified";
+        UpdateKind: "note" | "clock" | "closed" | "classified" | "situation";
         /** UpdateOut */
         UpdateOut: {
             /** Classified At */
@@ -16255,6 +16350,8 @@ export interface components {
             /** Clock */
             clock: string | null;
             kind: components["schemas"]["RecordedKind"];
+            /** Known At */
+            known_at?: string | null;
             /** Note */
             note: string;
             rating?: components["schemas"]["RatingOut"] | null;
@@ -16263,6 +16360,8 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+            /** Situation */
+            situation?: string | null;
         };
         /** @enum {string} */
         UpdateState: "investigating" | "fixing" | "solved";
@@ -17120,6 +17219,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_incident_situations_api_v1_incidents_situations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationOut"][];
                 };
             };
         };
@@ -22131,6 +22250,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExchangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    incident_situations_api_v1_orgs__org_id__incidents_situations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationOut"][];
                 };
             };
             /** @description Validation Error */

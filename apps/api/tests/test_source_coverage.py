@@ -327,6 +327,54 @@ def test_dora_reporting_clocks_follow_delegated_regulation_2025_301() -> None:
     assert all(c.needs == "significant" and c.requirement == "c3.art19" for c in clocks)
 
 
+def test_cyber_resilience_act_clocks_follow_article_14() -> None:
+    """Article 14(2) and (4): 24 h, 72 h, then 14 days from the measure or one month."""
+    attributes = pack("eu_cra").metadata.attributes
+    assert [
+        (c.key, c.needs, c.starts, c.hours, c.months, c.after) for c in attributes.reporting_clocks
+    ] == [
+        ("vulnerability_early_warning", "exploited_vulnerability", "aware", 24, None, None),
+        ("vulnerability_notification", "exploited_vulnerability", "aware", 72, None, None),
+        (
+            "vulnerability_final_report",
+            "exploited_vulnerability",
+            "fix_available",
+            14 * 24,
+            None,
+            None,
+        ),
+        ("incident_early_warning", "severe_incident", "aware", 24, None, None),
+        ("incident_notification", "severe_incident", "aware", 72, None, None),
+        ("incident_final_report", "severe_incident", "aware", None, 1, "incident_notification"),
+    ]
+    assert {c.requirement for c in attributes.reporting_clocks} == {"c2.art14"}
+    exploited, fix, severe = attributes.incident_situations
+    assert (fix.key, fix.after) == ("fix_available", "exploited_vulnerability")
+    assert "reliable evidence that a malicious actor has exploited it" in (
+        exploited.text.official_text_en or ""
+    )
+    assert "existen pruebas fiables" in exploited.text.official_text_es
+    assert "shall be considered to be severe where" in (severe.text.official_text_en or "")
+
+
+def test_ai_act_clocks_follow_article_73() -> None:
+    """Article 73(2) to (4): 15 days, 10 for a death and 2 for critical infrastructure or a
+    widespread infringement; the strictest replaces the others."""
+    attributes = pack("eu_ai_act").metadata.attributes
+    urgent = "disruption_or_widespread"
+    assert [(c.key, c.needs, c.starts, c.hours, c.unless) for c in attributes.reporting_clocks] == [
+        ("serious_incident_report", "serious_incident", "aware", 15 * 24, ["death", urgent]),
+        ("death_report", "death", "serious_incident", 10 * 24, [urgent]),
+        ("urgent_report", urgent, "aware", 2 * 24, []),
+    ]
+    assert {c.requirement for c in attributes.reporting_clocks} == {"c9s2.art73"}
+    serious, death, widespread = attributes.incident_situations
+    assert {death.after, widespread.after} == {"serious_incident"}
+    assert "directly or indirectly leads to" in (serious.text.official_text_en or "")
+    assert "infracción generalizada" in widespread.text.official_text_es
+    assert "at least three Member States" in (widespread.text.official_text_en or "")
+
+
 def test_no_official_text_repeats_the_points_that_follow() -> None:
     """A point with subpoints was once printed twice: inside its own paragraph and again (#561)."""
     repeated = []

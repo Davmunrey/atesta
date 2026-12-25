@@ -33,6 +33,7 @@ SCOPE_OF = {
     "/api/v1/gaps": "compliance:read",
     "/api/v1/due": "compliance:read",
     "/api/v1/incidents": "incidents:read",
+    "/api/v1/incidents/situations": "incidents:read",
     "/api/v1/incidents/{incident_id}": "incidents:read",
     "/api/v1/controls/{control_key}/evidence/pages/{page}": "evidence:read",
     "/api/v1/access-reviews": "routines:read",
@@ -329,6 +330,7 @@ def test_an_existing_scope_opens_none_of_the_new_routes(
     }
     assert {p for p, scope in SCOPE_OF.items() if scope == "incidents:read"} == {
         "/api/v1/incidents",
+        "/api/v1/incidents/situations",
         "/api/v1/incidents/{incident_id}",
     }
 

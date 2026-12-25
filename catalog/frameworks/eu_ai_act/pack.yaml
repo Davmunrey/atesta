@@ -37,11 +37,13 @@ attributes:
     5 apply from 2 February 2025, except two new prohibitions, from 2 December 2026; the high-risk rules
     from 2 December 2027 (Annex III) or 2 August 2028 (Annex I).'
   limitations_es: 'No clasifica tus sistemas: los anexos, también la lista de usos de alto riesgo, se
-    consultan en la fuente oficial. Grulla no calcula los plazos del artículo 73. Faltan las directrices,
-    las normas armonizadas, los códigos de buenas prácticas y la revisión cualificada.'
+    consultan en la fuente oficial. Grulla calcula los plazos del artículo 73 en el registro de incidentes,
+    pero no envía la notificación. Faltan las directrices, las normas armonizadas, los códigos de buenas
+    prácticas y la revisión cualificada.'
   limitations_en: 'It does not classify your systems: read the annexes, including the list of high-risk
-    uses, in the official source. Grulla does not compute the time limits of Article 73. Guidelines, harmonised
-    standards, codes of practice and qualified review are missing.'
+    uses, in the official source. Grulla computes the time limits of Article 73 in the incident register,
+    but does not send the report. Guidelines, harmonised standards, codes of practice and qualified review
+    are missing.'
   preparation_controls:
   - ctl.people_awareness
   - ctl.ai_governance
@@ -105,3 +107,189 @@ attributes:
   - prefix: c9s4
     title: Vías de recurso
     title_en: Remedies
+  incident_situations:
+  - key: serious_incident
+    title_es: Incidente grave de un sistema de IA de alto riesgo propio
+    title_en: Serious incident of a high-risk AI system of yours
+    text:
+      section: Artículo 3, punto 49, y artículo 73, apartados 1 y 2
+      title_es: Artículo 3, punto 49, y artículo 73, apartados 1 y 2
+      title_en: Article 3(49) and Article 73(1) and (2)
+      official_text_es: '49) «incidente grave»: un incidente o defecto de funcionamiento de un sistema
+        de IA que, directa o indirectamente, tenga alguna de las siguientes consecuencias:
+
+
+        a) el fallecimiento de una persona o un perjuicio grave para su salud;
+
+
+        b) una alteración grave e irreversible de la gestión o el funcionamiento de infraestructuras críticas;
+
+
+        c) el incumplimiento de obligaciones en virtud del Derecho de la Unión destinadas a proteger los
+        derechos fundamentales;
+
+
+        d) daños graves a la propiedad o al medio ambiente;
+
+
+        1. Los proveedores de sistemas de IA de alto riesgo introducidos en el mercado de la Unión notificarán
+        cualquier incidente grave a las autoridades de vigilancia del mercado de los Estados miembros
+        en los que se haya producido dicho incidente.
+
+
+        2. La notificación a que se refiere el apartado 1 se efectuará inmediatamente después de que el
+        proveedor haya establecido un vínculo causal entre el sistema de IA y el incidente grave o la
+        probabilidad razonable de que exista dicho vínculo y, en cualquier caso, a más tardar quince días
+        después de que el proveedor o, en su caso, el responsable del despliegue, tengan conocimiento
+        del incidente grave.
+
+
+        El plazo para la notificación a que se refiere el párrafo primero tendrá en cuenta la magnitud
+        del incidente grave.'
+      official_text_en: '(49) ‘serious incident’ means an incident or malfunctioning of an AI system that
+        directly or indirectly leads to any of the following:
+
+
+        (a) the death of a person, or serious harm to a person’s health;
+
+
+        (b) a serious and irreversible disruption of the management or operation of critical infrastructure;
+
+
+        (c) the infringement of obligations under Union law intended to protect fundamental rights;
+
+
+        (d) serious harm to property or the environment;
+
+
+        1. Providers of high-risk AI systems placed on the Union market shall report any serious incident
+        to the market surveillance authorities of the Member States where that incident occurred.
+
+
+        2. The report referred to in paragraph 1 shall be made immediately after the provider has established
+        a causal link between the AI system and the serious incident or the reasonable likelihood of such
+        a link, and, in any event, not later than 15 days after the provider or, where applicable, the
+        deployer, becomes aware of the serious incident.
+
+
+        The period for the reporting referred to in the first subparagraph shall take account of the severity
+        of the serious incident.'
+      source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:02024R1689-20260727
+      source_sha256: 4c4738974d82708daf5e4b9bd8e4de27f845191e9ba67eca503aca78c629bf5e
+  - key: death
+    title_es: Fallecimiento de una persona en ese incidente
+    title_en: Death of a person in that incident
+    after: serious_incident
+    text:
+      section: Artículo 73, apartado 4
+      title_es: Artículo 73, apartado 4
+      title_en: Article 73(4)
+      official_text_es: 4. No obstante lo dispuesto en el apartado 2, en caso de fallecimiento de una
+        persona, la notificación se efectuará de manera inmediata después de que el proveedor o el responsable
+        del despliegue haya establecido —o tan pronto como sospeche— una relación causal entre el sistema
+        de IA de alto riesgo y el incidente grave, en un plazo no superior a diez días a contar de la
+        fecha en la que el proveedor o, en su caso, el responsable del despliegue tenga conocimiento del
+        incidente grave.
+      official_text_en: 4. Notwithstanding paragraph 2, in the event of the death of a person, the report
+        shall be provided immediately after the provider or the deployer has established, or as soon as
+        it suspects, a causal relationship between the high-risk AI system and the serious incident, but
+        not later than 10 days after the date on which the provider or, where applicable, the deployer
+        becomes aware of the serious incident.
+      source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:02024R1689-20260727
+      source_sha256: c2720dc8125741f28ab6af3d93554b95928e8fce38e0edb58b41c747e64ce2d1
+  - key: disruption_or_widespread
+    title_es: Alteración de infraestructuras críticas o infracción generalizada en ese incidente
+    title_en: Disruption of critical infrastructure or widespread infringement in that incident
+    after: serious_incident
+    text:
+      section: Artículo 73, apartado 3, y artículo 3, puntos 49, letra b), y 61
+      title_es: Artículo 73, apartado 3, y artículo 3, puntos 49, letra b), y 61
+      title_en: Article 73(3) and Article 3(49)(b) and (61)
+      official_text_es: '3. No obstante lo dispuesto en el apartado 2 del presente artículo, en caso de
+        una infracción generalizada o de un incidente grave tal como se define en el artículo 3, punto
+        49, letra b), la notificación a que se refiere el apartado 1 del presente artículo se realizará
+        de manera inmediata y a más tardar dos días después de que el proveedor o, en su caso, el responsable
+        del despliegue tenga conocimiento del incidente.
+
+
+        b) una alteración grave e irreversible de la gestión o el funcionamiento de infraestructuras críticas;
+
+
+        61) «infracción generalizada»: todo acto u omisión contrario al Derecho de la Unión por el que
+        se protegen los intereses de las personas y que:
+
+
+        a) haya perjudicado o pueda perjudicar los intereses colectivos de personas que residen en al
+        menos dos Estados miembros distintos de aquel en el que:
+
+
+        i) se originó o tuvo lugar el acto u omisión,
+
+
+        ii) esté ubicado o establecido el proveedor de que se trate o, en su caso, su representante autorizado,
+        o
+
+
+        iii) esté establecido el responsable del despliegue en el momento de cometer la infracción;
+
+
+        b) haya perjudicado, perjudique o pueda perjudicar los intereses colectivos de las personas y
+        tenga características comunes —incluidas la misma práctica ilícita o la vulneración del mismo
+        interés— y sea cometido simultáneamente por el mismo operador en al menos tres Estados miembros;'
+      official_text_en: '3. Notwithstanding paragraph 2 of this Article, in the event of a widespread
+        infringement or a serious incident as defined in Article 3, point (49)(b), the report referred
+        to in paragraph 1 of this Article shall be provided immediately, and not later than two days after
+        the provider or, where applicable, the deployer becomes aware of that incident.
+
+
+        (b) a serious and irreversible disruption of the management or operation of critical infrastructure;
+
+
+        (61) ‘widespread infringement’ means any act or omission contrary to Union law protecting the
+        interest of individuals, which:
+
+
+        (a) has harmed or is likely to harm the collective interests of individuals residing in at least
+        two Member States other than the Member State in which:
+
+
+        (i) the act or omission originated or took place;
+
+
+        (ii) the provider concerned, or, where applicable, its authorised representative is located or
+        established; or
+
+
+        (iii) the deployer is established, when the infringement is committed by the deployer;
+
+
+        (b) has caused, causes or is likely to cause harm to the collective interests of individuals and
+        has common features, including the same unlawful practice or the same interest being infringed,
+        and is occurring concurrently, committed by the same operator, in at least three Member States;'
+      source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:02024R1689-20260727
+      source_sha256: 855620baf49911056db2489d2812cab8fbd9e14ef171c5221ec97d32dc326077
+  reporting_clocks:
+  - key: serious_incident_report
+    title_es: Notificación del incidente grave (15 días)
+    title_en: Report of the serious incident (15 days)
+    hours: 360
+    unless:
+    - death
+    - disruption_or_widespread
+    needs: serious_incident
+    requirement: c9s2.art73
+  - key: death_report
+    title_es: Notificación del incidente grave con un fallecimiento (10 días)
+    title_en: Report of the serious incident with a death (10 days)
+    hours: 240
+    starts: serious_incident
+    unless:
+    - disruption_or_widespread
+    needs: death
+    requirement: c9s2.art73
+  - key: urgent_report
+    title_es: 'Notificación del incidente grave (2 días: infraestructuras críticas o infracción generalizada)'
+    title_en: 'Report of the serious incident (2 days: critical infrastructure or widespread infringement)'
+    hours: 48
+    needs: disruption_or_widespread
+    requirement: c9s2.art73

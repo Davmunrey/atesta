@@ -55,7 +55,7 @@ read nothing, and nothing stops an agent from marking a measure as implemented.
   - `get_key`;
   - `list_frameworks`, `list_measures`, `get_measure` (official text with citation);
   - `list_gaps`, `list_due_items`;
-  - `list_incidents`, `get_incident`.
+  - `list_incidents`, `list_incident_situations`, `get_incident`.
 - [ ] **Write tools,** each annotated as not read-only and not destructive:
   - `record_evidence`;
   - `propose_assessment`;

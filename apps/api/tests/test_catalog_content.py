@@ -692,3 +692,77 @@ def test_each_pack_is_listed_in_the_order_of_its_own_source(pack: str) -> None:
     codes = [r["id"] for r in written]
     headings = [g["prefix"] for g in attributes.get("groups_es", [])]
     assert in_official_order(sorted(codes), headings) == codes
+
+
+# --- incident situations (incident-situations spec) -----------------------------------------
+
+
+def _case(key: str, **extra: object) -> dict[str, object]:
+    text = {
+        "section": "Artículo 3",
+        "title_es": "Artículo 3",
+        "title_en": "Article 3",
+        "official_text_es": "Texto oficial.",
+        "official_text_en": "Official text.",
+        "source": "https://example.test/act",
+        "source_sha256": "a" * 64,
+    }
+    return {"key": key, "title_es": "Caso", "title_en": "Case", "text": text, **extra}
+
+
+def _with_cases(
+    root: Path, cases: list[dict[str, object]], clocks: list[dict[str, object]]
+) -> None:
+    catalog_files(root)
+    change(
+        root,
+        "frameworks/sample/pack.yaml",
+        lambda d: d["attributes"].update(incident_situations=cases, reporting_clocks=clocks),
+    )
+
+
+@pytest.mark.parametrize(
+    ("cases", "clocks", "message"),
+    [
+        ([], [{**CLOCK, "needs": "fault"}], "needs an unknown situation"),
+        ([], [{**CLOCK, "starts": "fault"}], "starts from an unknown situation"),
+        ([], [{**CLOCK, "unless": ["fault"]}], "gives way to an unknown situation"),
+        (
+            [_case("fault")],
+            [{**CLOCK, "needs": "fault", "unless": ["fault"]}],
+            "gives way to an unknown situation",
+        ),
+        (
+            [_case("fault")],
+            [CLOCK, {**CLOCK, "key": "b", "after": "notice", "starts": "fault"}],
+            "starts from two things",
+        ),
+        ([_case("fault"), _case("fault")], [], "duplicate or reserved"),
+        ([_case("significant")], [], "duplicate or reserved"),
+        ([_case("fault", after="other")], [], "follows an unknown one"),
+    ],
+)
+def test_incident_situations_are_checked_against_the_pack(
+    tmp_path: Path, cases: list[dict[str, object]], clocks: list[dict[str, object]], message: str
+) -> None:
+    _with_cases(tmp_path, cases, clocks)
+    with pytest.raises(ValueError, match=message):
+        read(tmp_path)
+
+
+def test_a_clock_may_need_a_situation_and_start_from_another(tmp_path: Path) -> None:
+    clock = {**CLOCK, "needs": "fault", "starts": "fixed"}
+    _with_cases(tmp_path, [_case("fault"), _case("fixed", after="fault")], [clock])
+    found = read(tmp_path).packs[0].metadata.attributes
+    assert [(s.key, s.after) for s in found.incident_situations] == [
+        ("fault", None),
+        ("fixed", "fault"),
+    ]
+    assert found.stored()["incident_situations"][0]["key"] == "fault"
+
+
+def test_a_pack_without_situations_keeps_the_content_it_had(tmp_path: Path) -> None:
+    _with_cases(tmp_path, [], [CLOCK])
+    stored = read(tmp_path).packs[0].metadata.attributes.stored()
+    assert "incident_situations" not in stored
+    assert "unless" not in stored["reporting_clocks"][0]

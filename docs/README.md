@@ -111,6 +111,7 @@ Start with the question you have.
 - [i18n-complete](specs/i18n-complete.md)
 - [identity-auth](specs/identity-auth.md)
 - [incident-reports](specs/incident-reports.md)
+- [incident-situations](specs/incident-situations.md)
 - [infra-dev](specs/infra-dev.md)
 - [insights](specs/insights.md)
 - [internal-audits](specs/internal-audits.md)

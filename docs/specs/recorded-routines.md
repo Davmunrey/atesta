@@ -80,7 +80,8 @@ control, so it shows wherever evidence is read.
     `starts: classified`): the clock is due at the earlier of the two times, and the outer limit
     lapses when the classification comes after it, so the clock then runs from classification
     alone;
-  - the flag it needs (significant, or personal data; `starts: classified` needs significant);
+  - the flag it needs (significant, or personal data; `starts: classified` needs significant), or a case
+    that the pack defines (`incident-situations.md`);
   - the requirement it serves, which must exist in the pack.
 
   Durations are copied from the official text:

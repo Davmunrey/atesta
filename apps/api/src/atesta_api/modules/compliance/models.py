@@ -894,6 +894,7 @@ class Incident(TenantMixin, Base):
 
 class IncidentUpdate(TenantMixin, Base):
     """A note, a reporting clock met (once per clock), the classification as significant (once),
+    a situation of a framework pack and when it was known (once each),
     the closing (once), or its class and impact under a framework's incident file (latest wins)."""
 
     __tablename__ = "incident_updates"
@@ -904,7 +905,22 @@ class IncidentUpdate(TenantMixin, Base):
             ["incidents.organization_id", "incidents.id"],
             ondelete="RESTRICT",
         ),
-        CheckConstraint("kind IN ('note', 'clock', 'closed', 'classified', 'rated')", name="kind"),
+        CheckConstraint(
+            "kind IN ('note', 'clock', 'closed', 'classified', 'rated', 'situation')", name="kind"
+        ),
+        CheckConstraint(
+            "num_nonnulls(situation_ref, known_at)"
+            " = CASE WHEN kind = 'situation' THEN 2 ELSE 0 END",
+            name="situation_for_situation",
+        ),
+        Index(
+            "uq_incident_updates_situation",
+            "organization_id",
+            "incident_id",
+            "situation_ref",
+            unique=True,
+            postgresql_where=text("situation_ref IS NOT NULL"),
+        ),
         CheckConstraint(
             "num_nonnulls(framework_key, incident_class, impact)"
             " = CASE WHEN kind = 'rated' THEN 3 ELSE 0 END",
@@ -946,6 +962,9 @@ class IncidentUpdate(TenantMixin, Base):
     clock_ref: Mapped[str | None] = mapped_column(Text)
     # When the organization classified the incident as significant (#224); may be backdated.
     classified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # `<framework>:<situation>` and when it was known (incident-situations spec).
+    situation_ref: Mapped[str | None] = mapped_column(Text)
+    known_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Class and impact, in the framework pack's words (status-report-exchange spec).
     framework_key: Mapped[str | None] = mapped_column(Text)
     incident_class: Mapped[str | None] = mapped_column(Text)

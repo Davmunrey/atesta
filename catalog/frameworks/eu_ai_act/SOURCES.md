@@ -22,7 +22,7 @@ From Article 113 of the consolidated text; the pack's applicability note gives t
 ## Limits
 
 - Grulla does not classify an AI system, nor say whether it is high-risk or prohibited.
-- The time limits of Article 73 are quoted in the requirement and are not a clock in the incident register.
+- The time limits of Article 73(2) to (4) are clocks in the incident register. Each case shows the official text that defines it: Article 3(49) and (61), Article 73(1) to (4). Days count as 24 hours from the recorded time. Grulla sends no report, and a person decides whether Article 73(9) or (10) narrows the duty.
 - Guidelines, harmonised standards and codes of practice are not included.
 
 ## Candidate mappings

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { type IncidentCriterion, useCreateIncident, useIncidentCriteria, useIncidents } from "@/lib/api/routines";
+import { type IncidentCriterion, type IncidentSituation, useCreateIncident, useIncidentCriteria, useIncidents, useIncidentSituations } from "@/lib/api/routines";
 import { goTo } from "@/lib/navigation";
 import { type Membership, orgHome, orgIncident } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
@@ -57,9 +57,14 @@ function CreateIncident({ orgId, panel }: { orgId: string; panel: CreateState })
   const t = useTranslations("routines.incidents");
   const create = useCreateIncident(orgId);
   const criteria = useIncidentCriteria(orgId).data ?? [];
-  const ids = { title: useId(), aware: useId(), significant: useId(), help: useId(), personal: useId(), classified: useId(), classifiedHelp: useId() };
+  const situations = (useIncidentSituations(orgId).data ?? []).filter((s) => s.followed);
+  const [cases, setCases] = useState<string[]>([]);
+  const ids = { cases: useId(), title: useId(), aware: useId(), significant: useId(), help: useId(), personal: useId(), classified: useId(), classifiedHelp: useId() };
   const now = localInput(new Date());
   const [significant, setSignificant] = useState(false);
+  // One that follows another is offered, and sent, only with it.
+  const offered = situations.filter((s) => s.after === null || cases.includes(s.after));
+  const chosen = offered.filter((s) => cases.includes(s.ref)).map((s) => s.ref);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -70,6 +75,7 @@ function CreateIncident({ orgId, panel }: { orgId: string; panel: CreateState })
       significant,
       personal_data: data.get("personal_data") === "on",
       classified_at: significant && classified ? new Date(classified).toISOString() : null,
+      situations: chosen,
     }, { onSuccess: (created) => goTo(orgIncident(orgId, created.id)) });
   }
   return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
@@ -84,6 +90,13 @@ function CreateIncident({ orgId, panel }: { orgId: string; panel: CreateState })
       <span className="routine-form-wide checkbox-row"><input id={ids.personal} name="personal_data" type="checkbox" />
         <label htmlFor={ids.personal}>{t("personalData")}</label>
         <Criteria items={criteria.filter((c) => c.needs === "personal_data")} /></span>
+      {offered.length > 0 ? <div className="routine-form-wide situation-list" role="group" aria-labelledby={ids.cases}>
+        <p id={ids.cases} className="font-medium">{t("situations")}</p>
+        {offered.map((s) => <span key={s.ref} className="checkbox-row"><input id={`${ids.cases}-${s.ref}`} type="checkbox" checked={chosen.includes(s.ref)}
+          onChange={(e) => setCases(e.target.checked ? [...cases, s.ref] : cases.filter((ref) => ref !== s.ref))} />
+          <label htmlFor={`${ids.cases}-${s.ref}`}>{s.title_en}</label>
+          <SituationText item={s} /></span>)}
+      </div> : null}
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("record")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
@@ -108,7 +121,13 @@ function Criteria({ items }: { items: IncidentCriterion[] }) {
     </details>)}</span>;
 }
 
-function Criterion({ item, summary }: { item: IncidentCriterion; summary: string }) {
+/** The official text that defines a case with deadlines of its own (incident-situations spec). */
+export function SituationText({ item }: { item: IncidentSituation }) {
+  const t = useTranslations("routines.incidents");
+  return <span className="criteria"><Criterion item={item} summary={t("criteria", { framework: item.framework_name, title: item.section })} /></span>;
+}
+
+function Criterion({ item, summary }: { item: Pick<IncidentCriterion, "text_en" | "text_es" | "source">; summary: string }) {
   const t = useTranslations("routines.incidents");
   const official = item.text_en;
   return <details>

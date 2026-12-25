@@ -25,7 +25,7 @@ From Article 71(2): the Regulation applies from 11 December 2027, Article 14 fro
 ## Limits
 
 - Grulla does not say whether a product is covered, nor its class.
-- The reporting time limits of Article 14 are quoted in the requirement and are not a clock in the incident register yet.
+- The reporting time limits of Article 14(2) and (4) are clocks in the incident register. Each case shows the official text that defines it: Article 3(42), Article 14(1), (2)(c), (3) and (5). Days count as 24 hours from the recorded time. Grulla sends nothing to the single reporting platform.
 - Implementing acts and harmonised standards are not included.
 
 ## Candidate mappings

@@ -16,7 +16,7 @@ afterEach(cleanup);
 it("reads every key route, its permission and its body from the contract", () => {
   const ops = keyOperations();
   expect(ops.map((o) => `${o.method} ${o.path}`)).toContain("POST /api/v1/ingest/evidence");
-  expect(ops).toHaveLength(29);
+  expect(ops).toHaveLength(30);
   const ingest = ops.find((o) => o.path === "/api/v1/ingest/evidence")!;
   expect(ingest.scope).toBe("evidence:write");
   expect(ingest.body.find((f) => f.name === "title")).toEqual({ name: "title", type: "string", required: true, limits: ["1–200"] });
@@ -58,7 +58,7 @@ it("publishes the contract the page describes, and every notice in it", () => {
 it("offers exactly the tools the MCP server defines", () => {
   const server = readFileSync(join(__dirname, "../../../mcp/src/atesta_mcp/server.py"), "utf8");
   const defined = [...server.matchAll(/@tool\([^)]*\)\n\s+async def (\w+)\(/g)].map((m) => m[1]);
-  expect(defined.length).toBe(14);
+  expect(defined.length).toBe(15);
   expect([...MCP_TOOLS.read, ...MCP_TOOLS.write].map((t) => t.name).sort()).toEqual(defined.sort());
 });
 

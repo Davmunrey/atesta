@@ -297,6 +297,10 @@
 .code-example { width: 100%; min-width: 0; max-width: 100%; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; white-space: pre; overflow-x: auto; }
 .criteria { flex-basis: 100%; display: grid; gap: 0.25rem; }
 .criteria summary { cursor: pointer; font-size: 0.875rem; }
+.situation-list { display: grid; gap: 0.75rem; }
+.situation-list .checkbox-row { align-items: flex-start; }
+.situation-list .checkbox-row > input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; }
+.situation-list .checkbox-row > label { flex: 1 1 calc(100% - 2.5rem); } /* beside its box, however long */
 .criteria-group { display: grid; gap: 0.25rem; margin: 0.25rem 0 0.5rem; padding-left: 1rem; border-left: 1px solid var(--color-border-subtle); }
 .criteria-text { display: grid; gap: 0.5rem; margin: 0.5rem 0; font-size: 0.875rem; overflow-wrap: anywhere; }
 

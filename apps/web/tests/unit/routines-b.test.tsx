@@ -88,7 +88,7 @@ it("names the frameworks that also set deadlines and are not followed", async ()
   stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: alphaBeta }] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
   const link = await screen.findByRole("link", { name: "choose what to follow in Frameworks" });
-  expect(link.closest("p")!.textContent).toBe("Alpha and Beta also set deadlines for a significant incident, but the organization does not follow them. If they apply to you, choose what to follow in Frameworks.");
+  expect(link.closest("p")!.textContent).toBe("Alpha and Beta also set deadlines for this incident, but the organization does not follow them. If they apply to you, choose what to follow in Frameworks.");
   expect(link.getAttribute("href")).toBe("/app/frameworks?org=" + owner.organization_id);
 });
 
@@ -178,6 +178,48 @@ it("sends the classification time with a new significant incident, and none othe
   await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(2));
   const second = await requests.filter((r) => r.method === "POST")[1]!.clone().json();
   expect(second).toMatchObject({ significant: true, classified_at: new Date("2026-11-20T11:00").toISOString() });
+});
+
+const situation = (over: object) => ({
+  ref: "a:exploited", framework_key: "a", framework_name: "Alpha", title_es: "Vulnerabilidad", title_en: "Exploited vulnerability", after: null,
+  section: "Article 3(42)", text_es: "Texto oficial.", text_en: "Official text.", source: "https://example.test/act", followed: true, ...over,
+});
+const situations = [situation({}), situation({ ref: "a:fix", title_en: "Fix available", after: "a:exploited" }), situation({ ref: "b:other", title_en: "Not followed", followed: false })];
+
+it("offers the cases of followed frameworks and sends the ones chosen", async () => {
+  const requests = stubApi({ [`GET ${base}/incidents`]: [200, []], [`GET ${base}/incidents/criteria`]: [200, []], [`GET ${base}/incidents/situations`]: [200, situations], [`POST ${base}/incidents`]: [201, incident] });
+  renderWithProviders(<IncidentsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Record an incident" }));
+  const first = await screen.findByLabelText("Exploited vulnerability");
+  expect(screen.queryByLabelText("Fix available")).toBeNull();  // offered with the case it completes
+  expect(screen.queryByLabelText("Not followed")).toBeNull();
+  expect(screen.getByText("Official text.")).toBeTruthy();
+  fireEvent.click(first);
+  fireEvent.click(screen.getByLabelText("Fix available"));
+  fireEvent.change(screen.getByLabelText("Short description"), { target: { value: "Fault" } });
+  fireEvent.click(screen.getByRole("button", { name: "Record" }));
+  expect((await posted(requests, "/incidents")).situations).toEqual(["a:exploited", "a:fix"]);
+  // Without the first, the one that completes it goes too.
+  fireEvent.click(first);
+  fireEvent.click(screen.getByRole("button", { name: "Record" }));
+  await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(2));
+  expect((await requests.filter((r) => r.method === "POST")[1]!.clone().json()).situations).toEqual([]);
+});
+
+it("adds a case to an incident and says what a deadline waits for", async () => {
+  const withCase = { ...incident, clocks: [clock({ ref: "a:closing", title_en: "Closing report", state: "waiting", due_at: null, waits_for: "a:fix" })],
+    updates: [{ kind: "situation", clock: null, note: "", recorded_at: "2026-11-20T12:00:00Z", situation: "a:exploited", known_at: "2026-11-20T11:00:00Z" }] };
+  const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, withCase], [`GET ${base}/incidents/situations`]: [200, situations], [`POST ${base}/incidents/i1/updates`]: [201, withCase] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  expect(await screen.findByText("Starts once you record: Fix available")).toBeTruthy();
+  expect(screen.getByText(/^Case recorded: Exploited vulnerability, since 20 Nov 2026/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Add a case with its own deadlines" }));
+  const panel = within(screen.getByRole("dialog", { name: "Add a case with its own deadlines" }));
+  expect(panel.queryByLabelText("Exploited vulnerability")).toBeNull();  // already recorded
+  fireEvent.click(panel.getByLabelText("Fix available"));
+  fireEvent.change(panel.getByLabelText("Since when"), { target: { value: "2026-11-21T10:00" } });
+  fireEvent.click(panel.getByRole("button", { name: "Record the case" }));
+  expect(await posted(requests, "/updates")).toEqual({ kind: "situation", situation: "a:fix", known_at: new Date("2026-11-21T10:00").toISOString(), note: "" });
 });
 
 function Attention() {

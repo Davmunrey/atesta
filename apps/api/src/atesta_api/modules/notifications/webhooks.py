@@ -70,6 +70,7 @@ PUBLISHED: dict[str, EventType] = {
     "incident.note": "incident.updated",
     "incident.clock_met": "incident.updated",
     "incident.classified": "incident.updated",
+    "incident.situation": "incident.updated",
     "incident.rated": "incident.updated",
     "incident.closed": "incident.closed",
     "requirement.assessed": "measure.assessed",

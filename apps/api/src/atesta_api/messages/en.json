@@ -58,6 +58,7 @@
     "training_closed": "Training course “{title}”. Read confirmations: {count}. Closed on {date} by {email}.",
     "incident_title": "Incident: {title}",
     "incident_closed": "Incident “{title}”. Became aware: {aware}. Closed on {date} by {email}.",
+    "incident_situation": "{situation} ({framework}): recorded as of {at}.",
     "incident_clock_met": "{clock} ({framework}): recorded on {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): not recorded.",
     "incident_on_time": "on time",

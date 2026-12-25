@@ -89,8 +89,8 @@ a key did, and nothing stops a runaway script from hammering the API.
   - `GET /api/v1/gaps`: per framework, the measures that are not assessed, not implemented or
     partially implemented, with their owner's due date.
   - `GET /api/v1/due`: what falls due, the same items as the app's routines list.
-- [ ] **`incidents:read` opens:** `GET /api/v1/incidents` (open incidents with their clocks) and
-  `GET /api/v1/incidents/{incident_id}`.
+- [ ] **`incidents:read` opens:** `GET /api/v1/incidents` (open incidents with their clocks),
+  `GET /api/v1/incidents/{incident_id}` and `GET /api/v1/incidents/situations` (`incident-situations.md`).
 - [ ] **The plan still decides:** a framework outside the plan is 403 `billing.plan_limit`, as
   in the app, and an unknown one is 404.
 

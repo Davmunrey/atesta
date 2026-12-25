@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/routines";
+import { type IncidentClock, type IncidentSituation, useIncident, useIncidentSituations, useIncidentUpdate } from "@/lib/api/routines";
 import { BreachPanel } from "./breach-panel";
 import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentRatings } from "./incident-exchange";
 import { RecordLinkPanels } from "./record-links";
-import { localInput } from "./incidents-view";
+import { localInput, SituationText } from "./incidents-view";
 import { type Membership, orgFrameworks, orgHome, orgIncidents } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { articleOf } from "@/lib/legal-reference";
@@ -24,10 +24,12 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
   const format = useFormatter();
   const query = useIncident(org.organization_id, incidentId);
   const update = useIncidentUpdate(org.organization_id, incidentId);
+  const situations = useIncidentSituations(org.organization_id).data ?? [];
   const noteId = useId();
   const classifyId = useId();
   const [confirming, setConfirming] = useState(false);
   const [classifying, setClassifying] = useState(false);
+  const [addingCase, setAddingCase] = useState(false);
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title"), href: orgIncidents(org.organization_id) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
@@ -40,7 +42,11 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
   const unsent = incident.clocks.filter((c) => c.state !== "met").length;
   const others = { count: incident.unfollowed.length, frameworks: format.list(incident.unfollowed.map((f) => f.name)) };
   const close = () => update.mutate({ kind: "closed", note: "" }, { onSettled: () => setConfirming(false) });
-  const flags = [incident.significant ? t("significant") : null, incident.personal_data ? t("personalData") : null].filter(Boolean).join(" · ");
+  const situationTitle = (ref: string) => situations.find((s) => s.ref === ref)?.title_en ?? ref;
+  const order = situations.map((s) => s.ref);
+  const recorded = incident.updates.flatMap((u) => u.situation ? [u.situation] : []).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const offered = situations.filter((s) => s.followed && !recorded.includes(s.ref) && (s.after === null || recorded.includes(s.after)));
+  const flags = [incident.significant ? t("significant") : null, incident.personal_data ? t("personalData") : null, ...recorded.map(situationTitle)].filter(Boolean).join(" · ");
   function addNote(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -70,7 +76,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
           </span>
           : <button type="button" className="dashboard-button" disabled={update.isPending} onClick={() => (unsent + others.count > 0 ? setConfirming(true) : close())}>{t("close")}</button>
         : incident.closed_at ? <Badge state="incidentClosed">{t("closed")}</Badge> : null} />
-    {update.isError && !classifying ? <ErrorMessage error={update.error} /> : null}
+    {update.isError && !classifying && !addingCase ? <ErrorMessage error={update.error} /> : null}
     {update.isSuccess && !open ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
     <Panel title={t("clocks")} help={t("clocksHelp")}>
       {/* The time left comes first: what is missing never pushes a deadline down the page. */}
@@ -80,7 +86,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
           <tbody>{incident.clocks.map((c) => <tr key={c.ref}>
             <td data-label={t("clock")}>{title(c)}<span className="block text-sm text-muted">{c.framework_name} · {articleOf(c.requirement) ? t("article", { number: articleOf(c.requirement)! }) : c.requirement}</span></td>
             <td data-label={t("due")} className="tabular-nums">{c.due_at ? time(c.due_at) : "—"}</td>
-            <td data-label={t("status")}><ClockStatus clock={c} time={time} />
+            <td data-label={t("status")}><ClockStatus clock={c} time={time} waitsFor={c.waits_for ? situationTitle(c.waits_for) : null} />
               {canAct && (c.state === "running" || c.state === "overdue")
                 ? <button type="button" className="button-primary clock-action" disabled={update.isPending}
                   onClick={() => update.mutate({ kind: "clock", clock: c.ref, note: "" })}>{t("sent")}<span className="sr-only">{t("sentWhich", { clock: title(c) })}</span></button> : null}</td>
@@ -98,6 +104,12 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
           {classification}
         </section> : null}
       </div> : null}
+      {canAct && offered.length > 0 ? <p className="mt-5"><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => { update.reset(); setAddingCase(true); }}>{t("addSituation")}</button></p> : null}
+      {addingCase ? <SidePanel title={t("addSituation")} onClose={() => setAddingCase(false)}>
+        <AddSituation offered={offered} aware={incident.aware_at} pending={update.isPending}
+          onAdd={(situation, knownAt) => update.mutate({ kind: "situation", situation, known_at: knownAt, note: "" }, { onSuccess: () => setAddingCase(false) })} />
+        {update.isError ? <ErrorMessage error={update.error} /> : null}
+      </SidePanel> : null}
       {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}{update.isError ? <ErrorMessage error={update.error} /> : null}</SidePanel> : null}
     </Panel>
     <RecordLinkPanels org={org} kind="incident" id={incidentId} />
@@ -106,9 +118,10 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
     <AuthorityReportsPanel org={org} incidentId={incidentId} />
     <Panel title={t("updates")}>
       {incident.updates.length === 0 ? <p className="text-muted">{t("noUpdates")}</p>
-        : <ol className="update-list">{incident.updates.map((u) => <li key={`${u.recorded_at}:${u.kind}:${u.clock ?? ""}`}>
+        : <ol className="update-list">{incident.updates.map((u) => <li key={`${u.recorded_at}:${u.kind}:${u.clock ?? u.situation ?? ""}`}>
           <span className="text-sm text-muted tabular-nums">{time(u.recorded_at)}</span>
           <span>{u.kind === "clock" ? t("kind.clock", { clock: u.clock && byRef.has(u.clock) ? title(byRef.get(u.clock)!) : u.clock ?? "" })
+            : u.kind === "situation" ? t("kind.situation", { situation: situationTitle(u.situation ?? ""), time: u.known_at ? time(u.known_at) : "" })
             : u.kind === "classified" ? t("kind.classified", { time: u.classified_at ? time(u.classified_at) : "" }) : u.kind === "rated" ? t("kind.rated", { incidentClass: u.rating?.incident_class ?? "", impact: u.rating?.impact ?? "" }) : t(`kind.${u.kind}`)}
             {u.note ? <span className="block">{u.note}</span> : null}</span>
         </li>)}</ol>}
@@ -120,7 +133,29 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
   </div>;
 }
 
-function ClockStatus({ clock, time }: { clock: IncidentClock; time: (value: string) => string }) {
+/** One more case and since when: its deadlines start from that time. */
+function AddSituation({ offered, aware, pending, onAdd }: { offered: IncidentSituation[]; aware: string; pending: boolean; onAdd: (ref: string, knownAt: string) => void }) {
+  const t = useTranslations("routines.incidents");
+  const id = useId();
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    onAdd(String(data.get("situation")), new Date(String(data.get("known_at"))).toISOString());
+  }
+  return <form onSubmit={submit} className="routine-form">
+    <div className="routine-form-wide situation-list" role="radiogroup" aria-labelledby={id}>
+      <p id={id} className="font-medium">{t("situations")}</p>
+      {offered.map((s) => <span key={s.ref} className="checkbox-row"><input id={`${id}-${s.ref}`} name="situation" type="radio" value={s.ref} required />
+        <label htmlFor={`${id}-${s.ref}`}>{s.title_en}</label><SituationText item={s} /></span>)}
+    </div>
+    <span className="routine-form-wide"><label htmlFor={`${id}-at`}>{t("knownAt")}</label><input id={`${id}-at`} name="known_at" type="datetime-local" required
+      min={localInput(new Date(aware))} max={localInput(new Date())} aria-describedby={`${id}-help`} />
+      <span id={`${id}-help`} className="text-sm text-muted">{t("knownAtHelp")}</span></span>
+    <div className="form-actions"><button type="submit" className="button-primary" disabled={pending}>{t("recordSituation")}</button></div>
+  </form>;
+}
+
+function ClockStatus({ clock, time, waitsFor }: { clock: IncidentClock; time: (value: string) => string; waitsFor: string | null }) {
   const t = useTranslations("routines.incidents");
   if (clock.state === "met" && clock.met_at) {
     return clock.late
@@ -130,5 +165,5 @@ function ClockStatus({ clock, time }: { clock: IncidentClock; time: (value: stri
   if ((clock.state === "overdue" || clock.state === "running") && clock.due_at) return <ClockBadge dueAt={clock.due_at} />;
   if (clock.state === "overdue") return <Badge state="clockOverdue">{t("late")}</Badge>;
   if (clock.state === "running") return <Badge state="clockRunning">{t("running")}</Badge>;
-  return <span className="text-sm text-muted">{t("waiting")}</span>;
+  return <span className="text-sm text-muted">{waitsFor ? t("waitingFor", { situation: waitsFor }) : t("waiting")}</span>;
 }

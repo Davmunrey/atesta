@@ -42,7 +42,7 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 INCIDENT_CONTROL = "ctl.incident_response"
 CLOCK_SKEW = timedelta(minutes=5)
 
-type UpdateKind = Literal["note", "clock", "closed", "classified"]
+type UpdateKind = Literal["note", "clock", "closed", "classified", "situation"]
 type RecordedKind = UpdateKind | Literal["rated"]  # rated: see incident_exchange.py
 
 
@@ -58,6 +58,12 @@ class ClockDef:
     requirement: str
     title_es: str
     title_en: str
+
+
+def _own(key: str, name: str) -> str:
+    """A name the clocks share, or the ref of a situation of this pack."""
+    shared = name in ("significant", "personal_data", "aware", "classified")
+    return name if shared else f"{key}:{name}"
 
 
 def clock_defs(session: Session) -> list[ClockDef]:
@@ -77,9 +83,10 @@ def clock_defs(session: Session) -> list[ClockDef]:
                 hours=clock.get("hours"),
                 months=clock.get("months"),
                 after=f"{key}:{after}" if after else None,
-                needs=clock["needs"],
-                starts=clock.get("starts", "aware"),
+                needs=_own(key, clock["needs"]),
+                starts=_own(key, clock.get("starts", "aware")),
                 outer_limit_hours=clock.get("outer_limit_hours"),
+                unless=tuple(f"{key}:{s}" for s in clock.get("unless", [])),
             )
             out.append(
                 ClockDef(
@@ -87,6 +94,50 @@ def clock_defs(session: Session) -> list[ClockDef]:
                 )
             )
     return out
+
+
+class SituationOut(BaseModel):
+    """A case with deadlines of its own that a framework names, with its official text. Only those
+    of a framework the organization follows can be recorded."""
+
+    ref: str
+    framework_key: str
+    framework_name: str
+    title_es: str
+    title_en: str
+    after: str | None  # offered once this other one is recorded
+    section: str
+    text_es: str
+    text_en: str | None
+    source: str
+    followed: bool
+
+
+def situations(session: Session, hidden: Collection[str] = ()) -> list[SituationOut]:
+    """The situations of the active packs, keyed `<framework>:<situation>`, in the pack's order."""
+    keys = [f.key for f in active_frameworks(session)]
+    rows = session.execute(
+        select(Framework.key, Framework.name, Framework.attributes)
+        .where(Framework.key.in_(keys))
+        .order_by(Framework.key)
+    )
+    return [
+        SituationOut(
+            ref=f"{key}:{found['key']}",
+            framework_key=key,
+            framework_name=name,
+            title_es=found["title_es"],
+            title_en=found["title_en"],
+            after=f"{key}:{found['after']}" if found.get("after") else None,
+            section=found["text"]["title_en"] or found["text"]["title_es"],
+            text_es=found["text"]["official_text_es"],
+            text_en=found["text"].get("official_text_en"),
+            source=found["text"]["source"],
+            followed=key not in hidden,
+        )
+        for key, name, attributes in rows
+        for found in attributes.get("incident_situations", [])
+    ]
 
 
 class CriterionOut(BaseModel):
@@ -117,6 +168,10 @@ class IncidentIn(BaseModel):
     significant: bool
     personal_data: bool
     classified_at: datetime | None = None  # classification as significant (#224)
+    # Refs of the situations known from the start; a later one is an update with its time.
+    situations: list[Annotated[str, Field(max_length=100)]] = Field(
+        default_factory=list, max_length=20
+    )
 
     @field_validator("title")
     @classmethod
@@ -131,6 +186,8 @@ class IncidentIn(BaseModel):
             raise ValueError("only a significant incident has a classification time")
         if self.classified_at is not None and self.classified_at < self.aware_at:
             raise ValueError("an incident is classified after the organization became aware")
+        if len(set(self.situations)) != len(self.situations):
+            raise ValueError("each situation is given once")
         return self
 
 
@@ -139,8 +196,10 @@ class UpdateIn(BaseModel):
     clock: str | None = Field(default=None, max_length=100)
     note: str = Field(default="", max_length=2000)
     classified_at: datetime | None = None
+    situation: str | None = Field(default=None, max_length=100)
+    known_at: datetime | None = None
 
-    _time = field_validator("classified_at")(_known_and_past)
+    _time = field_validator("classified_at", "known_at")(_known_and_past)
 
     @model_validator(mode="after")
     def clock_for_clocks(self) -> "UpdateIn":
@@ -148,6 +207,9 @@ class UpdateIn(BaseModel):
             raise ValueError("a clock update names its clock, and only it does")
         if (self.kind == "classified") != (self.classified_at is not None):
             raise ValueError("a classification gives its time, and only it does")
+        given = (self.situation is not None, self.known_at is not None)
+        if given != ((True, True) if self.kind == "situation" else (False, False)):
+            raise ValueError("a situation gives its name and its time, and only it does")
         if self.kind == "note" and not self.note.strip():
             raise ValueError("a note needs text")
         return self
@@ -164,6 +226,7 @@ class ClockOut(BaseModel):
     due_at: datetime | None
     met_at: datetime | None
     late: bool
+    waits_for: str | None = None  # the situation that starts it, while it is not recorded
 
 
 class RatingOut(BaseModel):
@@ -180,6 +243,8 @@ class UpdateOut(BaseModel):
     note: str
     recorded_at: datetime
     classified_at: datetime | None = None
+    situation: str | None = None
+    known_at: datetime | None = None
     rating: RatingOut | None = None
 
 
@@ -261,6 +326,9 @@ def _clocks(
     stopped = breach is not None and (breach.risk == "unlikely" or breach.role == "processor")
     met = {u.clock_ref: u.recorded_at for u in updates if u.clock_ref is not None}
     classified = _classification(updates)
+    known_situations = {
+        u.situation_ref: u.known_at for u in updates if u.situation_ref and u.known_at
+    }
     known = breach.aware_at if breach is not None and breach.aware_at else incident.aware_at
     states: dict[str, ClockState] = {
         s.ref: s
@@ -273,6 +341,7 @@ def _clocks(
             met=met,
             now=datetime.now(UTC),
             classified_at=classified.classified_at if classified else None,
+            situations=known_situations,
         )
     }
     return [
@@ -287,6 +356,7 @@ def _clocks(
             due_at=s.due_at,
             met_at=s.met_at,
             late=s.late,
+            waits_for=d.rule.starts if s.state == "waiting" and d.rule.after is None else None,
         )
         for d in defs
         if (s := states.get(d.rule.ref)) is not None
@@ -297,12 +367,13 @@ def _clocks(
 def _followed(
     clocks: list[ClockOut], defs: list[ClockDef], hidden: Collection[str]
 ) -> tuple[list[ClockOut], list[UnfollowedFramework]]:
-    """The clocks to show and the frameworks left out. The clocks of a significant incident are
-    those of the frameworks the organization follows. A personal data breach keeps its clock:
-    that duty does not depend on choosing a framework. One already met is a record and stays."""
-    significant = {d.rule.ref for d in defs if d.rule.needs == "significant"}
+    """The clocks to show and the frameworks left out. The clocks of a significant incident,
+    or of a situation, are those of the frameworks the organization follows. A personal data breach
+    keeps its clock: that duty does not depend on choosing a framework. One
+    already met is a record and stays."""
+    chosen = {d.rule.ref for d in defs if d.rule.needs != "personal_data"}
     left_out = [
-        c for c in clocks if c.framework_key in hidden and c.ref in significant and c.state != "met"
+        c for c in clocks if c.framework_key in hidden and c.ref in chosen and c.state != "met"
     ]
     refs = {c.ref for c in left_out}
     names = {c.framework_key: c.framework_name for c in left_out}
@@ -352,6 +423,8 @@ def _out(
                 note=u.note,
                 recorded_at=u.recorded_at,
                 classified_at=u.classified_at,
+                situation=u.situation_ref,
+                known_at=u.known_at,
                 rating=_rating(u),
             )
             for u in updates
@@ -553,6 +626,8 @@ def record_incident(
     updates: list[IncidentUpdate] = []
     if body.classified_at is not None:
         updates.append(_classify(session, incident, author, body.classified_at))
+    for ref in _in_order(session, org, body.situations):
+        updates.append(_situation(session, incident, author, ref, body.aware_at))
     record(
         session,
         organization_id=org,
@@ -564,12 +639,50 @@ def record_incident(
             "significant": body.significant,
             "personal_data": body.personal_data,
             "classified": body.classified_at is not None,
+            **({"situations": ", ".join(body.situations)} if body.situations else {}),
             **(via or {}),
         },
     )
     defs = clock_defs(session)
     _schedule_notices(session, incident, updates, defs, None)
     return _out(incident, updates, defs, None, not_followed_history(session, org))
+
+
+def _in_order(
+    session: Session, org: uuid.UUID, refs: Collection[str], recorded: Collection[str] = ()
+) -> list[str]:
+    """The situations as the packs list them. Each must belong to a framework the organization
+    follows, and one that follows another needs it recorded too."""
+    if not refs:
+        return []
+    hidden = not_followed_history(session, org)(None)
+    offered = {s.ref: s.after for s in situations(session, hidden) if s.followed}
+    if any(ref not in offered for ref in refs):
+        raise _error(422, "compliance.situation_unknown")
+    if any(offered[ref] is not None and offered[ref] not in {*refs, *recorded} for ref in refs):
+        raise _error(422, "compliance.situation_too_early")
+    return [ref for ref in offered if ref in refs]
+
+
+def _situation(
+    session: Session, incident: Incident, author: uuid.UUID, ref: str, at: datetime, note: str = ""
+) -> IncidentUpdate:
+    """A situation of a framework pack and when it was known; once each per incident."""
+    if at < incident.aware_at:
+        raise _error(422, "compliance.situation_before_aware")
+    update = IncidentUpdate(
+        organization_id=incident.organization_id,
+        incident_id=incident.id,
+        kind="situation",
+        situation_ref=ref,
+        known_at=at,
+        note=note.strip(),
+        recorded_by=author,
+    )
+    session.add(update)
+    session.flush()
+    session.refresh(update)
+    return update
 
 
 def _classify(
@@ -675,6 +788,14 @@ def incident_criteria(
     return out
 
 
+@router.get("/incidents/situations")
+def incident_situations(
+    member: Annotated[Member, Depends(require_member)], session: DbSession
+) -> list[SituationOut]:
+    """Cases with deadlines of their own in the active frameworks, and which can be recorded."""
+    return situations(session, not_followed_history(session, member.organization_id)(None))
+
+
 @router.get("/incidents/{incident_id}")
 def read_incident(
     incident_id: uuid.UUID, member: Annotated[Member, Depends(require_member)], session: DbSession
@@ -716,6 +837,7 @@ def _closing_statement(
     at: datetime,
     email: str,
     breach: IncidentBreach | None,
+    named: Mapping[str, SituationOut],
 ) -> str:
     parts = [
         words(lang, "routines.incident_closed").format(
@@ -725,6 +847,17 @@ def _closing_statement(
             email=email,
         )
     ]
+    for update in state.updates:
+        if update.situation is not None and update.known_at is not None:
+            found = named.get(update.situation)
+            title = (found.title_en if lang == "en" else found.title_es) if found else ""
+            parts.append(
+                words(lang, "routines.incident_situation").format(
+                    situation=title or update.situation,
+                    framework=found.framework_name if found else "—",
+                    at=update.known_at.isoformat(timespec="minutes"),
+                )
+            )
     for clock in state.clocks:
         title = clock.title_en if lang == "en" else clock.title_es
         if clock.met_at is None:
@@ -794,6 +927,13 @@ def add_incident_update(
             raise _error(409, "compliance.incident_classified")
         at = cast(datetime, body.classified_at)  # UpdateIn requires it for this kind
         update = _classify(session, incident, author, at, body.note)
+    elif body.kind == "situation":
+        ref, known = cast(str, body.situation), cast(datetime, body.known_at)
+        recorded = [u.situation for u in before.updates if u.situation is not None]
+        if ref in recorded:
+            raise _error(409, "compliance.situation_recorded")
+        _in_order(session, org, [ref], recorded)
+        update = _situation(session, incident, author, ref, known, body.note)
     else:
         update = IncidentUpdate(
             organization_id=org,
@@ -809,6 +949,7 @@ def add_incident_update(
     updates = _updates(session, org, [incident_id])
     after = _out(incident, updates, defs, breach, dropped)
     if body.kind == "closed":
+        named = {s.ref: s for s in situations(session)}
         email, lang = signer(session, org, author)
         record_attestation(
             session,
@@ -816,7 +957,9 @@ def add_incident_update(
             author=author,
             control_key=INCIDENT_CONTROL,
             title=words(lang, "routines.incident_title").format(title=incident.title),
-            statement=_closing_statement(lang, incident, after, update.recorded_at, email, breach),
+            statement=_closing_statement(
+                lang, incident, after, update.recorded_at, email, breach, named
+            ),
         )
     record(
         session,
@@ -825,7 +968,11 @@ def add_incident_update(
         target_type="incident",
         target_id=str(incident_id),
         actor_user_id=author,
-        metadata={**({"clock": body.clock} if body.clock else {}), **(via or {})},
+        metadata={
+            **({"clock": body.clock} if body.clock else {}),
+            **({"situation": body.situation} if body.situation else {}),
+            **(via or {}),
+        },
     )
     _schedule_notices(session, incident, updates, defs, breach)
     return after

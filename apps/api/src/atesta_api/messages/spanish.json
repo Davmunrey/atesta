@@ -41,6 +41,7 @@
     "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {email}.",
     "incident_title": "Incidente: {title}",
     "incident_closed": "Incidente «{title}». Conocimiento: {aware}. Cerrado el {date} por {email}.",
+    "incident_situation": "{situation} ({framework}): registrado con fecha {at}.",
     "incident_clock_met": "{clock} ({framework}): registrado el {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): sin registrar.",
     "incident_on_time": "dentro de plazo",

@@ -25,14 +25,17 @@ from atesta_api.modules.billing.api import entitlements, has_framework
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidenceItem, RequirementContext
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.detail_context import public_context
+from atesta_api.modules.compliance.goals import not_followed_history
 from atesta_api.modules.compliance.incidents import (
     IncidentIn,
     IncidentOut,
+    SituationOut,
     UpdateIn,
     add_incident_update,
     incident_state,
     open_incidents,
     record_incident,
+    situations,
 )
 from atesta_api.modules.compliance.maturity import MaturityReport, maturity_report
 from atesta_api.modules.compliance.models import Mapping
@@ -273,6 +276,12 @@ def list_due(caller: ComplianceReader, session: DbSession) -> list[DueItem]:
 @router.get("/incidents")
 def list_incidents(caller: IncidentReader, session: DbSession) -> list[IncidentOut]:
     return open_incidents(session, caller.organization_id)
+
+
+@router.get("/incidents/situations")
+def list_incident_situations(caller: IncidentReader, session: DbSession) -> list[SituationOut]:
+    """Cases with deadlines of their own, for the updates of kind situation."""
+    return situations(session, not_followed_history(session, caller.organization_id)(None))
 
 
 @router.get("/incidents/{incident_id}")

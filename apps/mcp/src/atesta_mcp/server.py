@@ -125,6 +125,12 @@ def build_server(connect: Connect) -> MCPServer:
         """Open incidents with their reporting clocks. Scope incidents:read."""
         return await run(ctx, "GET", "/api/v1/incidents")
 
+    @tool("List incident situations", READ)
+    async def list_incident_situations(ctx: Context[Any, Any]) -> str:
+        """Cases with reporting deadlines of their own that a framework names, such as an exploited
+        vulnerability, with the official text that defines each. Scope incidents:read."""
+        return await run(ctx, "GET", "/api/v1/incidents/situations")
+
     @tool("Read an incident", READ)
     async def get_incident(ctx: Context[Any, Any], incident_id: str) -> str:
         """One incident with its updates and reporting clocks. Scope incidents:read."""
@@ -209,14 +215,25 @@ def build_server(connect: Connect) -> MCPServer:
     async def add_incident_update(
         ctx: Context[Any, Any],
         incident_id: str,
-        kind: Literal["note", "clock", "closed", "classified"],
+        kind: Literal["note", "clock", "closed", "classified", "situation"],
         note: str = "",
         clock: str | None = None,
         classified_at: str | None = None,
+        situation: str | None = None,
+        known_at: str | None = None,
     ) -> str:
         """Add a note, mark a reporting clock as sent (clock: its ref from get_incident), record
-        the classification time, or close the incident. Scope routines:write."""
-        body = {"kind": kind, "note": note, "clock": clock, "classified_at": classified_at}
+        the classification time, or close the incident. Kind situation records a case with
+        deadlines of its own (situation: its ref from list_incident_situations) and known_at, when
+        it was known. Scope routines:write."""
+        body = {
+            "kind": kind,
+            "note": note,
+            "clock": clock,
+            "classified_at": classified_at,
+            "situation": situation,
+            "known_at": known_at,
+        }
         template = "/api/v1/incidents/{i}/updates"
         return await run(ctx, "POST", template, {"i": incident_id}, body)
 

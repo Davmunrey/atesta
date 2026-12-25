@@ -38,6 +38,7 @@ READ_TOOLS = {
     "list_gaps",
     "list_due_items",
     "list_incidents",
+    "list_incident_situations",
     "get_incident",
 }
 WRITE_TOOLS = {
@@ -144,6 +145,7 @@ async def test_read_tools_return_framed_data_of_the_keys_organization_only(
             "list_gaps": {},
             "list_due_items": {},
             "list_incidents": {},
+            "list_incident_situations": {},
             "get_incident": {"incident_id": incident.group(1)},
         }
         assert set(calls) == READ_TOOLS
