@@ -453,7 +453,8 @@ honesty rules stay.
 - [ ] It says that it is orientative and that risks, assets or a profile can change the list. The
       page never says that the ENS applies to the visitor (that needs a legal reading).
 - [ ] Nothing is stored or sent, and no account or email is asked for. `/ens` hands its five answers over
-      in the URL fragment, which the browser does not send, so nobody answers twice.
+      in the URL fragment, which the browser does not send, so nobody answers twice. The page clears
+      the fragment once it is read: no history, shared link or reload keeps the answers.
 - [ ] The hero's "Ver cuáles me tocan", the category scene's "No sé mi categoría", the close and
       the site's menu lead there. `/ens` keeps its five questions and links to it.
 

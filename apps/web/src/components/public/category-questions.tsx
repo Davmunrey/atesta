@@ -25,6 +25,8 @@ export function CategoryQuestions({ onAnswers, onRestored, after }: { onAnswers?
       const flow = index.flows.valuation;
       const initial = restored.current && flow ? fromFragment(window.location.hash, flow.steps.map((s) => s.key), Object.keys(flow.categoryByLevel)) : null;
       setState({ kind: "ready", index, initial });
+      // Read once: left in the address, a reload would bring back answers changed since.
+      if (initial) window.history.replaceState(null, "", window.location.pathname + window.location.search);
       if (initial && flow) restored.current?.({ picked: initial, category: categoryFor(flow, initial), flow });
     }, () => live && setState({ kind: "error" }));
     return () => { live = false; };

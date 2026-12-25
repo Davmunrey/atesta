@@ -104,6 +104,8 @@ it("is in the site's menu and linked from /ens", async () => {
   renderWithProviders(<DiagnosisPage catalog={catalog} />);
   expect(await screen.findByRole("heading", { level: 2, name: "Te tocan 52 medidas de 73" })).toBeTruthy();
   expect(screen.getAllByRole("radio", { name: "BAJO", checked: true })).toHaveLength(5);
+  // They leave the address once read: a reload never brings back answers that were changed since.
+  expect(window.location.href).toMatch(/\/diagnostico$/);
   window.history.replaceState(null, "", "/");
 });
 
