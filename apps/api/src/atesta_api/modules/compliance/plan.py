@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework
+from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.corrective import (
     action_givers,
     manages,
@@ -197,6 +198,10 @@ def _open_records(session: Session, member: Member, listed: set[uuid.UUID]) -> l
     under_way += [
         ("risk_analysis_open", "risk_analysis", a.id, a.title, None)
         for a in open_drafts(session, org)
+    ]
+    under_way += [
+        ("client_questionnaire", "client_questionnaire", q.id, f"{q.client}: {q.title}", q.due_on)
+        for q in open_questionnaires(session, org)
     ]
     return [
         PlanItem(

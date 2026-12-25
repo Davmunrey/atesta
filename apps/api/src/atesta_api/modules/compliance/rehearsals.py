@@ -13,14 +13,10 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal, cast
 
-from atesta_core.dates import local_day
 from atesta_core.rehearsal import (
-    ControlFacts,
     Implementation,
-    MeasureFacts,
     Picked,
     PickReason,
-    Piece,
     draw,
     raised,
     some,
@@ -31,31 +27,28 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidenceItem
-from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
+from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.corrective import (
     ActionIn,
     ActionStatus,
     actions_by_id,
-    open_actions,
     open_corrective_action,
     usable_frameworks,
 )
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import RequirementDetail
 from atesta_api.modules.compliance.goals import followed_frameworks
+from atesta_api.modules.compliance.measure_records import applicable_codes, read_measures
 from atesta_api.modules.compliance.models import AuditRehearsal, AuditRehearsalQuestion
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.record_owners import RecordKind
 from atesta_api.modules.compliance.register import (
     AssessmentOut,
     _assessments,
-    _assignments,
     _framework,
-    _scope,
     official_order,
 )
 from atesta_api.modules.compliance.rehearsal_threads import follow
-from atesta_api.modules.evidence.api import PieceView, pieces_by_control, pieces_by_id
 from atesta_api.modules.identity.api import Member, Role, require_role
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
@@ -208,80 +201,6 @@ class _Question:
     detail: QuestionAbout
 
 
-@dataclass(frozen=True, slots=True)
-class _Records:
-    """What the organization has recorded about the framework, read once."""
-
-    assessments: dict[str, AssessmentOut]
-    planned: set[str]
-    measures: dict[str, RequirementDetail]
-    by_control: dict[str, dict[uuid.UUID, PieceView]]
-    cited: dict[uuid.UUID, PieceView]
-
-    def pieces(self, code: str) -> list[PieceView]:
-        found: dict[uuid.UUID, PieceView] = {}
-        for control in self.measures[code].controls:
-            found |= self.by_control.get(control.key, {})
-        if code in self.assessments:
-            ids = self.assessments[code].evidence_statement_ids
-            found |= {i: self.cited[i] for i in ids if i in self.cited}
-        return list(found.values())
-
-    def facts(self, code: str) -> MeasureFacts:
-        assessment = self.assessments.get(code)
-        return MeasureFacts(
-            implementation=assessment.implementation if assessment else None,
-            planned=code in self.planned,
-            pieces=[Piece(local_day(p.collected_at), p.opens) for p in self.pieces(code)],
-            controls=[
-                ControlFacts(
-                    c.key,
-                    check_failed=c.observed_status == "fail",
-                    review_passed=c.review.status == "pass" if c.review else None,
-                    review_until=c.review.valid_until if c.review else None,
-                )
-                for c in self.measures[code].controls
-            ],
-        )
-
-    def one_person(self, code: str) -> bool:
-        """The same person declared the measure, reviewed its controls and wrote its evidence."""
-        assessment = self.assessments.get(code)
-        reviewers = {c.review.reviewed_by for c in self.measures[code].controls if c.review}
-        authors = {p.author for p in self.pieces(code)}
-        return bool(
-            assessment
-            and assessment.implementation == "implemented"
-            and reviewers == authors == {assessment.recorded_by}
-        )
-
-
-def _read(session: Session, member: Member, framework_key: str, codes: Collection[str]) -> _Records:
-    org = member.organization_id
-    detail = framework_detail(framework_key, member, session)
-    measures = {r.code: r for r in detail.requirements if r.code in codes}
-    assessments = _assessments(session, org, framework_key)
-    actions = {
-        a.requirement_code
-        for a, _ in open_actions(session, org)
-        if a.framework_key == framework_key and a.requirement_code
-    }
-    dated = {c for c, a in _assignments(session, org, framework_key).items() if a.due_on}
-    return _Records(
-        assessments=assessments,
-        planned=actions | dated,
-        measures=measures,
-        by_control=pieces_by_control(
-            session, org, {c.key for r in measures.values() for c in r.controls}
-        ),
-        cited=pieces_by_id(
-            session,
-            org,
-            {i for c, a in assessments.items() if c in codes for i in a.evidence_statement_ids},
-        ),
-    )
-
-
 def _declared(assessments: dict[str, AssessmentOut], codes: Collection[str]) -> set[str]:
     """Said to be done, wholly or partly: what an auditor asks to see and follows further."""
     return {
@@ -307,7 +226,8 @@ def _questions(  # noqa: PLR0913 - one rehearsal: whose, of what, when, and the 
     """In the sample's order. `before` are those of the rehearsal repeated: its requests of the
     guide are asked again as they were."""
     today = local_today()
-    records = _read(session, member, framework_key, codes)
+    detail = framework_detail(framework_key, member, session)
+    records = read_measures(session, member.organization_id, detail, codes)
     declared = _declared(records.assessments, codes)
     threads = follow(
         session,
@@ -352,15 +272,6 @@ def _questions(  # noqa: PLR0913 - one rehearsal: whose, of what, when, and the 
     if alone >= ONE_PERSON_FROM:
         out.append(_Question(None, "one_person", QuestionAbout(count=alone)))
     return out
-
-
-def _population(session: Session, org: uuid.UUID, shape: FrameworkShape) -> set[str]:
-    """What may be picked: what neither a person nor the recorded scope leaves out."""
-    assessments = _assessments(session, org, shape.key)
-    scope = _scope(session, org, shape.key)
-    out = shape.excluded(scope.axis_values if scope else None) - assessments.keys()
-    out |= {c for c, a in assessments.items() if a.applicability == "not_applicable"}
-    return set(shape.codes - out)
 
 
 def _group(code: str) -> str:
@@ -541,7 +452,7 @@ def list_rehearsals(member: Contributor, session: DbSession) -> Rehearsals:
     frameworks = []
     assessed: dict[str, int] = {}
     for shape in framework_shapes(session, [f for f in followed if f.key in names]):
-        population = _population(session, org, shape)
+        population = applicable_codes(session, org, shape)
         assessed[shape.key] = len(population & _assessments(session, org, shape.key).keys())
         frameworks.append(
             RehearsableFramework(
@@ -575,7 +486,7 @@ def start_rehearsal(body: RehearsalIn, member: Contributor, session: DbSession) 
     framework_in_plan(key, member, session)
     followed = {f.key: f for f in followed_frameworks(session, org)}
     shapes = framework_shapes(session, [followed[key]] if key in followed else [])
-    population = _population(session, org, shapes[0]) if shapes else set()
+    population = applicable_codes(session, org, shapes[0]) if shapes else set()
     framework = _framework(session, key)
     row_id = uuid.uuid4()
     if source:

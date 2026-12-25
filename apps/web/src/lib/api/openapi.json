@@ -1870,6 +1870,36 @@
         ],
         "type": "string"
       },
+      "AnsweredBefore": {
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "client": {
+            "title": "Client",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "questionnaire_id": {
+            "format": "uuid",
+            "title": "Questionnaire Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionnaire_id",
+          "client",
+          "question",
+          "answered_at"
+        ],
+        "title": "AnsweredBefore",
+        "type": "object"
+      },
       "AnswersIn": {
         "description": "Every answer of the report, by field code. A blank one clears the field.",
         "properties": {
@@ -4811,6 +4841,459 @@
         "title": "CitedEvidenceOut",
         "type": "object"
       },
+      "CitedMeasure": {
+        "properties": {
+          "against": {
+            "items": {
+              "enum": [
+                "check_fails",
+                "review_says_no"
+              ],
+              "type": "string"
+            },
+            "title": "Against",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "doubts": {
+            "items": {
+              "$ref": "#/components/schemas/Doubt"
+            },
+            "title": "Doubts",
+            "type": "array"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "implementation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Implementation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Es"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "code",
+          "title_es",
+          "title_en",
+          "implementation",
+          "against",
+          "doubts"
+        ],
+        "title": "CitedMeasure",
+        "type": "object"
+      },
+      "CitedPolicy": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "version",
+          "approved_on"
+        ],
+        "title": "CitedPolicy",
+        "type": "object"
+      },
+      "ClientAnswerIn": {
+        "properties": {
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ClientAnswerIn",
+        "type": "object"
+      },
+      "ClientAnswerOut": {
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered By"
+          },
+          "contradicted": {
+            "title": "Contradicted",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "text",
+          "answered_by",
+          "answered_at",
+          "contradicted"
+        ],
+        "title": "ClientAnswerOut",
+        "type": "object"
+      },
+      "ClientProposal": {
+        "properties": {
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweredBefore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contradicted": {
+            "default": false,
+            "title": "Contradicted",
+            "type": "boolean"
+          },
+          "cut": {
+            "default": false,
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "value",
+          "text"
+        ],
+        "title": "ClientProposal",
+        "type": "object"
+      },
+      "ClientQuestionOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientAnswerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/NoValueReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "topic_chosen": {
+            "title": "Topic Chosen",
+            "type": "boolean"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "section",
+          "reference",
+          "text",
+          "topics",
+          "topic_chosen",
+          "answer",
+          "proposal",
+          "reasons",
+          "details"
+        ],
+        "title": "ClientQuestionOut",
+        "type": "object"
+      },
+      "ClientQuestionnaireOut": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "asked": {
+            "items": {
+              "$ref": "#/components/schemas/ClientQuestionOut"
+            },
+            "title": "Asked",
+            "type": "array"
+          },
+          "can_fill": {
+            "title": "Can Fill",
+            "type": "boolean"
+          },
+          "client": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Client",
+            "type": "string"
+          },
+          "contradicted": {
+            "title": "Contradicted",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lang": {
+            "$ref": "#/components/schemas/Locale",
+            "default": "es"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/TopicRecords"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "reusable": {
+            "$ref": "#/components/schemas/Reusable"
+          },
+          "sent_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuestionnaireStatus"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicName"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "client",
+          "title",
+          "id",
+          "status",
+          "sent_on",
+          "created_at",
+          "owner_user_id",
+          "questions",
+          "answered",
+          "contradicted",
+          "file_name",
+          "can_fill",
+          "asked",
+          "records",
+          "topics",
+          "reusable"
+        ],
+        "title": "ClientQuestionnaireOut",
+        "type": "object"
+      },
+      "ClientValue": {
+        "enum": [
+          "yes",
+          "partly",
+          "no",
+          "not_applicable"
+        ],
+        "type": "string"
+      },
       "ClockLabel": {
         "properties": {
           "en": {
@@ -5100,6 +5583,16 @@
         ],
         "title": "ColumnOut",
         "type": "object"
+      },
+      "ColumnRole": {
+        "enum": [
+          "question",
+          "answer",
+          "comment",
+          "reference",
+          "section"
+        ],
+        "type": "string"
       },
       "ColumnType": {
         "enum": [
@@ -8518,6 +9011,15 @@
         "title": "DossierSummary",
         "type": "object"
       },
+      "Doubt": {
+        "enum": [
+          "no_evidence",
+          "only_words",
+          "old_evidence",
+          "review_expired"
+        ],
+        "type": "string"
+      },
       "DueItem": {
         "properties": {
           "clock": {
@@ -8627,7 +9129,8 @@
               "incident_breach",
               "supplier_assessment",
               "supplier_evaluation",
-              "supplier_followup"
+              "supplier_followup",
+              "client_questionnaire"
             ],
             "title": "Kind",
             "type": "string"
@@ -11194,6 +11697,24 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Heading": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "label"
+        ],
+        "title": "Heading",
         "type": "object"
       },
       "HistoryPoint": {
@@ -15253,6 +15774,21 @@
         "title": "NewTaskIn",
         "type": "object"
       },
+      "NoValueReason": {
+        "enum": [
+          "no_topic",
+          "several_topics",
+          "open_question",
+          "wording",
+          "details",
+          "no_measures",
+          "not_assessed",
+          "contradicted",
+          "no_policy",
+          "broader"
+        ],
+        "type": "string"
+      },
       "NotStarted": {
         "properties": {
           "key": {
@@ -17052,7 +17588,8 @@
               "incident",
               "meeting",
               "privacy_request",
-              "processing_activity"
+              "processing_activity",
+              "client_questionnaire"
             ],
             "title": "Kind",
             "type": "string"
@@ -18944,7 +19481,8 @@
                   "incident",
                   "meeting",
                   "privacy_request",
-                  "processing_activity"
+                  "processing_activity",
+                  "client_questionnaire"
                 ],
                 "type": "string"
               },
@@ -19061,6 +19599,27 @@
         ],
         "type": "string"
       },
+      "QuestionTopicIn": {
+        "properties": {
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "QuestionTopicIn",
+        "type": "object"
+      },
       "QuestionnaireChangeIn": {
         "properties": {
           "intro": {
@@ -19132,6 +19691,44 @@
         "title": "QuestionnaireIn",
         "type": "object"
       },
+      "QuestionnaireNames": {
+        "properties": {
+          "client": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Client",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "lang": {
+            "$ref": "#/components/schemas/Locale",
+            "default": "es"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client",
+          "title"
+        ],
+        "title": "QuestionnaireNames",
+        "type": "object"
+      },
       "QuestionnaireOut": {
         "properties": {
           "id": {
@@ -19178,6 +19775,178 @@
           "versions"
         ],
         "title": "QuestionnaireOut",
+        "type": "object"
+      },
+      "QuestionnairePastedIn": {
+        "properties": {
+          "client": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Client",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "lang": {
+            "$ref": "#/components/schemas/Locale",
+            "default": "es"
+          },
+          "questions": {
+            "maxLength": 500000,
+            "minLength": 1,
+            "title": "Questions",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client",
+          "title",
+          "questions"
+        ],
+        "title": "QuestionnairePastedIn",
+        "type": "object"
+      },
+      "QuestionnaireStatus": {
+        "enum": [
+          "open",
+          "sent",
+          "dropped"
+        ],
+        "type": "string"
+      },
+      "QuestionnaireStatusIn": {
+        "properties": {
+          "sent_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuestionnaireStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "QuestionnaireStatusIn",
+        "type": "object"
+      },
+      "QuestionnaireSummary": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "client": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Client",
+            "type": "string"
+          },
+          "contradicted": {
+            "title": "Contradicted",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lang": {
+            "$ref": "#/components/schemas/Locale",
+            "default": "es"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "sent_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuestionnaireStatus"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client",
+          "title",
+          "id",
+          "status",
+          "sent_on",
+          "created_at",
+          "owner_user_id",
+          "questions",
+          "answered",
+          "contradicted"
+        ],
+        "title": "QuestionnaireSummary",
         "type": "object"
       },
       "RaisedQuestion": {
@@ -19256,6 +20025,107 @@
           "impact"
         ],
         "title": "RatingOut",
+        "type": "object"
+      },
+      "ReadFile": {
+        "properties": {
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/ReadSheet"
+            },
+            "title": "Sheets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sheets"
+        ],
+        "title": "ReadFile",
+        "type": "object"
+      },
+      "ReadSheet": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "columns": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/ColumnRole"
+            },
+            "title": "Columns",
+            "type": "object"
+          },
+          "header_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Header Row"
+          },
+          "headings": {
+            "title": "Headings",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "recognised": {
+            "title": "Recognised",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "shown": {
+            "items": {
+              "$ref": "#/components/schemas/ShownQuestion"
+            },
+            "title": "Shown",
+            "type": "array"
+          },
+          "ticks": {
+            "title": "Ticks",
+            "type": "boolean"
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/Heading"
+            },
+            "title": "Titles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "recognised",
+          "header_row",
+          "columns",
+          "ticks",
+          "titles",
+          "headings",
+          "sections",
+          "questions",
+          "answered",
+          "shown"
+        ],
+        "title": "ReadSheet",
         "type": "object"
       },
       "ReadingControl": {
@@ -19448,7 +20318,8 @@
               "incident",
               "meeting",
               "privacy_request",
-              "processing_activity"
+              "processing_activity",
+              "client_questionnaire"
             ],
             "title": "Kind",
             "type": "string"
@@ -21374,6 +22245,55 @@
           "retired_at"
         ],
         "title": "RetirementOut",
+        "type": "object"
+      },
+      "Reusable": {
+        "description": "Answers a person can accept at once.",
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "integer"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "previous",
+          "file"
+        ],
+        "title": "Reusable",
+        "type": "object"
+      },
+      "ReuseIn": {
+        "properties": {
+          "source": {
+            "enum": [
+              "previous",
+              "file"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "ReuseIn",
+        "type": "object"
+      },
+      "Reused": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answered"
+        ],
+        "title": "Reused",
         "type": "object"
       },
       "ReviewFigures": {
@@ -23321,6 +24241,34 @@
         ],
         "type": "string"
       },
+      "ShownQuestion": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "section",
+          "text",
+          "answer"
+        ],
+        "title": "ShownQuestion",
+        "type": "object"
+      },
       "SignedCopy": {
         "description": "A flattened JSON Web Signature (RFC 7515, 7.2.2): the file itself.",
         "properties": {
@@ -23447,6 +24395,15 @@
         ],
         "title": "SnapshotSummary",
         "type": "object"
+      },
+      "Source": {
+        "enum": [
+          "previous",
+          "file",
+          "similar",
+          "records"
+        ],
+        "type": "string"
       },
       "StartAnswerIn": {
         "properties": {
@@ -26092,6 +27049,94 @@
           "revoked_at"
         ],
         "title": "TokenOut",
+        "type": "object"
+      },
+      "TopicName": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_es",
+          "title_en"
+        ],
+        "title": "TopicName",
+        "type": "object"
+      },
+      "TopicRecords": {
+        "properties": {
+          "checked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked On"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/CitedMeasure"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/CitedPolicy"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_es",
+          "title_en",
+          "measures",
+          "policies",
+          "reviewed_on",
+          "checked_on"
+        ],
+        "title": "TopicRecords",
         "type": "object"
       },
       "Transposition": {
@@ -30122,6 +31167,751 @@
         "summary": "Send Test",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_client_questionnaires_api_v1_orgs__org_id__client_questionnaires_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionnaireSummary"
+                  },
+                  "title": "Response List Client Questionnaires Api V1 Orgs  Org Id  Client Questionnaires Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Client Questionnaires",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_client_questionnaire_api_v1_orgs__org_id__client_questionnaires_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Client Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/pasted": {
+      "post": {
+        "operationId": "create_pasted_questionnaire_api_v1_orgs__org_id__client_questionnaires_pasted_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionnairePastedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Pasted Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/read": {
+      "post": {
+        "description": "What would be read from the file. Nothing is recorded or kept.",
+        "operationId": "read_client_file_api_v1_orgs__org_id__client_questionnaires_read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadFile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Client File",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}": {
+      "get": {
+        "operationId": "read_client_questionnaire_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Client Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "operationId": "update_client_questionnaire_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionnaireNames"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Client Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/answers/reuse": {
+      "post": {
+        "operationId": "reuse_client_answers_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__answers_reuse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReuseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reused"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reuse Client Answers",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/file": {
+      "post": {
+        "description": "The client's own workbook, chosen again by the person, with the answers in its cells. It is\nneither kept nor logged. `x-atesta-shortened` counts the answers that did not fit whole.",
+        "operationId": "fill_client_file_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__file_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fill Client File",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/answer": {
+      "post": {
+        "operationId": "answer_client_question_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Client Question",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/topic": {
+      "post": {
+        "description": "Which records answer it, when Atesta recognised others or none.",
+        "operationId": "choose_question_topic_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__topic_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionTopicIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Choose Question Topic",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/status": {
+      "post": {
+        "description": "Sent, dropped, or open again. Atesta sends nothing: a person says that they did.",
+        "operationId": "set_client_questionnaire_status_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionnaireStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientQuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Client Questionnaire Status",
+        "tags": [
+          "compliance"
         ]
       }
     },

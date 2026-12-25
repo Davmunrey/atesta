@@ -24,12 +24,13 @@ export type Handover =
   | { framework: string; body: components["schemas"]["AssignmentsIn"] }
   | { framework?: undefined; body: components["schemas"]["RecordOwnerIn"] };
 
-export function useHandover(orgId: string) {
+/** `also` are the lists of the page that hands it over. */
+export function useHandover(orgId: string, also: string[] = []) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (change: Handover): Promise<unknown> => change.framework !== undefined
       ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments", { params: { path: { org_id: orgId, framework_key: change.framework } }, body: change.body }))
       : unwrap(api.POST("/api/v1/orgs/{org_id}/record-owners", { ...inOrg(orgId), body: change.body })),
-    onSuccess: () => Promise.all(["plan", "my-work", "readiness", "routines-due", "register"].map((name) => client.invalidateQueries({ queryKey: [name, orgId] }))),
+    onSuccess: () => Promise.all(["plan", "my-work", "readiness", "routines-due", "register", ...also].map((name) => client.invalidateQueries({ queryKey: [name, orgId] }))),
   });
 }

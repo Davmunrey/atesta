@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
 from atesta_api.modules.compliance.law_changes import pending_law_changes
@@ -433,6 +434,7 @@ class DueItem(BaseModel):
         "supplier_assessment",
         "supplier_evaluation",
         "supplier_followup",
+        "client_questionnaire",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = (
@@ -476,6 +478,7 @@ RECORD_OF: dict[str, RecordKind] = {
     "privacy_request": "privacy_request",
     "impact_assessment": "processing_activity",
     "impact_review": "processing_activity",
+    "client_questionnaire": "client_questionnaire",
 }
 
 
@@ -483,14 +486,21 @@ RECORD_OF: dict[str, RecordKind] = {
 def routines_due(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[DueItem]:
-    return due_items(session, member.organization_id)
+    return due_items(
+        session, member.organization_id, client_questionnaires=member.role != Role.AUDITOR
+    )
 
 
 def due_items(
-    session: Session, org: uuid.UUID, clocks: list[ClockDef] | None = None
+    session: Session,
+    org: uuid.UUID,
+    clocks: list[ClockDef] | None = None,
+    client_questionnaires: bool = False,
 ) -> list[DueItem]:
     """What falls due in the organization, overdue first (the app and API keys share it). The
-    portfolio passes the catalog's `clocks`, read once for all its organizations."""
+    portfolio passes the catalog's `clocks`, read once for all its organizations.
+    `client_questionnaires` only for people of the organization who can answer them: not for an
+    auditor or an API key (client-questionnaires spec)."""
     today = local_today()
     soon = today + timedelta(days=DUE_SOON_DAYS)
     latest = latest_approvals(session, org)
@@ -667,6 +677,18 @@ def due_items(
         for p in privacy_dues(session, org)
         if p.due_on is None or p.due_on <= soon
     ]
+    if client_questionnaires:
+        items += [
+            DueItem(
+                kind="client_questionnaire",
+                id=q.id,
+                title=f"{q.client}: {q.title}",
+                due_on=q.due_on,
+                overdue=q.due_on < today,
+            )
+            for q in open_questionnaires(session, org)
+            if q.due_on is not None and q.due_on <= soon
+        ]
     for incident in open_incidents(session, org, clocks):
         if incident.personal_data and not incident.breach_recorded:
             items.append(

@@ -563,7 +563,7 @@ class CorrectiveActionUpdate(TenantMixin, Base):
 RECORD_KIND_SQL = (
     "record_kind IN ('policy', 'access_review', 'training', 'supplier', 'internal_audit',"
     " 'continuity', 'risk_analysis', 'incident', 'meeting', 'privacy_request',"
-    " 'processing_activity')"
+    " 'processing_activity', 'client_questionnaire')"
 )
 
 
@@ -1348,6 +1348,92 @@ class AuditRehearsalQuestion(TenantMixin, Base):
     answered_by: Mapped[uuid.UUID | None]
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     action_id: Mapped[uuid.UUID | None]
+
+
+class ClientQuestionnaire(TenantMixin, Base):
+    """A security questionnaire that a client of the organization sent (client-questionnaires spec).
+    Updated: its names, its date and its state. The file is never kept: `file` says what it was
+    called, its hash and in which columns the answers go."""
+
+    __tablename__ = "client_questionnaires"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("char_length(client) BETWEEN 1 AND 200", name="client_length"),
+        CheckConstraint("char_length(title) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("lang IN ('es', 'en')", name="lang"),
+        CheckConstraint("status IN ('open', 'sent', 'dropped')", name="status"),
+        CheckConstraint("(status = 'sent') = (sent_on IS NOT NULL)", name="sent_together"),
+        CheckConstraint("file IS NULL OR jsonb_typeof(file) = 'object'", name="file_object"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    client: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    due_on: Mapped[date | None]
+    lang: Mapped[str] = mapped_column(Text)  # of the texts Atesta proposes
+    status: Mapped[str] = mapped_column(Text, server_default="open")
+    sent_on: Mapped[date | None]
+    file: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ClientQuestion(TenantMixin, Base):
+    """A question as the client wrote it. Updated only to keep the topic a person chose: NULL is
+    the one Atesta recognises, and an empty one is none."""
+
+    __tablename__ = "client_questions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "questionnaire_id", "position"),
+        ForeignKeyConstraint(
+            ["organization_id", "questionnaire_id"],
+            ["client_questionnaires.organization_id", "client_questionnaires.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("char_length(text) BETWEEN 1 AND 4000", name="text_length"),
+        CheckConstraint(
+            "given_value IN ('yes', 'partly', 'no', 'not_applicable')", name="given_value"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    questionnaire_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+    section: Mapped[str] = mapped_column(Text, server_default="")
+    reference: Mapped[str] = mapped_column(Text, server_default="")  # the client's own number
+    text: Mapped[str] = mapped_column(Text)
+    place: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))  # sheet, row
+    given_value: Mapped[str | None] = mapped_column(Text)  # what the file already answered
+    given_text: Mapped[str] = mapped_column(Text, server_default="")
+    topic: Mapped[str | None] = mapped_column(Text)
+
+
+class ClientAnswer(TenantMixin, Base):
+    """What a person answered. Append-only; the latest of each question counts."""
+
+    __tablename__ = "client_answers"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "question_id"],
+            ["client_questions.organization_id", "client_questions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("value IN ('yes', 'partly', 'no', 'not_applicable')", name="value"),
+        CheckConstraint("value IS NOT NULL OR text <> ''", name="says_something"),
+        CheckConstraint("char_length(text) <= 4000", name="text_length"),
+        Index("ix_client_answers_latest", "organization_id", "question_id", "answered_at", "id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    question_id: Mapped[uuid.UUID]
+    value: Mapped[str | None] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text, server_default="")
+    answered_by: Mapped[uuid.UUID]
+    answered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
 
 
 class ContinuityService(TenantMixin, Base):

@@ -13,7 +13,7 @@ import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
 import { Loading } from "@atesta/ui/page-frame";
-import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgClientQuestionnaires, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { TopbarBrand } from "./brand";
 import { useMe } from "./auth-gate";
@@ -40,6 +40,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/policy": "/app/policies",
   "/app/audit": "/app/audits",
   "/app/rehearsal": "/app/rehearsals",
+  "/app/client-questionnaire": "/app/client-questionnaires",
   "/app/continuity-service": "/app/continuity",
   "/app/risk": "/app/risks",
   "/app/risk-analyses": "/app/risks",
@@ -53,7 +54,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/privacy-request": "/app/privacy",
   "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/client-questionnaires", "/app/client-questionnaire", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
 type Section = NavItem & { record?: RecordKey };
 
 /** Whether what decides the entries of the menu has answered once, even with an error. Until then it is
@@ -106,7 +107,8 @@ export function useSections(org: Membership | null): NavGroup[] {
     ] },
     { group: c("groups.audit"), items: [
       { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits", record: "audits" },
-      ...(contributor ? [{ key: "/app/rehearsals", label: c("rehearsals"), href: orgRehearsals(id), icon: "rehearsals" }] : []),
+      ...(contributor ? [{ key: "/app/rehearsals", label: c("rehearsals"), href: orgRehearsals(id), icon: "rehearsals" },
+        { key: "/app/client-questionnaires", label: c("clientQuestionnaires"), href: orgClientQuestionnaires(id), icon: "clientQuestionnaires" }] : []),
       { key: "/app/report", label: c("report"), href: orgReport(id), icon: "report" },
       ...(asked ? [{ key: "/app/audit-questions", label: c("auditQuestions"), href: orgAuditQuestions(id), icon: "assistant" }] : []),
       ...(admin ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" }] : []),

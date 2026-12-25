@@ -524,7 +524,21 @@
       "rehearsal_not_found": "No encontramos ese simulacro.",
       "rehearsal_question_not_found": "Esta pregunta no es de este simulacro. Recarga la página.",
       "rehearsal_question_has_action": "Esta pregunta ya tiene una tarea.",
-      "rehearsal_nothing_to_ask": "No hay medidas que puedan salir: comprueba que sigues este marco y qué medidas has dejado fuera."
+      "rehearsal_nothing_to_ask": "No hay medidas que puedan salir: comprueba que sigues este marco y qué medidas has dejado fuera.",
+      "client_questionnaire_not_found": "No encontramos ese cuestionario.",
+      "client_question_not_found": "Esta pregunta no es de este cuestionario. Recarga la página.",
+      "client_topic_unknown": "Ese tema ya no existe. Recarga la página.",
+      "client_questionnaire_not_open": "Este cuestionario ya no está abierto. Reábrelo para cambiar sus respuestas.",
+      "client_questionnaire_no_questions": "No hay ninguna pregunta que leer. Indica en qué columna están, o pégalas.",
+      "client_questionnaire_too_many": "Hay más de 1.000 preguntas o demasiadas filas. Deja fuera alguna hoja, o divide el archivo.",
+      "client_questionnaire_question_too_long": "Alguna pregunta pasa de 4.000 caracteres. Comprueba que has elegido la columna de las preguntas.",
+      "client_questionnaire_other_file": "No es el mismo archivo que trajiste, o ha cambiado desde entonces. Elige el original.",
+      "client_questionnaire_file_formula": "Una de las celdas donde irían las respuestas tiene una fórmula. No hemos escrito nada: descarga la tabla y copia las respuestas.",
+      "client_questionnaire_file_unreadable": "No hemos podido escribir en este archivo. No hemos cambiado nada: descarga la tabla y copia las respuestas.",
+      "client_questionnaire_no_file": "Este cuestionario no vino de un Excel con columna para las respuestas. Descarga la tabla.",
+      "client_questionnaire_status": "El cuestionario ha cambiado de estado mientras tanto. Recarga la página.",
+      "client_questionnaire_sent_later": "La fecha de envío no puede ser futura.",
+      "client_questionnaire_unanswered": "No puedes marcarlo como enviado sin ninguna respuesta."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -1492,7 +1506,14 @@
       "support_solved": "Dio por resuelta una conversación con Atesta",
       "organization_paused": "Pausó la organización",
       "organization_pause_ended": "Reanudó la organización",
-      "organization_trial_extended": "Amplió la prueba 7 días"
+      "organization_trial_extended": "Amplió la prueba 7 días",
+      "client_questionnaire_created": "Trajo un cuestionario de un cliente",
+      "client_questionnaire_updated": "Cambió un cuestionario de un cliente",
+      "client_questionnaire_answered": "Respondió preguntas de un cuestionario de un cliente",
+      "client_questionnaire_sent": "Marcó como enviado un cuestionario de un cliente",
+      "client_questionnaire_reopened": "Reabrió un cuestionario de un cliente",
+      "client_questionnaire_dropped": "Descartó un cuestionario de un cliente",
+      "client_questionnaire_exported": "Rellenó el archivo de un cuestionario de un cliente"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1690,7 +1711,8 @@
         "objective": "Cerrar o ampliar el objetivo «{title}», con fecha {date}",
         "objective_check": "Anotar el valor del objetivo «{title}», previsto para el {date}",
         "meeting": "Celebrar «{title}», del {date}, y aprobar su acta",
-        "law_change": "Revisar el cambio normativo «{title}»"
+        "law_change": "Revisar el cambio normativo «{title}»",
+        "client_questionnaire": "Responder el cuestionario «{title}» antes del {date}"
       },
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}",
@@ -1748,7 +1770,8 @@
       "continuity": "Continuidad",
       "risks": "Riesgos",
       "governance": "Gobierno",
-      "privacy": "Privacidad"
+      "privacy": "Privacidad",
+      "clients": "Clientes"
     },
     "audit": {
       "label": "Fecha de la auditoría",
@@ -1850,7 +1873,8 @@
     "audits": "Auditorías internas",
     "continuity": "Continuidad",
     "governance": "Gobierno",
-    "rehearsals": "Simulacro"
+    "rehearsals": "Simulacro",
+    "clientQuestionnaires": "Cuestionarios de clientes"
   },
   "routines": {
     "access": {
@@ -5914,7 +5938,8 @@
       "privacy_register_review": "Revisión del registro de tratamientos",
       "impact_assessment": "Evaluación de impacto",
       "impact_review": "Revisión de evaluación de impacto",
-      "incident_breach": "Brecha de datos por documentar"
+      "incident_breach": "Brecha de datos por documentar",
+      "client_questionnaire": "Cuestionario de un cliente"
     },
     "owner": "Responsable",
     "due": "Fecha",
@@ -6552,5 +6577,205 @@
       "missingBody": "Ningún documento de la copia coincide con «{name}». Puede ser otra versión, o no estar entre los 20 más recientes de su medida.",
       "unreadable": "No hemos podido leer el documento. Vuelve a elegirlo."
     }
+  },
+  "clientQuestionnaires": {
+    "title": "Cuestionarios de clientes",
+    "loading": "Cargando…",
+    "intro": "Los cuestionarios de seguridad que tus clientes te piden rellenar. Atesta propone cada respuesta con lo que ya respondiste antes y con lo que tienes registrado, y te dice de dónde sale. Tú decides y tú lo envías. Los auditores externos no los ven.",
+    "lead": "Atesta propone, una persona responde. No se envía nada al cliente.",
+    "bring": "Traer un cuestionario",
+    "bringHelp": "El archivo no se guarda: Atesta se queda con las preguntas y con el sitio de cada respuesta.",
+    "empty": "Todavía no hay cuestionarios.",
+    "emptyHelp": "Trae el Excel que te ha mandado un cliente, o pega sus preguntas.",
+    "questionnaire": "Cuestionario",
+    "client": "Cliente",
+    "name": "Nombre del cuestionario",
+    "state": "Estado",
+    "due": "Fecha de entrega",
+    "dueOptional": "Fecha de entrega (opcional)",
+    "answered": "Respondidas",
+    "toReview": "Por revisar",
+    "lang": "Idioma de las respuestas",
+    "langs": {
+      "es": "Español",
+      "en": "Inglés"
+    },
+    "states": {
+      "open": "Abierto",
+      "late": "Vencido",
+      "sent": "Enviado",
+      "dropped": "Descartado"
+    },
+    "noDue": "Sin fecha",
+    "of": "{total, plural, one {{answered} de #} other {{answered} de #}}",
+    "way": "Cómo llega",
+    "ways": {
+      "file": "Un Excel o CSV",
+      "paste": "Pegar las preguntas"
+    },
+    "file": "Archivo del cliente",
+    "fileHelp": ".xlsx o .csv, hasta {size} y 1.000 preguntas.",
+    "reading": "Leyendo el archivo…",
+    "questions": "Preguntas",
+    "questionsHelp": "Una por línea, hasta 1.000.",
+    "found": "{count, plural, one {# pregunta} other {# preguntas}}",
+    "foundAnswered": "{count, plural, one {# ya trae respuesta} other {# ya traen respuesta}}",
+    "noneFound": "No reconocemos preguntas en esta hoja.",
+    "include": "Traer la hoja «{name}»",
+    "first": "Las primeras",
+    "adjust": "Cambiar cómo se lee",
+    "headerRow": "Fila de los títulos",
+    "noHeader": "Déjala vacía si no hay títulos.",
+    "noColumn": "No está",
+    "columns": {
+      "question": "Pregunta",
+      "answer": "Respuesta",
+      "comment": "Comentario",
+      "reference": "Número",
+      "section": "Sección"
+    },
+    "readAgain": "Volver a leer la hoja",
+    "stale": "Has cambiado las columnas. Vuelve a leer la hoja para continuar.",
+    "create": "{count, plural, =0 {Traer} one {Traer # pregunta} other {Traer # preguntas}}",
+    "creating": "Trayendo…",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "owner": "Responsable",
+    "noOwner": "Sin responsable",
+    "sentOn": "Enviado el {date}",
+    "dueOn": "Para el {date}",
+    "drop": "Descartar",
+    "dropHelp": "Deja de contar en tus pendientes y sus respuestas dejan de proponerse. Puedes recuperarlo.",
+    "restore": "Recuperar",
+    "reopen": "Reabrir",
+    "reopenHelp": "Vuelve a estar abierto y se quita la fecha de envío.",
+    "giveBack": "Devolver al cliente",
+    "giveBackHelp": "Atesta no envía nada: descarga las respuestas y mándalas tú.",
+    "left": "{count, plural, one {Queda # pregunta sin responder. Irá en blanco.} other {Quedan # preguntas sin responder. Irán en blanco.}}",
+    "beyond": "{count, plural, one {# respuesta dice más que tus registros.} other {# respuestas dicen más que tus registros.}}",
+    "fill": "Rellenar su archivo",
+    "fillHelp": "Elige otra vez «{name}», sin cambios. Atesta escribe las respuestas en sus celdas y no toca nada más.",
+    "fillAction": "Rellenar y descargar",
+    "filling": "Rellenando…",
+    "filled": "Descargado: {name}",
+    "filledName": "{name} (respondido)",
+    "shortened": "{count, plural, one {# respuesta no está completa en su celda: la celda solo admite su lista o está combinada con otra. Revísala antes de enviarlo.} other {# respuestas no están completas en su celda: la celda solo admite su lista o está combinada con otra. Revísalas antes de enviarlo.}}",
+    "noFill": "Este cuestionario no vino de un Excel con columna para las respuestas.",
+    "table": "Descargar una tabla",
+    "tableHelp": "Preguntas y respuestas, para un portal o un correo.",
+    "markSent": "Marcar como enviado",
+    "markSentHelp": "Las respuestas quedan fijas hasta que lo reabras.",
+    "sentDay": "Fecha de envío",
+    "needsAnswer": "Responde alguna pregunta antes de marcarlo como enviado.",
+    "reuse": {
+      "title": "Para empezar",
+      "previous": "{count, plural, one {# pregunta es idéntica a otra que ya respondiste.} other {# preguntas son idénticas a otras que ya respondiste.}}",
+      "file": "{count, plural, one {# pregunta ya traía respuesta en el archivo.} other {# preguntas ya traían respuesta en el archivo.}}",
+      "accept": "{count, plural, one {Aceptarla} other {Aceptar las #}}",
+      "help": "Quedan como respondidas por ti y puedes cambiar cualquiera después. Las que dicen más que tus registros no entran: esas se revisan una a una.",
+      "done": "{count, plural, one {# respuesta aceptada} other {# respuestas aceptadas}}"
+    },
+    "filters": "Qué preguntas ver",
+    "only": {
+      "unanswered": "{count, plural, one {# sin responder} other {# sin responder}}",
+      "blank": "{count, plural, one {# sin propuesta} other {# sin propuesta}}",
+      "contradicted": "{count, plural, one {# por revisar} other {# por revisar}}"
+    },
+    "shown": "{count, plural, one {# pregunta} other {# preguntas}}",
+    "values": {
+      "yes": "Sí",
+      "partly": "En parte",
+      "no": "No",
+      "not_applicable": "No aplica",
+      "text": "Solo texto"
+    },
+    "row": {
+      "proposed": "Propuesta: {value}",
+      "draft": "Texto propuesto",
+      "blank": "Sin propuesta",
+      "contradicted": "Revisar"
+    },
+    "answer": "Respuesta",
+    "text": "Texto para el cliente",
+    "saveNext": "Guardar y seguir",
+    "saveOnly": "Guardar respuesta",
+    "saved": "Respuesta guardada",
+    "savedBy": "Respondida por {who} el {date}.",
+    "someoneGone": "alguien que ya no está",
+    "savedNothing": "Sin responder.",
+    "source": {
+      "previous": "Es lo que respondiste a {client} el {date} a esta misma pregunta.",
+      "file": "Es la respuesta que ya traía el archivo.",
+      "similar": "Es lo que respondiste a {client} el {date} a una pregunta parecida: «{question}»",
+      "records": "Sale de tus registros en Atesta."
+    },
+    "openBefore": "Abrir ese cuestionario",
+    "nothing": "Atesta no tiene nada con lo que proponer una respuesta. Escríbela una vez y la propondrá en los próximos cuestionarios.",
+    "against": "Tus registros no respaldan esta respuesta.",
+    "againstProposal": "Tus registros no respaldan esta propuesta.",
+    "noValue": "Atesta no propone un sí o un no:",
+    "reasons": {
+      "no_topic": "no reconoce de qué trata la pregunta",
+      "several_topics": "la pregunta trata varios temas a la vez",
+      "open_question": "la pregunta pide una explicación",
+      "wording": "por cómo está escrita, un «sí» podría significar lo contrario",
+      "details": "la pregunta pide algo que tus registros no dicen: {details}",
+      "no_measures": "ninguna medida de tus marcos trata este tema",
+      "not_assessed": "hay medidas de este tema sin evaluar",
+      "contradicted": "tus registros se contradicen",
+      "no_policy": "pide un documento y no hay ninguna política aprobada y vigente de este tema",
+      "broader": "las medidas de este tema abarcan más de lo que se pregunta"
+    },
+    "records": "Qué hay registrado",
+    "noRecords": "Nada registrado sobre este tema.",
+    "measuresOf": "Medidas",
+    "policiesOf": "Políticas aprobadas",
+    "states_measure": {
+      "implemented": "Implantada",
+      "partially_implemented": "Implantada en parte",
+      "not_implemented": "Sin implantar",
+      "none": "Sin evaluar"
+    },
+    "flags": {
+      "check_fails": "una comprobación automática no se supera",
+      "review_says_no": "la revisión manual dice lo contrario",
+      "no_evidence": "no tiene evidencia",
+      "only_words": "su evidencia no se puede abrir",
+      "old_evidence": "su evidencia tiene más de un año",
+      "review_expired": "su revisión ha caducado"
+    },
+    "mayAsk": "{count, plural, one {El cliente puede pedirte la prueba: # medida implantada de este tema no la tiene al día.} other {El cliente puede pedirte la prueba: # medidas implantadas de este tema no la tienen al día.}}",
+    "policy": "{title}, versión {version}, aprobada el {date}",
+    "reviewedOn": "Última revisión manual superada: {date}.",
+    "checkedOn": "Última comprobación automática superada: {date}.",
+    "topic": "Tema de la pregunta",
+    "topicAuto": "El que reconozca Atesta",
+    "topicFound": "El que reconoce Atesta: {topics}",
+    "topicNoneFound": "ninguno",
+    "topicNone": "Ninguno",
+    "topicHelp": "Decide qué registros se leen para proponer la respuesta.",
+    "doc": {
+      "title": "Cuestionario de seguridad: {title}",
+      "subtitle": "Respuestas de {organization} para {client}",
+      "notice": "{organization} da estas respuestas y responde de ellas.",
+      "reference": "N.º",
+      "section": "Sección",
+      "question": "Pregunta",
+      "answer": "Respuesta",
+      "comment": "Comentario",
+      "sheet": "Respuestas",
+      "values": {
+        "yes": "Sí",
+        "partly": "En parte",
+        "no": "No",
+        "not_applicable": "No aplica"
+      }
+    },
+    "ticksComment": "Esta hoja tiene una columna por respuesta para marcar. Atesta no las marca: escribirá cada respuesta en los comentarios.",
+    "ticks": "Esta hoja tiene una columna por respuesta para marcar. Atesta no las marca: llévate la tabla de respuestas y márcalas tú.",
+    "sections": "{count, plural, one {# línea puede ser un título de sección} other {# líneas pueden ser títulos de sección}}",
+    "sectionsAsk": "Son preguntas",
+    "cut": "The file has a longer text: only its first 4,000 characters are here."
   }
 }

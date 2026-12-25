@@ -168,7 +168,8 @@
       "impact_review": "Evaluación de impacto de «{title}»: revisión el {date}",
       "objective": "Objetivo «{title}»: su plazo termina el {date}",
       "objective_check": "Objetivo «{title}»: toca registrar un valor el {date}",
-      "meeting": "Reunión «{title}»: prevista para el {date}"
+      "meeting": "Reunión «{title}»: prevista para el {date}",
+      "client_questionnaire": "Cuestionario de «{title}»: responder antes del {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",
@@ -606,6 +607,25 @@
       "owner_names": "Responsable|Dueño|Propietario del activo|Responsable del activo",
       "depends_on": "Depende de",
       "depends_on_names": "Dependencias|Activos de los que depende|Depende de los activos|Activos inferiores"
+    },
+    "client_question": {
+      "question": "Pregunta",
+      "question_names": "Preguntas|Cuestión|Cuestiones|Requisito|Requisitos|Requerimiento|Consulta|Descripción|Descripción del control|Pregunta de seguridad|Enunciado|Ítem a evaluar|Control",
+      "answer": "Respuesta",
+      "answer_names": "Respuestas|Contestación|Respuesta del proveedor|Respuesta proveedor|Sí/No|Sí / No|Sí/No/NA|Cumple|¿Cumple?|Cumplimiento|Estado|Valor|Selección",
+      "comment": "Comentario",
+      "comment_names": "Comentarios|Observaciones|Observación|Detalle|Detalles|Justificación|Explicación|Notas|Aclaraciones|Información adicional|Comentarios del proveedor|Evidencia|Evidencias",
+      "reference": "N.º",
+      "reference_names": "Nº|Num|Número|N|ID|Id.|Ref|Referencia|Código|ID pregunta|Id. de la pregunta|Número de pregunta|#",
+      "section": "Sección",
+      "section_names": "Apartado|Bloque|Categoría|Dominio|Área|Capítulo|Tema|Ámbito|Grupo"
+    },
+    "client_answer": {
+      "yes_names": "S|Cumple|Conforme|Sí cumple|Totalmente|Implantado|Implantada|Implementado|Completo|Verdadero|Afirmativo",
+      "partly_names": "Parcial|Parcialmente|Parcialmente implantado|Cumple parcialmente|En curso|En proceso|Cumplimiento parcial",
+      "no_names": "N|No cumple|No conforme|No implantado|No implantada|No implementado|Falso|Negativo",
+      "not_applicable_names": "NA|N/A|N.A.|N/D|No aplicable|No procede",
+      "prompt_names": "Selecciona|Selecciona una|Selecciona una opción|Seleccione|Seleccione una|Seleccione una opción|Seleccionar|Elige|Elige una|Elige una opción|Elija|Elija una opción|Elegir|Sí/No|Sí/No/NA|Sí/No/N/A|Sí/No/Parcial|Respuesta|Tu respuesta|Su respuesta|Por completar|A completar|Pendiente"
     }
   },
   "privacy": {
@@ -719,5 +739,18 @@
     "attendees": "Asistentes: {text}.",
     "decisions": "Decisiones: {text}.",
     "no_decisions": "No se registraron decisiones."
+  },
+  "client_answers": {
+    "yes": "Sí",
+    "partly": "En parte",
+    "no": "No",
+    "not_applicable": "No aplica",
+    "implemented": "Según nuestra autoevaluación, tenemos implantado: {measures}",
+    "partially_implemented": "Implantado en parte: {measures}",
+    "not_implemented": "Todavía sin implantar: {measures}",
+    "more": " y {count} más",
+    "policy": "Política aprobada: «{title}», versión {version}, {date}",
+    "reviewed": "Última revisión interna: {date}",
+    "checked": "Última comprobación automática superada: {date}"
   }
 }

@@ -271,6 +271,33 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "client_answers",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "client_questionnaires",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "client_questions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "committee_versions",
    "tenant_isolation",
    "ALL",
@@ -1381,6 +1408,24 @@
    "",
    "atesta_app",
    "SELECT"
+  ],
+  [
+   "client_answers",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "client_questionnaires",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "client_questions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
   ],
   [
    "committee_versions",

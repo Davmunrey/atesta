@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.corrective import check_owner, handed_on
 from atesta_api.modules.compliance.models import (
     AccessReview,
+    ClientQuestionnaire,
     ContinuityService,
     Incident,
     InternalAudit,
@@ -46,6 +47,7 @@ RecordKind = Literal[
     "meeting",
     "privacy_request",
     "processing_activity",
+    "client_questionnaire",
 ]
 type RecordRef = tuple[RecordKind, uuid.UUID]
 
@@ -62,6 +64,7 @@ _TABLES: dict[RecordKind, Any] = {
     "meeting": Meeting,
     "privacy_request": PrivacyRequest,
     "processing_activity": ProcessingActivity,
+    "client_questionnaire": ClientQuestionnaire,
 }
 
 

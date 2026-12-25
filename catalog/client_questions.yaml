@@ -1,0 +1,220 @@
+# What clients ask about in a security questionnaire (client-questionnaires spec, #727). Content, never
+# code (rule 9): a topic names common controls and no framework. The words are Atesta's own.
+# Unreviewed: a qualified person signs here.
+#
+# terms:    words that place a question in the topic, without accents, articles or prepositions. A
+#           word matches its plural; one ending in * matches any ending.
+# measures: beginnings of words in a measure's title that make it one of the topic's. Without
+#           them, every measure behind the controls is.
+# implied:  false when the measures cover more than the question, so having them does not answer it:
+#           an authentication measure can be met without a second factor. No value is proposed.
+reviewed_by: null
+reviewed_on: null
+topics:
+- id: backups
+  title_es: Copias de seguridad
+  title_en: Backups
+  controls: [ctl.continuity_restore]
+  measures: [copias, backup]
+  terms: [copia* seguridad, copia* respaldo, respald*, backup, back up, restore, restaura*]
+- id: continuity
+  title_es: Continuidad del servicio
+  title_en: Service continuity
+  controls: [ctl.continuity_restore]
+  measures: [continuidad, continuity, pruebas periodicas, crisis, interrupciones, disrupt, vuelva a tiempo, back in time]
+  terms: [continuidad negocio, continuidad, plan* contingencia, contingencia, recuperacion desastre*, business continuity, continuity, disaster recovery, bcp, drp, rto, rpo]
+- id: mfa
+  title_es: Autenticación multifactor
+  title_en: Multi-factor authentication
+  implied: false
+  controls: [ctl.authentication_review, ctl.admin_mfa, ctl.workspace_mfa, ctl.user_authentication]
+  measures: [autenticacion, authentication, inicio de sesion, sign in, barreras logicas, logical barriers]
+  terms: [autenticacion multifactor, autenticacion multi factor, autenticacion dos factores, autenticacion doble factor, doble factor autenticacion, doble factor, segundo factor, dos factores, verificacion dos pasos, multi factor authentication, multifactor authentication, second factor, two factor authentication, 2 step verification, two step verification, mfa, 2fa]
+- id: passwords
+  title_es: Contraseñas
+  title_en: Passwords
+  implied: false
+  controls: [ctl.authentication_review, ctl.password_and_recovery]
+  measures: [autenticacion, authentication, contrasen, password]
+  terms: [contrasena*, clave* acceso, credencial*, password*, passphrase*, credential*]
+- id: access
+  title_es: Permisos y accesos de los usuarios
+  title_en: User access and permissions
+  controls: [ctl.access_review, ctl.privileged_accounts]
+  measures: [acceso, permisos, identificacion, segregacion, tareas incompatibles, identidad, poder, bajas de usuarios, access, permission, identity, duties apart, joiners]
+  terms: [permiso* acceso, derecho* acceso, control acceso, gestion acceso*, gestion identidad*, revision* acceso*, acceso* usuario*, cuenta* usuario*, cuenta* privilegiad*, permiso*, privilegio*, minimo privilegio, acceso* sistema*, acceso* nuestro*, cuenta* desactiva*, privilegio* minimo*, segregacion funciones, acceso logico, baja* usuario*, access right*, access control*, access review*, user access review*, user access right*, user access, user account*, privileged account*, privileged access, access management, identity management, least privilege, access customer data, access our data, account* disabled, account* removed, segregation duties, joiners leavers, permission*, accesos]
+- id: encryption
+  title_es: Cifrado
+  title_en: Encryption
+  implied: false
+  controls: [ctl.cryptography_review]
+  measures: [criptogr, cifr, confidencialidad, cryptogr, encrypt]
+  terms: [cifr*, encript*, criptogr*, encrypt*, cryptogr*]
+- id: incidents
+  title_es: Gestión de incidentes de seguridad
+  title_en: Security incident management
+  controls: [ctl.incident_response]
+  measures: [incidente, incident]
+  terms: [incidente* seguridad, incidente*, respuesta incidente*, brecha* seguridad, violacion* seguridad, brecha* datos, security incident*, incident response, incident management, incident*, security breach*, data breach*, breach*]
+- id: suppliers
+  title_es: Seguridad de los proveedores
+  title_en: Supplier security
+  controls: [ctl.supplier_cloud_review]
+  measures: [proveedor, suministro, contratacion, supplier, vendor, supply]
+  terms: [seguridad proveedor*, proveedor*, subcontrat*, cadena suministro, subencargad*, tercero* proveedor*, security supplier*, security vendor*, supplier*, vendor*, subcontractor*, subprocessor*, sub processor*, supply chain, third party risk, vendor* risk management, supplier* risk management, vendor* risk, supplier* risk, riesgo* proveedor*]
+- id: training
+  title_es: Formación y concienciación en seguridad
+  title_en: Security training and awareness
+  controls: [ctl.people_awareness]
+  measures: [concienci, formacion, formar, awareness, training]
+  terms: [formacion seguridad, formacion, concienciacion seguridad, concienciacion, concienciar, security awareness training, security awareness, awareness training, security training, awareness, training, phishing]
+- id: background
+  title_es: Comprobación de antecedentes
+  title_en: Background checks
+  controls: [ctl.people_awareness]
+  measures: [antecedentes, background]
+  terms: [antecedente*, background check*, background screening, background verification]
+- id: confidentiality
+  title_es: Acuerdos de confidencialidad
+  title_en: Confidentiality agreements
+  controls: [ctl.people_awareness]
+  measures: [compromisos de confidencialidad, commitments to secrecy]
+  terms: [acuerdo* confidencialidad, compromiso* confidencialidad, clausula* confidencialidad, nda, confidentiality agreement*, non disclosure agreement*]
+- id: policy
+  title_es: Política de seguridad
+  title_en: Security policy
+  controls: [ctl.security_governance]
+  measures: [politica, normativa, policy, policies]
+  terms: [politica* seguridad informacion, politica* seguridad, normativa seguridad, information security polic*, security polic*]
+- id: risk
+  title_es: Análisis de riesgos
+  title_en: Risk assessment
+  controls: [ctl.risk_analysis]
+  measures: [riesgo, risk]
+  terms: [analisis riesgo*, evaluacion* riesgo*, gestion riesgo*, tratamiento riesgo*, riesgo* residual*, risk assessment*, risk analys*, risk management, risk treatment, residual risk*]
+- id: vulnerabilities
+  title_es: Actualizaciones y vulnerabilidades
+  title_en: Patching and vulnerabilities
+  controls: [ctl.change_vulnerability_review]
+  measures: [actualizaciones, fallos tecnicos, cambios y fallos, technical flaws, changes and new flaws]
+  terms: [parche* seguridad, parche*, parchead*, actualizacion* seguridad, vulnerabilidad*, gestion vulnerabilidad*, security patch*, patch*, security update*, vulnerabilit*, vulnerability management]
+- id: testing
+  title_es: Pruebas de seguridad
+  title_en: Security testing
+  implied: false
+  controls: [ctl.security_testing]
+  measures: [pruebas de penetracion, pruebas de las herramientas, pruebas avanzadas, penetration]
+  terms: [prueba* penetracion, test* penetracion, test* intrusion, prueba* intrusion, pentest*, pentesting, hacking etico, escaneo* vulnerabilidad*, penetration test*, pen test*, ethical hacking, vulnerability scan*]
+- id: logging
+  title_es: Registro de la actividad
+  title_en: Activity logging
+  controls: [ctl.activity_logging_review, ctl.m365_audit_logging]
+  measures: [registro de la actividad, rastro, trail, logging]
+  terms: [registro* actividad, registra* acceso* actividad usuario*, registra* acceso*, registra* actividad, traza* auditoria, log, logs, logging, audit log*, audit trail*, activity log*]
+- id: malware
+  title_es: Protección contra software dañino
+  title_en: Malware protection
+  controls: [ctl.threat_monitoring, ctl.m365_mail_threat_policies]
+  measures: [codigo danino, software danino, malicious, malware, harmful software]
+  terms: [antivirus, anti virus, antimalware, anti malware, malware, ransomware, codigo danino, codigo malicioso, software malicioso, edr, endpoint protection]
+- id: devices
+  title_es: Portátiles, móviles y puestos de trabajo
+  title_en: Laptops, phones and workstations
+  controls: [ctl.secure_configuration, ctl.device_management]
+  measures: [portatil, puesto de trabajo, dispositivos, laptop]
+  terms: [portatil*, dispositivo* movil*, movil*, puesto* trabajo, mdm, laptop*, mobile device*, workstation*, mobile phone*, personal device*, byod]
+- id: network
+  title_es: Seguridad de la red
+  title_en: Network security
+  controls: [ctl.security_architecture]
+  measures: [perimetro, redes, red, network, interconexion]
+  terms: [segment* red*, seguridad red*, red* segment*, perimetro, cortafuego*, firewall*, red*, vpn, network segment*, network security, network*]
+- id: physical
+  title_es: Seguridad física
+  title_en: Physical security
+  controls: [ctl.physical_security]
+  measures: [areas separadas, identificacion de las personas, limites fisicos, quien entra, acceso fisico, physical, comes in]
+  terms: [seguridad fisica, control* acceso fisico, acceso fisico, control* acceso oficina*, physical security, physical access, cctv, videovigilancia, visitor*, visitante*, secure area*]
+- id: assets
+  title_es: Inventario de activos
+  title_en: Asset inventory
+  controls: [ctl.asset_inventory]
+  measures: [inventario, que tienes, what you have]
+  terms: [inventario* activo*, inventario*, asset inventor*, inventor* asset*, asset register*, asset management]
+- id: development
+  title_es: Desarrollo seguro
+  title_en: Secure development
+  controls: [ctl.change_vulnerability_review]
+  measures: [desarrollo, desarrollar, codigo, development, building software, writing code]
+  terms: [desarrollo seguro, ciclo vida desarrollo, desarrollo software, entorno* desarrollo, codigo fuente, secure software development lifecycle, secure software development, secure development, software development lifecycle, software development, development lifecycle, sdlc, secure coding, source code, code review*, code analysis, sast, analisis codigo, revision* codigo]
+- id: changes
+  title_es: Gestión de cambios
+  title_en: Change management
+  controls: [ctl.change_vulnerability_review]
+  measures: [gestion de cambios, cambios con analisis, cambios autorizados, changes with, changes authorized]
+  terms: [gestion cambio*, control cambio*, change management, change control]
+- id: privacy
+  title_es: Protección de datos personales
+  title_en: Personal data protection
+  implied: false
+  controls: [ctl.privacy_management, ctl.information_handling]
+  measures: [datos personales, privacidad, personal data, privacy]
+  terms: [dato* personal*, proteccion dato*, rgpd, gdpr, privacidad, lopdgdd, dpo, personal data, data protection, privacy]
+- id: classification
+  title_es: Clasificación de la información
+  title_en: Information classification
+  controls: [ctl.information_handling]
+  measures: [calificacion, sensibilidad, sensitivity]
+  terms: [clasific* informacion, clasific* dato*, calific* informacion, information classification, data classification, classif* data, classif* information, information classif*, data classif*]
+- id: disposal
+  title_es: Borrado y destrucción de soportes
+  title_en: Media erasure and destruction
+  controls: [ctl.media_handling]
+  measures: [borrado, borrar, wiping, retirar equipos, retiring]
+  terms: [destru* soporte*, borrado seguro, destruccion segura, borrado soporte*, media disposal, media destruction, secure disposal, secure deletion, data destruction, disposal]
+- id: audit
+  title_es: Auditorías internas
+  title_en: Internal audits
+  controls: [ctl.internal_audit_review]
+  measures: [auditorias internas, auditoria, mirada externa, comprobar, internal audit, outside look, checking that]
+  terms: [auditoria* interna* seguridad, auditoria* interna*, auditoria* seguridad, auditoria* periodica*, internal security audit*, internal audit*, security audit*]
+vocabulary:
+  # Whole words an answer does not hang on. A word that narrows the question never goes here.
+  common: [provid*, proporcion*, facilit*, confirm*, please, favor, empresa, compania, organizacion, entidad, sociedad, proveedor, su, sus, vuestra, vuestro, vosotros, ustedes, usted, nosotros,
+    hace, hacen, impart*, proteg*, protecc*, dispone*, dispon*, tiene*, tene*, cuenta, cuentan, existe*, hay, realiza*, lleva*, cabo, aplica*, implement*, implant*, establec*, define*, defin*, mantien*, manten*, utiliza*, usa*, emplea*, sigue*, recibe*, evalua*, revisa*, controla*, instala*, dispuest*, activ*,
+    formal, formalizad*, document*, aprobad*, direccion, medida, control, proceso, plan, programa, sistema, sistemas, seguridad, informacion, informatica, empleado, empleados, trabajador, trabajadores, personal, plantilla, usuario, usuarios, todos, todas, equipo, equipos, mecanismo, solucion, soluciones, herramienta, herramientas, gestion*, tecnic*, ciberseguridad, adecuad*, correspondiente*, forma, segura, seguro, oficina, oficinas, periodicamente,
+    company, organisation*, organization*, your, you, we, our, have, has, had, been, do, does, did, are, is, be, place, implement*, establish*, defin*, maintain*, use, uses, used, perform*, conduct*, carry, out, follow*, receive*, enforc*, require*, review*, assess*, protect*, install*, apply, applies, formal*, approved, management, measure, control*, premises, office*, manag*, cybersecurity, process*, plan, program*, system, systems, security, information, employee, employees, staff, personnel, user, users, all, endpoint*, tool, tools, solution, solutions, appropriate, current*, currently, question, secure*, software]
+  small: [a, al, ante, frente, bajo, con, contra, de, del, desde, durante, e, el, ella, ellos, en, entre, es, esta, estan, este, esa, ese, ha, han, la, las, le, les, lo, los, mediante, 'o', os, para, por, que, se, segun, si, sobre, su, sus, u, un, una, uno, unos, unas, 'y', como, algun, alguna, algunos, cual, ser, sido,
+    an, and, any, as, at, by, for, from, if, in, into, it, its, of, 'on', or, such, that, the, their, there, these, this, those, to, via, with, within, which]
+  openers: [cual, cuales, cuanto, cuanta, cuantos, cuantas, cuando, quien, quienes, donde, describ*, detall*, indic*, enumer*, expli*, especifi*, what, which, how, when, who, whom, where, why, explain*, specif*, detail*]
+  # Only as the first word, and not after "¿": "do you provide" and "¿proporcionan" ask for a yes or a no.
+  orders: [adjunt*, aport*, facilit*, liste, listar, proporcion*, anex*, list, provid*, attach*, indicate, state, name, give, upload]
+  polite: [please, por, favor]
+  accented: [que, como]
+  cautions: [ha sufrido, han sufrido, habeis sufrido, ha tenido, han tenido, habeis tenido, ha habido, ha experimentado, han experimentado, sufrid*, ultimo* mes*, ultimo* ano*, ultimo* 12, ultimo* 24, ultimo* 36, comparten, compartida*, permiten, permite, permitid*, sin, 'no', nunca, excepto, salvo, excepcion*, excluid*, pendiente*, fuera, incumpl*, sancion*,
+    have you had, have you ever, had any, experienced, suffered, in last, in past, past 12, past 24, share, shared, sharing, allow, allows, allowed, permitted, without, not, never, except*, unless, exclud*, exempt*, outstanding, unresolved, fine, fined, lack*]
+  documents: [politica*, procedimiento*, normativa*, polic*, procedure*]
+  # Nobody wants to have one, so "yes" is the bad answer, unless the question asks how it is handled.
+  harms: [incidente*, brecha*, violacion* seguridad, violacion* dato*, vulnerabilidad*, riesgo* residual*, malware, ransomware, phishing, codigo danino, codigo malicioso, software malicioso,
+    cuenta* privilegiad*, acceso* privilegiad*, permiso* administra*, derecho* administra*,
+    incident, breach*, vulnerabilit*, residual risk*, malicious, privileged, admin* right*, admin* access]
+  handles: [gestion, gestiona, gestionan, gestionar, respuesta, responde, responden, responder, procedimiento, proceso, plan, politica, normativa, protocolo, notifica, notifican, notificar, notificacion,
+    registro, registra, registran, registrar, detecta, detectan, detectar, deteccion, trata, tratan, tratar, tratamiento, corrige, corrigen, corregir, correccion, analisis, analiza, analizan, evaluacion, evalua, evaluan,
+    escanea, escanean, escaneo, escaner, revisa, revisan, revisar, revision, control, controla, controlan, limita, limitan, restringe, restringen, proteccion, protege, protegen, prevencion, previene, previenen, antivirus, anti,
+    formacion, concienciacion, monitoriza, monitorizan, seguimiento,
+    manage, manages, management, managing, respond, responds, response, procedure, process, plan, policy, policies, protocol, notify, notification, report, reporting, log, logging, register, detect, detection, handle, handling,
+    treat, treatment, remediate, remediation, patch, patching, scan, scanning, scanner, assess, assessment, analysis, review, reviews, monitor, monitoring, control, restrict, limit, protection, protect, prevent, prevention, training, awareness, track, tracking]
+  # Having them says nothing of how they are kept, which is what the measures are about.
+  things: [proveedor*, subcontrat*, subencargad*, supplier*, vendor*, subcontractor*, subprocessor*, sub processor*,
+    portatil*, movil*, dispositivo* personal*, dispositivo* movil*, laptop*, mobile device*, mobile phone*, personal device*, workstation*, byod, mdm, edr, vpn,
+    visitante*, visitor*, cctv, videovigilancia, desarrollo software, software development, codigo fuente, source code, entorno* desarrollo, development environment*,
+    acceso*, permiso*, cuenta* usuario*, access, permission*, user account*]
+  cares: [segur*, secur*, safe*, riesgo*, risk*, requisito*, requirement*, evaluad*, assess*, revisad*, reviewed, controlad*, controlled, gestionad*, managed, protegid*, protected, limitad*, limited, restricted, restringid*,
+    audit*, ciclo, lifecycle, minimo, least, segregacion, segregation]
+  # A tool or a fact that places the question in a topic, but that no measure of it proves: no value.
+  specifics: [rto, rpo, edr, xdr, mdm, byod, vpn, cctv, videovigilancia, sast, dast, siem, sdlc, phishing, code review*, code analysis, source code, revision* codigo, analisis codigo, codigo fuente,
+    account* disabled, account* removed, baja* usuario*, cuenta* desactiva*, visitor*, visitante*]
+  # What it asks is in the question before it, so its answer is never carried to another place.
+  follow_ups: [en caso afirmativo, en caso negativo, en caso contrario, en ese caso, en tal caso, si es asi, de ser asi, en su caso, si procede, si la respuesta, si ha respondido, si has respondido, si ha contestado, pregunta anterior,
+    if yes, if so, if no, if not, if applicable, if the answer, if you answered, if answered, previous question, question above, see above]
+  counts: [cuant*, many, much]
