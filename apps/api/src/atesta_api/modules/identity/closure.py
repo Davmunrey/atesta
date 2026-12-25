@@ -8,15 +8,25 @@ operator command (erasure.py), never an API call.
 import base64
 import json
 import uuid
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import Table, func, select, tuple_, update
+from sqlalchemy.orm import Session
 
-from atesta_api.modules.identity.deps import Member, error, require_role
+from atesta_api.modules.identity.deps import (
+    CurrentCaller,
+    Member,
+    error,
+    member_read,
+    require_role,
+)
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import Base, DbSession
@@ -29,6 +39,8 @@ router = APIRouter(prefix="/orgs/{org_id}")  # mounted under /v1 by routes.py
 GRACE = timedelta(days=30)
 CLOSURE_TASK = "atesta:email_closure"  # the worker's namespaced name; a worker test pins it
 FORMAT = "grulla-organization-export/1"
+BATCH = 1000  # rows of one table read at once
+type Checked = AbstractContextManager[tuple[Session, Member]]
 # Columns that only reference secrets, seal them or hash them. They never leave the database
 # (CLAUDE.md rule 2).
 EXCLUDED = {
@@ -45,38 +57,48 @@ def erase_after(requested_at: datetime | None) -> datetime | None:
     return None if requested_at is None else requested_at + GRACE
 
 
-def _plain(value: object) -> Any:
+def _plain(value: object) -> str:
+    """What JSON has no form for. The encoder asks only for those, inside arrays too."""
     if isinstance(value, uuid.UUID | Decimal):
         return str(value)
     if isinstance(value, datetime | date):
         return value.isoformat()
-    if isinstance(value, list):  # an array column, such as the suppliers of an activity
-        return [_plain(item) for item in value]
     if isinstance(value, bytes):  # a small picture (consultancy-brand spec)
         return base64.b64encode(value).decode()
-    return value
+    raise TypeError(f"a column of type {type(value).__name__} has no form in the export")
 
 
 @router.get("/export")
 def export_organization(
-    member: Annotated[Member, Depends(require_role(Role.OWNER))], session: DbSession
+    member: Annotated[Member, Depends(require_role(Role.OWNER))],
+    caller: CurrentCaller,
+    request: Request,
+    session: DbSession,
 ) -> Response:
+    """The whole organization as one JSON document, sent as it is read: five years of daily scans
+    do not fit in the memory of the API (volume-performance spec)."""
     org_id = member.organization_id
     organization = session.get(Organization, org_id)
     if organization is None:
         raise error(404, "identity.not_found")
-    tables: dict[str, list[dict[str, Any]]] = {}
-    for name in sorted(TENANT):
-        table = Base.metadata.tables[name]
-        hidden = EXCLUDED.get(name, set())
-        rows = session.execute(select(table).where(table.c.organization_id == org_id)).mappings()
-        tables[name] = [{k: _plain(v) for k, v in row.items() if k not in hidden} for row in rows]
     members = session.execute(
         select(User.email, User.display_name)
         .join(Membership, Membership.user_id == User.id)
         .where(Membership.organization_id == org_id)
         .order_by(User.email)
     ).all()
+    tables = [Base.metadata.tables[name] for name in sorted(TENANT)]
+    counted = select(
+        *(
+            select(func.count())
+            .select_from(table)
+            .where(table.c.organization_id == org_id)
+            .scalar_subquery()
+            .label(table.name)
+            for table in tables
+        )
+    )
+    rows = session.execute(counted).mappings().one()
     record(
         session,
         organization_id=org_id,
@@ -84,9 +106,9 @@ def export_organization(
         target_type="organization",
         target_id=str(org_id),
         actor_user_id=member.user_id,
-        metadata={f"rows.{name}": len(rows) for name, rows in tables.items()},
+        metadata={f"rows.{name}": count for name, count in rows.items()},
     )
-    body = {
+    head = {
         "format": FORMAT,
         "exported_at": datetime.now(UTC).isoformat(),
         "organization": {
@@ -95,16 +117,65 @@ def export_organization(
             "created_at": organization.created_at.isoformat(),
         },
         "members": [{"email": e, "display_name": d} for e, d in members],
-        "tables": tables,
     }
     stamp = datetime.now(UTC).strftime("%Y%m%d")
-    return Response(
-        json.dumps(body, ensure_ascii=False, indent=1),
+
+    def checked() -> Checked:
+        path = request.url.path
+        return member_read(caller.sub, caller.user_id, org_id, path=path, minimum=Role.OWNER)
+
+    return StreamingResponse(
+        _document(checked, org_id, head, tables),
         media_type="application/json",
         headers={
             "content-disposition": f'attachment; filename="grulla-export-{org_id}-{stamp}.json"'
         },
     )
+
+
+_ENCODER = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"), default=_plain)
+
+
+def _json(value: object) -> str:
+    return _ENCODER.encode(value)
+
+
+def _document(
+    checked: Callable[[], Checked], org_id: uuid.UUID, head: dict[str, Any], tables: list[Table]
+) -> Iterator[str]:
+    """One row per line. A download cut halfway is not valid JSON, so it never passes for whole."""
+    yield "".join(
+        f"{',' if n else '{'}\n{_json(k)}:{_json(v)}" for n, (k, v) in enumerate(head.items())
+    )
+    yield ',\n"tables":{'
+    for n, table in enumerate(tables):
+        yield f"{',' if n else ''}\n{_json(table.name)}:["
+        first = True
+        for rows in _batches(checked, org_id, table):
+            yield ("" if first else ",") + ",".join(f"\n{_json(row)}" for row in rows)
+            first = False
+        yield "]"
+    yield "\n}}\n"
+
+
+def _batches(
+    checked: Callable[[], Checked], org_id: uuid.UUID, table: Table
+) -> Iterator[list[dict[str, Any]]]:
+    """The organization's rows in primary key order. Each batch has a transaction of its own,
+    which checks again that the person may export: whoever no longer may gets no further row."""
+    hidden = EXCLUDED.get(table.name, set())
+    key = [c for c in table.primary_key.columns if c.name != "organization_id"]
+    query = select(table).where(table.c.organization_id == org_id).order_by(*key).limit(BATCH)
+    after: tuple[Any, ...] | None = None
+    while True:
+        page = query if after is None else query.where(tuple_(*key) > after)
+        with checked() as (session, _):
+            rows = session.execute(page).mappings().all()
+        if rows:
+            yield [{k: v for k, v in row.items() if k not in hidden} for row in rows]
+        if len(rows) < BATCH or not key:  # without another key column there is one row at most
+            return
+        after = tuple(rows[-1][c.name] for c in key)
 
 
 class PauseOut(BaseModel):

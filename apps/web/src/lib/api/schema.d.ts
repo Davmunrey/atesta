@@ -1661,7 +1661,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Export Organization */
+        /**
+         * Export Organization
+         * @description The whole organization as one JSON document, sent as it is read: five years of daily scans
+         *     do not fit in the memory of the API (volume-performance spec).
+         */
         get: operations["export_organization_api_v1_orgs__org_id__export_get"];
         put?: never;
         post?: never;
@@ -5245,7 +5249,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Health */
+        /**
+         * Health
+         * @description On the event loop: busy worker threads must not make the load balancer replace the task.
+         */
         get: operations["health_health_get"];
         put?: never;
         post?: never;

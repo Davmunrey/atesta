@@ -33640,6 +33640,7 @@
     },
     "/api/v1/orgs/{org_id}/export": {
       "get": {
+        "description": "The whole organization as one JSON document, sent as it is read: five years of daily scans\ndo not fit in the memory of the API (volume-performance spec).",
         "operationId": "export_organization_api_v1_orgs__org_id__export_get",
         "parameters": [
           {
@@ -47738,6 +47739,7 @@
     },
     "/health": {
       "get": {
+        "description": "On the event loop: busy worker threads must not make the load balancer replace the task.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
