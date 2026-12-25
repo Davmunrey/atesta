@@ -3138,7 +3138,7 @@
       "undecided": "Undecided"
     },
     "evidence": "Evidence by requirement",
-    "evidenceHelp": "For each requirement, its common measures with the latest scan observation, the current review and the recorded evidence.",
+    "evidenceHelp": "For each requirement, its common measures with the latest scan observation, the current review and the recorded evidence. A measure is marked when its newest evidence is over a year old: that mark is Grulla's own, no guide sets it.",
     "observed": "{result}, in the scan of {date}",
     "reviewed": "{result}, as reviewed on {date}. Valid until {until}.",
     "reviewedBy": "Reviewed by {who}.",
@@ -3155,6 +3155,8 @@
     "notReviewed": "No current review",
     "contradicted": "{count, plural, one {# measure is recorded as implemented, but its current review says it is not:} other {# measures are recorded as implemented, but their current reviews say they are not:}}",
     "unevidenced": "{count, plural, one {# implemented measure without evidence:} other {# implemented measures without evidence:}}",
+    "oldEvidence": "{count, plural, one {# implemented measure whose newest evidence is over a year old:} other {# implemented measures whose newest evidence is over a year old:}}",
+    "oldMark": "{pieces} · over a year old",
     "onePerson": "{count, plural, one {# implemented measure that one person assessed, reviewed and proved:} other {# implemented measures that one person assessed, reviewed and proved:}}",
     "openAll": "Open all",
     "closeAll": "Close all",

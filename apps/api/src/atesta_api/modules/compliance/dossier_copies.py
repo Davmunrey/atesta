@@ -180,6 +180,7 @@ SHOWN: dict[Contents, dict[str, Any]] = {
             "assessed_at",
             "has_evidence",
             "one_person",
+            "old_evidence",
             "expected_evidence",
             controls={"__all__": _CONTROL},
         ),

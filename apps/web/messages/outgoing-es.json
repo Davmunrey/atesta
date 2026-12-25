@@ -74,7 +74,7 @@
       "undecided": "Sin decidir"
     },
     "evidence": "Evidencias por requisito",
-    "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas.",
+    "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas. Se marca la medida cuya evidencia más reciente tiene más de un año: la marca es de Grulla, ninguna guía la fija.",
     "observed": "{result}, en el escaneo del {date}",
     "reviewed": "{result}, según la revisión del {date}. Vigente hasta el {until}.",
     "reviewedBy": "Revisión de {who}.",
@@ -91,6 +91,8 @@
     "notReviewed": "Sin revisión vigente",
     "contradicted": "{count, plural, one {# medida consta implantada, pero su revisión vigente dice que no:} other {# medidas constan implantadas, pero su revisión vigente dice que no:}}",
     "unevidenced": "{count, plural, one {# medida implantada sin evidencia:} other {# medidas implantadas sin evidencia:}}",
+    "oldEvidence": "{count, plural, one {# medida implantada cuya evidencia más reciente tiene más de un año:} other {# medidas implantadas cuya evidencia más reciente tiene más de un año:}}",
+    "oldMark": "{pieces} · hace más de un año",
     "onePerson": "{count, plural, one {# medida implantada que una sola persona evaluó, revisó y probó:} other {# medidas implantadas que una sola persona evaluó, revisó y probó:}}",
     "openAll": "Abrir todas",
     "closeAll": "Cerrar todas",

@@ -31,7 +31,7 @@ const detail = (over: Partial<Rehearsal> = {}): Rehearsal => ({
 type Page = RehearsalDocument["requirements"][number];
 const piece = (over: Partial<Page["controls"][number]["evidence"][number]> = {}) => ({ title: "Acta", statement: "Aprobada.", reference_url: null, collected_at: "2025-03-01T09:00:00Z", source_type: "manual", file_name: null, sha256: null, scan_status: null, ...over });
 const control = (over: Partial<Page["controls"][number]> = {}): Page["controls"][number] => ({ key: "c1", title_es: "Gobierno", title_en: "Governance", manual: true, observed_status: null, review: null, evidence: [], evidence_total: 0, ...over });
-const page = (over: Partial<Page> = {}): Page => ({ code: "a.1", title_es: "Política", title_en: null, source: null, decision: "applies", implementation: "implemented", justification: "Aprobada por dirección", controls: [control()], has_evidence: false, one_person: false, expected_evidence: null, ...over });
+const page = (over: Partial<Page> = {}): Page => ({ code: "a.1", title_es: "Política", title_en: null, source: null, decision: "applies", implementation: "implemented", justification: "Aprobada por dirección", controls: [control()], has_evidence: false, one_person: false, old_evidence: false, expected_evidence: null, ...over });
 const paper = (...requirements: Page[]) => ({ [`GET ${base}/r1/document`]: [200, { requirements }] as [number, unknown] });
 const members = { "GET /api/v1/orgs/primary/members": [200, [{ user_id: "u1", email: "ana@example.test", display_name: "Ana", role: "member", joined_at: "2026-01-01T00:00:00Z" }]] as [number, unknown] };
 const sent = async (requests: Request[]) => requests.find((r) => r.method === "POST")!.json();

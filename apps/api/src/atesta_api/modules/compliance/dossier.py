@@ -170,6 +170,8 @@ class DossierRequirement(BaseModel):
     has_evidence: bool  # on one of its controls, or cited by the assessment
     # Implemented, and one person assessed it, reviewed its controls and wrote all its evidence.
     one_person: bool = False
+    # Implemented, and its newest evidence was over a year old that day (the rehearsal's own mark).
+    old_evidence: bool = False
     expected_evidence: ExpectedEvidence | None  # the pack's candidate checklist, cited
 
 
@@ -237,6 +239,7 @@ def dossier_requirements(
     keys = {c.key for r in requirements for c in r.controls}
     evidence = evidence_by_control(session, organization_id, keys)
     rows = {row.code: row for row in statement}
+    today = local_today()
     declared = _assessments(session, organization_id, framework_key)
     evidenced = evidenced_codes(session, organization_id, framework_key, declared)
     records = MeasureRecords(
@@ -293,6 +296,7 @@ def dossier_requirements(
             ],
             has_evidence=r.code in evidenced,
             one_person=records.one_person(r.code),
+            old_evidence=records.old_evidence(r.code, today),
             expected_evidence=r.guidance.expected_evidence if r.guidance else None,
         )
         for r in requirements

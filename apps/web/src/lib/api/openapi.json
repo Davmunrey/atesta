@@ -10215,6 +10215,11 @@
             "title": "Justification",
             "type": "string"
           },
+          "old_evidence": {
+            "default": false,
+            "title": "Old Evidence",
+            "type": "boolean"
+          },
           "one_person": {
             "default": false,
             "title": "One Person",

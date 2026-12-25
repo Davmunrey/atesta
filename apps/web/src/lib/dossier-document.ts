@@ -59,7 +59,8 @@ export function useDossierText() {
       const found = r.controls.flatMap((c) => c.evidence).filter((e) => e.scan_status !== "threats_found");
       const count = new Set(found.map((e) => JSON.stringify([e.collected_at, e.title, e.statement, e.sha256]))).size;
       if (count === 0) return t(r.has_evidence ? "citedOnly" : "noPieces");
-      return t(r.controls.some((c) => c.evidence_total > c.evidence.length) ? "piecesOrMore" : "pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
+      const said = t(r.controls.some((c) => c.evidence_total > c.evidence.length) ? "piecesOrMore" : "pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
+      return outdated(r) ? t("oldMark", { pieces: said }) : said;
     },
     /** A manual control's result is the reviewer's, with its date and how long it holds (issue 668). */
     control: (c: Control) => {
@@ -133,11 +134,14 @@ export const unevidenced = (r: Requirement) => r.decision === "applies" && r.imp
 export const contradicted = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented"
   && r.controls.some((c) => c.manual && c.review !== null && !c.review.expired && c.review.status === "fail");
 
+/** Implemented, on evidence over a year old the day the dossier was generated (issue 814). */
+export const outdated = (r: Requirement) => r.old_evidence === true;
+
 /** Implemented, with nobody but its author behind it: assessed, reviewed and proved by one person (issue 813). */
 export const alone = (r: Requirement) => r.one_person === true;
 
 /** What an auditor would ask about first, in order; only the kinds that have a measure. */
-export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced], ["onePerson", alone]] as const)
+export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced], ["oldEvidence", outdated], ["onePerson", alone]] as const)
   .map(([kind, test]) => ({ kind, requirements: requirements.filter(test) })).filter((d) => d.requirements.length > 0);
 
 export type EvidenceGroup = { id: string; prefix: string; title: string; lang?: "es"; requirements: Requirement[] };

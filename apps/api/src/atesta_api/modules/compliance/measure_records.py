@@ -6,9 +6,10 @@ and the answers to clients cite it (audit-rehearsal and client-questionnaires sp
 import uuid
 from collections.abc import Collection
 from dataclasses import dataclass
+from datetime import date
 
 from atesta_core.dates import local_day
-from atesta_core.rehearsal import ControlFacts, MeasureFacts, Piece
+from atesta_core.rehearsal import ControlFacts, MeasureFacts, Piece, is_old
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape
@@ -57,6 +58,18 @@ class MeasureRecords:
                 )
                 for c in self.measures[code].controls
             ],
+        )
+
+    def old_evidence(self, code: str, today: date) -> bool:
+        """Declared implemented, and its newest evidence is over a year old."""
+        assessment = self.assessments.get(code)
+        dates = [local_day(p.collected_at) for p in self.pieces(code)]
+        return bool(
+            assessment
+            and assessment.applicability == "applies"
+            and assessment.implementation == "implemented"
+            and dates
+            and is_old(max(dates), today)
         )
 
     def one_person(self, code: str) -> bool:

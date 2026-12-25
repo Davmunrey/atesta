@@ -294,3 +294,38 @@ def test_the_dossier_says_when_one_person_did_it_all(
     assert seen() == (["m.cat"], {"assessed": 1, "by_reviewer": 1})
     _reviewed(client, org, control, admin)
     assert seen() == ([], {"assessed": 1, "by_reviewer": 1})
+
+
+def test_an_implemented_measure_is_marked_when_its_newest_evidence_is_over_a_year_old(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    """Issue #814: over a year, not a year; and new evidence clears it."""
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+
+    def old() -> bool:
+        body = client.get(base(org, framework) + "/dossier", headers=auth(owner)).json()
+        marked = {r["code"] for r in body["requirements"] if r["old_evidence"]}
+        assert marked <= {"m.cat"}
+        return bool(marked)
+
+    def aged(years: int, days: int) -> None:
+        with superuser.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE evidence SET collected_at = now() - make_interval(years => :y,"
+                    " days => :d) WHERE organization_id = :o"
+                ),
+                {"o": org, "y": years, "d": days},
+            )
+
+    client.post(base(org, framework) + "/register/m.cat", json=assessment(), headers=auth(owner))
+    assert not old()  # nothing to be old
+    _statement(client, org, control, owner, "Security policy")
+    aged(0, 360)
+    assert not old()
+    aged(1, 2)
+    assert old()
+    _statement(client, org, control, owner, "Security policy, renewed")
+    assert not old()

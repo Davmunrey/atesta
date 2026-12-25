@@ -9763,6 +9763,11 @@ export interface components {
             /** Justification */
             justification: string;
             /**
+             * Old Evidence
+             * @default false
+             */
+            old_evidence: boolean;
+            /**
              * One Person
              * @default false
              */

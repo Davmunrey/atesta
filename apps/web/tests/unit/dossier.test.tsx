@@ -293,3 +293,12 @@ it("says when one person assessed, reviewed and proved a measure, and recorded t
   expect(text).toContain(overlap);
   expect(text).toContain("1 implemented measure that one person assessed, reviewed and proved: op.acc.6");
 });
+
+it("marks an implemented measure whose newest evidence was over a year old that day (issue 814)", async () => {
+  const [first] = dossier.requirements;
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...first!, old_evidence: true }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  expect(within(evidence).getByText(/implemented measure whose newest/).parentElement!.textContent).toBe("1 implemented measure whose newest evidence is over a year old: op.acc.6");
+  expect(evidence.querySelector(".dossier-pieces")!.textContent).toBe("1 piece of evidence · latest, 22 Nov 2026 · over a year old");
+});
