@@ -163,7 +163,23 @@
     "openEvidence": "Ver las evidencias de {code}",
     "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros.",
     "supportTitle": "En qué se apoyan las medidas",
-    "support": "De {count, plural, one {# medida que aplica} other {las # medidas que aplican}}, {read} tienen un resultado que Grulla leyó de un sistema conectado, {recorded} se apoyan solo en lo que registraron personas u otras herramientas, y {none} no tienen ni lo uno ni lo otro."
+    "support": "De {count, plural, one {# medida que aplica} other {las # medidas que aplican}}, {read} tienen un resultado que Grulla leyó de un sistema conectado, {recorded} se apoyan solo en lo que registraron personas u otras herramientas, y {none} no tienen ni lo uno ni lo otro.",
+    "samples": "Muestras del auditor externo",
+    "samplesHelp": "Las medidas por las que preguntó alguien invitado como auditor externo y lo que concluyó de cada una. La organización no puede dejar fuera una muestra ni cambiar una conclusión. Grulla no verifica quién es el auditor y no concluye nada por su cuenta.",
+    "sample": "Muestra",
+    "sampleState": "Conclusión",
+    "sampleDrawn": "{count, plural, one {# medida sacada} other {# medidas sacadas}} al azar de las {of} que aplicaban",
+    "sampleChosen": "{count, plural, one {# medida elegida} other {# medidas elegidas}} por el auditor; aplicaban {of}",
+    "sampled": {
+      "insufficient": "{count, plural, one {# no suficiente} other {# no suficientes}}",
+      "open": "{count, plural, one {# aún abierta} other {# aún abiertas}}",
+      "sufficient": "{count, plural, one {# suficiente} other {# suficientes}}"
+    },
+    "sampledState": {
+      "insufficient": "No suficiente",
+      "open": "Aún abierta",
+      "sufficient": "Suficiente"
+    }
   },
   "trainingLink": {
     "unavailable": "Formación no disponible",

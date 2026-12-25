@@ -196,6 +196,15 @@ SHOWN: dict[Contents, dict[str, Any]] = {
             controls={"__all__": _CONTROL},
         ),
         "routines": _ROUTINES,
+        "samples": _each(
+            "id",
+            "title",
+            "created_at",
+            "method",
+            "seed",
+            "population",
+            measures=_each("code", "state"),
+        ),
     },
     "applicability": {
         **_IDENTITY,

@@ -1,7 +1,7 @@
 # Spec: verifiable dossier
 
 - Requirement ids: FR-10, NFR-05 (docs/prd.md)
-- Issues: #726, #824. Builds on `auditor-dossier.md`, `document-downloads.md`, `claims-honesty.md`. Decision: ADR-021
+- Issues: #726, #824, #825. Builds on `auditor-dossier.md`, `document-downloads.md`, `claims-honesty.md`. Decision: ADR-021
 - Status: built
 
 ## Problem
@@ -43,6 +43,11 @@ line on the way. They ask for access, for screenshots, or take it on trust.
   - The seed is shown and can be typed: the same copy and the same seed give the same measures.
   - Each measure links to its record and says what it rests on. The list saves as a Word file with room
     for what the reader checks. Nothing is sent or kept.
+- [x] **The auditor's samples (#825).** A complete copy carries every sample that an external auditor
+  requested on the framework (`auditor-questions.md`): its name, date, whether the measures were drawn or
+  chosen, and each measure as enough, not enough or open. Never the auditor's notes nor the conversation. A
+  drawn one carries its seed and the measures it was drawn from: the page repeats the draw and says
+  whether it gives the same measures.
 - [x] **What the measures rest on (#824).** The dossier, its files and a checked copy say how many of the
   measures that apply have a result that Atesta read from a connected system (a check that passed or
   failed), how many rest only on what people or other tools recorded, and how many on nothing. It comes

@@ -312,3 +312,21 @@ it("says what became of the accounts to remove (issue 815)", async () => {
   expect(item.textContent).toBe("Q4 (Microsoft 365): 12 accounts reviewed (keep: 8; revoke: 4); closed on 10 Nov 2026 · 2 of 4 removals recorded · 1 kept after all, with its reason · 1 with no record");
   expect(screen.getByText("1 account to remove with no record of what became of it")).toBeTruthy();
 });
+
+it("says what an external auditor sampled and concluded, on the page and in the files (issue 825)", async () => {
+  const sample = { id: "s1", title: "First sample", created_at: "2026-11-20T10:00:00Z", method: "drawn", seed: "s1", population: ["R1", "R2", "R3", "R4"],
+    measures: [{ code: "R1", state: "sufficient" }, { code: "R2", state: "insufficient" }, { code: "R3", state: "open" }] };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, samples: [sample] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const section = within(await screen.findByRole("region", { name: "Samples of the external auditor" }));
+  expect(section.getByText(/3 measures drawn at random from the 4 that applied/)).toBeTruthy();
+  expect(section.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1 not enough: R2", "1 still open: R3", "1 enough: R1"]);
+  expect(screen.getByRole("link", { name: "Samples of the external auditor" })).toBeTruthy(); // the index
+});
+
+it("has no section for samples without one", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  await screen.findByRole("heading", { name: "Recurring records (last 12 months)" });
+  expect(screen.queryByText("Samples of the external auditor")).toBeNull();
+});

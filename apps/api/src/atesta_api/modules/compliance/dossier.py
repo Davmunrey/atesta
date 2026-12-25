@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import Feature, require_feature
+from atesta_api.modules.compliance.audit_samples import DossierSample, dossier_samples
 from atesta_api.modules.compliance.audits import InternalAuditSummary, list_internal_audits
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
@@ -208,6 +209,7 @@ class Dossier(BaseModel):
     groups_es: list[GroupTitle]  # the official headings, for the index
     requirements: list[DossierRequirement]
     routines: DossierRoutines
+    samples: list[DossierSample] = []  # what an external auditor asked for and concluded (#825)
 
 
 def _named(people: Mapping[uuid.UUID, Author], user_id: uuid.UUID | None) -> RecordedBy | None:
@@ -374,6 +376,7 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
     ]
     review = _review(session, org, framework_key)
     return Dossier(
+        samples=dossier_samples(session, org, framework_key),
         framework_key=detail.key,
         framework_name=detail.name,
         framework_version=detail.version,

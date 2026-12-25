@@ -9,19 +9,25 @@ the auditor's own: it changes no assessment, review or score (ADR-005).
 import uuid
 from collections import defaultdict
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
 from atesta_core.rehearsal import draw
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework, require_framework
 from atesta_api.modules.compliance.audit_questions import MessageIn, _auditor, _write
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.measure_records import applicable_codes
-from atesta_api.modules.compliance.models import AuditQuestion, AuditSample, Framework
+from atesta_api.modules.compliance.models import (
+    AuditQuestion,
+    AuditQuestionMessage,
+    AuditSample,
+    Framework,
+)
 from atesta_api.modules.compliance.register import (
     _clean,
     _framework,
@@ -79,6 +85,26 @@ class SampleOut(BaseModel):
     question_ids: list[uuid.UUID]  # one for each measure, in the official order
 
 
+type SampledState = Literal["open", "sufficient", "insufficient"]
+
+
+class SampledMeasure(BaseModel):
+    code: str
+    state: SampledState
+
+
+class DossierSample(BaseModel):
+    """A sample as the dossier tells it (#825): never the auditor's notes or the conversation."""
+
+    id: uuid.UUID
+    title: str
+    created_at: datetime
+    method: Method
+    seed: str | None
+    population: list[str]
+    measures: list[SampledMeasure]
+
+
 def _group(code: str) -> str:
     return code.rpartition(".")[0] or code
 
@@ -120,6 +146,53 @@ def sample_views(session: Session, org: uuid.UUID, rows: list[AuditSample]) -> l
             )
         )
     return out
+
+
+def dossier_samples(session: Session, org: uuid.UUID, framework_key: str) -> list[DossierSample]:
+    """Every sample of the framework, the oldest first. None is left out: the organization reads
+    them and does not choose."""
+    rows = session.scalars(
+        select(AuditSample)
+        .where(AuditSample.organization_id == org, AuditSample.framework_key == framework_key)
+        .order_by(AuditSample.created_at, AuditSample.id)
+    ).all()
+    if not rows:
+        return []
+    latest = (
+        select(AuditQuestion.id, AuditQuestion.requirement_code, AuditQuestionMessage.conclusion)
+        .join(
+            AuditQuestionMessage,
+            (AuditQuestionMessage.organization_id == AuditQuestion.organization_id)
+            & (AuditQuestionMessage.question_id == AuditQuestion.id),
+        )
+        .where(
+            AuditQuestion.organization_id == org,
+            AuditQuestion.sample_id.in_([r.id for r in rows]),
+        )
+        .ext(distinct_on(AuditQuestion.id))
+        .order_by(
+            AuditQuestion.id,
+            AuditQuestionMessage.written_at.desc(),
+            AuditQuestionMessage.id.desc(),
+        )
+    )
+    # The last turn decides: asking again after a conclusion opens the measure.
+    said = {
+        question_id: SampledMeasure(code=code, state=cast(SampledState, conclusion or "open"))
+        for question_id, code, conclusion in session.execute(latest)
+    }
+    return [
+        DossierSample(
+            id=view.id,
+            title=view.title,
+            created_at=view.created_at,
+            method=view.method,
+            seed=view.seed,
+            population=view.population,
+            measures=[said[q] for q in view.question_ids],
+        )
+        for view in sample_views(session, org, list(rows))
+    ]
 
 
 @router.get("")

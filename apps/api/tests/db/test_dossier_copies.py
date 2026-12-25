@@ -165,3 +165,49 @@ def test_without_a_key_nothing_is_issued_and_the_page_can_say_so(
     assert listed.json() == {"available": False, "copies": []}
     assert client.get("/api/v1/dossier-copy-keys").json() == {"keys": []}
     assert events(superuser, org, "framework.copy_issued") == 0
+
+
+@pytest.mark.usefixtures("signing")
+def test_a_copy_carries_every_sample_and_its_conclusions_without_the_notes(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    """The auditor's conclusions leave with the dossier (#825); what the two wrote does not."""
+    framework, _ = mapped
+    org, subs = org_with(client, superuser)
+    auditor = _add(superuser, client, org, "auditor", _future())
+    questions = f"/api/v1/orgs/{org}/audit-questions"
+
+    def post(path: str, body: dict[str, Any]) -> Any:
+        response = client.post(questions + path, json=body, headers=auth(auditor))
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    sample = post(
+        "/samples",
+        {
+            "framework_key": framework,
+            "title": "First sample",
+            "reason": "PRIVATE-REASON",
+            "body": "PRIVATE-REQUEST",
+            "size": 1,
+        },
+    )
+    question = f"/{sample['question_ids'][0]}"
+
+    def sampled() -> Any:
+        copy = _issue(client, org, framework, subs["owner"])
+        assert copy.status_code == 201, copy.text
+        opened = _opened(copy.json())
+        assert "PRIVATE" not in json.dumps(opened)
+        [found] = opened["dossier"]["samples"]
+        assert (found["seed"], found["population"]) == (sample["seed"], sample["population"])
+        return found["measures"][0]["state"]
+
+    assert sampled() == "open"
+    conclusion = {"conclusion": "insufficient", "note": "PRIVATE-NOTE"}
+    post(question + "/accept", {"messages_read": 1, **conclusion})
+    assert sampled() == "insufficient"
+    post(question + "/messages", {"body": "PRIVATE-AGAIN"})
+    assert sampled() == "open"
+    extract = _opened(_issue(client, org, framework, subs["owner"], "applicability").json())
+    assert "samples" not in extract["dossier"]

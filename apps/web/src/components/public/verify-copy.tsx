@@ -8,6 +8,7 @@ import { LanguageSelect, type OutgoingLanguage } from "@/components/outgoing";
 import { copyKeys } from "@/lib/api/copies";
 import type { Dossier } from "@/lib/api/dossier";
 import { OwnSample } from "./own-sample";
+import { RepeatedDraws } from "./repeated-draws";
 import { checkCopy, type CopyCheck, inGroups, type ListedDocument, listedDocuments, MAX_COPY_BYTES, sha256Hex, type VerifiedCopy } from "@/lib/verifiable-copy";
 
 type Result = CopyCheck | { state: "unchecked" };
@@ -99,7 +100,7 @@ function Authentic({ copy, sha256 }: { copy: VerifiedCopy; sha256: string }) {
   const o = useTranslations("outgoing");
   const [language, setLanguage] = useState<OutgoingLanguage>("en");
   return <>
-    {copy.contents === "complete" ? <><OwnSample dossier={copy.dossier} organization={copy.organization} language={language} /><Documents dossier={copy.dossier} /></> : null}
+    {copy.contents === "complete" ? <><OwnSample dossier={copy.dossier} organization={copy.organization} language={language} /><RepeatedDraws samples={copy.dossier.samples ?? []} /><Documents dossier={copy.dossier} /></> : null}
     <section className="verify-dossier" aria-labelledby="copy-content">
       <div className="verify-dossier-head screen-only"><h2 id="copy-content">{t("content")}</h2>
         <LanguageSelect label={o("document")} value={language} onChange={setLanguage} />

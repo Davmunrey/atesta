@@ -94,6 +94,12 @@ export function useDossierText() {
     },
     /** Whether whoever recorded the security officer's review was reading their own work (issue 813). */
     overlap: ({ review_overlap: o }: Dossier["summary"]) => o && o.by_reviewer > 0 ? t("reviewOverlap", { own: o.by_reviewer, assessed: o.assessed }) : null,
+    /** What an external auditor asked for and concluded (issue 825). A copy issued before has none. */
+    samples: ({ samples }: Pick<Dossier, "samples">) => (samples ?? []).map((s) => {
+      const said = (state: (typeof s.measures)[number]["state"]) => s.measures.filter((m) => m.state === state).map((m) => m.code);
+      return { id: s.id, title: s.title, how: `${day(s.created_at)} · ${t(s.method === "drawn" ? "sampleDrawn" : "sampleChosen", { count: s.measures.length, of: s.population.length })}`,
+        states: (["insufficient", "open", "sufficient"] as const).map((state) => ({ state, codes: said(state), text: t(`sampled.${state}`, { count: said(state).length }) })).filter((x) => x.codes.length > 0) };
+    }),
     /** Every kind of record, in the page's order, with its entries, as they stood when the dossier was generated. */
     records: ({ policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risks, risk_analyses, processing_activities, privacy_requests, objectives, meetings }: Routines, generated_at: string): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
       { heading: t("policies"), none: t("none"), entries: policies.map((p) => ({ id: p.id, entry: [p.title,
@@ -209,6 +215,7 @@ export function useDossierDocument() {
     const reviewText = review ? [t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") }), text.overlap(d.summary), review.conclusions].filter(Boolean).join("\n") : t("noReview");
     const pending = text.pending(routines);
     const support = text.support(d);
+    const samples = text.samples(d);
     const list = (items: Item[], none: string): Block => items.length > 0 ? { kind: "list", items } : { kind: "text", text: none };
 
     const requirement = (r: Requirement): Block[] => [
@@ -255,6 +262,9 @@ export function useDossierDocument() {
         { kind: "heading", level: 1, text: t("evidence") }, { kind: "text", text: t("evidenceHelp") },
         ...doubted.map((x): Block => ({ kind: "text", text: x })),
         ...evidenceGroups(d, lang === "en").flatMap((g): Block[] => [{ kind: "heading", level: 2, text: g.title === g.prefix ? g.prefix : `${g.title} (${g.prefix})` }, ...g.requirements.flatMap(requirement)]),
+        ...(samples.length > 0 ? [{ kind: "heading", level: 1, text: t("samples") }, { kind: "text", text: t("samplesHelp") },
+          ...samples.flatMap((s): Block[] => [{ kind: "heading", level: 2, text: s.title }, { kind: "text", text: s.how },
+            { kind: "list", items: s.states.map((x) => `${x.text}: ${x.codes.join(", ")}`) }])] satisfies Block[] : []),
         { kind: "heading", level: 1, text: t("routines") },
         ...records.flatMap((r): Block[] => [{ kind: "heading", level: 2, text: r.heading }, list(r.entries.map(({ entry }) => entry.join(": ")), r.none)]),
         { kind: "heading", level: 1, text: t("closing") },
@@ -266,6 +276,8 @@ export function useDossierDocument() {
         applicability,
         { name: t("evidence"), columns: [t("code"), t("measure"), f("assessedBy"), ...evidenceColumns], rows: d.requirements.flatMap((r) => evidenceRows(r).map((e): Cell[] => [r.code, text.title(r), text.who(r.assessed_by), ...e])) },
         ...(expectedTable.rows.length > 0 ? [expectedTable] : []),
+        ...(samples.length > 0 ? [{ name: t("samples"), columns: [t("sample"), f("detail"), t("sampleState"), t("code")],
+          rows: samples.flatMap((s) => s.states.flatMap((x) => x.codes.map((code): Cell[] => [s.title, s.how, t(`sampledState.${x.state}`), code]))) }] : []),
         { name: t("routines"), columns: [f("record"), f("title"), f("detail")], rows: records.flatMap((r) => r.entries.map(({ entry }): Cell[] => [r.heading, ...entry])) },
       ],
       flat: { name: t("title"), columns: [...applicability.columns, f("assessedBy"), ...evidenceColumns], rows: d.requirements.flatMap((r) => {

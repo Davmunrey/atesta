@@ -10042,6 +10042,14 @@
           "routines": {
             "$ref": "#/components/schemas/DossierRoutines"
           },
+          "samples": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DossierSample"
+            },
+            "title": "Samples",
+            "type": "array"
+          },
           "signer": {
             "additionalProperties": {
               "anyOf": [
@@ -10404,6 +10412,64 @@
           "risks"
         ],
         "title": "DossierRoutines",
+        "type": "object"
+      },
+      "DossierSample": {
+        "description": "A sample as the dossier tells it (#825): never the auditor's notes or the conversation.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/atesta_api__modules__compliance__audit_samples__SampledMeasure"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "method": {
+            "$ref": "#/components/schemas/Method"
+          },
+          "population": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Population",
+            "type": "array"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "created_at",
+          "method",
+          "seed",
+          "population",
+          "measures"
+        ],
+        "title": "DossierSample",
         "type": "object"
       },
       "DossierSummary": {
@@ -24240,7 +24306,7 @@
           },
           "sample": {
             "items": {
-              "$ref": "#/components/schemas/SampledMeasure"
+              "$ref": "#/components/schemas/atesta_api__modules__compliance__rehearsals__SampledMeasure"
             },
             "title": "Sample",
             "type": "array"
@@ -27018,57 +27084,13 @@
         "title": "SampleOut",
         "type": "object"
       },
-      "SampledMeasure": {
-        "properties": {
-          "code": {
-            "title": "Code",
-            "type": "string"
-          },
-          "implementation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Implementation"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reason": {
-            "$ref": "#/components/schemas/PickReason"
-          },
-          "title_en": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title En"
-          },
-          "title_es": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title Es"
-          }
-        },
-        "required": [
-          "code",
-          "title_es",
-          "title_en",
-          "reason",
-          "implementation"
+      "SampledState": {
+        "enum": [
+          "open",
+          "sufficient",
+          "insufficient"
         ],
-        "title": "SampledMeasure",
-        "type": "object"
+        "type": "string"
       },
       "ScaleTerm": {
         "additionalProperties": false,
@@ -32237,12 +32259,81 @@
         ],
         "type": "string"
       },
+      "atesta_api__modules__compliance__audit_samples__SampledMeasure": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SampledState"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "SampledMeasure",
+        "type": "object"
+      },
       "atesta_api__modules__compliance__law_changes__Outcome": {
         "enum": [
           "no_action",
           "action_needed"
         ],
         "type": "string"
+      },
+      "atesta_api__modules__compliance__rehearsals__SampledMeasure": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "implementation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Implementation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/PickReason"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Es"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "title_en",
+          "reason",
+          "implementation"
+        ],
+        "title": "SampledMeasure",
+        "type": "object"
       },
       "atesta_api__modules__compliance__suppliers__Outcome": {
         "enum": [

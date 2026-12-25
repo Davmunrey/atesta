@@ -3222,6 +3222,22 @@
       "upload": "Document"
     },
     "routines": "Recurring records (last 12 months)",
+    "samples": "Samples of the external auditor",
+    "samplesHelp": "The measures that somebody invited as an external auditor asked about, and what they concluded on each one. The organization cannot leave out a sample or change a conclusion. Grulla does not verify who the auditor is, and concludes nothing itself.",
+    "sample": "Sample",
+    "sampleState": "Conclusion",
+    "sampleDrawn": "{count, plural, one {# measure} other {# measures}} drawn at random from the {of} that applied",
+    "sampleChosen": "{count, plural, one {# measure} other {# measures}} chosen by the auditor; {of} applied",
+    "sampled": {
+      "insufficient": "{count, plural, other {# not enough}}",
+      "open": "{count, plural, other {# still open}}",
+      "sufficient": "{count, plural, other {# enough}}"
+    },
+    "sampledState": {
+      "insufficient": "Not enough",
+      "open": "Still open",
+      "sufficient": "Enough"
+    },
     "policies": "Policies",
     "accessReviews": "Closed access reviews",
     "trainings": "Closed training courses",
@@ -7563,6 +7579,15 @@
       "drawn": "{count, plural, one {# measure} other {# measures}} drawn from the {of} that apply.",
       "seed": "Seed",
       "save": "Save the list (Word)"
+    },
+    "draws": {
+      "title": "Repeat the auditor’s draw",
+      "help": "The measures of these samples were drawn, not chosen. Here the draw is done again from the seed that the copy carries.",
+      "same": "Same measures",
+      "other": "Other measures",
+      "sameBody": "“{title}”: the seed gives the same measures.",
+      "otherBody": "“{title}”: the seed gives other measures. Ask the auditor.",
+      "seed": "Seed"
     },
     "document": {
       "title": "Check the evidence too",

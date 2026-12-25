@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
 import { type EvidenceGroup, doubts, evidenceGroups, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
@@ -23,7 +23,7 @@ import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 type Requirement = Dossier["requirements"][number];
 
 /** The sections in the page's order: the index and the headings read the same list. */
-const SECTIONS = ["summary", "applicability", "evidence", "routines", "closing"] as const;
+const SECTIONS = ["summary", "applicability", "evidence", "samples", "routines", "closing"] as const;
 type Section = (typeof SECTIONS)[number];
 const EXTRACT: readonly Section[] = ["summary", "applicability", "closing"];
 const sectionId = (s: Section) => `dossier-${s}`;
@@ -76,12 +76,12 @@ export function DossierDocument({ d, language, organization, prepared, ask, tool
   return <div className="dossier">
     {toolbar}
     <InLanguage language={language}><div className="dossier-body" lang={language}>
-      <Index groups={groups} sections={isWhole(d) ? SECTIONS : EXTRACT} />
+      <Index groups={groups} sections={!isWhole(d) ? EXTRACT : d.samples?.length ? SECTIONS : SECTIONS.filter((s) => s !== "samples")} />
       <div className="dossier-pages">
         <Cover d={d} organization={organization} prepared={prepared} />
         {isWhole(d) ? <Summary d={d} /> : <Counts d={d} />}
         <Applicability d={d} linked={new Set(groups.flatMap((g) => g.requirements.map((r) => r.code)))} />
-        {isWhole(d) ? <><Evidence groups={groups} ask={ask} /><Routines d={d} /></> : null}
+        {isWhole(d) ? <><Evidence groups={groups} ask={ask} /><Samples d={d} /><Routines d={d} /></> : null}
         <Closing d={d} fingerprint={fingerprint} />
       </div>
     </div></InLanguage>
@@ -224,6 +224,19 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
     {r.controls.map((c) => <ControlRecord key={c.key} c={c} />)}
     {action ? <InLanguage language="en"><div lang="en">{action}</div></InLanguage> : null}
   </details>;
+}
+
+/** What an external auditor asked for, and what they concluded on each measure (issue 825); nothing without a sample. */
+function Samples({ d }: { d: Dossier }) {
+  const t = useTranslations("dossier");
+  const samples = useDossierText().samples(d);
+  const linked = new Set(d.requirements.filter((r) => r.controls.length > 0 || r.expected_evidence).map((r) => r.code)); // the ones with a row above
+  return samples.length === 0 ? null : <section className="dossier-section" aria-labelledby={sectionId("samples")}>
+    <SectionTitle id={sectionId("samples")} title={t("samples")} help={t("samplesHelp")} />
+    {samples.map((s) => <div key={s.id}><h3>{s.title}</h3>
+      <p className="text-sm text-muted">{s.how}</p>
+      <ul className="dossier-list">{s.states.map((x) => <li key={x.state}><strong>{x.text}</strong>: {x.codes.map((code, i) => <Fragment key={code}>{i > 0 ? ", " : ""}{linked.has(code) ? <MeasureLink code={code} /> : code}</Fragment>)}</li>)}</ul></div>)}
+  </section>;
 }
 
 function Routines({ d }: { d: Dossier }) {

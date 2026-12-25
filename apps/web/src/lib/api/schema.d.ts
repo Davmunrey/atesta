@@ -9740,6 +9740,11 @@ export interface components {
             /** Requirements */
             requirements: components["schemas"]["DossierRequirement"][];
             routines: components["schemas"]["DossierRoutines"];
+            /**
+             * Samples
+             * @default []
+             */
+            samples: components["schemas"]["DossierSample"][];
             /** Signer */
             signer: {
                 [key: string]: string | null;
@@ -9834,6 +9839,31 @@ export interface components {
             suppliers: components["schemas"]["SupplierSummary"][];
             /** Trainings */
             trainings: components["schemas"]["CampaignOut"][];
+        };
+        /**
+         * DossierSample
+         * @description A sample as the dossier tells it (#825): never the auditor's notes or the conversation.
+         */
+        DossierSample: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Measures */
+            measures: components["schemas"]["atesta_api__modules__compliance__audit_samples__SampledMeasure"][];
+            method: components["schemas"]["Method"];
+            /** Population */
+            population: string[];
+            /** Seed */
+            seed: string | null;
+            /** Title */
+            title: string;
         };
         /** DossierSummary */
         DossierSummary: {
@@ -14680,7 +14710,7 @@ export interface components {
             /** Requests */
             requests: number;
             /** Sample */
-            sample: components["schemas"]["SampledMeasure"][];
+            sample: components["schemas"]["atesta_api__modules__compliance__rehearsals__SampledMeasure"][];
             /**
              * Started At
              * Format: date-time
@@ -15649,17 +15679,8 @@ export interface components {
             /** Title */
             title: string;
         };
-        /** SampledMeasure */
-        SampledMeasure: {
-            /** Code */
-            code: string;
-            implementation: components["schemas"]["Implementation"] | null;
-            reason: components["schemas"]["PickReason"];
-            /** Title En */
-            title_en: string | null;
-            /** Title Es */
-            title_es: string | null;
-        };
+        /** @enum {string} */
+        SampledState: "open" | "sufficient" | "insufficient";
         /** ScaleTerm */
         ScaleTerm: {
             /** En */
@@ -17493,8 +17514,25 @@ export interface components {
         };
         /** @enum {string} */
         atesta_api__modules__compliance__audit_questions__Turn: "question" | "answer" | "accepted";
+        /** SampledMeasure */
+        atesta_api__modules__compliance__audit_samples__SampledMeasure: {
+            /** Code */
+            code: string;
+            state: components["schemas"]["SampledState"];
+        };
         /** @enum {string} */
         atesta_api__modules__compliance__law_changes__Outcome: "no_action" | "action_needed";
+        /** SampledMeasure */
+        atesta_api__modules__compliance__rehearsals__SampledMeasure: {
+            /** Code */
+            code: string;
+            implementation: components["schemas"]["Implementation"] | null;
+            reason: components["schemas"]["PickReason"];
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string | null;
+        };
         /** @enum {string} */
         atesta_api__modules__compliance__suppliers__Outcome: "acceptable" | "with_measures" | "not_acceptable";
         /**

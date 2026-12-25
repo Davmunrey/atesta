@@ -1,6 +1,6 @@
 # Auditor's questions
 
-**Status:** built (issue #648); samples and conclusions, issue #816.
+**Status:** built (issue #648); samples and conclusions, issues #816 and #825.
 
 ## Problem
 
@@ -48,6 +48,8 @@ each one, whether what they saw is enough. Without it, those working papers live
 - **Working paper:** the sample downloads in English or Spanish, in the usual formats
   (`document-downloads.md`): what was asked, how the measures were picked, every turn, each conclusion
   and a line to sign. It names nobody in the organization.
+- **In the dossier (issue #825):** every sample and the state of its measures, without the notes or the
+  conversation (`auditor-dossier.md`, `verifiable-dossier.md`).
 - **Routes:** `GET` and `POST /audit-questions/samples`. The audit trail gets
   `audit_sample.requested` with the framework, how many and whether they were drawn, never the text.
 
