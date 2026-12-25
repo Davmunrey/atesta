@@ -1,7 +1,8 @@
 # Spec: risk analysis
 
 - Issue: #558. Builds on `recorded-routines.md` and `content-model-v2.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

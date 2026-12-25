@@ -1,6 +1,6 @@
 # apps/worker
 
-Background jobs on Procrastinate 3.11.0 (Postgres-backed queue, ADR-003): scan scheduling, OCSF
+Background jobs on Procrastinate 3.12.0 (Postgres-backed queue, ADR-003): scan scheduling, OCSF
 ingest, score snapshots, regression alerts, report builds.
 
 - Jobs call module `api.py` functions only (import-linter contract, rule 8).
@@ -21,8 +21,16 @@ ATESTA_DB_SSLMODE=disable uv run atesta-worker
 | Job | Queue | Retry | Effect |
 |---|---|---|---|
 | `retry_stalled_jobs` | maintenance | n/a (every 5 min) | Retries jobs whose worker stopped sending heartbeats |
+| `schedule_scan` | scans | 3, transient database errors only | The daily scan of an active connection; queues itself again for the next day |
+| `run_scan` | scans | 3, after 5, 10 and 15 minutes | One attempt of a scan in its own container |
+| `ingest_scan` | scans | 3, transient database errors only | Checks and stores the results of a collected scan |
+| `rescore_reviews` | scans | 3, transient database errors only | Corrects the latest snapshots after a human review |
 | `snapshot_scores` | scans | 3, transient database errors only | One score snapshot per scoreable framework, at REPEATABLE READ; deferred by ingest in its own transaction |
 | `poll_file_scans` | files | n/a (every minute) | Drains GuardDuty's malware scan results from `ATESTA_FILE_SCAN_QUEUE_URL` and records each in its organization's context; on malware, queues `notify_event` for owners and admins. Unset: does nothing (evidence-malware-scanning spec) |
+| `notify_event`, `notify_clock`, `notify_assigned` | notifications | 3, transient database errors only | Notices about an event, an incident deadline or a new assignment |
+| `notify_daily`, `retry_daily_mail` | notifications | 3, transient database errors only | At 08:00 in Madrid, the due digest, new amendments to the law, on Monday the weekly summary and at the start of a month the monthly report; later the same day, whatever mail refused. The daily job also deletes key usage older than 90 days |
+| `deliver_webhook` | webhooks | Each failed attempt queues the next | One webhook notice |
+| `deliver_chat` | notifications | Each failed attempt queues the next | One Slack or Teams message |
 | `send_service_notices` | notifications | n/a (every minute) | Sends the service notice outbox (ADR-012 amendment 12): each pending notice in its organization's context, once per person, then marks it sent. An unsent notice stays for the next run |
 
 ## One synthetic scan, end to end (dev only)

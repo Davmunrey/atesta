@@ -1,7 +1,8 @@
 # Spec: maturity levels and the INES status report
 
 - Issues: #541 (incident file), #542 (maturity). Builds on `requirement-register.md` and `recorded-routines.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

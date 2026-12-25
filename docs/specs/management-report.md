@@ -1,7 +1,8 @@
 # Spec: monthly report for management
 
 - Issue: #204. Builds on `readiness-cockpit.md`, `recorded-routines.md`, `auditor-dossier.md`, `insights.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

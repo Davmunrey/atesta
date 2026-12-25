@@ -4,7 +4,8 @@
 - Builds on: `notifications.md` (types, recipients, due items, clocks), `api-integrators.md`
   (listening to the audit log, retries and pausing), `claims-honesty.md`, `i18n-complete.md`.
 - Decision record: ADR-020.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). Off until its keys are set.
 
 ## Problem
 

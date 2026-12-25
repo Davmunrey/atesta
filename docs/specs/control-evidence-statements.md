@@ -1,7 +1,8 @@
 # Spec: declared evidence per common control
 
 - Requirements: FR-07, FR-13, MF-02, NFR-05; ADR-005, ADR-008, ADR-012
-- Status: implementation
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 Members can record a named statement and optional HTTPS document reference against a visible
 common control, and read existing collected evidence. Evidence remains shared across all
