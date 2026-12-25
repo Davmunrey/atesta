@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { AssistantLauncher } from "@/components/assistant/launcher";
-import { AnswersCard, AsksCard } from "@/components/landing/rehearsal-story";
+import { AsksCard } from "@/components/landing/rehearsal-story";
 import { PageIndex } from "@/components/public/page-index";
+import { RehearsalTry } from "@/components/public/rehearsal-try";
 import { legalEntity } from "@/content/legal-entity";
 import type { HomeCatalog } from "@/lib/catalog/frameworks";
 
@@ -24,11 +25,21 @@ export function RehearsalPage({ catalog }: { catalog: HomeCatalog }) {
         <div className="page-hero-copy">
           <h1 id="simulacro-title" className="landing-title">{t.rich("title", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a>
+          <div className="landing-actions"><a href="#probar" className="landing-cta">{t("start")}</a>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load, as in the public header */}
             <a href="/#como-funciona" className="landing-signin">{t("home")}</a></div>
         </div>
-        <PageIndex items={[{ id: "muestra", label: t("draw.title") }, { id: "preguntas", label: t("asks.title") }, { id: "respuestas", label: t("answer.title") }, { id: "limites", label: t("never.title") }]} />
+        <PageIndex items={[{ id: "probar", label: t("try.title") }, { id: "muestra", label: t("draw.title") }, { id: "preguntas", label: t("asks.title") }, { id: "respuestas", label: t("answer.title") }, { id: "limites", label: t("never.title") }]} />
+      </section>
+
+      <section id="probar" className="page-band framework-split" aria-labelledby="probar-title">
+        <div className="page-band-copy">
+          <h2 id="probar-title" className="landing-h2">{t("try.title")}</h2>
+          <p className="product-body">{t("try.body")}</p>
+          <p className="lv-legend">{t("try.note")}</p>
+          <p><span className="story-sample">{landing("sample")}</span></p>
+        </div>
+        <RehearsalTry />
       </section>
 
       <section id="muestra" className="page-band" aria-labelledby="muestra-title">
@@ -55,12 +66,8 @@ export function RehearsalPage({ catalog }: { catalog: HomeCatalog }) {
       </section>
 
       <section id="respuestas" className="page-band framework-split" aria-labelledby="respuestas-title">
-        <div className="page-band-copy">
-          <h2 id="respuestas-title" className="landing-h2">{t("answer.title")}</h2>
-          <p className="product-body">{t("answer.body")}</p>
-          <p><span className="story-sample">{landing("sample")}</span></p>
-        </div>
-        <AnswersCard />
+        <h2 id="respuestas-title" className="landing-h2">{t("answer.title")}</h2>
+        <p className="product-body">{t("answer.body")}</p>
       </section>
 
       <section id="limites" className="page-band framework-split" aria-labelledby="limites-title">

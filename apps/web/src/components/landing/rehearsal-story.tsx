@@ -12,8 +12,8 @@ import { between, ramp } from "./stage-layout";
 import { type StageScript, useStage } from "./use-stage";
 
 const { asked, focus, sample, solved, access, training, due } = fixture.rehearsal;
-type Asked = keyof typeof asked;
-const ASKED = Object.keys(asked) as Asked[];
+export type Asked = keyof typeof asked;
+export const ASKED = Object.keys(asked) as Asked[];
 const raised = (code: string) => asked[code as Asked] as "shown" | "missing" | undefined;
 
 /** How a sampled measure stands once its questions are answered, and after the work is done. */
@@ -49,7 +49,7 @@ function rehearsalScript({ sheets, frameworks }: HomeCatalog): StageScript<Rehea
 }
 
 /** What each question says, in the console's own words (audit-rehearsal spec). */
-function useQuestions() {
+export function useQuestions() {
   const t = useTranslations("rehearsals.raised");
   const task = useTranslations("rehearsals.task");
   const v = useTranslations("landing.view.rehearsal");
@@ -61,7 +61,13 @@ function useQuestions() {
     "mp.info.5": t("unanswered"),
     "mp.per.4": t("training_reach", { title: v("training"), date: day(training.on), count: training.count }),
   };
-  return { text, day, task: task("accounts_to_remove", { title: v("access") }) };
+  const tasks: Record<Asked, string> = {
+    "op.acc.4": task("accounts_to_remove", { title: v("access") }),
+    "op.ext.2": task("supplier_unreviewed", { title: v("supplier") }),
+    "mp.info.5": task("unanswered", { code: "mp.info.5" }),
+    "mp.per.4": task("training_reach", { title: v("training") }),
+  };
+  return { text, day, tasks };
 }
 
 function CardHead({ code, title }: { code: string; title: string }) {
@@ -93,12 +99,12 @@ export function AnswersCard({ className = "" }: { className?: string }) {
   const t = useTranslations("rehearsals");
   const c = useTranslations("correctiveActions");
   const v = useTranslations("landing.view.rehearsal");
-  const { text, day, task } = useQuestions();
+  const { text, day, tasks } = useQuestions();
   return <div className={`story-card rehearsal-answers ${className}`} aria-hidden="true">
     <ul>{ASKED.map((code) => <li key={code} data-task={code === focus}>
       <p><span className="lv-code">{code}</span> {text[code]}</p>
       <span className="rehearsal-answer" data-answer={asked[code]}>{t(`answer.${asked[code] as "shown" | "missing"}`)}</span>
-      {code === focus ? <p className="rehearsal-task"><strong>{task}</strong><span>{v("owner")} · {day(due)}</span><Badge state="actionOpen">{c("status.open")}</Badge></p> : null}
+      {code === focus ? <p className="rehearsal-task"><strong>{tasks[focus as Asked]}</strong><span>{v("owner")} · {day(due)}</span><Badge state="actionOpen">{c("status.open")}</Badge></p> : null}
     </li>)}</ul>
   </div>;
 }

@@ -5898,7 +5898,7 @@
   "simulacro": {
     "title": "Ensaya la auditoría <hl>antes de que llegue</hl>",
     "sub": "Atesta elige una muestra de tus requisitos y te dice qué podría objetar un auditor a tus registros. Tú respondes qué puedes enseñar.",
-    "home": "Verlo en seis escenas",
+    "home": "Ver la historia completa",
     "draw": {
       "title": "Cómo se elige la muestra",
       "p1": {
@@ -5942,7 +5942,17 @@
       "n3": "No lee si un documento demuestra lo que dice: eso lo juzga una persona",
       "n4": "No llama no conformidad a nada: eso es del auditor",
       "n5": "No enseña los simulacros al auditor externo"
-    }
+    },
+    "try": {
+      "title": "Pruébalo: cuatro preguntas de ejemplo",
+      "body": "Son las de la empresa de ejemplo. Responde como si fuera la tuya: ¿podrías enseñarlo mañana?",
+      "note": "No se guarda ni se envía nada, y no predice ningún resultado.",
+      "progress": "{answered, plural, =0 {Aún no has respondido.} other {Respondidas {answered} de {total}.}} {missing, plural, =0 {} one {Te falta 1.} other {Te faltan #.}}",
+      "plan": "Lo que pasaría al plan, con una persona y una fecha",
+      "clear": "Podrías enseñarlo todo. En un simulacro de verdad, la muestra siguiente trae otras medidas.",
+      "again": "Empezar de nuevo"
+    },
+    "start": "Probar un simulacro"
   },
   "auditores": {
     "title": "Audita con el texto oficial <hl>junto a la evidencia</hl>",

@@ -127,6 +127,25 @@ test("each register of the landing is polished on a phone and a laptop (A7, #685
   }
 });
 
+test("a visitor answers a sample rehearsal by keyboard, on a phone and a laptop (A9, #722)", async ({ page }) => {
+  const writes: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET") writes.push(request.url()); });
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/simulacro");
+    await page.getByRole("link", { name: "Probar un simulacro" }).click();
+    const questions = page.locator("#probar").getByRole("group");
+    await expect(questions).toHaveCount(4);
+    await questions.nth(0).getByRole("radio", { name: "Lo puedo enseñar" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(questions.nth(0).getByRole("radio", { name: "Me falta" })).toBeChecked();
+    await questions.nth(3).getByRole("radio", { name: "Lo puedo enseñar" }).check({ force: true });
+    await expect(page.locator("#probar").getByRole("status")).toContainText("Respondidas 2 de 4. Te falta 1.");
+    await expectPolished(page, `/simulacro answered ${width}`);
+  }
+  expect(writes).toEqual([]);
+});
+
 test("a visitor reaches each framework's page from the menu, by keyboard (A8, #707)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const [name, heading] of [["ENS", /73 medidas/], ["ISO 27001", /ISO.27001/], ["NIS2", /NIS2/], ["DORA", /DORA/], ["RGPD", /RGPD/]] as const) {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
@@ -116,4 +116,27 @@ it("/seguridad and /contacto send a security flaw to the mailbox security.txt na
   const { container } = renderWithProviders(<><ContactPage /><Seguridad /></>);
   expect([...container.querySelectorAll("a[href^='mailto:security@atesta.cloud']")]).toHaveLength(2);
   for (const messages of [es, en]) expect(messages.seguridad.report.body).not.toMatch(/sin detalles|without technical/);
+});
+
+it("lets a visitor answer a sample rehearsal: what is missing becomes a task, with no score and nothing sent (#722)", () => {
+  const sent = vi.fn();
+  vi.stubGlobal("fetch", sent);
+  renderWithProviders(<RehearsalPage catalog={loadHome()} />);
+  const section = document.getElementById("probar")!;
+  const result = within(section).getByRole("status");
+  const questions = within(section).getAllByRole("group");
+  expect(questions).toHaveLength(4);
+  expect(result.textContent).toContain("Aún no has respondido.");
+  fireEvent.click(within(questions[0]!).getByRole("radio", { name: "Me falta" }));
+  expect(result.textContent).toContain("Respondidas 1 de 4. Te falta 1.");
+  expect(within(result).getByText("Demostrar que se retiraron las cuentas de «Tercer trimestre»")).toBeTruthy();
+  // Changing the answer takes the task back.
+  for (const q of questions) fireEvent.click(within(q).getByRole("radio", { name: "Lo puedo enseñar" }));
+  expect(within(result).queryByRole("listitem")).toBeNull();
+  expect(result.textContent).toContain("Podrías enseñarlo todo");
+  expect(result.textContent).not.toMatch(/%|aprob|apto/i);
+  fireEvent.click(within(section).getByRole("button", { name: "Empezar de nuevo" }));
+  expect(within(section).queryAllByRole("radio", { checked: true })).toHaveLength(0);
+  expect(sent).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
 });

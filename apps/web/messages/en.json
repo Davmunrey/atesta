@@ -5898,7 +5898,7 @@
   "simulacro": {
     "title": "Rehearse the audit <hl>before it comes</hl>",
     "sub": "Atesta picks a sample of your requirements and tells you what an auditor could object to in your records. You answer what you can show.",
-    "home": "See it in six scenes",
+    "home": "See the whole story",
     "draw": {
       "title": "How the sample is drawn",
       "p1": {
@@ -5942,7 +5942,17 @@
       "n3": "It does not read whether a document proves what it says: a person judges that",
       "n4": "It calls nothing a nonconformity: that is the auditor's",
       "n5": "It does not show rehearsals to the external auditor"
-    }
+    },
+    "try": {
+      "title": "Try it: four sample questions",
+      "body": "They belong to the sample company. Answer as if it were yours: could you show it tomorrow?",
+      "note": "Nothing is stored or sent, and it predicts no result.",
+      "progress": "{answered, plural, =0 {You have not answered yet.} other {Answered {answered} of {total}.}} {missing, plural, =0 {} one {You are missing 1.} other {You are missing #.}}",
+      "plan": "What would go into the plan, with a person and a date",
+      "clear": "You could show it all. In a real rehearsal, the next sample brings other measures.",
+      "again": "Start again"
+    },
+    "start": "Try a rehearsal"
   },
   "auditores": {
     "title": "Audit with the official text <hl>beside the evidence</hl>",
