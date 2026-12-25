@@ -39,8 +39,8 @@ def _ingested(session: Session, scan_id: uuid.UUID) -> Scan | None:
     return scan if scan.ingested_at is not None else None
 
 
-def _as_of(session: Session, scan: Scan) -> list[tuple[str, str, str]]:
-    """This scan's results and the latest of every other connection that has not ended.
+def _scans_as_of(session: Session, scan: Scan) -> list[uuid.UUID]:
+    """This scan and the latest of every other connection that has not ended.
 
     A disconnected or revoked connection's last scan describes a tenant Atesta no longer reads:
     its passes would linger and its failures could never clear (spec: active connections).
@@ -57,7 +57,11 @@ def _as_of(session: Session, scan: Scan) -> list[tuple[str, str, str]]:
         .ext(distinct_on(Scan.connection_id))
         .order_by(Scan.connection_id, Scan.ingested_at.desc(), Scan.id.desc())
     )
-    return _results(session, [scan.id, *session.execute(others).scalars()])
+    return [scan.id, *session.execute(others).scalars()]
+
+
+def _as_of(session: Session, scan: Scan) -> list[tuple[str, str, str]]:
+    return _results(session, _scans_as_of(session, scan))
 
 
 def _results(session: Session, scans: list[uuid.UUID]) -> list[tuple[str, str, str]]:
@@ -95,6 +99,29 @@ def current_check_results(
     if any(at is None or at < since for _, at in scans):
         return []
     return _results(session, [scan_id for scan_id, _ in scans])
+
+
+def latest_check_dates(session: Session, scan_id: uuid.UUID) -> dict[tuple[str, str], datetime]:
+    """When each of those results was observed, by (engine, check_id): with several connections,
+    the oldest one, because the check says no more than that."""
+    scan = _ingested(session, scan_id)
+    if scan is None:
+        return {}
+    rows = session.execute(
+        select(
+            ScanCheckResult.engine,
+            ScanCheckResult.check_id,
+            func.min(func.coalesce(Scan.finished_at, Scan.ingested_at)),
+        )
+        .join(
+            Scan,
+            (Scan.organization_id == ScanCheckResult.organization_id)
+            & (Scan.id == ScanCheckResult.scan_id),
+        )
+        .where(ScanCheckResult.scan_id.in_(_scans_as_of(session, scan)))
+        .group_by(ScanCheckResult.engine, ScanCheckResult.check_id)
+    )
+    return {(engine, check_id): at for engine, check_id, at in rows}
 
 
 def snapshot_scores(session: Session, scan_id: uuid.UUID) -> dict[str, uuid.UUID]:

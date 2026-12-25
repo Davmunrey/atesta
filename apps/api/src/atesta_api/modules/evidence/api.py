@@ -131,6 +131,7 @@ class EvidenceView:
     file_name: str | None
     sha256: str | None
     scan_status: ScanStatus | None
+    author: uuid.UUID | None  # None: a tool sent it
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,6 +193,7 @@ def evidence_by_control(
                 file_name=file_key.rsplit("/", 1)[1] if file_key else None,
                 sha256=evidence.sha256 if file_key else None,
                 scan_status=cast(ScanStatus, status or PENDING) if file_key else None,
+                author=None if evidence.source_type == "api" else evidence.created_by,
             )
         )
     return {key: ControlEvidence(totals[key], items) for key, items in out.items()}

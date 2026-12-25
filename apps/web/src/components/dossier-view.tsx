@@ -211,10 +211,12 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
   const text = useDossierText();
   const translated = useLocale() !== "es" && r.title_en;
   const row = useRef<HTMLDetailsElement>(null);
+  const assessed = text.assessed(r);
   useOpenToPrint(row);
   return <details ref={row} id={measureId(r.code)} className="dossier-requirement">
     <summary><h4><span className="font-mono">{r.code}</span> <span lang={translated ? undefined : "es"}>{text.title(r)}</span></h4>
       <span className="dossier-pieces">{text.pieces(r)}</span><Icon name="chevron" size={16} /></summary>
+    {assessed ? <p className="text-sm">{assessed}</p> : null}
     {r.expected_evidence ? <ExpectedEvidence evidence={r.expected_evidence} variant="print" /> : null}
     {r.controls.map((c) => <ControlRecord key={c.key} c={c} />)}
     {action ? <InLanguage language="en"><div lang="en">{action}</div></InLanguage> : null}

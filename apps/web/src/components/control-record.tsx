@@ -18,11 +18,10 @@ type Mark<A extends unknown[]> = (...about: [...A, ReactNode]) => ReactNode;
  *  between them (queue spec, part 3). `mark` wraps the sentence that it objects to. */
 export function ControlResult({ c, mark = (text) => text }: { c: Control; mark?: Mark<[]> }) {
   const text = useDossierText();
-  const [rationale, citation] = [text.rationale(c), text.citation(c)];
+  const lines = [text.reviewer(c), text.rationale(c), text.citation(c)].filter((x) => x !== null);
   return <>
     <p><strong>{text.title(c)}</strong> · {mark(text.control(c))}</p>
-    {rationale ? <p className="text-sm">{rationale}</p> : null}
-    {citation ? <p className="text-sm">{citation}</p> : null}
+    {lines.map((x) => <p key={x} className="text-sm">{x}</p>)}
   </>;
 }
 
@@ -34,7 +33,7 @@ export function ControlEvidence({ c, from = 0, to = Infinity, mark = (_, text) =
   return <>
     {c.evidence.length === 0 ? <p className="text-sm text-muted">{mark(0, t("noEvidence"))}</p>
       : <ul className="dossier-list">{c.evidence.map((e, i) => i < from || i >= to ? null : <li key={i}>
-        <span className="text-sm text-muted">{text.day(e.collected_at)} · {t(`sources.${e.source_type}`)}</span>
+        <span className="text-sm text-muted">{text.day(e.collected_at)} · {t(`sources.${e.source_type}`)}{e.recorded_by ? ` · ${text.who(e.recorded_by)}` : ""}</span>
         <span className="block">{mark(i, <strong>{e.title}</strong>)}. {e.statement ?? text.file(e)}</span>
         {e.reference_url ? <a href={e.reference_url} className="text-link underline text-sm" rel="noopener noreferrer" target="_blank">{e.reference_url}</a> : null}
       </li>)}</ul>}

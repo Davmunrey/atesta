@@ -5,6 +5,7 @@ Other modules read these through identity.api; only the owner changes the langua
 """
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated
@@ -46,6 +47,31 @@ class Recipient:
     user_id: uuid.UUID
     email: str
     role: Role
+
+
+@dataclass(frozen=True, slots=True)
+class Author:
+    """Someone who recorded something. Both are None once they are no longer in the organization:
+    the policy on `users` shows co-members only (ADR-012)."""
+
+    name: str | None  # the one they gave, or their email without one
+    role: Role | None  # today's
+
+
+def authors(
+    session: Session, organization_id: uuid.UUID, user_ids: Iterable[uuid.UUID | None]
+) -> dict[uuid.UUID, Author]:
+    """Who each of these ids is, one entry for every id."""
+    ids = {i for i in user_ids if i is not None}
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(User.id, User.display_name, User.email, Membership.role)
+        .join(Membership, Membership.user_id == User.id)
+        .where(Membership.organization_id == organization_id, User.id.in_(ids))
+    )
+    found = {i: Author(name or email, Role(role)) for i, name, email, role in rows}
+    return {i: found.get(i, Author(None, None)) for i in ids}
 
 
 def outgoing_language(session: Session, organization_id: uuid.UUID) -> Language:

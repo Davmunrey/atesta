@@ -175,7 +175,7 @@ it("downloads what the page shows, in every format (#635)", async () => {
   expect([...md.text.matchAll(/^##+ (.*)$/gm)].map((m) => m[1])).toEqual(headings);
   for (const text of ["It is not a certification", "Ana Pérez (Security lead)", "Activar MFA · Done", "Activado en todas las cuentas", "Restauración correcta.", "Example Cloud (Email): criticality: Critical", "abc123"]) expect(md.text).toContain(text);
   const csv = await downloaded("csv");
-  expect(csv.text).toContain("op.acc.6,Mecanismo de autenticación,Applies,Implemented,,Administrator MFA,Check passed,2026-11-22,Sent by a tool,Prueba de restauración,Restauración correcta.,https://ci.example.test/run/1");
+  expect(csv.text).toContain("op.acc.6,Mecanismo de autenticación,Applies,Implemented,,,Administrator MFA,Check passed,2026-11-22,Sent by a tool,,Prueba de restauración,Restauración correcta.,https://ci.example.test/run/1");
   expect((await downloaded("xlsx")).text).toContain("Evidence by requirement");
   expect((await downloaded("docx")).text).toContain("Mecanismo de autenticación");
 });
@@ -264,4 +264,19 @@ it("says nothing about validation when the framework is released", async () => {
   renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
   await screen.findByText(/It is not a certification/);
   expect(screen.queryByText(/has not validated/)).toBeNull();
+});
+
+it("says who assessed, reviewed and added each piece, and when each check was made (issue 812)", async () => {
+  const ana = { name: "Ana Pérez", role: "admin" as const };
+  const review = { id: "r1", control_key: "ctl.a", status: "pass" as const, rationale: "Acta.", valid_until: "2027-10-01", reviewed_by: "u1", reviewed_at: "2026-10-02T09:30:00Z", expired: false, evidence: [] };
+  const [first] = dossier.requirements;
+  const scanned = { ...first!.controls[0]!, observed_at: "2026-11-21T08:00:00Z", evidence: [{ ...first!.controls[0]!.evidence[0]!, source_type: "user", recorded_by: { name: null, role: null } }] };
+  const manual = { key: "ctl.a", title_es: "Copias", title_en: "Backups", manual: true, observed_status: "manual", review, reviewed_by: ana, evidence: [], evidence_total: 0 };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...first!, assessed_by: ana, assessed_at: "2026-11-20T08:00:00Z", controls: [scanned, manual] }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  const lines = ["Assessed by Ana Pérez (admin) on 20 Nov 2026.", "Check passed, in the scan of 21 Nov 2026", "Recorded in Grulla · someone who is no longer in the organization", "Reviewed by Ana Pérez (admin)."];
+  for (const line of lines) expect(evidence.textContent).toContain(line);
+  const file = (await downloaded("md")).text;
+  for (const line of lines) expect(file).toContain(line);
 });

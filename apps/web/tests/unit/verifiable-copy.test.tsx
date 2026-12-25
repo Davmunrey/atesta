@@ -108,7 +108,8 @@ function watched<T>(value: T, path: string, absent: Set<string>): T {
 }
 
 // Fields the page learnt to read after format 1 was fixed: optional there, and listed in the API's `SHOWN`.
-const LATER = ["dossier.framework_status", "dossier.routines.trainings.completed"];
+const LATER = ["dossier.framework_status", "dossier.routines.trainings.completed",
+  ...["assessed_by", "assessed_at", "controls.observed_at", "controls.reviewed_by", "controls.evidence.recorded_by"].map((f) => `dossier.requirements.${f}`)];
 
 it.each(["complete", "applicability"] as const)("draws the %s copy without reading a field that it does not hold", (contents) => {
   const copy = decode(fixture[contents].payload);

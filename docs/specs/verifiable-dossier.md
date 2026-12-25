@@ -17,7 +17,8 @@ line on the way. They ask for access, for screenshots, or take it on trust.
   - **complete:** what the dossier page shows;
   - **applicability:** the counts and the statement of applicability, for a reader who should not see
     incidents, risks or suppliers. The copy says that it is an extract.
-- [x] **Only what the page shows.** The file is built from a closed list of fields. No user id, no
+- [x] **Only what the page shows.** The file is built from a closed list of fields. It names whoever assessed,
+  reviewed or added a piece, as the page does (issue #812). No user id, no
   internal note, no link or contact that the page leaves out. A test compares the list with what the page reads.
 - [x] **Signed in a published standard:** JSON Web Signature (RFC 7515), ES256. The public keys are at
   `GET /api/v1/dossier-copy-keys`, so any JOSE library checks a copy without Atesta's page.

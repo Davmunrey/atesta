@@ -4,8 +4,7 @@ with a summary for management. Counts and dates only, never a score (ADR-005, cl
 
 import uuid
 from collections import Counter
-from collections.abc import Sequence
-from dataclasses import asdict
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -60,8 +59,8 @@ from atesta_api.modules.compliance.routines import (
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import SupplierSummary, list_suppliers
 from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
-from atesta_api.modules.evidence.api import ScanStatus, evidence_by_control
-from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.modules.evidence.api import EvidenceView, ScanStatus, evidence_by_control
+from atesta_api.modules.identity.api import Author, Member, Role, authors, require_member
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
@@ -108,6 +107,14 @@ class DossierSummary(BaseModel):
     routines: RoutineState
 
 
+class RecordedBy(BaseModel):
+    """Whoever recorded something, for a reader who does not see the list of members. Both are
+    None once they have left the organization."""
+
+    name: str | None  # their email when they gave no name
+    role: Role | None  # today's
+
+
 class EvidenceItem(BaseModel):
     """A written statement, or an uploaded document with its file name and hash."""
 
@@ -119,6 +126,7 @@ class EvidenceItem(BaseModel):
     file_name: str | None
     sha256: str | None
     scan_status: ScanStatus | None
+    recorded_by: RecordedBy | None = None  # None: a tool sent it
 
 
 class DossierControl(BaseModel):
@@ -127,7 +135,9 @@ class DossierControl(BaseModel):
     title_en: str
     manual: bool
     observed_status: Observation | None
+    observed_at: datetime | None = None  # the oldest scan behind that status
     review: ReviewOut | None
+    reviewed_by: RecordedBy | None = None
     evidence: list[EvidenceItem]  # the newest ones
     evidence_total: int
 
@@ -140,6 +150,8 @@ class DossierRequirement(BaseModel):
     decision: str
     implementation: str | None
     justification: str
+    assessed_by: RecordedBy | None = None  # with its date, whoever declared the measure
+    assessed_at: datetime | None = None
     controls: list[DossierControl]
     has_evidence: bool  # on one of its controls, or cited by the assessment
     expected_evidence: ExpectedEvidence | None  # the pack's candidate checklist, cited
@@ -179,6 +191,25 @@ class Dossier(BaseModel):
     routines: DossierRoutines
 
 
+def _named(people: Mapping[uuid.UUID, Author], user_id: uuid.UUID | None) -> RecordedBy | None:
+    found = people.get(user_id) if user_id else None
+    return RecordedBy(name=found.name, role=found.role) if found else None
+
+
+def _item(e: EvidenceView, people: Mapping[uuid.UUID, Author]) -> EvidenceItem:
+    return EvidenceItem(
+        title=e.title,
+        statement=e.statement,
+        reference_url=e.reference_url,
+        collected_at=e.collected_at,
+        source_type=e.source_type,
+        file_name=e.file_name,
+        sha256=e.sha256,
+        scan_status=e.scan_status,
+        recorded_by=_named(people, e.author),
+    )
+
+
 def dossier_requirements(
     session: Session,
     organization_id: uuid.UUID,
@@ -190,11 +221,16 @@ def dossier_requirements(
     keys = {c.key for r in requirements for c in r.controls}
     evidence = evidence_by_control(session, organization_id, keys)
     rows = {row.code: row for row in statement}
-    evidenced = evidenced_codes(
+    declared = _assessments(session, organization_id, framework_key)
+    evidenced = evidenced_codes(session, organization_id, framework_key, declared)
+    people = authors(
         session,
         organization_id,
-        framework_key,
-        _assessments(session, organization_id, framework_key),
+        [
+            *(e.author for found in evidence.values() for e in found.items),
+            *(c.review.reviewed_by for r in requirements for c in r.controls if c.review),
+            *(declared[r.code].recorded_by for r in requirements if r.code in declared),
+        ],
     )
     return [
         DossierRequirement(
@@ -205,6 +241,8 @@ def dossier_requirements(
             decision=rows[r.code].decision if r.code in rows else "undecided",
             implementation=rows[r.code].implementation if r.code in rows else None,
             justification=rows[r.code].justification if r.code in rows else "",
+            assessed_by=_named(people, assessment.recorded_by) if assessment else None,
+            assessed_at=assessment.recorded_at if assessment else None,
             controls=[
                 DossierControl(
                     key=c.key,
@@ -212,8 +250,10 @@ def dossier_requirements(
                     title_en=c.title_en,
                     manual=c.manual,
                     observed_status=c.observed_status,
+                    observed_at=c.observed_at,
                     review=c.review,
-                    evidence=[EvidenceItem(**asdict(e)) for e in found.items] if found else [],
+                    reviewed_by=_named(people, c.review.reviewed_by) if c.review else None,
+                    evidence=[_item(e, people) for e in found.items] if found else [],
                     evidence_total=found.total if found else 0,
                 )
                 for c in r.controls
@@ -223,6 +263,7 @@ def dossier_requirements(
             expected_evidence=r.guidance.expected_evidence if r.guidance else None,
         )
         for r in requirements
+        for assessment in (declared.get(r.code),)
     ]
 
 

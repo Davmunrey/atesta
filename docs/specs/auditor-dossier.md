@@ -1,6 +1,6 @@
 # Spec: auditor dossier
 
-- Issues: #185, #668 (results, documents and blocked files), #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
+- Issues: #185, #668 (results, documents and blocked files), #812 (who and when), #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 
 ## Problem
@@ -38,6 +38,11 @@ the pieces on separate pages, and assembling them by hand takes days.
   - the evidence linked to each control: statements (title, date, source, text, link) and uploaded
     documents (title, date, file name, SHA-256). A file the malware scan blocked says so and does not
     count as evidence. When a control has more than the 20 newest, the dossier says how many (issue #668).
+
+  Each measure says who assessed it and when; each review, who made it; each piece, who added it, with
+  their role today (issue #812). A piece that a tool sent names nobody. Whoever has left the organization
+  reads as "someone who is no longer in the organization": Grulla does not show their account any more
+  (ADR-012). An automated result carries the date of its scan; with several connections, the oldest one.
 
   Requirement text stays official; nothing is paraphrased. On screen each measure is one closed row with
   how many pieces it has and the date of the latest; a link to a measure opens its row, and one button opens

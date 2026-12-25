@@ -10,7 +10,7 @@
 | `owner` | Propietario / Owner | Everything, including roles and removing members |
 | `admin` | Administrador / Administrator | Everything except changing roles |
 | `member` | Colaborador / Contributor | Read everything a member reads. Record the assessment of measures **assigned to them**. Record evidence statements. |
-| `auditor` | Auditor externo / External auditor | Read the workspace and export the statement of applicability, until an access end date. No writes except questions about a measure (auditor-questions spec), and no view of members, invitations or activity. |
+| `auditor` | Auditor externo / External auditor | Read the workspace and export the statement of applicability, until an access end date. No writes except questions about a measure (auditor-questions spec), and no view of members, invitations or activity. The dossier names who recorded what it shows (auditor-dossier spec, #812). |
 
 The stored `member` value is unchanged, so no data migration is needed; only its label changes.
 

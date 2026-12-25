@@ -141,7 +141,9 @@ def test_a_copy_leaves_out_what_the_page_does_not_show(
     people = {
         k for k in _keys(copy) if k.endswith(("_by", "user_id", "email")) and k != "prepared_by"
     }
-    assert people <= {"reviewed_by"}  # the expert who reviewed the pack's own checklist
+    # Names and roles, never ids (issue 812); `reviewed_by` is also the pack's own checklist's.
+    assert people <= {"reviewed_by", "assessed_by", "recorded_by"}
+    assert subs["owner"] not in text
 
     extract = _opened(_issue(client, org, framework, subs["owner"], "applicability").json())
     assert set(extract["dossier"]["summary"]) == {"counts"}

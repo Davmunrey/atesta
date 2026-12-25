@@ -1,5 +1,6 @@
 """Public framework register: catalog guidance and recorded observations stay distinct."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -46,6 +47,7 @@ class ControlDetail(ControlGuide):
     mapping_reviewed: bool
     mapping_source: str
     observed_status: Observation | None
+    observed_at: datetime | None = None  # the oldest scan behind that status
     checks: list[CheckDetail]
     review: ReviewOut | None = None  # current human review; manual controls only
 

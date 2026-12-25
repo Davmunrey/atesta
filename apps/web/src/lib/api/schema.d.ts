@@ -8978,6 +8978,8 @@ export interface components {
             mapping_reviewed: boolean;
             /** Mapping Source */
             mapping_source: string;
+            /** Observed At */
+            observed_at?: string | null;
             observed_status: components["schemas"]["Observation"] | null;
             /** Remediation Refs */
             remediation_refs: string[];
@@ -9732,8 +9734,11 @@ export interface components {
             key: string;
             /** Manual */
             manual: boolean;
+            /** Observed At */
+            observed_at?: string | null;
             observed_status: components["schemas"]["Observation"] | null;
             review: components["schemas"]["ReviewOut"] | null;
+            reviewed_by?: components["schemas"]["RecordedBy"] | null;
             /** Title En */
             title_en: string;
             /** Title Es */
@@ -9741,6 +9746,9 @@ export interface components {
         };
         /** DossierRequirement */
         DossierRequirement: {
+            /** Assessed At */
+            assessed_at?: string | null;
+            assessed_by?: components["schemas"]["RecordedBy"] | null;
             /** Code */
             code: string;
             /** Controls */
@@ -10067,6 +10075,7 @@ export interface components {
             collected_at: string;
             /** File Name */
             file_name: string | null;
+            recorded_by?: components["schemas"]["RecordedBy"] | null;
             /** Reference Url */
             reference_url: string | null;
             /** Scan Status */
@@ -14465,6 +14474,16 @@ export interface components {
             text_number: number | null;
             /** Version */
             version: string;
+        };
+        /**
+         * RecordedBy
+         * @description Whoever recorded something, for a reader who does not see the list of members. Both are
+         *     None once they have left the organization.
+         */
+        RecordedBy: {
+            /** Name */
+            name: string | null;
+            role: components["schemas"]["Role"] | null;
         };
         RecordedKind: components["schemas"]["UpdateKind"] | "rated";
         /** @enum {string} */

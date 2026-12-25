@@ -8023,6 +8023,18 @@
             "title": "Mapping Source",
             "type": "string"
           },
+          "observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
           "observed_status": {
             "anyOf": [
               {
@@ -10071,6 +10083,18 @@
             "title": "Manual",
             "type": "boolean"
           },
+          "observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
           "observed_status": {
             "anyOf": [
               {
@@ -10085,6 +10109,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordedBy"
               },
               {
                 "type": "null"
@@ -10115,6 +10149,28 @@
       },
       "DossierRequirement": {
         "properties": {
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "assessed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -11139,6 +11195,16 @@
               }
             ],
             "title": "File Name"
+          },
+          "recorded_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reference_url": {
             "anyOf": [
@@ -23570,6 +23636,38 @@
           "recorded_by"
         ],
         "title": "RecordedApproval",
+        "type": "object"
+      },
+      "RecordedBy": {
+        "description": "Whoever recorded something, for a reader who does not see the list of members. Both are\nNone once they have left the organization.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "RecordedBy",
         "type": "object"
       },
       "RecordedKind": {
