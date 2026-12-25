@@ -15,19 +15,21 @@ import { fileURLToPath } from "node:url";
  * CloudFront quotas, checked 2026-11-13). Adjustable via Service Quotas if ever needed. */
 export const CLOUDFRONT_CSP_LIMIT = 1783;
 
-const SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
 const INLINE = /<script((?![^>]*\ssrc=)[^>]*)>([\s\S]*?)<\/script>/g;
 const JS_TYPE = /\stype=["']?(?!(?:text\/javascript|module)["'\s>])([^"'\s>]+)/i;
 
 export type ScriptFile = { path: string; body: string };
 
+/** Data for search engines (JSON-LD). The browser never runs it, so `script-src` does not apply to it and it stays in the page. */
+const isData = (attributes: string) => attributes.match(JS_TYPE)?.[1] === "application/ld+json";
+
 /** Moves every inline script into `/_next/static/inline/<sha256>.js`, loaded by a classic
  *  `<script src>` in the same place: it runs in the same order, before parsing goes on. A script
- *  of another type (JSON data, templates) would lose its content, so it stops the build. */
+ *  of another type (templates, other data) would lose its content, so it stops the build. */
 export function externalize(html: string): { html: string; files: ScriptFile[] } {
   const files: ScriptFile[] = [];
   const out = html.replace(INLINE, (_whole, attributes: string, body: string) => {
-    if (body.length === 0) return _whole;
+    if (body.length === 0 || isData(attributes)) return _whole;
     const type = attributes.match(JS_TYPE)?.[1];
     if (type) throw new Error(`cannot move an inline script of type ${type} out of the page`);
     const path = `/_next/static/inline/${createHash("sha256").update(body, "utf8").digest("hex")}.js`;
@@ -39,7 +41,7 @@ export function externalize(html: string): { html: string; files: ScriptFile[] }
 const STYLE = /<style[\s>]|\sstyle="/g;
 
 export const inlineScripts = (html: string): string[] =>
-  [...html.matchAll(SCRIPT)].map((m) => m[1] ?? "").filter((body) => body.length > 0);
+  [...html.matchAll(INLINE)].filter((m) => !isData(m[1] ?? "")).map((m) => m[2] ?? "").filter((body) => body.length > 0);
 
 export const inlineStyles = (html: string): number => html.match(STYLE)?.length ?? 0;
 

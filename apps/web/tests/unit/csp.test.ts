@@ -29,6 +29,12 @@ describe("externalize (#212)", () => {
     expect(again.files[0]!.path).toBe(files[0]!.path);
   });
 
+  it("leaves data for search engines in the page, with no hash: the browser never runs it (#776)", () => {
+    const page = '<script type="application/ld+json">{"@type":"Organization"}</script>';
+    expect(externalize(page)).toEqual({ html: page, files: [] });
+    expect(inlineScripts(page)).toEqual([]);
+  });
+
   it("refuses a script it cannot move safely: a non-JavaScript type would lose its content", () => {
     expect(() => externalize('<script type="application/json">{}</script>')).toThrow(/application\/json/);
   });
