@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from atesta_api.modules.identity.api import Member
+from atesta_api.modules.identity.api import Member, without_connection
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.i18n import message, spanish
@@ -653,10 +653,11 @@ async def read_upload(request: Request) -> tuple[str, bytes, str]:
         raise _error(413, "import.file_too_large")
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         raise _error(422, "import.file_missing")
-    try:
-        form = await request.form(max_files=1, max_fields=1)
-    except StarletteHTTPException:
-        raise _error(422, "import.file_missing") from None
+    async with without_connection(request):
+        try:
+            form = await request.form(max_files=1, max_fields=1)
+        except StarletteHTTPException:
+            raise _error(422, "import.file_missing") from None
     try:
         upload = form.get("file")
         options = form.get("options", "{}")

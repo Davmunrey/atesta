@@ -366,6 +366,7 @@ def my_invitations(caller: CurrentCaller, session: DbSession) -> list[Offer]:
         .order_by(Invitation.created_at, Invitation.id)
         .limit(OFFERS)
     ).all()
+    session.commit()  # one connection per request: each invitation below takes its own
     offers: list[Offer] = []
     for invitation_id in ids:
         with read_only_transaction() as own:
