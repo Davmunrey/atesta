@@ -3,12 +3,14 @@
 import hashlib
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 from atesta_core.applicability import axis_levels
+from atesta_core.connectors.definition import Definition, index_definitions
 
 from atesta_api.modules.compliance.catalog_schema import (
     ControlContent,
@@ -48,6 +50,8 @@ class Catalog:
     packs: list[Pack]
     controls: dict[str, ControlContent]
     engine_version: str
+    # {check id: version} of the connector definitions' checks (connector-definitions spec).
+    connector_checks: Mapping[str, str] = field(default_factory=dict)
 
     def used_controls(self, pack: Pack) -> list[ControlContent]:
         keys = set(pack.metadata.attributes.preparation_controls)
@@ -61,9 +65,9 @@ class Catalog:
         content = pack.model_dump(mode="json", exclude=absent)
         # Likewise a requirement with official text: the guide fields came later.
         for requirement in content["requirements"]:
-            for field in ("guidance_es", "guidance_en"):
-                if requirement["attributes"][field] is None:
-                    del requirement["attributes"][field]
+            for name in ("guidance_es", "guidance_en"):
+                if requirement["attributes"][name] is None:
+                    del requirement["attributes"][name]
         content["metadata"]["attributes"] = pack.metadata.attributes.stored()
         payload = {
             "pack": content,
@@ -74,6 +78,11 @@ class Catalog:
         return hashlib.sha256(encoded.encode()).hexdigest()
 
 
+def _connectors(root: Path) -> list[Definition]:
+    paths = sorted((root / "connectors").glob("*.yaml"))
+    return list(index_definitions((path.stem, _yaml(path)) for path in paths).values())
+
+
 def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) -> Catalog:
     controls = [
         ControlContent.model_validate(_yaml(path))
@@ -81,17 +90,27 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
         if not path.name.startswith("_")
     ]
     _unique([c.id for c in controls], "control")
+    # A connector's check names its control, so no list of them is kept by hand.
+    named: dict[str, list[str]] = defaultdict(list)
+    versions: dict[str, str] = {}
+    for definition in _connectors(root):
+        for check in definition.checks:
+            named[check.control].append(check.id)
+            versions[check.id] = definition.version
+    if unknown := named.keys() - {c.id for c in controls}:
+        raise ValueError(f"a connector names an unknown control: {', '.join(sorted(unknown))}")
     for control in controls:
         _unique(control.prowler_checks, "control check")
         if control.atesta_checks:
-            raise ValueError("custom checks need a versioned validation inventory")
-        if control.manual and control.prowler_checks:
+            raise ValueError("a connector's check names its control, not the other way round")
+        control.atesta_checks = sorted(named[control.id])
+        if control.manual and (control.prowler_checks or control.atesta_checks):
             raise ValueError("manual controls cannot contain automated checks")
-        if not control.manual and not control.prowler_checks:
+        if not control.manual and not (control.prowler_checks or control.atesta_checks):
             raise ValueError("automated controls must contain checks")
         if set(control.prowler_checks) - expected_checks:
             raise ValueError(f"unknown pinned scanner check in {control.id}")
-    catalog = Catalog([], {c.id: c for c in controls}, engine_version)
+    catalog = Catalog([], {c.id: c for c in controls}, engine_version, versions)
     for directory in sorted((root / "frameworks").iterdir()):
         if not directory.is_dir() or directory.name.startswith("_"):
             continue

@@ -46,3 +46,6 @@ scanner/output/
 
 # impeccable live-server runtime state (local token, never commit)
 .impeccable/live/
+
+# Logos of connected services that this repository does not redistribute (docs/specs/connector-definitions.md)
+apps/web/public/connector-logos/local/

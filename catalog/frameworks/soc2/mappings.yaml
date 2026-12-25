@@ -820,3 +820,87 @@ mappings:
     of P8.1. A qualified reviewer must check it against the source text and the scope.'
   source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
   reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.app_mfa
+  rationale: 'Candidate and partial: the automated checks of "Second factor in connected applications"
+    observe settings related to CC6.1 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.3
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate and partial: the automated checks of "Administrator accounts in connected
+    applications" observe settings related to CC6.3 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.2
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate and partial: the automated checks of "Unused accounts in connected
+    applications" observe settings related to CC6.2 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.app_sign_in_policy
+  rationale: 'Candidate and partial: the automated checks of "Sign-in rules in connected applications"
+    observe settings related to CC6.6 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.2
+  control_id: ctl.app_activity_logging
+  rationale: 'Candidate and partial: the automated checks of "Logs of connected applications" observe
+    settings related to CC7.2 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC8.1
+  control_id: ctl.code_protection
+  rationale: 'Candidate and partial: the automated checks of "Source code protection" observe settings
+    related to CC8.1 in the connected applications only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: A1.2
+  control_id: ctl.infrastructure_backup
+  rationale: 'Candidate and partial: the automated checks of "Backups of cloud servers" observe
+    settings related to A1.2 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.infrastructure_protection
+  rationale: 'Candidate and partial: the automated checks of "Protection of cloud servers" observe
+    settings related to CC6.6 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.network_access
+  rationale: 'Candidate and partial: the automated checks of "Access to the private network" observe
+    settings related to CC6.6 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.app_encryption_in_transit
+  rationale: 'Candidate and partial: the automated checks of "Encrypted delivery in connected
+    applications" observe settings related to CC6.7 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.4
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to CC1.4 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.2
+  control_id: ctl.awareness_training
+  rationale: 'Candidate and partial: the automated checks of "Security training and awareness under
+    way" observe settings related to CC2.2 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null

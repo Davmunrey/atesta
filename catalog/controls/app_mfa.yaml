@@ -1,0 +1,22 @@
+id: ctl.app_mfa
+title_es: "Segundo factor en las aplicaciones conectadas"
+title_en: "Second factor in connected applications"
+description_es: |
+  Preparar: lista las aplicaciones donde se entra con usuario y contraseña, quién las administra y qué segundo factor admite cada una.
+  1. Exige el segundo factor para toda la organización en los ajustes de seguridad de cada aplicación, no persona por persona.
+  2. Avisa antes con una fecha y ayuda a quien no lo tenga activado; algunas aplicaciones expulsan a quien no cumple.
+  3. Donde haya acceso con la cuenta de la empresa, exige el segundo factor en ella y obliga a entrar así.
+  Evidencia: ajuste de cada aplicación y lista de personas con el segundo factor activado.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the applications people enter with a user name and password, who administers each and which second factor it accepts.
+  1. Require the second factor for the whole organization in each application's security settings, not person by person.
+  2. Announce a date first and help whoever has not enabled it; some applications remove people who do not comply.
+  3. Where people can sign in with the company account, require the second factor there and make it the only way in.
+  Evidence: each application's setting and the list of people with the second factor enabled.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://pages.nist.gov/800-63-4/sp800-63b.html

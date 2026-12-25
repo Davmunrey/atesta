@@ -48,7 +48,7 @@ One deployable, split into modules that reach each other only through `api.py` (
 | Module | Owns |
 | --- | --- |
 | `identity` | Organizations, people, roles, sessions, API keys, closure and erasure. The only one that sets the tenant context |
-| `connections` | Microsoft 365 and Google Workspace connections, consent and verification |
+| `connections` | Connections, consent and verification: Microsoft 365, Google Workspace and the products in `catalog/connectors/` |
 | `scanning` | Scans, their ingestion, findings and regressions |
 | `compliance` | Frameworks, controls, assessments, reviews, the registers, the dossier and the report |
 | `evidence` | Statements, files and their malware state |

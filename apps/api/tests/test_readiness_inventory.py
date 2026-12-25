@@ -53,7 +53,10 @@ def test_the_pack_table_counts_what_the_catalog_holds() -> None:
 def test_the_control_counts_match_the_catalog() -> None:
     controls = [_load(p) for p in CONTROLS.glob("*.yaml") if p.name != "_template.yaml"]
     manual = sum(1 for c in controls if c.get("manual"))
-    checked = sum(1 for c in controls if c.get("prowler_checks") or c.get("atesta_checks"))
+    connectors = [_load(p) for p in CONTROLS.parent.joinpath("connectors").glob("*.yaml")]
+    listed = [c.get("checks") or c["reads"] for c in connectors]  # a cloud lists its `reads`
+    named = {check["control"] for checks in listed for check in checks}
+    checked = sum(1 for c in controls if c.get("prowler_checks") or c["id"] in named)
     words = " ".join(PACKS.split())
     assert f"{len(controls)} in `catalog/controls/`: {manual} documentary" in words
     assert f"{len(controls) - manual} technical, {checked} of them with a pinned" in words

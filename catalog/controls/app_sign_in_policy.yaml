@@ -1,0 +1,22 @@
+id: ctl.app_sign_in_policy
+title_es: "Reglas de acceso en las aplicaciones conectadas"
+title_en: "Sign-in rules in connected applications"
+description_es: |
+  Preparar: decide cómo se entra en cada aplicación y qué pasa tras varios intentos fallidos.
+  1. Obliga a entrar con la cuenta de la empresa donde la aplicación lo permita.
+  2. Activa el bloqueo por intentos fallidos y el cierre de sesiones sin uso.
+  3. Activa la detección de contraseñas filtradas y de intentos masivos donde exista.
+  Evidencia: ajustes de acceso de cada aplicación.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: decide how people enter each application and what happens after several failed attempts.
+  1. Make the company account the only way in where the application allows it.
+  2. Turn on lockout after failed attempts and closing of idle sessions.
+  3. Turn on detection of leaked passwords and of mass attempts where it exists.
+  Evidence: the sign-in settings of each application.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://pages.nist.gov/800-63-4/sp800-63b.html

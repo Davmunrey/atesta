@@ -1,0 +1,22 @@
+id: ctl.app_activity_logging
+title_es: "Registros de las aplicaciones conectadas"
+title_en: "Logs of connected applications"
+description_es: |
+  Preparar: decide qué aplicaciones necesitan conservar su registro más tiempo del que ofrecen.
+  1. Activa el registro de actividad en cada aplicación.
+  2. Envíalo a un sistema propio, para conservarlo el tiempo que decidas y para que nadie lo borre desde la aplicación.
+  3. Comprueba que llega.
+  Evidencia: configuración del envío y una muestra del registro recibido.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: decide which applications need to keep their log for longer than they offer.
+  1. Turn on the activity log in each application.
+  2. Send it to a system of your own, to keep it as long as you decide and so that nobody deletes it from the application.
+  3. Check that it arrives.
+  Evidence: the forwarding settings and a sample of the log received.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/92/final

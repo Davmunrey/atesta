@@ -20,6 +20,11 @@ export const NOTICE_EXAMPLE = `{
   "data": {
     "object": "incident",
     "id": "7f0c1c52-5a0e-4c0e-9a51-1f2f1f0f7a10",
-    "organization_id": "0b9d6a7e-2f3c-4a57-8d5c-3c1c5f6f2f11"
+    "organization_id": "0b9d6a7e-2f3c-4a57-8d5c-3c1c5f6f2f11",
+    "url": "https://…/app/incident?org=0b9d6a7e-…&id=7f0c1c52-…"
   }
 }`;
+
+/** The two fields of the issue Jira creates, in Jira's own notation. */
+export const JIRA_EXAMPLE = `Summary: Grulla: {{webhookData.type}}
+Description: {{webhookData.data.url}}`;

@@ -3635,11 +3635,11 @@
             "type": "string"
           },
           "provider": {
-            "enum": [
-              "m365",
-              "google_workspace"
-            ],
             "title": "Provider",
+            "type": "string"
+          },
+          "provider_name": {
+            "title": "Provider Name",
             "type": "string"
           },
           "queued_at": {
@@ -3686,6 +3686,7 @@
           "id",
           "connection_id",
           "provider",
+          "provider_name",
           "trigger",
           "status",
           "attempts",
@@ -3878,6 +3879,10 @@
               },
               "organization_id": {
                 "format": "uuid",
+                "type": "string"
+              },
+              "url": {
+                "format": "uri",
                 "type": "string"
               }
             },
@@ -5376,6 +5381,102 @@
     "control.reviewed": {
       "post": {
         "operationId": "webhook_control_reviewed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "corrective_action.closed": {
+      "post": {
+        "operationId": "webhook_corrective_action_closed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "corrective_action.created": {
+      "post": {
+        "operationId": "webhook_corrective_action_created",
         "parameters": [
           {
             "in": "header",

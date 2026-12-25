@@ -83,6 +83,11 @@ OPEN_TO_KEYS = {
 # No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
 # screen of the app with no data of its own.
 PERSON_ONLY = {
+    # a customer's read-only key and the applications it can connect (#741)
+    ("GET", f"{ORG}/connectors"),
+    ("GET", f"{ORG}/connectors/{{connector_key}}"),
+    ("POST", f"{ORG}/connectors/{{connector_key}}/connections"),
+    ("PUT", f"{ORG}/connections/{{connection_id}}/key"),
     # an owner's pause (#719)
     ("POST", f"{ORG}/pause"),
     ("DELETE", f"{ORG}/pause"),

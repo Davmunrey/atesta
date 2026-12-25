@@ -1,0 +1,34 @@
+key: digitalocean
+name: DigitalOcean
+category: cloud
+version: digitalocean-v1
+sources:
+  - https://docs.digitalocean.com/reference/api/scopes/
+  - https://docs.digitalocean.com/reference/api/reference/account/
+  - https://docs.digitalocean.com/reference/api/reference/droplets/
+setup:
+  - In DigitalOcean, open API, Tokens and generate a token with Custom Scopes.
+  - Tick only account:read and droplet:read. Do not choose Full Access.
+  - Copy the token.
+base_url: https://api.digitalocean.com/v2
+account: []
+credential:
+  - {id: token, label: Token with account:read and droplet:read}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only: {proof: key_type}
+pin: {request: account, field: account.team.uuid}
+requests:
+  account: {path: /account, single: true}
+  droplets:
+    path: /droplets
+    items: droplets
+    pagination: {kind: page, parameter: page, size_parameter: per_page, size: 100}
+checks:
+  - id: digitalocean_droplets_backups_enabled
+    title: Every server has automatic backups
+    severity: high
+    control: ctl.infrastructure_backup
+    request: droplets
+    mode: each
+    passes: [{field: features, contains: backups}]
+    resource: {type: Droplet, id: id, name: name}

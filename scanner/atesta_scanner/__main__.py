@@ -13,6 +13,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from atesta_core.connectors.definition import Definition, DefinitionError
+
 from atesta_scanner.aws import (
     CredentialUnavailableError,
     S3Sink,
@@ -21,12 +23,15 @@ from atesta_scanner.aws import (
     read_credentials,
     read_job,
 )
+from atesta_scanner.definitions import ROOT, read_definitions
 from atesta_scanner.exits import ExitCode
 from atesta_scanner.job import Job, JobError, load_job
 from atesta_scanner.run import (
     DirectorySink,
     Sink,
     read_credential,
+    run_cloud,
+    run_connector,
     run_scan,
     run_verification,
 )
@@ -43,9 +48,15 @@ def _aws_clients() -> tuple[Any, Any]:
     return boto3.client("s3"), boto3.client("secretsmanager")
 
 
+def _definitions() -> dict[str, Definition]:
+    return read_definitions(Path(os.environ.get("ATESTA_CONNECTORS", str(ROOT))))
+
+
 def _local(args: list[str]) -> tuple[Job, Sink, dict[str, str] | None]:
     """Mounts and stdin (the local runner): job.json read-only, out/ and the credential."""
-    job = load_job(Path(os.environ.get("ATESTA_SCAN_JOB", "/job/job.json")).read_bytes())
+    job = load_job(
+        Path(os.environ.get("ATESTA_SCAN_JOB", "/job/job.json")).read_bytes(), _definitions()
+    )
     sink = DirectorySink(Path(os.environ.get("ATESTA_SCAN_OUTPUT", "/output")))
     try:
         return job, sink, read_credential(sys.stdin.buffer.read())
@@ -58,7 +69,7 @@ def _s3(args: list[str]) -> tuple[Job, Sink, dict[str, str] | None]:
     prefix = attempt_prefix(os.environ)
     bucket = os.environ["ATESTA_SCAN_BUCKET"]
     s3, secrets = _aws_clients()
-    job = load_job(read_job(s3, bucket, prefix))
+    job = load_job(read_job(s3, bucket, prefix), _definitions())
     if not job_matches((job.organization_id, job.scan_id, job.attempt), prefix):
         raise JobError("job.json belongs to another attempt")
     refs = [job.credential_ref]
@@ -79,11 +90,17 @@ def main(argv: Sequence[str] | None = None, executable: str = "prowler") -> None
     source = _s3 if os.environ.get("ATESTA_SCAN_SOURCE") == "s3" else _local
     try:
         job, sink, credential = source(args)
-    except (OSError, JobError, KeyError):
+    except (OSError, JobError, KeyError, DefinitionError):
         _log({"event": "scan.wrapper_job_invalid"})
         sys.exit(2)
+    definition = _definitions().get(job.provider)
     if credential is None:
         code = ExitCode.CREDENTIAL_UNAVAILABLE
+    elif definition is not None and definition.scan is not None:
+        work = Path(os.environ.get("ATESTA_SCAN_WORK", "/work"))
+        code = run_cloud(job, definition, credential, sink, work, executable)
+    elif definition is not None:  # it verifies and reads in one run
+        code = run_connector(job, definition, credential, sink)
     elif args == ["verify"]:
         code = run_verification(job, credential, sink)
     else:

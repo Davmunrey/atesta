@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Operation } from "@/lib/api-reference";
 import { type Scope, SCOPES } from "@/lib/api/tokens";
 import { EVENT_GROUPS, eventKey, WEBHOOK_EVENTS } from "@/lib/api/webhooks";
-import { NOTICE_EXAMPLE, VERIFY_EXAMPLE } from "@/lib/webhook-example";
+import { JIRA_EXAMPLE, NOTICE_EXAMPLE, VERIFY_EXAMPLE } from "@/lib/webhook-example";
 
 const ERRORS = [
   ["identity.api_token_invalid", 401],
@@ -36,6 +36,7 @@ export function ApiReference({ operations }: { operations: Operation[] }) {
         <a href="#errors">{t("errors.title")}</a>
         <a href="#versions">{t("contract.title")}</a>
         <a href="#webhooks">{t("webhooks.title")}</a>
+        <a href="#jira">{t("webhooks.jira.title")}</a>
         {GROUPS.map((scope) => <a key={anchor(scope)} href={`#${anchor(scope)}`}>{label(scope)}</a>)}
       </nav>
       <div className="policy-copy">
@@ -78,6 +79,17 @@ export function ApiReference({ operations }: { operations: Operation[] }) {
             <tbody>{EVENT_GROUPS.flatMap((group) => WEBHOOK_EVENTS[group].map((event) => <tr key={event}><td data-label={t("webhooks.type")} className="font-mono">{event}</td>
               <td data-label={t("webhooks.when")}>{scopes(`webhooks.event.${eventKey(event)}`)}</td></tr>))}</tbody>
           </table></div>
+        </section>
+        <section id="jira" aria-labelledby="jira-title">
+          <h2 id="jira-title">{t("webhooks.jira.title")}</h2>
+          <p>{t("webhooks.jira.intro")}</p>
+          <ol>
+            <li>{t("webhooks.jira.rule")}</li>
+            <li>{t("webhooks.jira.issue")}
+              <pre className="code-example" role="region" aria-label={t("webhooks.jira.example")} tabIndex={0}><code>{JIRA_EXAMPLE}</code></pre></li>
+            <li>{t("webhooks.jira.address")}</li>
+          </ol>
+          <p>{t("webhooks.jira.limits")}</p>
         </section>
         {GROUPS.map((scope) => <section key={anchor(scope)} id={anchor(scope)} aria-labelledby={`${anchor(scope)}-title`}>
           <h2 id={`${anchor(scope)}-title`}>{label(scope)}</h2>

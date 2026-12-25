@@ -1,0 +1,79 @@
+key: backblaze
+name: Backblaze B2
+category: data
+version: backblaze-v1
+sources:
+  - https://www.backblaze.com/docs/cloud-storage-application-key-capabilities
+  - https://www.backblaze.com/apidocs/b2-authorize-account
+  - https://www.backblaze.com/apidocs/b2-list-buckets
+  - https://www.backblaze.com/docs/cloud-storage-call-the-native-api
+setup:
+  - Keys created on Backblaze's website can also read your files. For one that only reads the configuration, use Backblaze's b2 program on your computer.
+  - "Run: b2 key create --duration 31536000 atesta listBuckets,readBucketEncryption,readBucketRetentions,listKeys"
+  - The program answers with the key's id and the key. Copy both. The key expires after a year.
+base_url: https://api.backblazeb2.com/b2api/v4
+account: []
+credential:
+  - {id: key_id, label: Key ID (keyID)}
+  - {id: key, label: Key (applicationKey)}
+auth:
+  kind: session
+  token_host: api.backblazeb2.com
+  token_path: /b2api/v4/b2_authorize_account
+  username: "{key_id}"
+  password: "{key}"
+  token_field: authorizationToken
+  url_field: apiInfo.storageApi.apiUrl
+read_only:
+  proof: scopes
+  request: token
+  field: apiInfo.storageApi.allowed.capabilities
+  required: [listBuckets, readBucketEncryption, readBucketRetentions, listKeys]
+  allowed: [readBuckets, readBucketReplications, readBucketLogging, readBucketNotifications, listAllBucketNames]
+pin: {request: token, field: accountId}
+requests:
+  buckets: {path: /b2_list_buckets, query: {accountId: "{token.accountId}"}, items: buckets}
+  keys: {path: /b2_list_keys, query: {accountId: "{token.accountId}"}, items: keys, pagination: {kind: cursor, parameter: startApplicationKeyId, field: nextApplicationKeyId, size_parameter: maxKeyCount, size: 1000}}
+checks:
+  - id: backblaze_buckets_private
+    title: No bucket is public
+    severity: critical
+    control: ctl.infrastructure_protection
+    request: buckets
+    mode: each
+    passes: [{field: bucketType, is: allPrivate}]
+    resource: {type: Bucket, id: bucketId, name: bucketName}
+  - id: backblaze_buckets_encrypted
+    title: Every bucket encrypts what is stored in it
+    severity: medium
+    control: ctl.infrastructure_protection
+    request: buckets
+    mode: each
+    where: [{field: defaultServerSideEncryption.isClientAuthorizedToRead, is: true}]
+    passes: [{field: defaultServerSideEncryption.value.mode, present: true}]
+    resource: {type: Bucket, id: bucketId, name: bucketName}
+  - id: backblaze_buckets_locked
+    title: Every bucket can stop backups from being deleted
+    severity: medium
+    control: ctl.infrastructure_backup
+    request: buckets
+    mode: each
+    where: [{field: fileLockConfiguration.isClientAuthorizedToRead, is: true}]
+    passes: [{field: fileLockConfiguration.value.isFileLockEnabled, is: true}]
+    resource: {type: Bucket, id: bucketId, name: bucketName}
+  - id: backblaze_keys_limited
+    title: No key can create other keys, which is like giving it the whole account
+    severity: high
+    control: ctl.app_admin_accounts
+    request: keys
+    mode: none
+    where: [{field: capabilities, contains: writeKeys}]
+    resource: {type: Key, id: applicationKeyId, name: keyName}
+  - id: backblaze_keys_expire
+    title: Keys have an expiry date, including the one Grulla uses
+    severity: low
+    control: ctl.app_sign_in_policy
+    request: keys
+    mode: each
+    passes: [{field: expirationTimestamp, present: true}]
+    resource: {type: Key, id: applicationKeyId, name: keyName}

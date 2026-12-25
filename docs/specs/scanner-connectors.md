@@ -709,8 +709,8 @@ count reads the tenant's own scans through the `(organization_id, id)` index; no
 | Start | `docker run -i --rm --user 10001 --read-only --tmpfs /work --tmpfs /home/scanner --cap-drop ALL --security-opt no-new-privileges --cpus 2 --memory 4g --network atesta-scan` | One `RunTask` per run, task definition pinned to the image digest |
 | Ids | `-e` with ids only | `containerOverrides.environment` with ids only. ECS overrides have no `secrets` member and are plain key-value pairs |
 | Credential | `LocalCredentialStore` file streamed to the container's stdin | Wrapper reads the secret with the task role |
-| Network | `atesta-scan` network whose only way out is an allowlisting proxy with the Fargate host list; `FixtureRunner` and `atesta-dev-scan` use `--network none` | No public IP. Egress only through the Envoy allowlisting proxy (issue 454; owner, 2026-11-24: a proxy, not AWS Network Firewall). M365: login.microsoftonline.com, graph.microsoft.com, management.azure.com (step 5d); from PR 10 outlook.office365.com and the Teams PowerShell endpoints. Google: oauth2.googleapis.com, admin.googleapis.com, cloudidentity.googleapis.com. AWS only through VPC endpoints in eu-south-2: the S3 gateway, and interface endpoints for ECR, Secrets Manager and CloudWatch Logs. KMS is called by S3 and Secrets Manager, never by the task. Everything else denied and logged (host list: candidate until the live golden test) |
-| Tenant scoping | Mount `<root>/<org_id>/scans/<scan_id>/attempt-<n>/out/` read-write and that attempt's `job.json` read-only, nothing else | Task role per org and provider (`overrides.taskRoleArn`): `scan-m365-<org_id>` reads only the M365 certificate; `verify-gws-<org_id>` reads only that org's two Google keys; `scan-gws-<org_id>` reads only `atesta/<env>/google/<org_id>`. S3: PutObject only under `<org_id>/scans/*/attempt-*/out/*`, GetObject only `<org_id>/scans/*/attempt-*/job.json`; a bucket policy denies these roles and the worker PutObject under `*/scans/*` without `s3:if-none-match` (both write with one PutObject, so multipart parts are refused too), and denies these roles `s3:DeleteObject*`, ACL, retention, legal-hold and tagging writes and any write to `*/job.json`; versioning on. Created with a permissions boundary. Three roles per org: 333 orgs per account by default (1,000 roles), 3,333 at most |
+| Network | `atesta-scan` network whose only way out is an allowlisting proxy with the Fargate host list; `FixtureRunner` and `atesta-dev-scan` use `--network none` | No public IP. Egress only through the Envoy allowlisting proxy (issue 454; owner, 2026-11-24: a proxy, not AWS Network Firewall). M365: login.microsoftonline.com, graph.microsoft.com, management.azure.com (step 5d); from PR 10 outlook.office365.com and the Teams PowerShell endpoints. Google: oauth2.googleapis.com, admin.googleapis.com, cloudidentity.googleapis.com. Products connected with a key: the hosts their definitions name, written by `infra/egress/build.py` (issue 743). AWS only through VPC endpoints in eu-south-2: the S3 gateway, and interface endpoints for ECR, Secrets Manager and CloudWatch Logs. KMS is called by S3 and Secrets Manager, never by the task. Everything else denied and logged (host list: candidate until the live golden test) |
+| Tenant scoping | Mount `<root>/<org_id>/scans/<scan_id>/attempt-<n>/out/` read-write and that attempt's `job.json` read-only, nothing else | Task role per org and provider (`overrides.taskRoleArn`): `scan-m365-<org_id>` reads only the M365 certificate; `verify-gws-<org_id>` reads only that org's two Google keys; `scan-gws-<org_id>` reads only `atesta/<env>/google/<org_id>`; `scan-connector-<org_id>` reads only `atesta/<env>/connector/<org_id>/*`. S3: PutObject only under `<org_id>/scans/*/attempt-*/out/*`, GetObject only `<org_id>/scans/*/attempt-*/job.json`; a bucket policy denies these roles and the worker PutObject under `*/scans/*` without `s3:if-none-match` (both write with one PutObject, so multipart parts are refused too), and denies these roles `s3:DeleteObject*`, ACL, retention, legal-hold and tagging writes and any write to `*/job.json`; versioning on. Created with a permissions boundary. Three roles per org: 333 orgs per account by default (1,000 roles), 3,333 at most |
 | Output | `LocalScanStore` | S3 under the tenant prefix, eu-south-2 |
 | Logs | Wrapper's own JSON lines only | Same, to CloudWatch in eu-south-2 |
 | Timeout | Kill the container | `StopTask` |
@@ -841,13 +841,17 @@ proxy (issue 454).
 
 - **Proxy.** Envoy runs from its distroless image, pinned by digest, as the ECS service
   `<env>-egress` (`infra/egress/`):
-  - its allowlist is `infra/egress/envoy.yaml`, and the hosts are the Network row above;
+  - its allowlist is `infra/egress/envoy.yaml`, and the hosts are the Network row above.
+    `infra/egress/build.py` writes it from the connector definitions, and a test fails when a
+    definition changes and the file does not (issue 743);
   - it terminates HTTP/1.1 CONNECT on port 3128;
   - each allowed `<host>:443` tunnels to a fixed `LOGICAL_DNS` cluster of that same host and
     port;
+  - some hosts cannot be listed, because one label is the customer's own subdomain, an AWS region
+    or a bucket. Those have a route that matches the whole authority, one label per `*` and port
+    443, and Envoy resolves that name (issue 743);
   - every other request, CONNECT or plain HTTP, gets 403;
-  - there is no admin interface, no dynamic forward proxy and no original-destination cluster,
-    so a client never chooses where a tunnel goes;
+  - there is no admin interface and no original-destination cluster;
   - TLS stays end to end;
   - its access log carries the CONNECT authority, the response code and flags, bytes and
     duration, never a path.
@@ -876,6 +880,8 @@ proxy (issue 454).
 - **CI.** The images job builds the proxy image and runs `envoy --mode validate`. It then runs
   the container as ECS does: read-only root, user 10001, no capabilities. It checks:
   - `login.microsoftonline.com` gets a 200 CONNECT;
+  - `ec2.eu-west-1.amazonaws.com`, one of a family, gets a 200 CONNECT, and
+    `secretsmanager.eu-west-1.amazonaws.com`, which no definition names, a 403;
   - `example.com` gets a 403 CONNECT;
   - plain HTTP gets a 403.
 - **Limits:**
@@ -883,9 +889,12 @@ proxy (issue 454).
     covers that path.
   - Whether pwsh (.NET), MSAL, httpx and httplib2 inside Prowler all honour `HTTPS_PROXY` is a
     candidate until the live golden test (#300). A client that ignores it fails closed: it
-    cannot leave the VPC.
-  - Adding the PowerShell hosts (PR 10) means a virtual host and a cluster in `envoy.yaml`, and
-    the same host in the DNS allowlist. An infra test fails when the two lists differ.
+    cannot leave the VPC. The wrapper passes `HTTPS_PROXY` to Prowler, whose environment is built
+    from scratch, and not `NO_PROXY`: a customer's AWS account is reached through the proxy too.
+  - The proxy sees names, not accounts. Reading a customer's buckets needs `*.s3.*.amazonaws.com`,
+    so it cannot tell that customer's bucket from another. What a scan task holds is one
+    customer's read-only key and its answers.
+  - Adding the PowerShell hosts (PR 10) means adding them to `CONSENTED` in `infra/egress/build.py`.
 
 #### DNS firewall (issue 458)
 
@@ -903,7 +912,8 @@ resolve too.
 
 | Entry | Where it comes from |
 |---|---|
-| `login.microsoftonline.com`, `graph.microsoft.com`, `management.azure.com`, `oauth2.googleapis.com`, `admin.googleapis.com`, `cloudidentity.googleapis.com` | The hosts in `infra/egress/envoy.yaml`, which the proxy resolves. The API's connection checks use a subset of them |
+| `login.microsoftonline.com`, `graph.microsoft.com`, `management.azure.com`, `oauth2.googleapis.com`, `admin.googleapis.com`, `cloudidentity.googleapis.com` | Hosts in `infra/egress/envoy.yaml`, which the proxy resolves. The API's connection checks use a subset of them |
+| `infra/egress/dns.json` | The rest of the proxy's hosts, one entry per product connected with a key, written with `envoy.yaml` by `infra/egress/build.py`. A family is `*.` and its domain |
 | `*.amazonaws.com` | Every AWS endpoint the services call (S3, SQS, SES, KMS, Secrets Manager, logs, ECR, Cognito's keys and API) and the database's own name |
 | `*.auth.<region>.amazoncognito.com` | The managed login domains of the customer and staff pools |
 | `egress.<env>.internal` | The Cloud Map name of the scan proxy |

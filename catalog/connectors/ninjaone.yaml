@@ -1,0 +1,89 @@
+key: ninjaone
+name: NinjaOne
+category: devices
+version: ninjaone-v1
+sources:
+  - https://app.ninjarmm.com/apidocs-beta/
+  - https://www.ninjaone.com/docs/application-programming-interface-api/oauth-token-configuration/
+openapi:
+  - https://app.ninjarmm.com/apidocs-beta/NinjaRMM-API-v2.yaml
+setup:
+  - In NinjaOne, open Administration, Apps, API, Client App IDs and press Add.
+  - Choose API Services (machine-to-machine).
+  - Under Scopes tick only Monitoring, which is read-only. Under Allowed Grant Types tick only Client Credentials.
+  - Save and copy the Client ID and the Client Secret. Choose the address you use to enter NinjaOne.
+base_url: https://{host}
+account:
+  - {id: host, label: Address you use to enter NinjaOne, choices: [eu.ninjarmm.com, app.ninjarmm.com, oc.ninjarmm.com]}
+  - {id: client_id, label: Client ID, pattern: "[A-Za-z0-9_-]{8,100}"}
+credential:
+  - {id: client_secret, label: Client Secret}
+auth: {kind: client_credentials, token_path: /ws/oauth/token, client_id: "{client_id}", client_secret: "{client_secret}"}
+read_only: {proof: scopes, request: token, field: scope, separator: " ", required: [monitoring]}
+pin: {account: client_id}
+requests:
+  technicians: {path: /v2/users, query: {userType: TECHNICIAN}}
+  organizations: {path: /v2/organizations, pagination: {kind: after, parameter: after, field: id, size_parameter: pageSize, size: 200}}
+  devices: {path: /v2/devices, pagination: {kind: after, parameter: after, field: id, size_parameter: pageSize, size: 200}}
+  health: {path: /v2/queries/device-health, items: results, pagination: {kind: named, parameter: cursor, field: cursor.name, size_parameter: pageSize, size: 200}}
+checks:
+  - id: ninjaone_technicians_two_factor
+    title: Every technician has a second factor set up
+    severity: high
+    control: ctl.app_mfa
+    request: technicians
+    mode: each
+    where: [{field: enabled, is: true}]
+    passes: [{field: mfaConfigured, is: true}]
+    resource: {type: User, id: id, name: email}
+  - id: ninjaone_administrators_limited
+    title: There are between one and four administrators
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: technicians
+    mode: count
+    where: [{field: enabled, is: true}, {field: administrator, is: true}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Account}
+  - id: ninjaone_new_devices_approved
+    title: A new device does not join until a person approves it
+    severity: medium
+    control: ctl.device_management
+    request: organizations
+    mode: each
+    passes: [{field: nodeApprovalMode, not_in: [AUTOMATIC]}]
+    resource: {type: Organization, id: id, name: name}
+  - id: ninjaone_devices_in_contact
+    title: Every device has been in contact within the last 30 days
+    severity: medium
+    control: ctl.device_management
+    request: devices
+    mode: each
+    where: [{field: approvalStatus, is: APPROVED}]
+    passes: [{field: lastContact, newer_than_days: 30}]
+    resource: {type: Device, id: id, name: systemName}
+  - id: ninjaone_devices_without_threats
+    title: No device has an active threat
+    severity: critical
+    control: ctl.device_management
+    request: health
+    mode: each
+    passes: [{field: activeThreatsCount, at_most: 0}]
+    resource: {type: Device, id: deviceId}
+  - id: ninjaone_devices_patched
+    title: No device has operating system patches that failed
+    severity: high
+    control: ctl.device_management
+    request: health
+    mode: each
+    passes: [{field: failedOSPatchesCount, at_most: 0}]
+    resource: {type: Device, id: deviceId}
+  - id: ninjaone_devices_without_critical_vulnerabilities
+    title: No device has critical vulnerabilities
+    severity: high
+    control: ctl.device_management
+    request: health
+    mode: each
+    passes: [{field: criticalVulnerabilityCount, at_most: 0}]
+    resource: {type: Device, id: deviceId}

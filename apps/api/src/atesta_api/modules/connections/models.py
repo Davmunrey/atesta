@@ -2,8 +2,8 @@
 
 A connection never holds a secret: only references to secrets that the scanner container
 resolves. The database rejects a key, a secret outside eu-south-2 and another org's Google
-secret. external_tenant_id is the tenant pin: set by the first successful verification, then
-immutable (trigger in the migration), like the provider.
+secret or connector key. external_tenant_id is the tenant pin: set by the first successful
+verification, then immutable (trigger in the migration), like the provider.
 """
 
 import uuid
@@ -51,6 +51,12 @@ def _google_ref(column: str, name: str) -> str:
     )
 
 
+# A provider outside these two is a connector definition (connector-definitions spec): the database
+# knows the shape of its name, and the application checks it against the definitions it ships.
+PROVIDER_NAME = "provider = 'google_workspace' OR provider ~ '^[a-z][a-z0-9]{1,31}$'"
+_CONSENTED = "provider IN ('m365', 'google_workspace')"
+
+
 # OAuth client ids and IAM uniqueIds of the org's scan and verifier service accounts (issue 398).
 GOOGLE_IDS = (
     "google_client_id",
@@ -59,7 +65,7 @@ GOOGLE_IDS = (
     "google_verifier_unique_id",
 )
 CONNECTION_CHECKS = {
-    "provider": "provider IN ('m365', 'google_workspace')",
+    "provider": PROVIDER_NAME,
     "status": "status IN (" + ", ".join(f"'{s}'" for s in STATUSES) + ")",
     "display_name_filled": "btrim(display_name) <> '' AND length(display_name) <= 200",
     "granted_object": "jsonb_typeof(granted) = 'object'",
@@ -86,6 +92,22 @@ CONNECTION_CHECKS = {
         + ", ".join(GOOGLE_IDS)
         + ", google_subject_email) = 0"
     ),
+    "account_object": "jsonb_typeof(account) = 'object'",
+    "consented_no_account": f"NOT ({_CONSENTED}) OR account = '{{}}'::jsonb",
+    # A connector's key is named after its own organization and connection.
+    "connector_ref_own": (
+        f"{_CONSENTED} OR credential_ref IS NULL OR credential_ref ~ ("
+        "'^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:atesta/[a-z0-9-]+/"
+        "connector/' || organization_id::text || '/' || id::text || '-[A-Za-z0-9]{6}"
+        "|local:connector-' || id::text || ')$')"
+    ),
+    "connector_no_consent": (
+        f"{_CONSENTED} OR num_nonnulls(verifier_credential_ref, ms_tenant_id, consented_by_oid,"
+        " primary_domain, google_subject_email, " + ", ".join(GOOGLE_IDS) + ") = 0"
+    ),
+    "active_connector_has_key": (
+        f"{_CONSENTED} OR status <> 'active' OR credential_ref IS NOT NULL"
+    ),
     "active_google_complete": (
         "provider <> 'google_workspace' OR status <> 'active' OR num_nulls(credential_ref,"
         " verifier_credential_ref, " + ", ".join(GOOGLE_IDS) + ", google_subject_email) = 0"
@@ -103,7 +125,7 @@ class Connection(TenantMixin, Base):
             "provider",
             "external_tenant_id",
             unique=True,
-            postgresql_where=text("revoked_at IS NULL"),
+            postgresql_where=text("revoked_at IS NULL AND status <> 'disconnected'"),
         ),
         *(CheckConstraint(sql, name=name) for name, sql in CONNECTION_CHECKS.items()),
     )
@@ -117,6 +139,8 @@ class Connection(TenantMixin, Base):
     consented_by_oid: Mapped[str | None] = mapped_column(Text)
     allowlist_version: Mapped[str | None] = mapped_column(Text)
     primary_domain: Mapped[str | None] = mapped_column(Text)
+    # What the customer typed about the account, never a secret (connector-definitions spec).
+    account: Mapped[dict[str, str]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     google_subject_email: Mapped[str | None] = mapped_column(Text)
     google_client_id: Mapped[str | None] = mapped_column(Text)
     credential_ref: Mapped[str | None] = mapped_column(Text)
@@ -128,6 +152,7 @@ class Connection(TenantMixin, Base):
     granted: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    key_set_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID]  # users.id; no cross-module FK (ADR-008)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

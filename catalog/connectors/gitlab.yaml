@@ -1,0 +1,59 @@
+key: gitlab
+name: GitLab
+category: code
+version: gitlab-v1
+sources:
+  - https://docs.gitlab.com/user/group/settings/group_access_tokens/
+  - https://docs.gitlab.com/api/personal_access_tokens/
+  - https://docs.gitlab.com/api/groups/
+  - https://docs.gitlab.com/api/protected_branches/
+openapi:
+  - https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v2.yaml
+setup:
+  - In GitLab.com, open the group, Settings, Access tokens and create a token.
+  - Tick only read_api, with the Maintainer role so it can read protected branches.
+  - Copy the token and the group's path.
+base_url: https://gitlab.com/api/v4
+account:
+  - {id: group, label: Group path, pattern: "[A-Za-z0-9_][A-Za-z0-9_./-]{0,254}"}
+credential:
+  - {id: token, label: Token with the read_api scope}
+auth: {kind: header, headers: {PRIVATE-TOKEN: "{token}"}}
+read_only: {proof: scopes, request: token_self, field: scopes, required: [read_api], allowed: [read_user, read_repository]}
+pin: {request: group, field: id}
+requests:
+  token_self: {path: /personal_access_tokens/self, single: true}
+  group: {path: "/groups/{group}", query: {with_projects: "false"}, single: true}
+  projects:
+    path: "/groups/{group}/projects"
+    query: {include_subgroups: "true", archived: "false", with_shared: "false"}
+    pagination: {kind: page, parameter: page, size_parameter: per_page, size: 100}
+  protected_branches:
+    path: "/projects/{item.id}/protected_branches"
+    for_each: projects
+    pagination: {kind: page, parameter: page, size_parameter: per_page, size: 100}
+checks:
+  - id: gitlab_group_two_factor_required
+    title: The group requires a second factor from everyone
+    severity: high
+    control: ctl.app_mfa
+    request: group
+    mode: one
+    passes: [{field: require_two_factor_authentication, is: true}]
+    resource: {type: Group}
+  - id: gitlab_projects_pipeline_required
+    title: No change is merged while its tests fail
+    severity: medium
+    control: ctl.code_protection
+    request: projects
+    mode: each
+    passes: [{field: only_allow_merge_if_pipeline_succeeds, is: true}]
+    resource: {type: Project, id: id, name: path_with_namespace}
+  - id: gitlab_protected_branches_no_force_push
+    title: Nobody can rewrite a protected branch
+    severity: high
+    control: ctl.code_protection
+    request: protected_branches
+    mode: each
+    passes: [{field: allow_force_push, is: false}]
+    resource: {type: Branch, id: id, name: _parent.path_with_namespace}

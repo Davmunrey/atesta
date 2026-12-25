@@ -14,7 +14,9 @@ import { CopyButton } from "./copy-button";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
-import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { ConnectorLogo } from "./connector-logo";
+import { ConnectKey, ConnectorAccess, ReplaceKey, ServiceList, WhyNotVerified } from "./connector-forms";
+import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 
 /** Each status as a shared severity state (DESIGN.md, severity mapping; issue 397). */
 const STATE: Record<string, State> = {
@@ -31,10 +33,10 @@ const PROVIDERS: Provider[] = ["m365", "google_workspace"];
 const isGoogle = (c: Connection) => c.provider === "google_workspace";
 // Google: the super admin can be named while Atesta still provisions the accounts (issue 425).
 const NAMING: ReadonlySet<string> = new Set([...ONBOARDING, "pending_provisioning"]);
-/** Ready for Verificar: M365 once signed in and consented, Google once the super admin is named. */
-const ready = (c: Connection) => ONBOARDING.has(c.status) && (isGoogle(c) ? c.google_subject_set : c.consented);
+/** Ready for Verificar: M365 once signed in and consented, Google once the super admin is named, an application once its key is stored. */
+const ready = (c: Connection) => ONBOARDING.has(c.status) && (c.with_key || (isGoogle(c) ? c.google_subject_set : c.consented));
 
-/** Microsoft 365 and Google Workspace connections (web-connections spec, issues 365 and 425). */
+/** Connections (web-connections spec, issues 365 and 425): Microsoft 365, Google Workspace and the applications connected with a key (connector-definitions spec, issue 741). */
 export function ConnectionsView({ org, focus = null, error = null, navigate = (url: string) => window.location.assign(url) }: {
   org: Membership; focus?: string | null; error?: string | null; navigate?: (url: string) => void;
 }) {
@@ -65,7 +67,6 @@ export function ConnectionsView({ org, focus = null, error = null, navigate = (u
 
 function Row({ connection: c, org, admin, current, navigate }: { connection: Connection; org: Membership; admin: boolean; current: boolean; navigate: (url: string) => void }) {
   const t = useTranslations("connections");
-  const d = useTranslations("dashboard");
   const format = useFormatter();
   const google = isGoogle(c);
   // Google onboarding opens its steps for admins: they are the next thing to do.
@@ -74,23 +75,25 @@ function Row({ connection: c, org, admin, current, navigate }: { connection: Con
   // Ready but not yet verified: the next step is Verificar.
   const status = c.status === "pending_setup" && ready(c) ? "pending_verification" : c.status;
   const account = c.tenant_id ?? (google ? c.primary_domain : null); // Google pins its customer id at the first ok
-  const note = c.status === "verifying" ? t(google ? "googleVerifyingNote" : "verifyingNote")
+  const note = c.status === "verifying" ? t(google ? "googleVerifyingNote" : c.with_key ? "keyVerifyingNote" : "verifyingNote")
     : google && c.status === "pending_provisioning" ? t("googlePreparingNote")
     : google && c.status === "pending_setup" && !c.google_subject_set ? t("googleNextSubject") : null;
+  const access = t(google ? "googleAccess" : c.with_key ? "reads" : "permissions");
   return <><tr aria-current={current ? "true" : undefined}>
-    <td data-label={t("connection")}><span className="font-medium">{c.display_name}</span>
-      <span className="block text-sm text-muted">{d(`providers.${c.provider as Provider}`)}</span></td>
-    <td data-label={t("tenant")}>{account ? <span className="font-mono text-sm">{account}</span> : <span className="text-muted">{t(google ? "noDomain" : "noTenant")}</span>}</td>
+    <td data-label={t("connection")}><span className="connection-name"><ConnectorLogo provider={c.provider} /><span><span className="font-medium">{c.display_name}</span>
+      <span className="block text-sm text-muted">{c.provider_name}</span></span></span></td>
+    <td data-label={t("tenant")}>{account ? <span className="font-mono text-sm">{account}</span> : <span className="text-muted">{t(google ? "noDomain" : c.with_key ? "noAccount" : "noTenant")}</span>}</td>
     <td data-label={t("state")}><Badge state={STATE[c.status] ?? "connectionWaiting"}>{t(`statuses.${status as "active"}`)}</Badge>
-      {note ? <span className="block text-sm text-muted">{note}</span> : null}</td>
+      {note ? <span className="block text-sm text-muted">{note}</span> : null}
+      {c.with_key && c.status === "pending_setup" ? <WhyNotVerified orgId={org.organization_id} connectionId={c.id} /> : null}</td>
     <td data-label={t("lastVerified")} className="tabular-nums">{c.verified_at ? format.dateTime(new Date(c.verified_at), { dateStyle: "medium", timeStyle: "short" }) : <span className="text-muted">{t("never")}</span>}</td>
     {admin ? <td data-label={t("actions")}><Actions connection={c} orgId={org.organization_id} navigate={navigate} /></td> : null}
   </tr>
   {/* The shared disclosure (DESIGN.md): fetched on first open, in a full-width row of its own. */}
-  <tr className="row-detail"><td colSpan={admin ? 5 : 4} data-label={t(google ? "googleAccess" : "permissions")}>
+  <tr className="row-detail"><td colSpan={admin ? 5 : 4} data-label={access}>
     <details className="row-section" open={expanded} onToggle={(e) => { const open = e.currentTarget.open; setExpanded(open); if (open) setFetched(true); }}>
-      <summary>{t(google ? "googleAccess" : "permissions")}</summary>
-      {!fetched ? null : google ? <GoogleAccess orgId={org.organization_id} connection={c} admin={admin} /> : <Permissions orgId={org.organization_id} connection={c} />}
+      <summary>{access}</summary>
+      {!fetched ? null : c.with_key ? <ConnectorAccess orgId={org.organization_id} connection={c} /> : google ? <GoogleAccess orgId={org.organization_id} connection={c} admin={admin} /> : <Permissions orgId={org.organization_id} connection={c} />}
     </details>
   </td></tr>
   </>;
@@ -104,13 +107,14 @@ function Actions({ connection: c, orgId, navigate }: { connection: Connection; o
   const disconnect = useDisconnect(orgId);
   const [confirming, setConfirming] = useState(false);
   const name = c.display_name;
-  const onboarding = !isGoogle(c) && ONBOARDING.has(c.status); // Microsoft's sign-in and consent
+  const key = useCreatePanel();
+  const onboarding = !isGoogle(c) && !c.with_key && ONBOARDING.has(c.status); // Microsoft's sign-in and consent
   const failed = [signIn, verify, scan, disconnect].find((m) => m.isError);
   const connect = (label: string, primary: boolean) => <button type="button" className={primary ? "button-primary" : "dashboard-button"} disabled={signIn.isPending}
     aria-label={label} onClick={() => signIn.mutate(c.id, { onSuccess: (url) => navigate(url) })}>{primary ? t("connect") : t("reconnect")}</button>;
   if (confirming) { // the members pattern (DESIGN.md, Buttons): question, danger action, Cancelar
     return <span className="confirm-row">
-      <span>{t(isGoogle(c) ? "confirmDisconnectGoogle" : "confirmDisconnect", { name })}</span>
+      <span>{c.with_key ? t("confirmDisconnectKey", { name, service: c.provider_name }) : t(isGoogle(c) ? "confirmDisconnectGoogle" : "confirmDisconnect", { name })}</span>
       <button type="button" className="button-danger" disabled={disconnect.isPending}
         onClick={() => disconnect.mutate(c.id, { onSettled: () => setConfirming(false) })}>{t("confirm")}</button>
       <button type="button" className="dashboard-button" onClick={() => setConfirming(false)}>{t("cancel")}</button>
@@ -122,8 +126,10 @@ function Actions({ connection: c, orgId, navigate }: { connection: Connection; o
       {ready(c) ? <button type="button" className="button-primary" disabled={verify.isPending} aria-label={t("verifyNamed", { name })} onClick={() => verify.mutate(c.id)}>{t("verify")}</button> : null}
       {onboarding && c.consented ? connect(t("reconnectNamed", { name }), false) : null}
       {c.status === "active" ? <button type="button" className="button-primary" disabled={scan.isPending} aria-label={t("scanNamed", { name })} onClick={() => scan.mutate(c.id)}>{t("scan")}</button> : null}
+      {c.with_key && c.status !== "verifying" ? <button type="button" className="dashboard-button" aria-haspopup="dialog" aria-label={t("replaceKeyNamed", { name })} onClick={key.show}>{t("replaceKey")}</button> : null}
       <button type="button" className="dashboard-button" aria-label={t("disconnectNamed", { name })} onClick={() => setConfirming(true)}>{t("disconnect")}</button>
     </span>
+    <CreatePanel panel={key} title={t("replaceKeyNamed", { name })} description={t("replaceKeyHelp")}><ReplaceKey orgId={orgId} connection={c} onDone={key.close} /></CreatePanel>
     {scan.isSuccess ? <p className="text-sm text-muted" role="status">{t("scanQueued")}</p> : null}
     {failed ? <ErrorMessage error={failed.error} /> : null}
   </>;
@@ -231,25 +237,37 @@ function Announcer({ connections }: { connections: Connection[] }) {
   return <p className="sr-only" role="status" aria-live="polite">{message}</p>;
 }
 
+/** First which service, then what that service needs. */
 function Add({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("connections");
   const d = useTranslations("dashboard");
+  const [service, setService] = useState<string | null>(null);
+  const closing = { ...panel, close: () => { setService(null); panel.close(); } };
+  const guided = PROVIDERS.find((p) => p === service);
+  return <CreatePanel panel={closing} title={t("add")} description={service === null ? t("addHelp") : undefined}>
+    {service === null ? <ServiceList orgId={orgId} guided={PROVIDERS.map((p) => ({ key: p, name: d(`providers.${p}`) }))} onChoose={setService} /> : <>
+      <CreateFrom><button type="button" className="text-link underline" onClick={() => setService(null)}>{t("otherService")}</button></CreateFrom>
+      {guided ? <AddGuided orgId={orgId} provider={guided} onDone={closing.close} /> : <ConnectKey orgId={orgId} connector={service} onDone={closing.close} />}
+    </>}
+  </CreatePanel>;
+}
+
+function AddGuided({ orgId, provider, onDone }: { orgId: string; provider: Provider; onDone: () => void }) {
+  const t = useTranslations("connections");
+  const d = useTranslations("dashboard");
   const create = useCreateConnection(orgId);
-  const ids = { provider: useId(), name: useId() };
+  const id = useId();
+  const service = d(`providers.${provider}`);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const provider = data.get("provider") === "google_workspace" ? "google_workspace" : "m365";
-    const name = String(data.get("display_name") ?? "").trim();
-    create.mutate({ provider, display_name: name || d(`providers.${provider}`) }, { onSuccess: panel.close });
+    const name = String(new FormData(e.currentTarget).get("display_name") ?? "").trim();
+    create.mutate({ provider, display_name: name || service }, { onSuccess: onDone });
   }
-  return <CreatePanel panel={panel} title={t("add")} description={t("addHelp")}>
-    <form onSubmit={submit} className="routine-form">
-      <span><label htmlFor={ids.provider}>{t("provider")}</label>
-        <select id={ids.provider} name="provider" defaultValue="m365">{PROVIDERS.map((p) => <option key={p} value={p}>{d(`providers.${p}`)}</option>)}</select></span>
-      <span><label htmlFor={ids.name}>{t("name")}</label><input id={ids.name} name="display_name" maxLength={100} /></span>
-      <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("addButton")}</button></div>
-      {create.isError ? <ErrorMessage error={create.error} /> : null}
-    </form>
-  </CreatePanel>;
+  return <form onSubmit={submit} className="routine-form">
+    <h3 className="routine-form-wide font-medium">{service}</h3>
+    <p className="routine-form-wide text-sm text-muted">{t("guidedHelp")}</p>
+    <span><label htmlFor={id}>{t("name")}</label><input id={id} name="display_name" maxLength={100} placeholder={service} /></span>
+    <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("addButton")}</button></div>
+    {create.isError ? <ErrorMessage error={create.error} /> : null}
+  </form>;
 }

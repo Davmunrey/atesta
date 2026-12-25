@@ -1,0 +1,63 @@
+key: slack
+name: Slack
+category: communication
+version: slack-v1
+sources:
+  - https://docs.slack.dev/authentication/installing-with-oauth
+  - https://docs.slack.dev/reference/methods/auth.test
+  - https://docs.slack.dev/reference/methods/users.list
+  - https://docs.slack.dev/reference/objects/user-object
+setup:
+  - Go to api.slack.com/apps as an administrator of the workspace and create an app from scratch.
+  - Under OAuth & Permissions, User Token Scopes, add only users:read. Add nothing under Bot Token Scopes.
+  - Install the app in the workspace and copy the User OAuth Token.
+base_url: https://slack.com/api
+account: []
+credential:
+  - {id: token, label: User OAuth Token, pattern: "xoxp-[A-Za-z0-9-]{10,300}"}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only:
+  proof: scopes
+  request: identity
+  header: x-oauth-scopes
+  separator: ","
+  required: ["users:read"]
+  allowed: [identify, "users:read.email", "team:read"]
+refusal:
+  field: ok
+  error: error
+  revoked: [invalid_auth, not_authed, account_inactive, token_expired, token_revoked]
+  transient: [ratelimited, internal_error, fatal_error, service_unavailable, request_timeout, team_added_to_org]
+pin: {request: identity, field: team_id}
+requests:
+  identity: {path: /auth.test, single: true}
+  users:
+    path: /users.list
+    items: members
+    pagination: {kind: cursor, parameter: cursor, field: response_metadata.next_cursor, size_parameter: limit, size: 200}
+checks:
+  - id: slack_members_two_factor_enabled
+    title: Every person has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: users
+    mode: each
+    where:
+      - {field: id, not_in: [USLACKBOT]}
+      - {field: deleted, is: false, default: false}
+      - {field: is_bot, is: false}
+    passes: [{field: has_2fa, is: true}]
+    resource: {type: User, id: id, name: name}
+  - id: slack_owners_and_admins_limited
+    title: There are between one and four owners and administrators
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: users
+    mode: count
+    where:
+      - {field: id, not_in: [USLACKBOT]}
+      - {field: deleted, is: false, default: false}
+      - {field: is_admin, is: true, default: false}
+    minimum: 1
+    maximum: 4
+    resource: {type: Workspace}

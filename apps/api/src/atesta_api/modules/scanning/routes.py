@@ -41,7 +41,8 @@ class ScanOut(BaseModel):
 
     id: uuid.UUID
     connection_id: uuid.UUID
-    provider: Literal["m365", "google_workspace"]
+    provider: str
+    provider_name: str
     trigger: Literal["schedule", "user", "activation"]
     status: Literal["queued", "running", "collected", "succeeded", "partial", "failed", "blocked"]
     attempts: int

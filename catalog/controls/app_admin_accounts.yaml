@@ -1,0 +1,22 @@
+id: ctl.app_admin_accounts
+title_es: "Cuentas de administración en las aplicaciones conectadas"
+title_en: "Administrator accounts in connected applications"
+description_es: |
+  Preparar: lista quién administra cada aplicación y para qué lo necesita.
+  1. Deja entre uno y cuatro administradores con acceso total; el resto, con el papel más limitado que les sirva.
+  2. Comprueba que nadie administra con una cuenta compartida.
+  3. Revisa la lista cuando alguien cambia de puesto o se va.
+  Evidencia: lista de administradores de cada aplicación con su responsable.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list who administers each application and why they need it.
+  1. Keep between one and four administrators with full access; give everyone else the narrowest role that works.
+  2. Check that nobody administers with a shared account.
+  3. Review the list when someone changes job or leaves.
+  Evidence: the list of administrators of each application and who answers for it.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final

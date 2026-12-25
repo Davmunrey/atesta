@@ -1,6 +1,6 @@
 id: iso27001_2022
 name: ISO/IEC 27001:2022
-version: 2022-amd1-2024.draft1
+version: 2022-amd1-2024.draft3
 jurisdiction: international
 source: https://www.iso.org/standard/27001
 license_notes: ISO material is copyrighted. The pack stores identifiers only (clause and Annex A numbers),

@@ -24,16 +24,17 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from atesta_api.modules.scanning.error_codes import SCAN_ERROR_CODES
+from atesta_api.platform.connectors import provider_name
 from atesta_api.platform.db import Base, TenantMixin
 
 ACTIVE_SCAN = "status IN ('queued', 'running')"
 SCAN_CHECKS = {
-    "provider": "provider IN ('m365', 'google_workspace')",
+    "provider": "provider = 'google_workspace' OR provider ~ '^[a-z][a-z0-9]{1,31}$'",
     "trigger": "trigger IN ('schedule', 'user', 'activation')",
     "status": (
         "status IN ('queued', 'running', 'collected', 'succeeded', 'partial', 'failed', 'blocked')"
     ),
-    "engine": "engine = 'prowler'",
+    "engine": "engine IN ('prowler', 'atesta')",
     "attempts_non_negative": "attempts >= 0",
     "coverage_bounded": "evaluated_checks BETWEEN 0 AND expected_checks",
     "manifest_sha256_format": "manifest_sha256 ~ '^[0-9a-f]{64}$'",
@@ -44,7 +45,7 @@ SCAN_CHECKS = {
     ),
 }
 RESULT_CHECKS = {
-    "engine": "engine = 'prowler'",
+    "engine": "engine IN ('prowler', 'atesta')",
     "status": "status IN ('pass', 'fail', 'manual', 'not_evaluated')",
     "reason": "reason IN ('no_findings', 'excluded', 'not_granted')",
     # A check that was not evaluated says why; one that was never pretends otherwise (ADR-005).
@@ -52,7 +53,7 @@ RESULT_CHECKS = {
     "counts_non_negative": "pass_count >= 0 AND fail_count >= 0 AND manual_count >= 0",
 }
 FINDING_CHECKS = {
-    "engine": "engine = 'prowler'",
+    "engine": "engine IN ('prowler', 'atesta')",
     "status": "status IN ('pass', 'fail', 'manual')",
 }
 
@@ -90,6 +91,11 @@ class Scan(TenantMixin, Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ingested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def provider_name(self) -> str:
+        """The product's own name, for the screens that list scans."""
+        return provider_name(self.provider)
 
     @validates("error_code")
     def _known_error_code(self, _key: str, value: str | None) -> str | None:

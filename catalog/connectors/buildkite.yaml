@@ -1,0 +1,49 @@
+key: buildkite
+name: Buildkite
+category: code
+version: buildkite-v1
+sources:
+  - https://buildkite.com/docs/apis/managing-api-tokens
+  - https://buildkite.com/docs/apis/rest-api/access-token
+  - https://buildkite.com/docs/apis/rest-api/organizations
+  - https://buildkite.com/docs/apis/rest-api/organizations/members
+setup:
+  - In Buildkite, open Personal Settings, API Access Tokens and create a token for the organization.
+  - Tick only Read Organizations.
+  - Copy the token.
+base_url: https://api.buildkite.com/v2
+account:
+  - {id: organization, label: Organization slug, pattern: "[a-z0-9][a-z0-9-]{0,99}"}
+credential:
+  - {id: token, label: Token with Read Organizations}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only:
+  proof: scopes
+  request: access_token
+  field: scopes
+  required: [read_organizations]
+  allowed: [read_user, read_teams, read_pipelines, read_builds]
+pin: {request: organization, field: id}
+requests:
+  access_token: {path: /access-token, single: true}
+  organization: {path: "/organizations/{organization}", single: true}
+  members: {path: "/organizations/{organization}/members", pagination: {kind: link}}
+checks:
+  - id: buildkite_members_sso_required
+    title: Every member signs in with the company account (SSO)
+    severity: high
+    control: ctl.app_sign_in_policy
+    request: members
+    mode: each
+    passes: [{field: sso_mode, is: required}]
+    resource: {type: Member, id: id, name: email}
+  - id: buildkite_admins_limited
+    title: There are between one and four administrators
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: members
+    mode: count
+    where: [{field: role, is: admin}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Organization}

@@ -30,9 +30,15 @@ from contextlib import contextmanager
 
 from sqlalchemy import Connection, Engine
 
+from atesta_api.modules.connections.api import (
+    CredentialStore,
+    credential_store_from_env,
+    stored_keys,
+)
 from atesta_api.modules.evidence.api import EvidenceStore, store_from_env
 from atesta_api.modules.identity.api import (
     ErasureRefusedError,
+    ErasureRun,
     certificate_sent,
     due_erasure_requests,
     expire_certificates,
@@ -86,10 +92,28 @@ def _certify(engine: Engine) -> bool:
     return not refused and not expired
 
 
+def _erase_rows(
+    conn: Connection, keys: CredentialStore | None, request: uuid.UUID, *, execute: bool
+) -> ErasureRun:
+    """The rows, and with them the read-only keys only they name (connector-definitions spec): if
+    a key cannot be deleted, the transaction keeps its row and the next run tries again."""
+    run = run_erasure_request(conn, request, execute=False)
+    refs = stored_keys(conn, run.organization_id)
+    if refs and keys is None:
+        raise ErasureRefusedError("no credential store: the organization's keys would be left")
+    if execute:
+        run = run_erasure_request(conn, request, execute=True)
+        for ref in refs:
+            if keys is not None:
+                keys.delete(ref)
+    return run
+
+
 def _erase(engine: Engine, store: EvidenceStore, request: uuid.UUID, *, execute: bool) -> bool:
     """One request: its rows, then its files. False when files are left or may be."""
+    keys = credential_store_from_env(os.environ)
     with _as_owner(engine) as conn:
-        run = run_erasure_request(conn, request, execute=execute)
+        run = _erase_rows(conn, keys, request, execute=execute)
     files = store.erase(run.organization_id, execute=execute)
     event = "erasure.dry_run"
     if execute:

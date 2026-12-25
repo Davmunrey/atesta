@@ -737,3 +737,80 @@ mappings:
     of t3c4.art41. A qualified reviewer must check it against the source text and the scope.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_41
   reviewed_by: null
+- requirement_id: t2c2.art21
+  control_id: ctl.app_mfa
+  rationale: 'Candidate and partial: the automated checks of "Second factor in connected applications"
+    observe settings related to t2c2.art21 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_21
+  reviewed_by: null
+- requirement_id: t3c2.art33
+  control_id: ctl.app_mfa
+  rationale: 'Candidate and partial: the automated checks of "Second factor in connected applications"
+    observe settings related to t3c2.art33 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_33
+  reviewed_by: null
+- requirement_id: t2c2.art21
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate and partial: the automated checks of "Administrator accounts in connected
+    applications" observe settings related to t2c2.art21 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_21
+  reviewed_by: null
+- requirement_id: t3c2.art33
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate and partial: the automated checks of "Administrator accounts in connected
+    applications" observe settings related to t3c2.art33 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_33
+  reviewed_by: null
+- requirement_id: t2c2.art21
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate and partial: the automated checks of "Unused accounts in connected
+    applications" observe settings related to t2c2.art21 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_21
+  reviewed_by: null
+- requirement_id: t2c2.art21
+  control_id: ctl.app_sign_in_policy
+  rationale: 'Candidate and partial: the automated checks of "Sign-in rules in connected applications"
+    observe settings related to t2c2.art21 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_21
+  reviewed_by: null
+- requirement_id: t2c1.art12
+  control_id: ctl.app_activity_logging
+  rationale: 'Candidate and partial: the automated checks of "Logs of connected applications" observe
+    settings related to t2c1.art12 in the connected applications only. They never settle the requirement
+    on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_12
+  reviewed_by: null
+- requirement_id: t2c1.art16
+  control_id: ctl.code_protection
+  rationale: 'Candidate and partial: the automated checks of "Source code protection" observe settings
+    related to t2c1.art16 in the connected applications only. They never settle the requirement on their
+    own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_16
+  reviewed_by: null
+- requirement_id: t2c1.art13
+  control_id: ctl.infrastructure_protection
+  rationale: 'Candidate and partial: the automated checks of "Protection of cloud servers" observe
+    settings related to t2c1.art13 in the connected applications only. They never settle the requirement
+    on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_13
+  reviewed_by: null
+- requirement_id: t2c1.art13
+  control_id: ctl.network_access
+  rationale: 'Candidate and partial: the automated checks of "Access to the private network" observe
+    settings related to t2c1.art13 in the connected applications only. They never settle the requirement
+    on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_13
+  reviewed_by: null
+- requirement_id: t2c1.art14
+  control_id: ctl.app_encryption_in_transit
+  rationale: 'Candidate and partial: the automated checks of "Encrypted delivery in connected
+    applications" observe settings related to t2c1.art14 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1774#art_14
+  reviewed_by: null

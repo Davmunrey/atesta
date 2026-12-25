@@ -60,7 +60,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-01 | Sign up an organization, invite people, mandatory second factor | Must, v1 | Built. Hosted sign-in waits for AWS ([identity-auth](specs/identity-auth.md)) |
 | FR-02 | Connect Microsoft 365 with read-only Graph permissions and admin consent | Must, v1 | Built, never run on a customer tenant ([web-connections](specs/web-connections.md)) |
 | FR-03 | Connect Google Workspace with read-only scopes | Must, v1 | Built, never run on a real domain ([web-connections](specs/web-connections.md)) |
-| FR-04 | Daily scan, and a scan on demand | Must, v1 | Built; the AWS runner has never run ([scanner-connectors](specs/scanner-connectors.md)) |
+| FR-04 | Daily scan, and a scan on demand | Must, v1 | Built; the AWS runner has never run ([scanner-connectors](specs/scanner-connectors.md)). Applications connected with a read-only key are built as data and none has met a real account ([connector-definitions](specs/connector-definitions.md)) |
 | FR-05 | Map every finding to the ENS Annex II measure and level it bears on | Must, v1 | Partial. Checks feed common controls that map to requirements (ADR-011), and few mappings are reviewed |
 | FR-06 | Guided categorization in five dimensions that gives the applicable measures and a draft statement of applicability | Must, v1 | Built; the organization decides ([requirement-register](specs/requirement-register.md)) |
 | FR-07 | Organizational measures: a policy per measure, a review of its gaps, human approval | Should, v1 | Partial. Policies, reviews and approvals are built; the AI gap review is not ([written-policies](specs/written-policies.md), [manual-control-review](specs/manual-control-review.md)) |

@@ -1,0 +1,53 @@
+key: mist
+name: Juniper Mist
+category: network
+version: mist-v1
+sources:
+  - https://www.juniper.net/documentation/us/en/software/mist/automation-integration/topics/concept/restful-api-overview.html
+  - https://www.juniper.net/documentation/us/en/software/mist/api/http/getting-started/how-to-get-started
+openapi:
+  - https://raw.githubusercontent.com/Mist-Automation-Programmability/mist_openapi/master/mist.openapi.yaml
+setup:
+  - In Mist, open Organization, Settings, API Token and create a token.
+  - Under Access Level choose Observer.
+  - Copy the token and the Organization ID shown on the same page, and choose your region's API address.
+base_url: https://{host}
+account:
+  - id: host
+    label: Your region's API address
+    choices: [api.eu.mist.com, api.gc3.mist.com, api.gc7.mist.com, api.ac6.mist.com, api.mist.com, api.gc1.mist.com, api.ac2.mist.com, api.gc2.mist.com, api.gc4.mist.com, api.ac5.mist.com, api.gc5.mist.com, api.gc6.mist.com]
+  - {id: organization, label: Organization ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+credential:
+  - {id: token, label: Organization token}
+auth: {kind: header, headers: {Authorization: "Token {token}"}}
+read_only: {proof: role, request: self, field: privileges.*.role, required: [read]}
+pin: {request: organization, field: id}
+requests:
+  self: {path: /api/v1/self, single: true}
+  organization: {path: "/api/v1/orgs/{organization}", single: true}
+  settings: {path: "/api/v1/orgs/{organization}/setting", single: true}
+checks:
+  - id: mist_two_factor_required
+    title: The second factor is required from administrators
+    severity: high
+    control: ctl.app_mfa
+    request: settings
+    mode: one
+    passes: [{field: password_policy.requires_two_factor_auth, is: true, default: false}]
+    resource: {type: Organization}
+  - id: mist_password_length
+    title: Passwords have at least 12 characters
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: settings
+    mode: one
+    passes: [{field: password_policy.enabled, is: true, default: false}, {field: password_policy.min_length, at_least: 12, default: 0}]
+    resource: {type: Organization}
+  - id: mist_idle_sessions_closed
+    title: Idle sessions close by themselves
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: settings
+    mode: one
+    passes: [{field: ui_idle_timeout, at_least: 1, default: 0}]
+    resource: {type: Organization}

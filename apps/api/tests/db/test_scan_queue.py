@@ -93,6 +93,7 @@ def test_the_scan_target_holds_ids_and_references_never_a_secret(db_rollback: Se
         "google_unique_id": None,
         "google_verifier_unique_id": None,
         "verified_at": None,
+        "account": {},  # a connector's, as typed
     }
     assert target.active
 

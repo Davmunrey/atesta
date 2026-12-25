@@ -30,7 +30,8 @@ def main() -> None:
     context.configure(engine)
     configure_scans(config_from_env(os.environ))
     configure_mail(mail_config_from_env(os.environ))  # none configured: nothing is sent
-    configure_webhooks(WebhookKeys.from_env())  # no key: none is queued or sent
+    # No key: no webhook is queued or sent.
+    configure_webhooks(WebhookKeys.from_env(), os.environ.get("ATESTA_WEB_BASE_URL", ""))
     file_scans.configure(file_scans.config_from_env(os.environ))  # none: the poll does nothing
     with httpx.Client() as client:
         configure_chat(chat_config_from_env(client))  # no key: nothing goes to Slack or Teams

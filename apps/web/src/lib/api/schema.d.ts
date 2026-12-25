@@ -1550,6 +1550,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/connections/{connection_id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Connection Key
+         * @description A new key for a connector's connection, which must then be verified again.
+         */
+        put: operations["replace_connection_key_api_v1_orgs__org_id__connections__connection_id__key_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/connections/{connection_id}/m365/signin": {
         parameters: {
             query?: never;
@@ -1598,6 +1618,63 @@ export interface paths {
          * @description Onboarding step 6 (issue 331): the activation scan verifies, then activates.
          */
         post: operations["verify_connection_api_v1_orgs__org_id__connections__connection_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Connectors
+         * @description The applications that connect with a read-only key, by name.
+         */
+        get: operations["list_connectors_api_v1_orgs__org_id__connectors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/connectors/{connector_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Connector */
+        get: operations["get_connector_api_v1_orgs__org_id__connectors__connector_key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/connectors/{connector_key}/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect With Key
+         * @description Store the key and create the connection, ready to verify (POST …/verify).
+         */
+        post: operations["connect_with_key_api_v1_orgs__org_id__connectors__connector_key__connections_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7847,6 +7924,10 @@ export interface components {
         };
         /** ConnectionDetail */
         ConnectionDetail: {
+            /** Account */
+            account: {
+                [key: string]: string;
+            };
             /** Allowlist Version */
             allowlist_version: string | null;
             /** Consented */
@@ -7875,12 +7956,16 @@ export interface components {
             primary_domain: string | null;
             /** Provider */
             provider: string;
+            /** Provider Name */
+            provider_name: string;
             /** Status */
             status: string;
             /** Tenant Id */
             tenant_id: string | null;
             /** Verified At */
             verified_at: string | null;
+            /** With Key */
+            with_key: boolean;
         };
         /** ConnectionIn */
         ConnectionIn: {
@@ -7916,12 +8001,82 @@ export interface components {
             primary_domain: string | null;
             /** Provider */
             provider: string;
+            /** Provider Name */
+            provider_name: string;
             /** Status */
             status: string;
             /** Tenant Id */
             tenant_id: string | null;
             /** Verified At */
             verified_at: string | null;
+            /** With Key */
+            with_key: boolean;
+        };
+        /** ConnectorCheck */
+        ConnectorCheck: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** ConnectorDetail */
+        ConnectorDetail: {
+            /** Account */
+            account: components["schemas"]["ConnectorField"][];
+            /** Category */
+            category: string;
+            /** Checks */
+            checks: number;
+            /** Credential */
+            credential: components["schemas"]["ConnectorField"][];
+            /** Documentation */
+            documentation: string;
+            /** Key */
+            key: string;
+            /** Limits */
+            limits: string[];
+            /** Name */
+            name: string;
+            /** Reads */
+            reads: components["schemas"]["ConnectorCheck"][];
+            /** Setup */
+            setup: string[];
+            /** Tested On */
+            tested_on: string | null;
+        };
+        /** ConnectorField */
+        ConnectorField: {
+            /** Choices */
+            choices: string[];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Multiline */
+            multiline: boolean;
+        };
+        /** ConnectorList */
+        ConnectorList: {
+            /** Enabled */
+            enabled: boolean;
+            /** Items */
+            items: components["schemas"]["ConnectorSummary"][];
+        };
+        /**
+         * ConnectorSummary
+         * @description One application in the list; its steps and form come with its detail.
+         */
+        ConnectorSummary: {
+            /** Category */
+            category: string;
+            /** Checks */
+            checks: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Tested On */
+            tested_on: string | null;
         };
         Contact: string;
         /** @enum {string} */
@@ -9132,7 +9287,7 @@ export interface components {
             treatment: components["schemas"]["Treatment"];
         };
         /** @enum {string} */
-        EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem";
+        EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem" | "corrective_action.created" | "corrective_action.closed";
         /** EvidenceAnswerIn */
         EvidenceAnswerIn: {
             /** Email */
@@ -10696,6 +10851,23 @@ export interface components {
              */
             id: string;
             role: components["schemas"]["Role"];
+        };
+        /** KeyConnectionIn */
+        KeyConnectionIn: {
+            /** @default {} */
+            account: components["schemas"]["Values"];
+            credential: components["schemas"]["SecretValues"];
+            /** Display Name */
+            display_name?: string | null;
+        };
+        /**
+         * KeyIn
+         * @description The key is written to the credential store and never returned, logged or audited.
+         */
+        KeyIn: {
+            /** @default {} */
+            account: components["schemas"]["Values"];
+            credential: components["schemas"]["SecretValues"];
         };
         /** KeyOut */
         KeyOut: {
@@ -14447,11 +14619,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /**
-             * Provider
-             * @enum {string}
-             */
-            provider: "m365" | "google_workspace";
+            /** Provider */
+            provider: string;
+            /** Provider Name */
+            provider_name: string;
             /**
              * Queued At
              * Format: date-time
@@ -14494,11 +14665,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /**
-             * Provider
-             * @enum {string}
-             */
-            provider: "m365" | "google_workspace";
+            /** Provider */
+            provider: string;
+            /** Provider Name */
+            provider_name: string;
             /**
              * Queued At
              * Format: date-time
@@ -14655,6 +14825,9 @@ export interface components {
             title_en: string | null;
             /** Title Es */
             title_es: string;
+        };
+        SecretValues: {
+            [key: string]: string;
         };
         /** SeenVersion */
         SeenVersion: {
@@ -16052,6 +16225,9 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        Values: {
+            [key: string]: string;
         };
         /** WatchedActOut */
         WatchedActOut: {
@@ -19314,6 +19490,42 @@ export interface operations {
             };
         };
     };
+    replace_connection_key_api_v1_orgs__org_id__connections__connection_id__key_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_signin_api_v1_orgs__org_id__connections__connection_id__m365_signin_post: {
         parameters: {
             query?: never;
@@ -19397,6 +19609,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connectors_api_v1_orgs__org_id__connectors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_connector_api_v1_orgs__org_id__connectors__connector_key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connector_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_with_key_api_v1_orgs__org_id__connectors__connector_key__connections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connector_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeyConnectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
                 };
             };
             /** @description Validation Error */

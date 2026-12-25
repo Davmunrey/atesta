@@ -1,0 +1,46 @@
+key: cloudflare
+name: Cloudflare
+category: network
+version: cloudflare-v1
+sources:
+  - https://developers.cloudflare.com/fundamentals/api/get-started/create-token/
+  - https://developers.cloudflare.com/fundamentals/api/reference/permissions/
+  - https://developers.cloudflare.com/api/resources/accounts/
+openapi:
+  - https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.json
+setup:
+  - In Cloudflare, open My Profile, API Tokens and create a custom token.
+  - Under Permissions, add only Account, Account Settings, Read, and choose your account.
+  - Copy the token and the Account ID.
+base_url: https://api.cloudflare.com/client/v4
+account:
+  - {id: account, label: Account ID, pattern: "[0-9a-f]{32}"}
+credential:
+  - {id: token, label: Token with Account Settings Read}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only: {proof: key_type}
+pin: {request: account, field: result.id}
+requests:
+  account: {path: "/accounts/{account}", single: true}
+  members:
+    path: "/accounts/{account}/members"
+    items: result
+    pagination: {kind: page, parameter: page, size_parameter: per_page, size: 50}
+checks:
+  - id: cloudflare_two_factor_required
+    title: The account requires a second factor from everyone
+    severity: high
+    control: ctl.app_mfa
+    request: account
+    mode: one
+    passes: [{field: result.settings.enforce_twofactor, is: true}]
+    resource: {type: Account}
+  - id: cloudflare_members_two_factor_enabled
+    title: Every member has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: members
+    mode: each
+    where: [{field: status, is: accepted}]
+    passes: [{field: user.two_factor_authentication_enabled, is: true}]
+    resource: {type: Member, id: id, name: user.email}

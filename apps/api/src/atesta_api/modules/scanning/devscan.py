@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.scanning.expected import ENGINE_VERSION, expected_checks
-from atesta_api.modules.scanning.ingest import ENGINE, ingest_scan
+from atesta_api.modules.scanning.ingest import ingest_scan
 from atesta_api.modules.scanning.models import Scan
 from atesta_api.modules.scanning.runners import FixtureRunner, ScanJob, ScanStore, output_prefix
 from atesta_api.platform.devenv import require_dev
@@ -46,7 +46,7 @@ def run_fixture_scan(
             trigger="user",
             status="collected",
             attempts=1,
-            engine=ENGINE,
+            engine="prowler",
             engine_version=ENGINE_VERSION,
             output_prefix=prefix,
         )

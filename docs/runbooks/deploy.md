@@ -426,18 +426,18 @@ files for GuardDuty (publication 2026-10-30), S3 (2026-11-21), SQS (2026-11-11) 
 Each customer's scan roles come from OpenTofu, applied by you (owner, 2026-11-24). No Grulla
 process can create IAM roles.
 
-1. Find the organization's id (a lowercase UUID) and its connectors: `m365`,
-   `google_workspace` or both.
+1. Find the organization's id (a lowercase UUID) and its connectors: `m365`, `google_workspace`
+   and `application`. The last one is every product the customer connects with a key.
 2. Add it to `scan_organizations` in the environment's untracked tfvars:
 
    ```hcl
    scan_organizations = {
-     "00000000-0000-4000-8000-000000000000" = ["m365", "google_workspace"]
+     "00000000-0000-4000-8000-000000000000" = ["m365", "google_workspace", "application"]
    }
    ```
 
 3. Plan and apply. The plan must add only roles named
-   `atesta-scan/<env>/{scan-m365,verify-gws,scan-gws}-<org id>` and their inline policies.
+   `atesta-scan/<env>/{scan-m365,verify-gws,scan-gws,scan-connector}-<org id>` and their inline policies.
 4. For Google Workspace, `scanner/runbooks/google_sa.sh` writes the two credential files
    (`docs/runbooks/google-workspace.md`). Store each one as a secret under the secrets key, from
    the file, and delete the files:

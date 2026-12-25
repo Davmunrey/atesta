@@ -114,10 +114,12 @@ class LocalDockerRunner:
         return json.dumps(merged).encode()
 
     def run(self, job: ScanJob) -> int:
-        """M365: one `scan` run. Google: a `verify` run with both keys, then a `scan` run with
-        the scan key only, into the same out/ (issue 398); each run has the full timeout."""
-        if job.provider != "google_workspace":
-            credential = self._read(self._m365_ref)
+        """M365 or a connector: one `scan` run. Google: a `verify` run with both keys, then a
+        `scan` run with the scan key only, into the same out/ (issue 398); each run has
+        the full timeout."""
+        if job.provider != "google_workspace":  # a connector has its own key, M365 the platform's
+            ref = self._m365_ref if job.provider == "m365" else job.credential_ref
+            credential = self._read(ref)
             return (
                 CREDENTIAL_UNAVAILABLE if credential is None else self._run(job, "scan", credential)
             )

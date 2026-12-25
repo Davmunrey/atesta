@@ -2,10 +2,12 @@
 
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+from atesta_core.connectors.definition import Definition, check_values
 from atesta_core.connectors.google import (
     is_customer_id,
     is_domain,
@@ -59,6 +61,9 @@ class Job:
     # Google verify run the verifier key. The Fargate wrapper reads them with its task role.
     credential_ref: str | None = None
     verifier_credential_ref: str | None = None
+    # A connector definition's run (connector-definitions spec): what the customer typed about
+    # the account, never a secret. `tenant` is empty until the first `ok` reads it.
+    account: Mapping[str, str] = field(default_factory=dict)
 
 
 def _google(data: dict[str, Any]) -> dict[str, Any]:
@@ -90,11 +95,50 @@ def _google(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def load_job(raw: bytes) -> Job:
+def _ids(data: dict[str, Any]) -> tuple[str, str, int]:
+    org, scan, attempt = data["organization_id"], data["scan_id"], data["attempt"]
+    if not all(isinstance(i, str) and _UUID.fullmatch(i) for i in (org, scan)):
+        raise JobError("job ids are not UUIDs")
+    if not isinstance(attempt, int) or isinstance(attempt, bool) or attempt < 1:
+        raise JobError("job attempt must be 1 or more")
+    return org, scan, attempt
+
+
+def _connector_job(data: dict[str, Any], definition: Definition) -> Job:
+    """The job of a connector definition: nothing excluded, one credential, one version."""
+    if data.keys() != _KEYS | {"account", "credential_ref"}:
+        raise JobError("job.json has unexpected or missing keys")
+    account, tenant, ref = data["account"], data["tenant"], data["credential_ref"]
+    if not isinstance(account, dict) or not all(isinstance(v, str) for v in account.values()):
+        raise JobError("job account is not text")
+    if check_values(definition.account, account):
+        raise JobError("job account is not what the definition asks for")
+    if not isinstance(tenant, str) or data["excluded"] != []:
+        raise JobError("job tenant or exclusions are malformed")
+    if data["allowlist_version"] != definition.version:
+        raise JobError("job allowlist version is not one of the provider's")
+    if not (isinstance(ref, str) and _REF.fullmatch(ref)):
+        raise JobError("job credential refs are not references")
+    return Job(
+        *_ids(data),
+        definition.key,
+        tenant,
+        (),
+        definition.version,
+        credential_ref=ref,
+        account=account,
+    )
+
+
+def load_job(raw: bytes, definitions: Mapping[str, Definition] | None = None) -> Job:
     try:
         data = json.loads(raw)
     except ValueError:
         raise JobError("job.json is not JSON") from None
+    if isinstance(data, dict) and isinstance(data.get("provider"), str):
+        definition = (definitions or {}).get(data["provider"])
+        if definition is not None:
+            return _connector_job(data, definition)
     if not isinstance(data, dict) or data.get("provider") not in _ALLOWED:
         raise JobError("job.json names no known provider")
     required, optional = _ALLOWED[data["provider"]]
@@ -105,12 +149,8 @@ def load_job(raw: bytes) -> Job:
     # A GUID only: it is placed in a Graph $filter, so nothing else may reach the query.
     if admin_oid is not None and not (isinstance(admin_oid, str) and _UUID.fullmatch(admin_oid)):
         raise JobError("job admin_oid is not a GUID")
-    ids = (data["organization_id"], data["scan_id"])
-    if not all(isinstance(i, str) and _UUID.fullmatch(i) for i in ids):
-        raise JobError("job ids are not UUIDs")
-    attempt, tenant, excluded = data["attempt"], data["tenant"], data["excluded"]
-    if not isinstance(attempt, int) or isinstance(attempt, bool) or attempt < 1:
-        raise JobError("job attempt must be 1 or more")
+    ids = _ids(data)
+    tenant, excluded = data["tenant"], data["excluded"]
     if not isinstance(tenant, str) or not tenant:
         raise JobError("job has no tenant to pin")
     if not isinstance(excluded, list) or not all(isinstance(c, str) for c in excluded):
@@ -130,7 +170,6 @@ def load_job(raw: bytes) -> Job:
         raise JobError("job credential refs are not references")
     return Job(
         *ids,
-        attempt,
         data["provider"],
         tenant,
         tuple(sorted(excluded)),

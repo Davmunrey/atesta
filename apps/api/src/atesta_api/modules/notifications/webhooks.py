@@ -59,6 +59,8 @@ type EventType = Literal[
     "scan.finished",
     "scan.failed",
     "connection.problem",
+    "corrective_action.created",
+    "corrective_action.closed",
 ]
 EVENT_TYPES: tuple[str, ...] = get_args(EventType.__value__)
 TEST_EVENT = "webhook.test"
@@ -91,16 +93,27 @@ PUBLISHED: dict[str, EventType] = {
     "scan.blocked": "scan.failed",
     "connection.revoked": "connection.problem",
     "connection.over_privileged": "connection.problem",
+    "corrective_action.created": "corrective_action.created",
+    "corrective_action.closed": "corrective_action.closed",
 }
 _OBJECTS = {"requirement": "measure"}  # the public name where the audit log's differs
 
+# Where a person reads what a notice is about; the organization's own page for the rest.
+_PAGES = {
+    "incident": "/app/incident?org={org}&id={id}",
+    "corrective_action": "/app/plan?org={org}",
+    "connection": "/app/connections?org={org}",
+}
+
 _keys: WebhookKeys | None = None
+_web_base_url = ""
 
 
-def configure_webhooks(keys: WebhookKeys | None) -> None:
-    """Once per process, the API and the worker alike: without a key nothing is queued or sent."""
-    global _keys  # noqa: PLW0603 - one process-wide setting, set at start-up
-    _keys = keys
+def configure_webhooks(keys: WebhookKeys | None, web_base_url: str = "") -> None:
+    """Once per process, the API and the worker alike: without a key nothing is queued or sent.
+    Without the web's address, notices carry no link."""
+    global _keys, _web_base_url  # noqa: PLW0603 - process-wide settings, set at start-up
+    _keys, _web_base_url = keys, web_base_url.rstrip("/")
     on_record(publish)
 
 
@@ -113,6 +126,8 @@ def publish(session: Session, event: AuditEvent) -> None:
     event_type = PUBLISHED.get(event.action)
     if _keys is None or event_type is None:
         return
+    if event.target_type == "corrective_action" and not event.details.get("corrects"):
+        return  # a general task, which corrects nothing (work-plan spec)
     endpoints = session.scalars(
         select(WebhookEndpoint.id).where(
             WebhookEndpoint.organization_id == event.organization_id,
@@ -158,13 +173,18 @@ def defer_delivery(
 
 
 def notice_body(delivery: WebhookDelivery) -> bytes:
-    """Ids only (ADR-018): the receiver reads the detail with its own key."""
+    """Ids only (ADR-018): the receiver reads the detail with its own key, and a person through
+    the link, which holds the same ids and asks for a sign-in."""
     moment = delivery.occurred_at.astimezone(UTC).isoformat().replace("+00:00", "Z")
     data = {
         "object": delivery.object_type,
         "id": delivery.object_id,
         "organization_id": str(delivery.organization_id),
     }
+    if _web_base_url:
+        page = _PAGES.get(delivery.object_type, "/app/org?org={org}")
+        path = page.format(org=delivery.organization_id, id=delivery.object_id)
+        data["url"] = _web_base_url + path
     notice = {"type": delivery.event_type, "timestamp": moment, "data": data}
     return json.dumps(notice, separators=(",", ":")).encode()
 

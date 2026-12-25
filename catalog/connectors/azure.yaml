@@ -1,0 +1,86 @@
+key: azure
+name: Microsoft Azure
+category: cloud
+version: azure-v1
+sources:
+  - https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles
+  - https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal
+  - https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-rest
+setup:
+  - In Microsoft Entra, open App registrations, register an application and create a secret in it. Give it no API permissions.
+  - In the subscription, open Access control (IAM) and assign that application only the Reader and Security Reader roles.
+  - Copy the directory ID, the application ID, the subscription ID and the secret's value.
+account:
+  - {id: tenant, label: Directory (tenant) ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+  - {id: subscription, label: Subscription ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+credential:
+  - {id: client_id, label: Application (client) ID, pattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"}
+  - {id: client_secret, label: Secret value}
+scan:
+  provider: azure
+  environment:
+    AZURE_TENANT_ID: "{tenant}"
+    AZURE_CLIENT_ID: "{client_id}"
+    AZURE_CLIENT_SECRET: "{client_secret}"
+  arguments: ["--sp-env-auth", "--subscription-ids", "{subscription}"]
+  hosts:
+    - login.microsoftonline.com
+    - graph.microsoft.com
+    - management.azure.com
+    - "*.vault.azure.net"
+  required: [Reader, Security Reader]
+  limits: [directory_roles_not_readable]
+reads:
+  - control: ctl.app_admin_accounts
+    title: The subscription has two or three owners and no custom role with full access
+    checks:
+      - iam_subscription_owners_between_2_and_3
+      - iam_subscription_roles_owner_custom_not_created
+      - iam_role_user_access_admin_restricted
+  - control: ctl.app_activity_logging
+    title: Activity is logged and sent to a place that keeps it
+    checks:
+      - monitor_diagnostic_settings_exists
+      - network_flow_log_captured_sent
+      - keyvault_logging_enabled
+      - sqlserver_auditing_enabled
+  - control: ctl.infrastructure_protection
+    title: Servers and databases are not open to the internet
+    checks:
+      - network_ssh_internet_access_restricted
+      - network_rdp_internet_access_restricted
+      - network_http_internet_access_restricted
+      - network_udp_internet_access_restricted
+      - sqlserver_unrestricted_inbound_access
+      - storage_default_network_access_rule_is_denied
+      - aks_cluster_rbac_enabled
+  - control: ctl.infrastructure_protection
+    title: Files are not public and databases are stored encrypted
+    checks:
+      - storage_blob_public_access_level_is_disabled
+      - sqlserver_tde_encryption_enabled
+      - vm_ensure_using_managed_disks
+  - control: ctl.infrastructure_protection
+    title: Microsoft Defender watches the servers and alerts a person
+    checks:
+      - defender_ensure_defender_for_server_is_on
+      - defender_ensure_defender_for_storage_is_on
+      - defender_ensure_defender_for_arm_is_on
+      - defender_additional_email_configured_with_a_security_contact
+  - control: ctl.infrastructure_backup
+    title: Servers have backups and what is deleted can be recovered
+    checks:
+      - vm_backup_enabled
+      - recovery_vault_has_protected_items
+      - storage_ensure_soft_delete_is_enabled
+      - keyvault_recoverable
+  - control: ctl.app_encryption_in_transit
+    title: Connections travel encrypted with a current version of TLS
+    checks:
+      - storage_secure_transfer_required_is_enabled
+      - storage_ensure_minimum_tls_version_12
+      - sqlserver_recommended_minimal_tls_version
+      - app_ensure_http_is_redirected_to_https
+      - app_minimum_tls_version_12
+      - postgresql_flexible_server_enforce_ssl_enabled
+      - mysql_flexible_server_ssl_connection_enabled

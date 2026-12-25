@@ -9,6 +9,8 @@ here, never on argv or disk.
 import re
 from collections.abc import Iterable, Mapping
 
+from atesta_core.connectors.definition import Definition, placeholders
+
 _PROWLER_PROVIDER = {"m365": "m365", "google_workspace": "googleworkspace"}
 _AUTH = {"m365": ["--certificate-auth"], "google_workspace": []}
 _CHECK_ID = re.compile(r"[a-z0-9]+(_[a-z0-9]+)+")
@@ -44,6 +46,13 @@ def _provider(provider: str) -> str:
     return provider
 
 
+def _output(work: str) -> list[str]:
+    return [
+        *("-M", "json-ocsf", "-o", f"{work}/out", "-F", "prowler", "--no-banner"),
+        *("--log-level", "ERROR", "--log-file", f"{work}/prowler.log", "-z"),
+    ]
+
+
 def prowler_argv(provider: str, excluded: Iterable[str], work: str = "/work") -> list[str]:
     checks = sorted(excluded)
     for check in checks:
@@ -53,8 +62,7 @@ def prowler_argv(provider: str, excluded: Iterable[str], work: str = "/work") ->
         "prowler",
         _PROWLER_PROVIDER[_provider(provider)],
         *_AUTH[provider],
-        *("-M", "json-ocsf", "-o", f"{work}/out", "-F", "prowler", "--no-banner"),
-        *("--log-level", "ERROR", "--log-file", f"{work}/prowler.log", "-z"),
+        *_output(work),
     ]
     return [*argv, "--excluded-checks", *checks] if checks else argv
 
@@ -82,3 +90,31 @@ def child_env(
             raise ValueError("the job names no Google subject")
         env[subject_variable] = subject
     return env
+
+
+def _filled(template: str, values: Mapping[str, str]) -> str:
+    for name in placeholders(template):
+        template = template.replace("{" + name + "}", values[name])
+    return template
+
+
+def cloud_argv(definition: Definition, account: Mapping[str, str], work: str) -> list[str]:
+    """A cloud definition's run: the checks it lists and no other, and never a secret (the
+    definition cannot name one here). Values were matched with their fields' patterns."""
+    if definition.scan is None:
+        raise ValueError("the definition names no cloud")
+    checks = [definition.engine_id(check) for check in definition.check_ids]
+    if not all(_CHECK_ID.fullmatch(check) for check in checks):
+        raise ValueError("listed entry is not a check id")
+    arguments = [_filled(argument, account) for argument in definition.scan.arguments]
+    if any(value.startswith("-") for value in account.values()):
+        raise ValueError("an account value cannot be a flag")
+    return ["prowler", definition.scan.provider, *arguments, *_output(work), "--checks", *checks]
+
+
+def cloud_env(definition: Definition, values: Mapping[str, str]) -> dict[str, str]:
+    """The whole environment of a cloud run's Prowler process."""
+    if definition.scan is None:
+        raise ValueError("the definition names no cloud")
+    own = {name: _filled(value, values) for name, value in definition.scan.environment}
+    return {**_BASE_ENV, **own}

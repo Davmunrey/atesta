@@ -5,21 +5,27 @@ onboarding: an M365 one for the admin's Microsoft sign-in and consent, a Google 
 service accounts. A removed connection becomes `disconnected`, never deleted.
 """
 
+import contextlib
 import uuid
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from atesta_core.connectors.definition import Definition, check_credential, check_values
 from atesta_core.connectors.google import (
     email_domain,
     is_domain,
     is_service_account_id,
     is_subject_email,
 )
-from sqlalchemy import func, select
+from sqlalchemy import Connection as DatabaseConnection
+from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.connections.credentials import CredentialStore, CredentialStoreError
 from atesta_api.modules.connections.models import Connection
 from atesta_api.platform.audit import record
+from atesta_api.platform.connectors import CONSENTED, definition_of
 
 ALLOWLIST_VERSION = {"m365": "m365-v1", "google_workspace": "google-v1"}
 # Still onboarding: a sign-in, a consent and a verification may (re)start here (#314, #331).
@@ -31,6 +37,10 @@ GOOGLE_PROPAGATION = timedelta(hours=24)
 
 class ConnectionStateError(ValueError):
     """The connection cannot make this transition."""
+
+
+class AccountConnectedError(ConnectionStateError):
+    """Another live connection of the organization already reads this account."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +67,7 @@ class ScanTarget:
     google_unique_id: str | None = None  # the scan service account's IAM uniqueId
     google_verifier_unique_id: str | None = None
     verified_at: datetime | None = None  # the last `ok`: Google re-reads the audit log from it
+    account: Mapping[str, str] = field(default_factory=dict)  # a connector's, as typed
 
     @property
     def active(self) -> bool:
@@ -90,6 +101,126 @@ def create_connection(
     return connection
 
 
+class ConnectorValuesError(ValueError):
+    """Values the definition does not accept; `fields` are their ids, never what was typed."""
+
+    def __init__(self, fields: list[str]) -> None:
+        super().__init__(", ".join(fields))
+        self.fields = fields
+
+
+def _check_values(
+    definition: Definition, account: Mapping[str, str], credential: Mapping[str, str]
+) -> None:
+    wrong = check_values(definition.account, account)
+    wrong += check_credential(definition, credential)
+    if wrong:  # a name nobody asked for is the sender's text: it is not repeated
+        known = {f.id for f in (*definition.account, *definition.credential)}
+        raise ConnectorValuesError(sorted({name if name in known else "unknown" for name in wrong}))
+
+
+def _undo_with(session: Session, store: CredentialStore, connection: Connection) -> None:
+    """Deletes a new connection's key if its row is never committed: nothing else names it."""
+    pending = [(connection.organization_id, connection.id)]
+
+    def rolled_back(_: Session) -> None:
+        while pending:
+            with contextlib.suppress(CredentialStoreError):  # the first error is the one to tell
+                store.discard(*pending.pop())
+
+    def committed(_: Session) -> None:
+        pending.clear()
+
+    event.listen(session, "after_rollback", rolled_back)
+    event.listen(session, "after_commit", committed)
+
+
+def account_connected(session: Session, connection: Connection, tenant_id: str) -> bool:
+    """Whether another connection that is neither revoked nor disconnected reads the account."""
+    query = select(Connection.id).where(
+        Connection.organization_id == connection.organization_id,
+        Connection.provider == connection.provider,
+        Connection.external_tenant_id == tenant_id,
+        Connection.id != connection.id,
+        Connection.revoked_at.is_(None),
+        Connection.status != "disconnected",
+    )
+    return session.scalars(query.limit(1)).first() is not None
+
+
+def connect_with_key(
+    session: Session,
+    store: CredentialStore,
+    definition: Definition,
+    *,
+    organization_id: uuid.UUID,
+    display_name: str,
+    account: Mapping[str, str],
+    credential: Mapping[str, str],
+    created_by: uuid.UUID,
+) -> Connection:
+    """A connector's connection, with its key already in the store and ready to verify.
+
+    The row goes first: a refused one leaves no key behind.
+    """
+    _check_values(definition, account, credential)
+    connection = Connection(
+        id=uuid.uuid4(),
+        organization_id=organization_id,
+        provider=definition.key,
+        status="pending_setup",
+        display_name=display_name,
+        allowlist_version=definition.version,
+        account=dict(account),
+        created_by=created_by,
+    )
+    session.add(connection)
+    session.flush()
+    _undo_with(session, store, connection)  # first: a store may keep the key and not answer
+    connection.credential_ref = store.put(organization_id, connection.id, credential)
+    connection.key_set_at = func.clock_timestamp()
+    session.flush()
+    session.refresh(connection)
+    return connection
+
+
+def replace_key(
+    session: Session,
+    store: CredentialStore,
+    organization_id: uuid.UUID,
+    connection_id: uuid.UUID,
+    *,
+    account: Mapping[str, str],
+    credential: Mapping[str, str],
+) -> Connection | None:
+    """A new key for a connection that is not being verified. It must be verified again.
+
+    What was typed about the account can change until the first `ok` pins it.
+    """
+    connection = _locked(session, organization_id, connection_id)
+    if connection is None:
+        return None
+    definition = definition_of(connection.provider)
+    if definition is None or connection.status not in ONBOARDING | {"active"}:
+        raise ConnectionStateError("not a connection whose key can be replaced")
+    _check_values(definition, account, credential)
+    if connection.external_tenant_id is not None and dict(account) != connection.account:
+        raise ConnectionStateError("the account is pinned")
+    pinned = connection.external_tenant_id
+    if pinned is not None and account_connected(session, connection, pinned):
+        raise AccountConnectedError("another connection reads this account")
+    connection.account = dict(account)
+    connection.status = "pending_setup"
+    connection.revoked_at = None
+    session.flush()
+    connection.credential_ref = store.put(organization_id, connection.id, credential)
+    # After the store has it: a scan that started before this moment may have read the old one.
+    connection.key_set_at = func.clock_timestamp()
+    session.flush()
+    session.refresh(connection)
+    return connection
+
+
 def list_connections(session: Session) -> list[Connection]:
     query = select(Connection).order_by(Connection.created_at, Connection.id)
     return list(session.scalars(query))
@@ -99,14 +230,26 @@ def get_connection(session: Session, connection_id: uuid.UUID) -> Connection | N
     return session.get(Connection, connection_id)
 
 
-def disconnect_connection(session: Session, connection_id: uuid.UUID) -> Connection | None:
-    """Lock, then mark disconnected; a second call is a state error, not a second event."""
+def disconnect_connection(
+    session: Session, connection_id: uuid.UUID, store: CredentialStore | None = None
+) -> Connection | None:
+    """Lock, then mark disconnected; a second call is a state error, not a second event.
+
+    A connector's key is deleted in the same step: while it cannot be, nothing changes.
+    """
     query = select(Connection).where(Connection.id == connection_id).with_for_update()
     connection = session.scalars(query.execution_options(populate_existing=True)).one_or_none()
     if connection is None:
         return None
     if connection.status == "disconnected":
         raise ConnectionStateError("already disconnected")
+    if connection.provider not in CONSENTED and connection.credential_ref is not None:
+        if store is None:
+            raise CredentialStoreError("no_store")
+        ref, connection.credential_ref = connection.credential_ref, None
+        connection.status = "disconnected"
+        session.flush()
+        store.delete(ref)
     connection.status = "disconnected"
     session.flush()
     session.refresh(connection)
@@ -152,6 +295,7 @@ def scan_target(
         google_unique_id=connection.google_unique_id,
         google_verifier_unique_id=connection.google_verifier_unique_id,
         verified_at=connection.verified_at,
+        account=connection.account,
     )
 
 
@@ -169,6 +313,10 @@ def _locked(
 def _ready_to_verify(connection: Connection) -> bool:
     if connection.status not in ONBOARDING:
         return False
+    if connection.provider not in CONSENTED:  # its key is stored and its definition still ships
+        return (
+            connection.credential_ref is not None and definition_of(connection.provider) is not None
+        )
     if connection.provider == "m365":  # signed in and consented (#314)
         return connection.ms_tenant_id is not None and connection.consented_by_oid is not None
     return None not in (  # provisioned by the owner and named by the customer (issue 398)
@@ -331,3 +479,13 @@ def ended_connection_ids(session: Session, organization_id: uuid.UUID) -> set[uu
         Connection.organization_id == organization_id, Connection.status.in_(ENDED_STATUSES)
     )
     return set(session.scalars(query))
+
+
+def stored_keys(conn: DatabaseConnection, organization_id: uuid.UUID) -> list[str]:
+    """The references of an organization's connector keys, for its erasure (as atesta_owner)."""
+    query = select(Connection.credential_ref).where(
+        Connection.organization_id == organization_id,
+        Connection.provider.not_in(CONSENTED),
+        Connection.credential_ref.is_not(None),
+    )
+    return [ref for ref in conn.execute(query).scalars() if ref is not None]

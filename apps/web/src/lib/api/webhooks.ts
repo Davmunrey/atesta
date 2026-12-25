@@ -11,7 +11,7 @@ export type WebhookEvent = components["schemas"]["EventType"];
 /** Every notice Atesta can send, grouped as the form shows it (api-integrators spec, part B). */
 export const WEBHOOK_EVENTS = {
   incidents: ["incident.created", "incident.updated", "incident.closed"],
-  compliance: ["measure.assessed", "measure.assigned", "proposal.created", "proposal.decided", "control.reviewed"],
+  compliance: ["measure.assessed", "measure.assigned", "proposal.created", "proposal.decided", "control.reviewed", "corrective_action.created", "corrective_action.closed"],
   evidence: ["evidence.recorded", "evidence.malware_found"],
   routines: ["policy.approved", "access_review.created", "access_review.closed", "training.created", "training.closed"],
   scans: ["scan.finished", "scan.failed", "connection.problem"],

@@ -36,10 +36,11 @@ RUN pip install --no-cache-dir --require-hashes -r /tmp/build-requirements.txt \
       -r /tmp/requirements.txt \
  && rm /tmp/build-requirements.txt /tmp/requirements.txt
 
-# The wrapper, its pure-logic dependency and the expected lists.
+# The wrapper, its pure-logic dependency, the expected lists and the connector definitions.
 COPY packages/core/src/atesta_core /opt/atesta/atesta_core
 COPY scanner/atesta_scanner /opt/atesta/atesta_scanner
 COPY scanner/expected /opt/atesta/expected
+COPY catalog/connectors /opt/atesta/connectors
 ENV PYTHONPATH=/opt/atesta
 RUN printf '#!/bin/sh\nexec python -m atesta_scanner "$@"\n' > /usr/local/bin/atesta-scan \
  && chmod 755 /usr/local/bin/atesta-scan \

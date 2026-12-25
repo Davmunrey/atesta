@@ -4,5 +4,6 @@
 !scanner/requirements.txt
 !scanner/atesta_scanner/**
 !scanner/expected/**
+!catalog/connectors/**
 !packages/core/src/atesta_core/**
 **/__pycache__

@@ -24,15 +24,14 @@ from atesta_api.modules.compliance.api import active_control_checks
 from atesta_api.modules.connections.api import scan_target
 from atesta_api.modules.evidence.api import ScanOutputFile, register_scan_output
 from atesta_api.modules.notifications.api import queue_event
+from atesta_api.modules.scanning.engines import excluded_checks, listed_checks, output_file
 from atesta_api.modules.scanning.error_codes import OUTPUT_INVALID, TENANT_MISMATCH
-from atesta_api.modules.scanning.expected import exclusions, expected_checks
 from atesta_api.modules.scanning.models import Finding, Scan, ScanCheckResult
 from atesta_api.modules.scanning.regressions import Comparison
-from atesta_api.modules.scanning.runners import MANIFEST_FILE, OCSF_FILE, ScanStore
+from atesta_api.modules.scanning.runners import MANIFEST_FILE, ScanStore
 from atesta_api.platform.audit import record
 from atesta_api.platform.queue import defer
 
-ENGINE = "prowler"
 SNAPSHOT_TASK = "atesta:snapshot_scores"  # the worker's namespaced name; a worker test pins it
 OCSF_MAX_BYTES = 100_000_000  # ATESTA_OCSF_MAX_BYTES default; revisit after the live golden
 
@@ -52,22 +51,23 @@ def _read_output(
     if len(manifest) > max_bytes:
         raise ManifestError("manifest is over the size limit")
     files = verify_manifest(manifest, lambda name: store.read(prefix + name), max_bytes)
-    if OCSF_FILE not in files:
+    ocsf = output_file(scan.engine)
+    if ocsf not in files:
         raise ManifestError("manifest does not list the OCSF output")
-    kept = [(MANIFEST_FILE, manifest), (OCSF_FILE, files[OCSF_FILE])]
+    kept = [(MANIFEST_FILE, manifest), (ocsf, files[ocsf])]
     outputs = [
         ScanOutputFile(
             prefix + name, hashlib.sha256(data).hexdigest(), len(data), "application/json"
         )
         for name, data in kept
     ]
-    return outputs, parse_findings(files[OCSF_FILE])
+    return outputs, parse_findings(files[ocsf])
 
 
 def _register_evidence(
     session: Session, scan: Scan, outputs: list[ScanOutputFile], results: list[CheckResult]
 ) -> None:
-    checks = [(ENGINE, r.check_id, r.status) for r in results]
+    checks = [(scan.engine, r.check_id, r.status) for r in results]
     controls = control_results(active_control_checks(session), checks)
     register_scan_output(
         session,
@@ -138,7 +138,7 @@ def ingest_scan(
         return _reject(session, scan, OUTPUT_INVALID)
 
     comparison = Comparison(session, scan)
-    org, engine = scan.organization_id, ENGINE
+    org, engine = scan.organization_id, scan.engine
     _insert(
         session,
         Finding,
@@ -224,6 +224,6 @@ def ingest_collected(
         scan_id,
         store=store,
         tenant=target.external_tenant_id,
-        listed=expected_checks(root, scan.provider),
-        excluded=exclusions(root, scan.provider),
+        listed=listed_checks(root, scan.provider, scan.engine),
+        excluded=excluded_checks(root, scan.provider, scan.engine),
     )

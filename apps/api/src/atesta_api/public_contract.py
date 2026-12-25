@@ -42,6 +42,7 @@ _NOTICE: Json = {
                 "object": {"type": "string"},
                 "id": {"type": "string"},
                 "organization_id": {"type": "string", "format": "uuid"},
+                "url": {"type": "string", "format": "uri"},  # where a person reads it
             },
             "required": ["object", "id", "organization_id"],
         },

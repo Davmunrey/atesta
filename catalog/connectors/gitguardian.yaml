@@ -1,0 +1,57 @@
+key: gitguardian
+name: GitGuardian
+category: security
+version: gitguardian-v1
+sources:
+  - https://docs.gitguardian.com/api-docs/authentication
+  - https://docs.gitguardian.com/api-docs/service-accounts
+  - https://api.gitguardian.com/docs
+setup:
+  - In GitGuardian, as a Manager, open API, Service accounts and create a service account.
+  - "Tick only incidents:read and members:read."
+  - Copy the key and choose the region your workspace is in.
+base_url: https://{host}/v1
+account:
+  - {id: host, label: Region, choices: [api.eu1.gitguardian.com, api.gitguardian.com]}
+credential:
+  - {id: key, label: Service account key}
+auth: {kind: header, headers: {Authorization: "Token {key}"}}
+read_only:
+  proof: scopes
+  request: self
+  field: scopes
+  required: ["incidents:read", "members:read"]
+  allowed: ["teams:read", "audit_logs:read", "sources:read", "api_tokens:read"]
+pin: {request: self, field: workspace_id}
+requests:
+  self: {path: /api_tokens/self, single: true}
+  members: {path: /members, query: {per_page: "100"}, pagination: {kind: link}}
+  incidents: {path: /incidents/secrets, query: {per_page: "100", validity: valid}, pagination: {kind: link}}
+checks:
+  - id: gitguardian_no_valid_secret_exposed
+    title: No password found in the code still works
+    severity: critical
+    control: ctl.code_protection
+    request: incidents
+    mode: none
+    where: [{field: status, in: [TRIGGERED, ASSIGNED]}, {field: validity, is: valid}]
+    resource: {type: Incident, id: id, name: incident_name}
+  - id: gitguardian_managers_limited
+    title: There are between one and four owners and managers
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: members
+    mode: count
+    where: [{field: active, is: true}, {field: access_level, in: [owner, manager]}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Workspace}
+  - id: gitguardian_members_active
+    title: Every person has signed in within the last 90 days
+    severity: medium
+    control: ctl.app_inactive_accounts
+    request: members
+    mode: each
+    where: [{field: active, is: true}]
+    passes: [{field: last_login, newer_than_days: 90, default: false}]
+    resource: {type: Member, id: id, name: email}

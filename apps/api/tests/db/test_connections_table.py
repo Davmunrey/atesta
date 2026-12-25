@@ -69,7 +69,19 @@ def tx(db_rollback: Session) -> Session:
     return db_rollback
 
 
+def connector(**overrides: Any) -> dict[str, Any]:
+    key = uuid.uuid4()
+    base = {"id": key, "provider": "gitlab", "name": "Code", "ref": f"local:connector-{key}"}
+    return m365(**{**base, **overrides})
+
+
+OWN = uuid.uuid4()
 ACCEPTED = {
+    "a connector with its own local key": connector(status="active", tenant="acc-1"),
+    "a connector with its own Secrets Manager key": connector(
+        id=OWN, ref=f"{ARN}/connector/{ORG_A}/{OWN}-AbC123"
+    ),
+    "a connector disconnected, its key deleted": connector(status="disconnected", ref=None),
     "m365 being set up": m365(),
     "m365 active": m365(status="active", tenant=TENANT, ms_tenant=TENANT),
     "google active, local refs": google(),
@@ -89,7 +101,7 @@ def test_valid_connections_are_accepted(tx: Session, name: str) -> None:
 
 KEY_MATERIAL = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7"  # base64 key body
 REJECTED = {
-    "unknown provider": (m365(provider="aws"), "ck_connections_provider"),
+    "unknown provider": (m365(provider="Not a name"), "ck_connections_provider"),
     "unknown status": (m365(status="paused"), "ck_connections_status"),
     "blank display name": (m365(name="  "), "ck_connections_display_name_filled"),
     "granted not an object": (m365(granted="[]"), "ck_connections_granted_object"),
@@ -121,6 +133,26 @@ REJECTED = {
     "active google without a subject": (
         google(subject=None),
         "ck_connections_active_google_complete",
+    ),
+    "another connection's key": (
+        connector(ref=f"local:connector-{uuid.uuid4()}"),
+        "ck_connections_connector_ref_own",
+    ),
+    "another org's connector key": (
+        connector(id=OWN, ref=f"{ARN}/connector/{ORG_B}/{OWN}-AbC123"),
+        "ck_connections_connector_ref_own",
+    ),
+    "a connector naming a Google secret": (
+        connector(ref=f"local:google-{ORG_A}"),
+        "ck_connections_connector_ref_own",
+    ),
+    "a connector with a consent": (
+        connector(ms_tenant=TENANT),
+        "ck_connections_connector_no_consent",
+    ),
+    "an active connector without a key": (
+        connector(ref=None, status="active", tenant="acc-1"),
+        "ck_connections_active_connector_has_key",
     ),
     "active google without the verifier": (
         google(verifier_ref=None, verifier_client=None),

@@ -1,0 +1,106 @@
+key: gcp
+name: Google Cloud
+category: cloud
+version: gcp-v1
+sources:
+  - https://docs.cloud.google.com/iam/docs/service-accounts-create
+  - https://docs.cloud.google.com/iam/docs/keys-create-delete
+  - https://docs.cloud.google.com/iam/docs/roles-permissions/iam
+  - https://docs.cloud.google.com/resource-manager/reference/rest/v1/projects/testIamPermissions
+setup:
+  - In Google Cloud, open the project to review, IAM & Admin, Service Accounts, and create one for Grulla only.
+  - "Give it these three roles on that project and no other: Viewer (roles/viewer), Security Reviewer (roles/iam.securityReviewer) and Service Usage Consumer (roles/serviceusage.serviceUsageConsumer). The Viewer role would also allow reading some of the project's data; Grulla only asks for the configuration."
+  - "Under APIs & Services, check that Cloud Resource Manager, Service Usage and IAM are enabled. A service whose API is off stays not evaluated."
+  - In the service account, open Keys, Add key, JSON, and paste the content of the file here. If your organization does not let anyone create keys, an administrator has to allow it for that project.
+account:
+  - {id: project, label: Project ID (not its name or number), pattern: "[a-z][a-z0-9-]{4,28}[a-z0-9]"}
+credential:
+  - {id: service_account_key, label: Service account key (the content of the .json file), multiline: true}
+scan:
+  provider: gcp
+  environment:
+    CLOUDSDK_AUTH_ACCESS_TOKEN: "{access_token}"
+    GOOGLE_CLOUD_PROJECT: "{project}"
+  arguments: ["--project-ids", "{project}"]
+  hosts:
+    - oauth2.googleapis.com
+    - cloudresourcemanager.googleapis.com
+    - serviceusage.googleapis.com
+    - apikeys.googleapis.com
+    - bigquery.googleapis.com
+    - cloudkms.googleapis.com
+    - compute.googleapis.com
+    - iam.googleapis.com
+    - logging.googleapis.com
+    - monitoring.googleapis.com
+    - secretmanager.googleapis.com
+    - sqladmin.googleapis.com
+    - storage.googleapis.com
+  required:
+    - roles/viewer
+    - roles/iam.securityReviewer
+    - roles/serviceusage.serviceUsageConsumer
+  limits: [resource_roles_not_readable]
+reads:
+  - control: ctl.app_mfa
+    title: Entering the servers requires the second factor
+    checks: [compute_project_os_login_2fa_enabled]
+  - control: ctl.app_admin_accounts
+    title: No service account is an administrator or is used by people to gain permissions
+    checks:
+      - iam_sa_no_administrative_privileges
+      - iam_no_service_roles_at_project_level
+      - iam_role_sa_enforce_separation_of_duties
+      - compute_instance_default_service_account_in_use_with_full_api_access
+  - control: ctl.app_inactive_accounts
+    title: No unused service accounts or keys remain
+    checks: [iam_service_account_unused, iam_sa_user_managed_key_unused]
+  - control: ctl.app_sign_in_policy
+    title: Keys are renewed every 90 days, including the one Grulla uses
+    checks: [iam_sa_user_managed_key_rotate_90_days, apikeys_key_rotated_in_90_days]
+  - control: ctl.app_activity_logging
+    title: Activity is logged and a copy is kept
+    checks:
+      - iam_audit_logs_enabled
+      - logging_sink_created
+      - compute_subnet_flow_logs_enabled
+  - control: ctl.app_activity_logging
+    title: A change of owners, permissions or auditing alerts a person
+    checks:
+      - logging_log_metric_filter_and_alert_for_project_ownership_changes_enabled
+      - logging_log_metric_filter_and_alert_for_custom_role_changes_enabled
+      - logging_log_metric_filter_and_alert_for_audit_configuration_changes_enabled
+  - control: ctl.infrastructure_protection
+    title: Servers and databases are not open to the internet
+    checks:
+      - compute_firewall_ssh_access_from_the_internet_allowed
+      - compute_firewall_rdp_access_from_the_internet_allowed
+      - compute_instance_public_ip
+      - compute_instance_serial_ports_in_use
+      - cloudsql_instance_public_access
+      - cloudsql_instance_public_ip
+  - control: ctl.infrastructure_protection
+    title: Files, data, keys and disk images are not public
+    checks:
+      - cloudstorage_bucket_public_access
+      - cloudstorage_bucket_uniform_bucket_level_access
+      - bigquery_dataset_public_access
+      - kms_key_not_publicly_accessible
+      - secretmanager_secret_not_publicly_accessible
+      - compute_image_not_publicly_shared
+  - control: ctl.infrastructure_protection
+    title: Servers start protected, and encryption and API keys are kept in check
+    checks:
+      - compute_instance_shielded_vm_enabled
+      - kms_key_rotation_enabled
+      - apikeys_api_restrictions_configured
+  - control: ctl.infrastructure_backup
+    title: Databases have backups and deleted files can be recovered
+    checks:
+      - cloudsql_instance_automated_backups
+      - cloudsql_instance_deletion_protection_enabled
+      - cloudstorage_bucket_versioning_enabled
+      - cloudstorage_bucket_soft_delete_enabled
+  - control: ctl.app_encryption_in_transit
+    title: Databases only accept encrypted connections
+    checks: [cloudsql_instance_ssl_connections]

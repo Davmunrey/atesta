@@ -97,6 +97,14 @@ def import_preview(conn: Connection, catalog: Catalog) -> list[str]:
                         "engine_version": catalog.engine_version,
                     }
                     for check in checks
+                ]
+                + [
+                    {
+                        "engine": "atesta",
+                        "check_id": check,
+                        "engine_version": catalog.connector_checks[check],
+                    }
+                    for check in sorted({c for control in controls for c in control.atesta_checks})
                 ],
             )
             _store(
@@ -106,6 +114,11 @@ def import_preview(conn: Connection, catalog: Catalog) -> list[str]:
                     {"control_key": c.id, "engine": "prowler", "check_id": check}
                     for c in controls
                     for check in c.prowler_checks
+                ]
+                + [
+                    {"control_key": c.id, "engine": "atesta", "check_id": check}
+                    for c in controls
+                    for check in c.atesta_checks
                 ],
             )
             _store(

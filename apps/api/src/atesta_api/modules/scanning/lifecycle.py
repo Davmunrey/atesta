@@ -24,8 +24,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.connections.api import scan_target
 from atesta_api.modules.identity.api import is_stopped
-from atesta_api.modules.scanning.expected import ENGINE_VERSION
-from atesta_api.modules.scanning.ingest import ENGINE
+from atesta_api.modules.scanning.engines import engine_of
 from atesta_api.modules.scanning.models import Scan
 from atesta_api.platform.audit import record
 from atesta_api.platform.queue import defer
@@ -118,14 +117,15 @@ def queue_scan(
         raise ConnectionNotActiveError(target.status)  # only activation runs while verifying
     if trigger == "user":
         _check_daily_budget(session, organization_id, connection_id)
+    engine, version = engine_of(target.provider)
     scan = Scan(
         organization_id=organization_id,
         connection_id=connection_id,
         provider=target.provider,
         trigger=trigger,
         status="queued",
-        engine=ENGINE,
-        engine_version=ENGINE_VERSION,
+        engine=engine,
+        engine_version=version,
         requested_by=requested_by,
     )
     try:

@@ -1,0 +1,50 @@
+key: knowbe4
+name: KnowBe4
+category: security
+version: knowbe4-v1
+sources:
+  - https://developer.knowbe4.com/rest/reporting
+setup:
+  - In KnowBe4, as an administrator, open the account settings, Account Integrations, API.
+  - Enable access to the Reporting API, which only allows reading. Do not use the User Event API key, which can write.
+  - Copy the key and choose your server's address.
+base_url: https://{host}
+account:
+  - {id: host, label: Your server's API address, choices: [eu.api.knowbe4.com, us.api.knowbe4.com, uk.api.knowbe4.com, de.api.knowbe4.com, ca.api.knowbe4.com]}
+credential:
+  - {id: key, label: Reporting API key}
+auth: {kind: header, headers: {Authorization: "Bearer {key}"}}
+read_only: {proof: key_type}
+pin: {request: account, field: name}
+requests:
+  account: {path: /v1/account, single: true}
+  users: {path: /v1/users, query: {status: active}, pagination: {kind: whole, size_parameter: per_page, size: 500}}
+  trainings: {path: /v1/training/campaigns, query: {exclude_percentages: "true"}, pagination: {kind: whole, size_parameter: per_page, size: 500}}
+  tests: {path: /v1/phishing/campaigns, pagination: {kind: whole, size_parameter: per_page, size: 500}}
+checks:
+  - id: knowbe4_training_started
+    title: A training campaign has started within the last year
+    severity: high
+    control: ctl.awareness_training
+    request: trainings
+    mode: count
+    where: [{field: start_date, newer_than_days: 365}]
+    minimum: 1
+    resource: {type: Account}
+  - id: knowbe4_phishing_tested
+    title: A phishing test has run within the last 90 days
+    severity: medium
+    control: ctl.awareness_training
+    request: tests
+    mode: count
+    where: [{field: last_run, newer_than_days: 90, default: false}]
+    minimum: 1
+    resource: {type: Account}
+  - id: knowbe4_people_have_entered
+    title: Every person has entered the training within the last year
+    severity: medium
+    control: ctl.awareness_training
+    request: users
+    mode: each
+    passes: [{field: last_sign_in, newer_than_days: 365, default: false}]
+    resource: {type: User, id: id, name: email}
