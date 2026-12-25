@@ -113,18 +113,19 @@ export function markOf(i: PlanItem, span: Span): Mark | null {
   return { left, width: Math.round((right - left) * 100) / 100, beyond };
 }
 
+const PAGES = { policy: orgPolicy, access_review: orgAccessReview, training: orgTrainingCampaign, supplier: orgSupplier, internal_audit: orgAudit,
+  continuity: orgContinuityService, risk_analysis: orgRiskAnalysis, incident: orgIncident,
+  meeting: orgMeeting, privacy_request: orgPrivacyRequest, processing_activity: orgActivityRecord };
+/** A record's own page. */
+export const recordPage = (orgId: string, kind: keyof typeof PAGES, id: string): string => PAGES[kind](orgId, id);
+
 /** Where a piece of work is done. */
 export function placeOf(orgId: string, i: PlanItem): string | null {
   if (i.owned_in) {
     const { kind, id } = i.owned_in;
     return kind === "risk" ? orgRisk(orgId, id) : kind === "objective" ? orgObjective(orgId, id) : `${orgSupplier(orgId, id)}#followups`;
   }
-  if (i.record) {
-    const pages = { policy: orgPolicy, access_review: orgAccessReview, training: orgTrainingCampaign, supplier: orgSupplier, internal_audit: orgAudit,
-      continuity: orgContinuityService, risk_analysis: orgRiskAnalysis, incident: orgIncident,
-      meeting: orgMeeting, privacy_request: orgPrivacyRequest, processing_activity: orgActivityRecord };
-    return pages[i.record.kind](orgId, i.record.id);
-  }
+  if (i.record) return recordPage(orgId, i.record.kind, i.record.id);
   if (i.kind === "measure") return orgMeasure(orgId, i.framework_key!, i.code!);
   if (i.risk_id) return `${orgRisk(orgId, i.risk_id)}#tasks`;
   if (i.framework_key) return `${orgFramework(orgId, i.framework_key)}#corrective-actions`;

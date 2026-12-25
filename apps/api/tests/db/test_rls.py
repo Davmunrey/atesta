@@ -199,6 +199,11 @@ f AS (INSERT INTO internal_audit_findings (id, organization_id, audit_id, kind, 
 INSERT INTO internal_audit_reports (id, organization_id, audit_id, finished_on, auditor,
   independence, conclusion, recorded_by)
   SELECT gen_random_uuid(), :o, id, current_date, 'a', 'i', 'c', :u FROM a;
+WITH r AS (INSERT INTO audit_rehearsals (id, organization_id, framework_key, framework_version,
+  seed, sample, started_by)
+  VALUES (gen_random_uuid(), :o, 'f', '1', gen_random_uuid(), '[]', :u) RETURNING id)
+INSERT INTO audit_rehearsal_questions (id, organization_id, rehearsal_id, position, kind, detail)
+  SELECT gen_random_uuid(), :o, id, 0, 'unanswered', '{}' FROM r;
 WITH s AS (INSERT INTO continuity_services (id, organization_id, created_by)
   VALUES (gen_random_uuid(), :o, :u) RETURNING id),
 v AS (INSERT INTO continuity_service_versions (id, organization_id, service_id, name, purpose,

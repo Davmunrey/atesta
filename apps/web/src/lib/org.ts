@@ -68,6 +68,9 @@ export const orgObjective = (orgId: string, id: string): string =>
   `/app/objective?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgMeeting = (orgId: string, id: string): string =>
   `/app/meeting?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgRehearsals = (orgId: string): string => `/app/rehearsals?org=${encodeURIComponent(orgId)}`;
+export const orgRehearsal = (orgId: string, id: string): string =>
+  `/app/rehearsal?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

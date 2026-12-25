@@ -21,18 +21,28 @@ export function MeasureSheet({ code, title, titleLang, state, record, law, sourc
   row?: { id: string; open: boolean; page?: boolean; onToggle?: (open: boolean) => void }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
 }) {
   const t = useTranslations("framework");
-  const heading = <span className="requirement-heading"><span className="requirement-code">{code}</span><strong lang={titleLang}>{title}</strong></span>;
   const body = <div className="measure-sheet-body">
     <div className="measure-sheet-record">{record}</div>
     <div className="measure-sheet-law">{law}{source ? <p className="requirement-source">{t("source")}: <CatalogReference value={source} /></p> : null}</div>
   </div>;
-  if (!row) return <article className="measure-sheet" aria-label={`${code} ${title}`}><div className="measure-sheet-head">{heading}{state}</div>{body}</article>;
+  if (!row) return <article className="measure-sheet" aria-label={`${code} ${title}`}><div className="measure-sheet-head"><MeasureHeading code={code} title={title} titleLang={titleLang} />{state}</div>{body}</article>;
   if (row.page) return <article id={row.id} className="measure-sheet requirement-page" aria-label={`${code} ${title}`}><div className="requirement-body">{body}{children}</div></article>;
-  return <details ref={ref} id={row.id} className="measure-sheet requirement-row" open={row.open} onToggle={(e) => { if (e.target === e.currentTarget) row.onToggle?.(e.currentTarget.open); }}>
-    <summary>{heading}{state}
+  return <MeasureRow ref={ref} code={code} title={title} titleLang={titleLang} state={state} className="measure-sheet" id={row.id} open={row.open} onToggle={row.onToggle}>{body}{children}</MeasureRow>;
+}
+
+function MeasureHeading({ code, title, titleLang }: { code: string; title: string; titleLang?: string }) {
+  return <span className="requirement-heading"><span className="requirement-code">{code}</span><strong lang={titleLang}>{title}</strong></span>;
+}
+
+/** A measure as a row that opens in place: its code and title, one state, and what the page says about it. */
+export function MeasureRow({ code, title, titleLang, state, id, open, onToggle, className, ref, children }: {
+  code: string; title: string; titleLang?: string; state: ReactNode; id?: string; open: boolean; onToggle?: (open: boolean) => void; className?: string; ref?: Ref<HTMLDetailsElement>; children: ReactNode;
+}) {
+  return <details ref={ref} id={id} className={className ? `${className} requirement-row` : "requirement-row"} open={open} onToggle={(e) => { if (e.target === e.currentTarget) onToggle?.(e.currentTarget.open); }}>
+    <summary><MeasureHeading code={code} title={title} titleLang={titleLang} />{state}
       <svg className="disclosure-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
     </summary>
-    <div className="requirement-body">{body}{children}</div>
+    <div className="requirement-body">{children}</div>
   </details>;
 }
 

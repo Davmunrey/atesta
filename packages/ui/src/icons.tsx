@@ -20,6 +20,7 @@ const PATHS: Record<string, ReactNode> = {
   training: <><path d="M3.5 9 12 5l8.5 4-8.5 4Z" /><path d="M7 11v4.5c1.4 1.3 3.1 2 5 2s3.6-.7 5-2V11" /><path d="M20.5 9v5" /></>,
   incidents: <><path d="M12 3.5 20.5 19H3.5Z" /><path d="M12 9.5V14" /><circle cx="12" cy="16.75" r=".5" /></>,
   suppliers: <><path d="M3.5 6.5h10.5v10H3.5Z" /><path d="M14 10h3.5l3 3.25v3.25H14" /><circle cx="7.5" cy="17.5" r="1.75" /><circle cx="16.75" cy="17.5" r="1.75" /></>,
+  rehearsals: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20.5 3.5v4h-4" /><path d="m8.75 12.25 2.25 2.25 4.25-4.75" /></>,
   audits: <><path d="M9 5H5.5v15.5h8" /><path d="M15 5h3.5v6" /><path d="M9 3.5h6v3H9Z" /><circle cx="16" cy="16" r="3" /><path d="m18.25 18.25 2.25 2.25" /><path d="M8.5 11h5" /></>,
   continuity: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20.5 3.5V8H16" /><path d="M12 8v4.25l2.75 1.75" /></>,
   risks: <><path d="M4.5 4.5v15h15" /><path d="M8.5 15.5h3v-3h3.5V9h4" /><path d="m16.5 6.5 2.5 2.5-2.5 2.5" /></>,

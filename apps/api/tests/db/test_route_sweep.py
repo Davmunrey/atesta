@@ -155,6 +155,12 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/tasks/{{task_id}}/plan"),
     ("POST", f"{ORG}/tasks/{{task_id}}/reopen"),
     # internal audits and continuity: no scope yet, as suppliers
+    # an audit rehearsal: where the organization is weak, answered by its people (#688)
+    ("GET", f"{ORG}/audit-rehearsals"),
+    ("GET", f"{ORG}/audit-rehearsals/{{rehearsal_id}}"),
+    ("POST", f"{ORG}/audit-rehearsals"),
+    ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/action"),
+    ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/answer"),
     ("GET", f"{ORG}/continuity"),
     ("GET", f"{ORG}/continuity/{{service_id}}"),
     ("GET", f"{ORG}/internal-audits"),

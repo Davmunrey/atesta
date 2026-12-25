@@ -30,6 +30,7 @@ Three loose entries and five sections. A piece adds one entry at most, in the se
 | Personas | Formación | `ctl.people_awareness` | built |
 | Personas | Revisiones de acceso | `ctl.access_review` | built |
 | Auditoría | Auditorías | `ctl.internal_audit_review` | built |
+| Auditoría | Simulacro (not for auditors, `audit-rehearsal.md`) | | built |
 | Auditoría | Informe mensual | | built |
 | Auditoría | Preguntas del auditor (for the rest, once there is a question) | | built |
 | Auditoría | Actividad | | built |

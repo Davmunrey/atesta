@@ -742,6 +742,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/audit-rehearsals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rehearsals */
+        get: operations["list_rehearsals_api_v1_orgs__org_id__audit_rehearsals_get"];
+        put?: never;
+        /** Start Rehearsal */
+        post: operations["start_rehearsal_api_v1_orgs__org_id__audit_rehearsals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Rehearsal */
+        get: operations["read_rehearsal_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/questions/{question_id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Question Action
+         * @description The caller words the action; the measure is the question's, whatever the body says.
+         */
+        post: operations["open_question_action_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__questions__question_id__action_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/questions/{question_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Question */
+        post: operations["answer_question_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__questions__question_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/authority-reports": {
         parameters: {
             query?: never;
@@ -7577,7 +7649,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -10361,6 +10433,8 @@ export interface components {
             /** Token Prefix */
             token_prefix: string;
         };
+        /** @enum {string} */
+        PickReason: "group" | "random";
         /** Plan */
         Plan: {
             /** Items */
@@ -11062,6 +11136,25 @@ export interface components {
              */
             weight: 1 | 2 | 3;
         };
+        /**
+         * QuestionAbout
+         * @description What the question is about, as it stood that day. Only what its kind needs is set.
+         */
+        QuestionAbout: {
+            /** Control Key */
+            control_key?: string | null;
+            /** Count */
+            count?: number | null;
+            item?: components["schemas"]["ExpectedEvidenceItem"] | null;
+            /** On */
+            on?: string | null;
+            /** Record Id */
+            record_id?: string | null;
+            /** Record Kind */
+            record_kind?: ("policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity") | null;
+            /** Title */
+            title?: string | null;
+        };
         /** QuestionIn */
         QuestionIn: {
             /** Body */
@@ -11150,6 +11243,13 @@ export interface components {
             title: string;
             /** Versions */
             versions: number;
+        };
+        /** RaisedQuestion */
+        RaisedQuestion: {
+            detail: components["schemas"]["QuestionAbout"];
+            kind: components["schemas"]["RehearsalQuestionKind"];
+            /** Requirement Code */
+            requirement_code: string | null;
         };
         /** RatingIn */
         RatingIn: {
@@ -11397,6 +11497,153 @@ export interface components {
             risks: components["schemas"]["RiskSummary"][];
             /** Supplier Candidates */
             supplier_candidates: components["schemas"]["SupplierCandidate"][];
+        };
+        /** RehearsableFramework */
+        RehearsableFramework: {
+            /** Key */
+            key: string;
+            /** Measures */
+            measures: number;
+            /** Name */
+            name: string;
+            /** Rehearsed */
+            rehearsed: number;
+        };
+        /** RehearsalAction */
+        RehearsalAction: {
+            /** Due On */
+            due_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            status: components["schemas"]["ActionStatus"];
+        };
+        /** @enum {string} */
+        RehearsalAnswer: "shown" | "missing";
+        /** RehearsalAnswerIn */
+        RehearsalAnswerIn: {
+            answer: components["schemas"]["RehearsalAnswer"];
+        };
+        /**
+         * RehearsalIn
+         * @description How many measures of a framework, or an earlier rehearsal whose sample is asked again.
+         */
+        RehearsalIn: {
+            /** Framework Key */
+            framework_key?: string | null;
+            /** Repeats Id */
+            repeats_id?: string | null;
+            /**
+             * Size
+             * @default 10
+             */
+            size: number;
+        };
+        /** RehearsalOut */
+        RehearsalOut: {
+            /** Actions Closed */
+            actions_closed: number;
+            /** Actions Open */
+            actions_open: number;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Measures */
+            measures: number;
+            /** Missing */
+            missing: number;
+            /** No Longer Raised */
+            no_longer_raised: components["schemas"]["RaisedQuestion"][];
+            /** Not Checked Again */
+            not_checked_again: number;
+            /** Questions */
+            questions: components["schemas"]["RehearsalQuestion"][];
+            /** Raised */
+            raised: number;
+            /** Repeats Id */
+            repeats_id: string | null;
+            /** Requests */
+            requests: number;
+            /** Sample */
+            sample: components["schemas"]["SampledMeasure"][];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Unanswered */
+            unanswered: number;
+        };
+        /** RehearsalQuestion */
+        RehearsalQuestion: {
+            action: components["schemas"]["RehearsalAction"] | null;
+            answer: components["schemas"]["RehearsalAnswer"] | null;
+            /** Answered At */
+            answered_at: string | null;
+            detail: components["schemas"]["QuestionAbout"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["RehearsalQuestionKind"];
+            /** Requirement Code */
+            requirement_code: string | null;
+        };
+        /** @enum {string} */
+        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "training_reach" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
+        /**
+         * RehearsalSummary
+         * @description Counts only: never a percentage or a verdict.
+         */
+        RehearsalSummary: {
+            /** Actions Closed */
+            actions_closed: number;
+            /** Actions Open */
+            actions_open: number;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Measures */
+            measures: number;
+            /** Missing */
+            missing: number;
+            /** Raised */
+            raised: number;
+            /** Repeats Id */
+            repeats_id: string | null;
+            /** Requests */
+            requests: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Unanswered */
+            unanswered: number;
+        };
+        /** Rehearsals */
+        Rehearsals: {
+            /** Frameworks */
+            frameworks: components["schemas"]["RehearsableFramework"][];
+            /** Rehearsals */
+            rehearsals: components["schemas"]["RehearsalSummary"][];
         };
         /** RelatedReference */
         RelatedReference: {
@@ -12196,6 +12443,17 @@ export interface components {
             title_en: string;
             /** Title Es */
             title_es: string;
+        };
+        /** SampledMeasure */
+        SampledMeasure: {
+            /** Code */
+            code: string;
+            implementation: components["schemas"]["Implementation"] | null;
+            reason: components["schemas"]["PickReason"];
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string | null;
         };
         /** ScaleTerm */
         ScaleTerm: {
@@ -14898,6 +15156,178 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_rehearsals_api_v1_orgs__org_id__audit_rehearsals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rehearsals"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_rehearsal_api_v1_orgs__org_id__audit_rehearsals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehearsalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_rehearsal_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rehearsal_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_question_action_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__questions__question_id__action_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rehearsal_id: string;
+                question_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_question_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__questions__question_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rehearsal_id: string;
+                question_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehearsalAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalOut"];
                 };
             };
             /** @description Validation Error */

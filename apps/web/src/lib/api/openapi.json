@@ -8393,7 +8393,9 @@
             "enum": [
               "policy_review",
               "policy_unapproved",
+              "access_review",
               "access_review_overdue",
+              "training_open",
               "training_unclosed",
               "incident_clock",
               "supplier_unreviewed",
@@ -16334,6 +16336,13 @@
         "title": "PendingProposal",
         "type": "object"
       },
+      "PickReason": {
+        "enum": [
+          "group",
+          "random"
+        ],
+        "type": "string"
+      },
       "Plan": {
         "properties": {
           "items": {
@@ -18424,6 +18433,104 @@
         "title": "Question",
         "type": "object"
       },
+      "QuestionAbout": {
+        "description": "What the question is about, as it stood that day. Only what its kind needs is set.",
+        "properties": {
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpectedEvidenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "record_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          },
+          "record_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "policy",
+                  "access_review",
+                  "training",
+                  "supplier",
+                  "internal_audit",
+                  "continuity",
+                  "risk_analysis",
+                  "incident",
+                  "meeting",
+                  "privacy_request",
+                  "processing_activity"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "QuestionAbout",
+        "type": "object"
+      },
       "QuestionIn": {
         "properties": {
           "body": {
@@ -18633,6 +18740,34 @@
           "versions"
         ],
         "title": "QuestionnaireOut",
+        "type": "object"
+      },
+      "RaisedQuestion": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/QuestionAbout"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RehearsalQuestionKind"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          }
+        },
+        "required": [
+          "requirement_code",
+          "kind",
+          "detail"
+        ],
+        "title": "RaisedQuestion",
         "type": "object"
       },
       "RatingIn": {
@@ -19300,6 +19435,445 @@
           "appetite"
         ],
         "title": "RegisterOut",
+        "type": "object"
+      },
+      "RehearsableFramework": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rehearsed": {
+            "title": "Rehearsed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "measures",
+          "rehearsed"
+        ],
+        "title": "RehearsableFramework",
+        "type": "object"
+      },
+      "RehearsalAction": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "owner_user_id",
+          "due_on"
+        ],
+        "title": "RehearsalAction",
+        "type": "object"
+      },
+      "RehearsalAnswer": {
+        "enum": [
+          "shown",
+          "missing"
+        ],
+        "type": "string"
+      },
+      "RehearsalAnswerIn": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/RehearsalAnswer"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "RehearsalAnswerIn",
+        "type": "object"
+      },
+      "RehearsalIn": {
+        "description": "How many measures of a framework, or an earlier rehearsal whose sample is asked again.",
+        "properties": {
+          "framework_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "repeats_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeats Id"
+          },
+          "size": {
+            "default": 10,
+            "maximum": 500.0,
+            "minimum": 5.0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "title": "RehearsalIn",
+        "type": "object"
+      },
+      "RehearsalOut": {
+        "properties": {
+          "actions_closed": {
+            "title": "Actions Closed",
+            "type": "integer"
+          },
+          "actions_open": {
+            "title": "Actions Open",
+            "type": "integer"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "no_longer_raised": {
+            "items": {
+              "$ref": "#/components/schemas/RaisedQuestion"
+            },
+            "title": "No Longer Raised",
+            "type": "array"
+          },
+          "not_checked_again": {
+            "title": "Not Checked Again",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsalQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "raised": {
+            "title": "Raised",
+            "type": "integer"
+          },
+          "repeats_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeats Id"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "sample": {
+            "items": {
+              "$ref": "#/components/schemas/SampledMeasure"
+            },
+            "title": "Sample",
+            "type": "array"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "unanswered": {
+            "title": "Unanswered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "framework_name",
+          "started_at",
+          "repeats_id",
+          "measures",
+          "raised",
+          "requests",
+          "unanswered",
+          "missing",
+          "actions_open",
+          "actions_closed",
+          "sample",
+          "questions",
+          "no_longer_raised",
+          "not_checked_again"
+        ],
+        "title": "RehearsalOut",
+        "type": "object"
+      },
+      "RehearsalQuestion": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RehearsalAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RehearsalAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/QuestionAbout"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RehearsalQuestionKind"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          }
+        },
+        "required": [
+          "requirement_code",
+          "kind",
+          "detail",
+          "id",
+          "answer",
+          "answered_at",
+          "action"
+        ],
+        "title": "RehearsalQuestion",
+        "type": "object"
+      },
+      "RehearsalQuestionKind": {
+        "enum": [
+          "unanswered",
+          "gap_without_plan",
+          "no_evidence",
+          "only_words",
+          "old_evidence",
+          "review_says_no",
+          "review_expired",
+          "check_fails",
+          "accounts_to_remove",
+          "training_reach",
+          "policy_unapproved",
+          "policy_review_due",
+          "supplier_unreviewed",
+          "supplier_review_due",
+          "supplier_not_acceptable",
+          "supplier_no_contract",
+          "supplier_document_expired",
+          "continuity_unapproved",
+          "continuity_untested",
+          "continuity_test_failed",
+          "risk_unaccepted",
+          "risk_review_due",
+          "incident_notice_late",
+          "audit_unanswered",
+          "one_person",
+          "expected"
+        ],
+        "type": "string"
+      },
+      "RehearsalSummary": {
+        "description": "Counts only: never a percentage or a verdict.",
+        "properties": {
+          "actions_closed": {
+            "title": "Actions Closed",
+            "type": "integer"
+          },
+          "actions_open": {
+            "title": "Actions Open",
+            "type": "integer"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "raised": {
+            "title": "Raised",
+            "type": "integer"
+          },
+          "repeats_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeats Id"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "unanswered": {
+            "title": "Unanswered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "framework_name",
+          "started_at",
+          "repeats_id",
+          "measures",
+          "raised",
+          "requests",
+          "unanswered",
+          "missing",
+          "actions_open",
+          "actions_closed"
+        ],
+        "title": "RehearsalSummary",
+        "type": "object"
+      },
+      "Rehearsals": {
+        "properties": {
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsableFramework"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "rehearsals": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsalSummary"
+            },
+            "title": "Rehearsals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "frameworks",
+          "rehearsals"
+        ],
+        "title": "Rehearsals",
         "type": "object"
       },
       "RelatedReference": {
@@ -21558,6 +22132,58 @@
           "title_en"
         ],
         "title": "SafeguardControl",
+        "type": "object"
+      },
+      "SampledMeasure": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "implementation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Implementation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/PickReason"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Es"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "title_en",
+          "reason",
+          "implementation"
+        ],
+        "title": "SampledMeasure",
         "type": "object"
       },
       "ScaleTerm": {
@@ -27424,6 +28050,325 @@
           }
         ],
         "summary": "Reply To Audit Question",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-rehearsals": {
+      "get": {
+        "operationId": "list_rehearsals_api_v1_orgs__org_id__audit_rehearsals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rehearsals"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Rehearsals",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "start_rehearsal_api_v1_orgs__org_id__audit_rehearsals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehearsalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Rehearsal",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}": {
+      "get": {
+        "operationId": "read_rehearsal_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rehearsal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rehearsal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Rehearsal",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/questions/{question_id}/action": {
+      "post": {
+        "description": "The caller words the action; the measure is the question's, whatever the body says.",
+        "operationId": "open_question_action_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__questions__question_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rehearsal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rehearsal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Question Action",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/questions/{question_id}/answer": {
+      "post": {
+        "operationId": "answer_question_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__questions__question_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rehearsal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rehearsal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehearsalAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Question",
         "tags": [
           "compliance"
         ]
