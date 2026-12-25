@@ -85,9 +85,17 @@ const incident = {
 it("names the frameworks that also set deadlines and are not followed", async () => {
   stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: [{ key: "alpha", name: "Alpha" }, { key: "beta", name: "Beta" }] }] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  const link = await screen.findByRole("link", { name: "elige en Marcos qué seguir" });
-  expect(link.closest("p")!.textContent).toBe("Alpha y Beta también fijan plazos para un incidente significativo, pero la organización no los sigue. Si te obligan, elige en Marcos qué seguir.");
+  const link = await screen.findByRole("link", { name: "choose what to follow in Frameworks" });
+  expect(link.closest("p")!.textContent).toBe("Alpha and Beta also set deadlines for a significant incident, but the organization does not follow them. If they apply to you, choose what to follow in Frameworks.");
   expect(link.getAttribute("href")).toBe("/app/frameworks?org=" + owner.organization_id);
+});
+
+it("puts the deadlines before what is missing about the classification (#748)", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, incident] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  const table = await screen.findByRole("table");
+  const after = [screen.getByRole("note"), screen.getByRole("heading", { name: "Classification as significant" })];
+  for (const later of after) expect(table.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 it("shows each reporting deadline from pack content and marks one as sent", async () => {

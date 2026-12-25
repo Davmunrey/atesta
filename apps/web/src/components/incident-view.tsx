@@ -71,15 +71,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
     {update.isError && !classifying ? <ErrorMessage error={update.error} /> : null}
     {update.isSuccess && !open ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
     <Panel title={t("clocks")} help={t("clocksHelp")}>
-      {open && incident.significant && incident.classified_at === null
-        ? <p className="notice" data-severity="overdue" role="note"><Icon name="overdue" />{t("classificationMissingNotice")}</p> : null}
-      {canAct && incident.classified_at === null && !incident.significant && !classifying
-        ? <p className="mb-5"><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setClassifying(true)}>{t("openClassify")}</button></p> : null}
-      {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}{update.isError ? <ErrorMessage error={update.error} /> : null}</SidePanel> : null}
-      {canAct && incident.classified_at === null && incident.significant ? <section className="classify-block" aria-labelledby={`${classifyId}-title`}>
-        <h3 id={`${classifyId}-title`}>{t("classifyTitle")}</h3>
-        {classification}
-      </section> : null}
+      {/* The time left comes first: what is missing never pushes a deadline down the page. */}
       {incident.clocks.length === 0 ? <p className="text-muted">{t("noClocks")}</p>
         : <div className="table-region" role="group" aria-label={t("clocks")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("clock")}</th><th scope="col">{t("due")}</th><th scope="col">{t("status")}</th></tr></thead>
@@ -96,6 +88,16 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
         count: incident.unfollowed.length, frameworks: format.list(incident.unfollowed.map((f) => f.name)),
         link: (text) => <Link href={orgFrameworks(org.organization_id)} className="text-link underline">{text}</Link>,
       })}</p> : null}
+      {open && incident.classified_at === null && (incident.significant || canAct) ? <div className="grid gap-5 mt-5">
+        {incident.significant ? <p className="notice" data-severity="overdue" role="note"><Icon name="overdue" />{t("classificationMissingNotice")}</p> : null}
+        {canAct && !incident.significant && !classifying
+          ? <p><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setClassifying(true)}>{t("openClassify")}</button></p> : null}
+        {canAct && incident.significant ? <section className="classify-block grid gap-3" aria-labelledby={`${classifyId}-title`}>
+          <h3 id={`${classifyId}-title`}>{t("classifyTitle")}</h3>
+          {classification}
+        </section> : null}
+      </div> : null}
+      {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}{update.isError ? <ErrorMessage error={update.error} /> : null}</SidePanel> : null}
     </Panel>
     <BreachPanel org={org} incident={incident} />
     <IncidentRatings org={org} incident={incident} />
