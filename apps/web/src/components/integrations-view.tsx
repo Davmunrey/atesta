@@ -101,7 +101,7 @@ function CreateToken({ orgId, panel }: { orgId: string; panel: CreateState }) {
     create.mutate({ name: String(new FormData(form).get("name") ?? ""), ...chosen },
       { onSuccess: (created) => { form.reset(); access.clear(); setToken(created.token); } });
   }
-  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")} hold={token !== null}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.name}>{t("name")}</label><input id={ids.name} name="name" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <AccessFields access={access} />

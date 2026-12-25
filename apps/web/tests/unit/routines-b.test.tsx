@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { IncidentView } from "@/components/incident-view";
 import { IncidentsView, localInput } from "@/components/incidents-view";
@@ -102,6 +102,16 @@ it("reads an incident in English and offers no actions to an auditor", async () 
   renderWithProviders(<IncidentView org={auditor} incidentId="i1" />, "en");
   expect(await screen.findByText("Early warning")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /^(?!Help)/ })).toBeNull();
+});
+
+it("says inside the panel that a classification was refused", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, significant: false }], [`POST ${base}/incidents/i1/updates`]: [500, {}] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Clasificar como significativo" }));
+  const panel = within(screen.getByRole("dialog", { name: "Clasificación como significativo" }));
+  fireEvent.change(panel.getByLabelText("Clasificado como significativo"), { target: { value: "2026-11-20T12:00" } });
+  fireEvent.click(panel.getByRole("button", { name: "Registrar la clasificación" }));
+  expect(await panel.findByRole("alert")).toBeTruthy();
 });
 
 it("records when a significant incident was classified, and shows it once recorded (#224)", async () => {

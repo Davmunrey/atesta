@@ -127,7 +127,7 @@ function AddWebhook({ orgId, panel }: { orgId: string; panel: CreateState }) {
     create.mutate({ description: String(data.get("description") ?? ""), url: String(data.get("url") ?? ""), events: EVERY.filter((event) => events.has(event)) },
       { onSuccess: () => { form.reset(); choose(new Set()); }, onSettled: () => { sending.current = false; } });
   }
-  return <CreatePanel panel={panel} title={t("create")} description={create.data ? undefined : t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={create.data ? undefined : t("createHelp")} hold={Boolean(create.data)}>
     {create.data ? <Secret value={create.data.secret} /> : <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.description}>{t("name")}</label><input id={ids.description} name="description" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <span className="webhook-url"><label htmlFor={ids.url}>{t("url")}</label>

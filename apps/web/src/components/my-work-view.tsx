@@ -6,6 +6,7 @@ import { orgHome as homeOf } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { isMyWorkOverdue, useMyWork } from "@/lib/api/register-hooks";
+import { useRoutinesDue } from "@/lib/api/routines";
 import { type Membership, orgFramework, orgFrameworks, orgMeasure, orgRisk } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { AttentionItems, open, orderTasks, useRoutineTasks } from "./readiness";
@@ -21,6 +22,7 @@ export function MyWorkView({ org }: { org: Membership }) {
   const query = useMyWork(org.organization_id);
   const work = (query.data ?? []).filter(open);
   const routines = orderTasks(useRoutineTasks(org.organization_id));
+  const due = useRoutinesDue(org.organization_id); // the same request: an empty list must be an answer, not a wait or a failure
   const today = new Date().toISOString().slice(0, 10);
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")} />
@@ -63,7 +65,8 @@ export function MyWorkView({ org }: { org: Membership }) {
   <MyActions org={org} today={today} />
     {/* Routines have no assigned person, so everyone who can solve them sees them (home-goals spec). */}
     <Panel title={t("routines")} help={t("routinesHelp")}>
-      {routines.length === 0 ? <Empty>{t("routinesEmpty")}</Empty> : <AttentionItems items={routines} />}
+      {due.isPending ? <Loading /> : due.isError ? <LoadError error={due.error} onRetry={() => void due.refetch()} />
+        : routines.length === 0 ? <Empty>{t("routinesEmpty")}</Empty> : <AttentionItems items={routines} />}
     </Panel></div></>;
 }
 

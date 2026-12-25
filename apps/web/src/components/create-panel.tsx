@@ -22,6 +22,6 @@ export function CreateFrom({ children }: { children: ReactNode }) {
 }
 
 /** The form in the side panel, only while it is open: the list stays where it was. */
-export function CreatePanel({ panel, title, description, children }: { panel: CreateState; title: string; description?: ReactNode; children: ReactNode }) {
-  return panel.open ? <SidePanel title={title} description={description} onClose={panel.close}>{children}</SidePanel> : null;
+export function CreatePanel({ panel, title, description, hold, children }: { panel: CreateState; title: string; description?: ReactNode; hold?: boolean; children: ReactNode }) {
+  return panel.open ? <SidePanel title={title} description={description} hold={hold} onClose={panel.close}>{children}</SidePanel> : null;
 }

@@ -92,3 +92,11 @@ it("Mi trabajo drops finished measures and shows the organization's routines apa
   expect(await routines.findByRole("link", { name: /Política sintética/ })).toBeTruthy();
   expect(routines.getByText(/No tienen una persona asignada/)).toBeTruthy();
 });
+
+it("does not say that nothing is pending when the registers' tasks could not be read", async () => {
+  stubApi({ "GET /api/v1/orgs/primary/my-work": [200, []], "GET /api/v1/orgs/primary/routines/due": [500, {}] });
+  renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null, closure_erase_after: null }} />);
+  const tasks = within((await screen.findByRole("heading", { name: "Tareas de la organización" })).closest("section")!);
+  expect(await tasks.findByRole("button", { name: /Reintentar|Volver a/ })).toBeTruthy();
+  expect(tasks.queryByText("No hay tareas pendientes en los registros.")).toBeNull();
+});

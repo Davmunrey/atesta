@@ -33,8 +33,9 @@ export function useCrosswalks(orgId: string, frameworkKey: string, enabled: bool
 
 function useRegisterMutation<T, R>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<R>) {
   const client = useQueryClient();
-  // Invalidating the register prefix also refreshes its history.
-  return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
+  // Invalidating the register prefix also refreshes its history. Also after a refusal: it can say that
+  // someone else changed the register, and trying again needs what is there now.
+  return useMutation({ mutationFn, onSettled: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
 }
 
 export function useRecordScope(orgId: string, frameworkKey: string) {
@@ -224,7 +225,7 @@ export function useSetGoal(orgId: string) {
   return useMutation({
     mutationFn: ({ frameworkKey, body }: { frameworkKey: string; body: components["schemas"]["GoalIn"] }) =>
       unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal", { params: path(orgId, frameworkKey), body })),
-    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ["readiness", orgId] }), client.invalidateQueries({ queryKey: ["my-work", orgId] }), client.invalidateQueries({ queryKey: ["record-use", orgId] })]),
+    onSuccess: () => Promise.all(["readiness", "my-work", "record-use", "routines-due", "law-changes"].map((key) => client.invalidateQueries({ queryKey: [key, orgId] }))),
   });
 }
 

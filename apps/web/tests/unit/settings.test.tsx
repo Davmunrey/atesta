@@ -36,6 +36,9 @@ it("asks for the exact name before requesting closure", async () => {
   fireEvent.click(close);
   const post = await vi.waitFor(() => { const r = requests.find((q) => q.method === "POST"); if (!r) throw new Error("no post"); return r; });
   expect(await post.json()).toEqual({ confirm_name: "Synthetic Team" });
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull()); // and it does not come back if the closure is cancelled
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar la organización" }));
+  expect((screen.getByLabelText("Escribe «Synthetic Team» para confirmar") as HTMLInputElement).value).toBe("");
 });
 
 it("shows the erase date and lets the owner cancel", async () => {

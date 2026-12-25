@@ -45,7 +45,7 @@ export function SettingsView({ org }: { org: Membership }) {
       </> : <p><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setConfirming(true)}>{t("closeAction")}</button></p>}
       {confirming && !closing ? <SidePanel title={t("closeTitle")} onClose={() => setConfirming(false)}><div className="grid gap-4">
         <p>{t("closeHelp")}</p>
-        <form className="grid justify-items-start gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(typed); }}>
+        <form className="grid justify-items-start gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(typed, { onSuccess: () => { setConfirming(false); setTyped(""); } }); }}>
           <span className="flex flex-col gap-1">
             <label htmlFor={`${id}-name`}>{t("confirmLabel", { org: org.organization_name })}</label>
             <input id={`${id}-name`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="rounded-md border border-border bg-bg px-3 py-2" />

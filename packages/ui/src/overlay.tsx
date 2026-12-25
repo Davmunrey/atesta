@@ -18,9 +18,10 @@ const FIELDS = "input:not([type=hidden]), select, textarea";
 
 /**
  * The detail of what the page shows, or a form, at the side while the page stays where it was (less-text spec).
+ * With `hold`, what it shows is shown once: only its close button takes it away.
  * Mount it to open it. A native modal: the browser keeps the focus inside, closes on Escape and gives the focus back.
  */
-export function SidePanel({ title, description, onClose, children }: { title: string; description?: ReactNode; onClose: () => void; children: ReactNode }) {
+export function SidePanel({ title, description, hold = false, onClose, children }: { title: string; description?: ReactNode; hold?: boolean; onClose: () => void; children: ReactNode }) {
   const t = useTranslations("console");
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -36,13 +37,13 @@ export function SidePanel({ title, description, onClose, children }: { title: st
   }, []);
   const unsaved = () => Boolean(edited.current?.isConnected);
   const leave = () => { if (unsaved() && !asking) setAsking(true); else onClose(); };
-  const onCancel = (e: SyntheticEvent) => { if (e.target !== dialog.current) return; e.preventDefault(); leave(); };
+  const onCancel = (e: SyntheticEvent) => { if (e.target !== dialog.current) return; e.preventDefault(); if (!hold) leave(); };
   const onClick = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialog.current) leave(); // the backdrop: the content fills the dialog
+    if (e.target === dialog.current) { if (!hold) leave(); } // the backdrop: the content fills the dialog
     else if ((e.target as HTMLElement).closest('a[href^="#"]')) onClose(); // it points at the page behind
   };
   return <dialog ref={dialog} className="side-panel" aria-labelledby={id} onCancel={onCancel} onClick={onClick}
-    onClose={(e) => { if (e.target === dialog.current) onClose(); }}
+    onClose={(e) => { if (e.target === dialog.current && !dialog.current.open) onClose(); }}
     onInput={(e) => { edited.current = (e.target as HTMLElement).closest("form"); setAsking(false); }}>
     <div className="side-panel-content">
       <header className="side-panel-header"><h2 id={id} className="panel-title">{title}</h2>

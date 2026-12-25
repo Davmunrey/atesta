@@ -40,6 +40,16 @@ it("counts only what applies, and an admin confirms the rest in one step (#621)"
   expect(await screen.findByText("2 de 3 medidas")).toBeTruthy();
 });
 
+it("reads the register again when it changed meanwhile, so the next try can work", async () => {
+  const less = register([item("R1", "applies"), item("R2", "not_applicable", decided), item("R3", "not_applicable")]);
+  stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [[200, before], [200, less]], [`POST ${base}/exclusions`]: [409, { detail: { code: "compliance.exclusion_changed" } }] });
+  render();
+  fireEvent.click(await screen.findByRole("button", { name: "Revisar y confirmar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar que las 2 no aplican" }));
+  expect(await screen.findByRole("dialog", { name: /^1 medida / })).toBeTruthy();
+  expect(screen.getByRole("alert")).toBeTruthy();
+});
+
 it("opens the review when the home links to it (#621)", async () => {
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, before] });
   window.location.hash = "#exclusions";

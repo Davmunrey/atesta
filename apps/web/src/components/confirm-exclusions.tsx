@@ -8,6 +8,9 @@ import { EXCLUSIONS_HASH } from "@/lib/org";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { SidePanel } from "@atesta/ui/overlay";
 
+/** One function for every render: an inline one would take the focus back each time. */
+const focused = (node: HTMLElement | null) => node?.focus();
+
 /** A list this short is read at once; a longer one waits folded, so the button stays near. */
 const LISTED = 8;
 
@@ -26,7 +29,7 @@ export function ConfirmExclusions({ register, orgId, frameworkKey, canEdit }: { 
   const [open, setOpen] = useState(() => window.location.hash === EXCLUSIONS_HASH);
   const cite = useGuideReference();
   const items = register.items.filter(toConfirm);
-  if (items.length === 0) return save.isSuccess ? <p role="status" tabIndex={-1} ref={(node) => node?.focus()} className="confirm-exclusions">{t("done", { count: save.data.confirmed })}</p> : null;
+  if (items.length === 0) return save.isSuccess ? <p role="status" tabIndex={-1} ref={focused} className="confirm-exclusions">{t("done", { count: save.data.confirmed })}</p> : null;
   const count = items.length;
   // Under a profile every measure reads the same source, named once; its key says nothing to a person.
   const profile = items[0]!.proposal.source;

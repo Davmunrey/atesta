@@ -46,6 +46,12 @@ it("adds an address with at least one notice and shows its secret once", async (
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
   expect(await requests.find((r) => r.method === "POST")!.clone().json()).toEqual({ description: "SIEM", url: "https://hooks.example.com/in", events: ["incident.created", "scan.failed"] });
   expect(within(await screen.findByRole("table")).queryByText(/whsec_/)).toBeNull();
+  const panel = screen.getByRole("dialog");
+  fireEvent.click(panel); // the backdrop
+  fireEvent(panel, new Event("cancel", { cancelable: true })); // Escape
+  expect(screen.getByDisplayValue("whsec_c2VjcmV0")).toBeTruthy(); // shown once: only its button takes it away
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("says why an address is paused and turns it back on", async () => {

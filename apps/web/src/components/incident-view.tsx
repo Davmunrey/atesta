@@ -68,14 +68,14 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
           </span>
           : <button type="button" className="dashboard-button" disabled={update.isPending} onClick={() => (unsent > 0 ? setConfirming(true) : close())}>{t("close")}</button>
         : incident.closed_at ? <Badge state="incidentClosed">{t("closed")}</Badge> : null} />
-    {update.isError ? <ErrorMessage error={update.error} /> : null}
+    {update.isError && !classifying ? <ErrorMessage error={update.error} /> : null}
     {update.isSuccess && !open ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
     <Panel title={t("clocks")} help={t("clocksHelp")}>
       {open && incident.significant && incident.classified_at === null
         ? <p className="notice" data-severity="overdue" role="note"><Icon name="overdue" />{t("classificationMissingNotice")}</p> : null}
       {canAct && incident.classified_at === null && !incident.significant && !classifying
         ? <p className="mb-5"><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setClassifying(true)}>{t("openClassify")}</button></p> : null}
-      {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}</SidePanel> : null}
+      {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}{update.isError ? <ErrorMessage error={update.error} /> : null}</SidePanel> : null}
       {canAct && incident.classified_at === null && incident.significant ? <section className="classify-block" aria-labelledby={`${classifyId}-title`}>
         <h3 id={`${classifyId}-title`}>{t("classifyTitle")}</h3>
         {classification}

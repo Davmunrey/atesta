@@ -217,7 +217,7 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
             mayAssess={mayAssess(requirement.code)} assessing={assessing === requirement.code} next={pending(requirement.code) ? following(requirement.code) : undefined} onNext={setAssessing} />)}
         </details>)}</div>
         : <div className="requirement-list">{visible.map((requirement, index) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={index === 0} review={review} />)}</div>}
-      {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setRelated(null); setSearch(""); }}>{t("clear")}</button></div> : null}
+      {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setAssessment("all"); setRelated(null); setSearch(""); }}>{t("clear")}</button></div> : null}
     </>}
   </section>;
 }
