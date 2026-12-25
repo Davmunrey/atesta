@@ -62,23 +62,24 @@
   },
   "landing": {
     "headline": "Walk into the audit knowing <hl>what you will be asked</hl>.",
-    "sub": "Grulla keeps your compliance in one place, picks a sample as an auditor would and tells you what they would object to in your records.",
+    "sub": "Grulla is compliance software: it keeps your records in one place, picks a sample as an auditor would and tells you what they would object to.",
     "requestAccess": "Request access",
     "signIn": "Sign in",
     "soon": "Coming soon",
     "frameworks": {
       "title": "A page for each framework",
-      "body": "Start with the one you are being asked for. The others build on what you already have, each as a separate module.",
+      "body": "Start with the one you are asked for. The others build on it.",
       "count": "{count, plural, one {# requirement} other {# requirements}}",
       "lines": {
-        "ens_rd311_2022": "With the official text, the CCN's evidence guide and a free self-check.",
         "iso27001_2022": "Clauses 4 to 10 and Annex A, with our own guides and your statement of applicability.",
         "soc2": "The 61 criteria, with our own guides, to prepare the report an independent auditor issues.",
+        "ens_rd311_2022": "With the official text, the CCN's evidence guide and a free self-check.",
         "nis2": "Governance, risk management and the deadlines to report an incident.",
         "dora": "ICT risk, incidents and providers, with the register of information.",
         "gdpr_art32": "Principles, rights, security and breaches, alongside your record of processing."
       },
-      "note": "All of them are drafts, awaiting qualified review. Also in the catalog: LOPDGDD, Cyber Resilience Act, EU AI Act, NIST CSF 2.0, ISO 27017, 27018, 27701 and 42001."
+      "note": "All of them are drafts, awaiting qualified review. Also in the catalog: LOPDGDD, Cyber Resilience Act, EU AI Act, NIST CSF 2.0, ISO 27017, 27018, 27701 and 42001.",
+      "compare": "Compare them side by side"
     },
     "close": {
       "title": "Bring your next audit and we will rehearse it with you",
@@ -3993,7 +3994,9 @@
       },
       "diagnosisLine": "See which ENS measures apply to you",
       "selfCheck": "{name} self-check",
-      "selfCheckLine": "What could you show tomorrow?"
+      "selfCheckLine": "What could you show tomorrow?",
+      "compare": "Compare frameworks",
+      "compareLine": "Which one applies to you, side by side"
     },
     "footer": {
       "tagline": "Audit readiness. It does not certify compliance.",
@@ -4002,7 +4005,8 @@
       "legal": "Legal",
       "contact": "Contact",
       "how": "How it works",
-      "verify": "Check a dossier"
+      "verify": "Check a dossier",
+      "tools": "Free, without an account"
     },
     "customers": {
       "title": "Organizations using Grulla"
@@ -4011,7 +4015,20 @@
     "copy": {
       "done": "Copied",
       "failed": "Could not copy"
-    }
+    },
+    "crumbs": {
+      "home": "Home",
+      "frameworks": "Frameworks",
+      "iso27001": "ISO 27001",
+      "soc2": "SOC 2",
+      "ens": "ENS",
+      "nis2": "NIS2",
+      "dora": "DORA",
+      "gdpr": "GDPR",
+      "iso27001Check": "Self-check",
+      "ensCheck": "Self-check"
+    },
+    "selfCheckShare": "Twelve questions. Free, and without an account."
   },
   "product": {
     "title": "What you can do with <hl>Grulla</hl>",
@@ -4152,9 +4169,12 @@
     "list": {
       "title": "{count, plural, one {# requirement} other {All # requirements}}",
       "official": "The text is the official one. This is the index; inside, each full text sits next to your assessment.",
-      "own": "Titles and guides are written by Grulla. The standard's text is copyrighted, and you read it in your own copy.",
+      "own": "Titles, guides and evidence are written by Grulla and await qualified review. The standard's text is copyrighted, and you read it in your own copy.",
       "count": "{count, plural, one {# requirement} other {# requirements}}",
-      "related": "Also in the catalog:"
+      "related": "Also in the catalog:",
+      "evidence": "Evidence to have ready",
+      "requirement": "Requirement",
+      "code": "Reference"
     },
     "rehearsal": {
       "title": "Rehearse it before the audit",
@@ -6795,15 +6815,15 @@
   },
   "meta": {
     "home": {
-      "title": "Grulla: walk into the audit knowing what you will be asked",
-      "description": "Compliance in one place for ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR, with a rehearsal that tells you what an auditor would object to in your records."
+      "title": "Grulla: compliance software for ISO 27001, SOC 2 and ENS",
+      "description": "Compliance software for ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR. It rehearses the audit on your own records and tells you what an auditor would object to."
     },
     "product": {
       "title": "Product: from the requirement to the dossier · Grulla",
       "description": "Self-assessment, plan, risks, suppliers, policies, continuity, incidents, rehearsal and dossier. Each module with its screen."
     },
     "rehearsal": {
-      "title": "Audit rehearsal · Grulla",
+      "title": "Audit rehearsal: what an auditor would ask you · Grulla",
       "description": "How Grulla draws the sample, what it looks at in your records and what an audit rehearsal does not do."
     },
     "ens": {
@@ -6811,8 +6831,8 @@
       "description": "The 73 measures of the Spanish National Security Framework with their official text, the categories and which apply to you."
     },
     "iso27001": {
-      "title": "ISO 27001: clauses and Annex A with evidence · Grulla",
-      "description": "The ISO 27001 controls with our own guides, statement of applicability, internal audit and management review."
+      "title": "ISO 27001 controls and the evidence for each · Grulla",
+      "description": "The clauses and the 93 controls of Annex A, one by one, with the evidence to have ready for each. In our own words, free and without an account."
     },
     "nis2": {
       "title": "NIS2: governance, risk and incident reports · Grulla",
@@ -6839,7 +6859,7 @@
       "description": "Read-only access with an end date, questions on the measure itself and a dossier with the official text next to the evidence."
     },
     "security": {
-      "title": "Security: what Grulla reads and where it keeps the data · Grulla",
+      "title": "Security: what we read and where your data lives · Grulla",
       "description": "Read-only permissions, data in Spain and the rules behind each of Grulla's security promises."
     },
     "help": {
@@ -6883,12 +6903,16 @@
       "description": "Check in your browser, without an account and without sending the file, that a dossier came from Grulla and that nobody has changed it."
     },
     "soc2": {
-      "title": "SOC 2: the criteria and the records behind the report · Grulla",
-      "description": "The 61 Trust Services Criteria by identifier, with our own guides, your status for each and the dated records an independent auditor will ask for."
+      "title": "SOC 2 criteria and the evidence for each · Grulla",
+      "description": "The 61 Trust Services Criteria by identifier, with the evidence to have ready for each. The report is issued by an independent auditor."
     },
     "iso27001Check": {
       "title": "ISO 27001 self-check: what could you show tomorrow · Grulla",
       "description": "Twelve questions and a list of the evidence you still have to gather for ISO 27001. Free, without an account, and nothing is sent."
+    },
+    "frameworks": {
+      "title": "ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR compared · Grulla",
+      "description": "Who each framework applies to, who checks it and what you get at the end, side by side, and which one to start with."
     }
   },
   "trialEnd": {
@@ -7468,6 +7492,78 @@
       "title": "Now you know what is missing. Give it an owner and a date",
       "body": "Write to us and we will show you how Grulla turns each gap into a task, with sample data."
     }
+  },
+  "compare": {
+    "title": "Six frameworks, and <hl>which one is yours</hl>",
+    "sub": "Who each one applies to, who checks it and what you get at the end. Two are chosen, because a customer asks; the ENS comes with Spain's public sector; three are law.",
+    "table": {
+      "title": "Side by side",
+      "caption": "The six frameworks side by side",
+      "framework": "Framework",
+      "who": "Who it applies to",
+      "checks": "Who checks it",
+      "ends": "What you get",
+      "size": "In Grulla",
+      "source": "Official source",
+      "count": "{count, plural, one {# requirement} other {# requirements}}",
+      "note": "It is a summary, not legal advice. Whether a law applies to you depends on your sector, your size and your country: read the source or ask a lawyer."
+    },
+    "rows": {
+      "iso27001": {
+        "who": "Any organization that decides to have it, often because a customer asks for the certificate.",
+        "checks": "A certification body. ISO itself does not certify.",
+        "ends": "A certificate, kept with regular audits."
+      },
+      "soc2": {
+        "who": "Companies that provide a service and hold their customers' data, usually when a US customer asks.",
+        "checks": "An independent auditor (CPA).",
+        "ends": "A report: Type 1 describes one day, Type 2 covers a period."
+      },
+      "ens": {
+        "who": "Spain's public sector and the companies that provide it with services.",
+        "checks": "A certification body in the Medium and High categories. In Basic, a self-assessment is enough.",
+        "ends": "A certificate of conformity, or a declaration in Basic."
+      },
+      "nis2": {
+        "who": "Essential and important entities in the sectors of Annexes I and II of the Directive, as a rule from medium size up.",
+        "checks": "The competent authority of each Member State.",
+        "ends": "No certificate. It is the law, through each country's own rules."
+      },
+      "dora": {
+        "who": "Financial entities in the EU, and their ICT providers through the contract.",
+        "checks": "The competent financial authority.",
+        "ends": "No certificate. It is the law, directly in every Member State."
+      },
+      "gdpr": {
+        "who": "Whoever processes personal data of people in the EU, whatever their size.",
+        "checks": "The data protection authority.",
+        "ends": "No certificate is required. It is the law, directly in every Member State."
+      }
+    },
+    "start": {
+      "title": "Which one to start with",
+      "iso27001": {
+        "when": "A European customer asks how you protect their data",
+        "do": "ISO 27001. Many of the records it asks for also serve the others."
+      },
+      "soc2": {
+        "when": "A US customer asks for your report",
+        "do": "SOC 2. If you already have ISO 27001, a good part of the records are the same."
+      },
+      "ens": {
+        "when": "You sell to Spain's public sector",
+        "do": "The ENS. The self-check tells you your category and your measures."
+      },
+      "law": {
+        "when": "A law already applies to you",
+        "do": "NIS2, DORA or the GDPR. Start with the deadlines for reporting an incident: they run from the moment you know."
+      }
+    },
+    "shared": {
+      "title": "You do not start over with the second",
+      "body": "One control can answer requirements from several frameworks. In Grulla you record it once. This is an example, and the mapping is a draft."
+    },
+    "close": "Tell us which one you are being asked for."
   },
   "reportLink": {
     "unavailable": "Link unavailable",

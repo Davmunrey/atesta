@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { CopyButton } from "@/components/copy-button";
 import { legalEntity } from "@/content/legal-entity";
+import { PageTrail } from "@/components/public/page-trail";
 import type { EnsCatalog } from "@/lib/catalog/ens";
 import { applicableGroups, asSheet } from "@/lib/diagnosis";
 import { type Answers, CategoryQuestions } from "./category-questions";
@@ -30,6 +31,7 @@ export function DiagnosisPage({ catalog }: { catalog: EnsCatalog }) {
     <main id="content" tabIndex={-1} className="landing diagnosis-page">
       <section className="page-hero diagnosis" aria-labelledby="diagnosis-title">
         <div className="page-hero-copy diagnosis-copy">
+          <PageTrail path="/ens-check" />
           <h1 id="diagnosis-title" className="landing-title">{t.rich("title", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub")}</p>
           <dl className="diagnosis-scale">{(["low", "medium", "high"] as const).map((k) => <div key={k}><dt>{t(`scale.${k}.level`)}</dt><dd>{t(`scale.${k}.harm`)}</dd></div>)}</dl>

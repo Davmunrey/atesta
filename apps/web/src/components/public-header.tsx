@@ -56,7 +56,9 @@ export function PublicHeader() {
     <p className="mega-feature">{t("feature")}</p></div>;
   const frameworksPanel = <div className="mega-groups">{FRAMEWORKS.map((f) => <a key={f.key} href={f.href} className="mega-link"><span>{t(`names.${f.key}`)}</span><small>{t(`descriptions.${f.key}`)}</small></a>)}
     {CHECKS.map((c) => <a key={c.href} href={c.href} className="mega-link"><span>{t("selfCheck", { name: t(`names.${c.key}`) })}</span><small>{t("selfCheckLine")}</small></a>)}
-    <a href="/ens-check" className="mega-link"><span>{t("diagnosis")}</span><small>{t("diagnosisLine")}</small></a></div>;
+    <a href="/ens-check" className="mega-link"><span>{t("diagnosis")}</span><small>{t("diagnosisLine")}</small></a>
+    {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load, as every public link */}
+    <a href="/frameworks" className="mega-link"><span>{t("compare")}</span><small>{t("compareLine")}</small></a></div>;
   const actions = <div className="public-header-actions">
     <a href="/auth/login" className="landing-signin">{landing("signIn")}</a>
     <a href={`mailto:${legalEntity.email}`} className="landing-cta">{landing("requestAccess")}</a>

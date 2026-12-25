@@ -103,7 +103,7 @@ it("places every sheet inside the stage, off the copy, at any size", () => {
   const tiles = catalog.sheets.map((s) => ({ group: s.framework, sampled: s.sampled }));
   const groups = catalog.frameworks.map((f) => f.pack);
   for (const [width, height, heroBottom] of [[360, 640, 480], [390, 664, 470], [768, 1024, 520], [1024, 768, 560], [1440, 900, 620], [1920, 1080, 700]] as const) {
-    const stage = layoutRehearsal(tiles, groups, { width, height, heroBottom });
+    const stage = layoutRehearsal(tiles, groups, { width, height, heroBottom, inkBottom: 300 });
     const r = stage.region;
     for (const scene of ["question", "frameworks"] as const) {
       const seen = stage.scenes[scene].filter((p) => p.opacity > 0);
@@ -119,11 +119,38 @@ it("places every sheet inside the stage, off the copy, at any size", () => {
   }
 });
 
+it("draws the sample between its copy and the pile, and no resting sheet covers another", () => {
+  const tiles = catalog.sheets.map((s) => ({ group: s.framework, sampled: s.sampled }));
+  const groups = catalog.frameworks.map((f) => f.pack);
+  // Where the copy ends at rest, as Chromium lays it out.
+  for (const [width, height, inkBottom] of [[360, 640, 478], [390, 700, 455], [768, 1024, 420], [1024, 768, 295], [1280, 600, 287], [1366, 650, 298], [1440, 900, 331], [1920, 1080, 352]] as const) {
+    const stage = layoutRehearsal(tiles, groups, { width, height, heroBottom: height * 0.7, inkBottom });
+    // The box a sheet takes on screen: it turns and grows from its centre.
+    const box = (p: (typeof stage.scenes.sample)[number]) => {
+      const a = Math.abs(p.turn) * Math.PI / 180;
+      const [w, h] = [stage.tile.width * p.scale / 2, stage.tile.height * p.scale / 2];
+      const [across, down] = [w * Math.cos(a) + h * Math.sin(a), w * Math.sin(a) + h * Math.cos(a)];
+      const [x, y] = [p.x + stage.tile.width / 2, p.y + stage.tile.height / 2];
+      return { left: x - across, right: x + across, top: y - down, bottom: y + down };
+    };
+    const where = `${width}x${height}`;
+    const drawn = stage.scenes.sample.filter((_, i) => tiles[i]!.sampled).map(box);
+    expect(drawn).toHaveLength(10);
+    expect(Math.min(...drawn.map((b) => b.top)), where).toBeGreaterThan(inkBottom);
+    for (const scene of ["hero", "sample"] as const) {
+      const boxes = stage.scenes[scene].map(box);
+      const covered = boxes.flatMap((b, i) => boxes.slice(i + 1).filter((c) => Math.min(b.right, c.right) - Math.max(b.left, c.left) > 2 && Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top) > 2));
+      expect(covered, `${where} ${scene}`).toEqual([]);
+    }
+  }
+});
+
 it("links each framework to its page and calls them all drafts", () => {
   landing();
   const section = screen.getByRole("heading", { level: 2, name: "A page for each framework" }).closest("section")!;
-  expect(within(section).getAllByRole("link").map((a) => [a.querySelector("strong")!.textContent, a.getAttribute("href")])).toEqual([
+  expect(within(section.querySelector("ul")!).getAllByRole("link").map((a) => [a.querySelector("strong")!.textContent, a.getAttribute("href")])).toEqual([
     ["ISO 27001", "/frameworks/iso-27001"], ["SOC 2", "/frameworks/soc-2"], ["ENS", "/ens"], ["NIS2", "/frameworks/nis2"], ["DORA", "/frameworks/dora"], ["GDPR", "/frameworks/gdpr"]]);
+  expect(within(section).getByRole("link", { name: "Compare them side by side" }).getAttribute("href")).toBe("/frameworks");
   expect(section.textContent).toContain("73 requirements");
   expect(en.landing.frameworks.note).toMatch(/^All of them are drafts, awaiting qualified review/);
   for (const pack of [...catalog.frameworks.map((f) => f.pack), "lopdgdd"]) expect(yaml<{ status: string }>(`frameworks/${pack}/pack.yaml`).status, `${pack} is no longer a draft: change the note`).toBe("draft");

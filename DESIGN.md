@@ -432,11 +432,16 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
   - It is sticky on the page ground with a hairline. It hides on scroll down and returns on scroll up,
     never under reduced motion.
   - Panels are disclosure buttons with `aria-expanded`; Esc and an outside click close them.
-- **Footer:** an ink band with the lockup, "Audit readiness. It does not certify compliance.", four columns (Product, Standards, Resources, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
+- **Footer:** an ink band with the lockup, "Audit readiness. It does not certify compliance.", five columns (Product, Frameworks, Free without an account, Resources, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
 - **Links:** public pages link with plain anchors, so each navigation is a document load. That
   lets cross-document View Transitions morph the lockup and the page title, and nothing else: the rest
   of the page takes a press from the start. The console runs none (issue 709). Reduced motion or no
   support: a normal load.
+
+**Space**
+- **Between sections:** `--section-space`, 2.5 to 4 rem, on every public page. A section is its content, not the air around it.
+- **Heading and copy:** beside content that fills the rest (`.landing-split`, `.framework-split`, 4 to 8), or side by side over
+  content that takes the whole width (`.wide-head`). Never a short heading alone over half an empty screen.
 
 **Honest proof**
 - **No proof strip:** the owner removed it on 24/11/2026 (landing-legal amendment A5). Facts

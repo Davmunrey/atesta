@@ -12,36 +12,49 @@
     "key": "rehearsal"
   },
   {
+    "path": "/frameworks",
+    "key": "frameworks"
+  },
+  {
     "path": "/frameworks/iso-27001",
-    "key": "iso27001"
+    "key": "iso27001",
+    "parent": "/frameworks"
   },
   {
     "path": "/frameworks/iso-27001/self-check",
-    "key": "iso27001Check"
+    "key": "iso27001Check",
+    "parent": "/frameworks/iso-27001",
+    "image": "share-iso-27001-self-check"
   },
   {
     "path": "/frameworks/soc-2",
-    "key": "soc2"
+    "key": "soc2",
+    "parent": "/frameworks"
   },
   {
     "path": "/ens",
-    "key": "ens"
+    "key": "ens",
+    "parent": "/frameworks"
   },
   {
     "path": "/frameworks/nis2",
-    "key": "nis2"
+    "key": "nis2",
+    "parent": "/frameworks"
   },
   {
     "path": "/frameworks/dora",
-    "key": "dora"
+    "key": "dora",
+    "parent": "/frameworks"
   },
   {
     "path": "/frameworks/gdpr",
-    "key": "gdpr"
+    "key": "gdpr",
+    "parent": "/frameworks"
   },
   {
     "path": "/ens-check",
-    "key": "ensCheck"
+    "key": "ensCheck",
+    "parent": "/ens"
   },
   {
     "path": "/consultancies",

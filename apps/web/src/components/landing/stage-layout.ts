@@ -11,6 +11,8 @@ export type Viewport = {
   height: number;
   /** The bottom of the hero's copy, so that on a narrow screen no tile starts over the text. */
   heroBottom: number;
+  /** The bottom of the first scene's copy at rest: the sheets it talks about lie under it. */
+  inkBottom: number;
 };
 export type Stage<Scene extends string = string> = {
   wide: boolean;
@@ -70,37 +72,62 @@ export function blocks<G>(tiles: readonly { group: G }[], groups: readonly G[], 
 
 const shuffled = (count: number) => Array.from({ length: count }, (_, i) => i).sort((a, b) => noise(a, 5) - noise(b, 5));
 
-/** The hero: loose sheets, spread evenly by a jittered lattice beside or below the copy. */
+/** The room a tile takes once turned. */
+const turned = (tile: Stage["tile"], degrees: number) => {
+  const a = Math.abs(degrees) * Math.PI / 180;
+  return { width: tile.width * Math.cos(a) + tile.height * Math.sin(a), height: tile.width * Math.sin(a) + tile.height * Math.cos(a) };
+};
+
+/** The hero: loose sheets beside or below the copy. Each keeps to its own cell of a lattice, so none covers another. */
 export function loose(count: number, tile: Stage["tile"], view: Viewport): Placement[] {
   const { wide, column, left } = frame(view);
   const { width, height, heroBottom } = view;
   const area = wide
-    ? { x: left + column * 0.53, y: 84, width: width - (left + column * 0.53) + 24, height: height - 100 }
-    : { x: -12, y: heroBottom + 20, width: width + 24, height: Math.max(120, height - heroBottom - 8) };
-  const across = Math.max(4, Math.round(Math.sqrt(count * (area.width / tile.width) / (area.height / tile.height))));
+    ? { x: left + column * 0.53, y: 92, width: width - (left + column * 0.53) + 24, height: height - 100 }
+    : { x: 8, y: heroBottom + 14, width: width - 16, height: Math.max(96, height - heroBottom - 22) };
+  const widest = turned(tile, LOOSE_TURN);
+  const across = Math.max(4, Math.round(Math.sqrt(count * (area.width / widest.width) / (area.height / widest.height))));
   const cell = { width: area.width / across, height: area.height / Math.ceil(count / across) };
   const placed: Placement[] = new Array<Placement>(count);
   shuffled(count).forEach((i, slot) => {
+    const turn = (noise(i, 3) - 0.5) * 2 * LOOSE_TURN;
+    const room = turned(tile, turn);
+    const scale = Math.min(0.85 + noise(i, 4) * 0.4, cell.width * 0.96 / room.width, cell.height * 0.94 / room.height);
+    // Its centre moves only as far as the cell has room to spare. A tile turns and grows from its centre.
+    const drift = (size: number, taken: number, salt: number) => size / 2 + (noise(i, salt) - 0.5) * (size - taken * scale);
     placed[i] = {
-      x: area.x + (slot % across) * cell.width + (noise(i, 1) - 0.3) * cell.width * 0.7,
-      y: Math.max(wide ? 0 : heroBottom + 4, area.y + Math.floor(slot / across) * cell.height + (noise(i, 2) - 0.5) * cell.height * 0.9),
-      turn: (noise(i, 3) - 0.5) * 48, scale: 0.8 + noise(i, 4) * 0.55, opacity: 1,
+      x: area.x + (slot % across) * cell.width + drift(cell.width, room.width, 1) - tile.width / 2,
+      y: area.y + Math.floor(slot / across) * cell.height + drift(cell.height, room.height, 2) - tile.height / 2,
+      turn, scale, opacity: 1,
     };
   });
   return placed;
 }
+const LOOSE_TURN = 8;
 
-/** The same sheets, fallen and piled up along the bottom edge. */
+const PILE = { gap: 6, turn: 1.2 };
+const pileRows = (count: number, tile: Stage["tile"], view: Viewport) => {
+  const across = Math.floor((view.width + tile.width) / (tile.width + PILE.gap));
+  return { across, step: tile.height + PILE.gap, rows: Math.ceil(count / across) };
+};
+/** Where the pile begins. */
+export const pileTop = (count: number, tile: Stage["tile"], view: Viewport) => {
+  const { rows, step } = pileRows(count, tile, view);
+  // A long copy on a small phone pushes it down: the lowest courses go under the edge.
+  return Math.max(view.height - rows * step, view.inkBottom + 28);
+};
+
+/** The same sheets, fallen and stacked along the bottom edge, in courses like a wall. */
 export function pile(count: number, tile: Stage["tile"], view: Viewport): Placement[] {
-  const heavy = frame(view).wide ? 1.4 : 1.15;
-  const step = tile.width * heavy * 0.9;
-  const perRow = Math.ceil(view.width / step) + 1;
+  const { across, step, rows } = pileRows(count, tile, view);
+  const top = pileTop(count, tile, view);
   const placed: Placement[] = new Array<Placement>(count);
   shuffled(count).forEach((i, slot) => {
+    const row = Math.floor(slot / across);
     placed[i] = {
-      x: (slot % perRow) * step + (noise(i, 6) - 0.75) * tile.width * 0.6,
-      y: view.height - tile.height * heavy * (0.95 + Math.floor(slot / perRow) * 0.74) + noise(i, 7) * tile.height * 0.3,
-      turn: (noise(i, 8) - 0.5) * 26, scale: heavy, opacity: 1,
+      x: (slot % across) * (tile.width + PILE.gap) - tile.width * (0.15 + 0.7 * noise(row, 6)),
+      y: top + step * (rows - 1 - row),
+      turn: (noise(i, 8) - 0.5) * 2 * PILE.turn, scale: 1, opacity: 1,
     };
   });
   return placed;

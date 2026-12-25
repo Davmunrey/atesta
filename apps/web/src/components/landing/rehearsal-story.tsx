@@ -29,6 +29,7 @@ const LAST = REHEARSAL_SCENES.indexOf("frameworks");
 function rehearsalScript({ sheets, frameworks }: HomeCatalog): StageScript<RehearsalScene> {
   const tiles = sheets.map((s) => ({ group: s.framework, sampled: s.sampled }));
   const groups = frameworks.map((f) => f.pack);
+  // The last card leaves sooner: the sheets of every framework come out right across it.
   return {
     scenes: REHEARSAL_SCENES, count: tiles.length, layout: (view) => layoutRehearsal(tiles, groups, view),
     dress: (i, p) => {
@@ -44,7 +45,7 @@ function rehearsalScript({ sheets, frameworks }: HomeCatalog): StageScript<Rehea
     labels: (p) => ramp(p, LAST - 0.4, LAST),
     cards: [
       { selector: ".rehearsal-asks", at: 2 }, { selector: ".rehearsal-answers", at: ANSWER }, { selector: ".rehearsal-again", at: REPEAT },
-    ].map(({ selector, at }) => ({ selector, box: cardBox, fit: "top" as const, rise: 28, shown: (p: number) => between(p, at - 0.4, at - 0.03, at + 0.05, at + 0.4) })),
+    ].map(({ selector, at }) => ({ selector, box: cardBox, fit: "top" as const, rise: 28, shown: (p: number) => between(p, at - 0.4, at - 0.03, at + 0.05, at + (at === REPEAT ? 0.18 : 0.4)) })),
   };
 }
 

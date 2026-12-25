@@ -182,6 +182,41 @@ test("a card over the stage is never cut on a short screen (#706)", async ({ pag
   }
 });
 
+test("the link to how it works lands on copy that can be read (A11)", async ({ page }) => {
+  for (const [width, height] of [[360, 640], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.locator('.story-hero a[href="#how-it-works"]').click();
+    await expect(page.locator("#how-it-works .story-tender-copy"), `${width} from the hero`).toHaveCSS("opacity", "1");
+    await expect(page.locator("#sample-title")).toBeInViewport();
+    await page.goto("/audit-rehearsal");
+    await page.goto("/#how-it-works");
+    await expect(page.locator("#how-it-works .story-tender-copy"), `${width} from another page`).toHaveCSS("opacity", "1");
+  }
+});
+
+test("no text of the first scenes crosses a sheet, at any point of the scroll (A11)", async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const [width, height] of [[360, 640], [390, 700], [1366, 650], [1440, 900]] as const) for (const path of ["/", "/ens"]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    for (let screens = 0; screens <= 2.4; screens += 0.15) {
+      await page.evaluate((y) => window.scrollTo(0, y), screens * height);
+      await expect(page.locator(".story-stage")).toHaveAttribute("data-moving", "false");
+      const crossed = await page.evaluate(() => {
+        const seen = (el: Element | null): number => el ? Number(getComputedStyle(el).opacity) * seen(el.parentElement) : 1;
+        const range = document.createRange();
+        const sheets = [...document.querySelectorAll(".story-stage .story-tile")].filter((el) => seen(el) > 0.15).map((el) => el.getBoundingClientRect());
+        return [...document.querySelectorAll(".story :is(h1, h2, a), .story p:not(.story-stage p)")].filter((el) => seen(el) > 0.15).filter((el) => {
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].some((line) => sheets.some((s) => Math.min(line.right, s.right) - Math.max(line.left, s.left) > 3 && Math.min(line.bottom, s.bottom) - Math.max(line.top, s.top) > 3));
+        }).map((el) => el.textContent!.slice(0, 40));
+      });
+      expect(crossed, `${path} ${width}x${height} at ${screens.toFixed(2)} screens`).toEqual([]);
+    }
+  }
+});
+
 test("the 73 measures follow their story on /ens, on a phone and on a desktop (#706)", async ({ page }) => {
   for (const [width, height] of [[390, 664], [1280, 800]] as const) {
     await page.setViewportSize({ width, height });

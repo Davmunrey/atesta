@@ -7,6 +7,7 @@ import { AssistantLauncher } from "@/components/assistant/launcher";
 import { CopyButton } from "@/components/copy-button";
 import { legalEntity } from "@/content/legal-entity";
 import type { SelfCheck } from "@/lib/catalog/frameworks";
+import { PageTrail } from "./page-trail";
 import { type Answers, ShowOrMissing } from "./show-or-missing";
 
 /** /frameworks/<slug>/self-check (landing-legal amendment A10): could you show it, reference by reference, with the
@@ -31,6 +32,7 @@ export function SelfCheckPage({ check }: { check: SelfCheck }) {
     <main id="content" tabIndex={-1} className="landing self-check-page">
       <section className="page-hero diagnosis" aria-labelledby="check-title">
         <div className="page-hero-copy diagnosis-copy">
+          <PageTrail path={`${check.href}/self-check`} />
           <h1 id="check-title" className="landing-title">{t.rich("title", { name, hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub", { count: questions.length })}</p>
           <p className="lv-legend self-check-note">{t("note", { asked: questions.length, total })}</p>

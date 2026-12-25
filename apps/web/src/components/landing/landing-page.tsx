@@ -24,8 +24,8 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
     <main id="content" tabIndex={-1} className="landing landing-story">
       <RehearsalStory catalog={catalog} mail={mail} />
 
-      <section className="landing-band landing-split" id="frameworks" aria-labelledby="frameworks-list-title">
-        <div className="landing-band-copy">
+      <section className="landing-band" id="frameworks" aria-labelledby="frameworks-list-title">
+        <div className="landing-band-copy wide-head">
           <h2 id="frameworks-list-title" className="landing-h2">{t("frameworks.title")}</h2>
           <p className="landing-statement">{t("frameworks.body")}</p>
         </div>
@@ -35,7 +35,8 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
             <span>{t(`frameworks.lines.${f.pack as "nis2"}`)}</span>
             <small>{t("frameworks.count", { count: f.count })}</small>
           </a></li>)}</ul>
-          <p className="story-note framework-links-note">{t("frameworks.note")}</p>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load, as every public link */}
+          <p className="story-note framework-links-note">{t("frameworks.note")} <a href="/frameworks">{t("frameworks.compare")}</a></p>
         </div>
       </section>
 

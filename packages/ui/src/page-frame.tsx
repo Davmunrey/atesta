@@ -8,11 +8,13 @@ import { HelpTip } from "./overlay";
 
 export type Crumb = { label: string; href?: string };
 
-export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+/** `plain` renders anchors, for the public site, where each navigation is a document load (DESIGN.md "Public site"). */
+export function Breadcrumbs({ crumbs, plain = false }: { crumbs: Crumb[]; plain?: boolean }) {
+  const To = plain ? "a" : Link;
   const t = useTranslations("console");
   return <nav aria-label={t("breadcrumbs")} className="breadcrumbs">
     <ol>{crumbs.map((c, i) => <li key={`${c.label}-${i}`}>
-      {c.href && i < crumbs.length - 1 ? <Link href={c.href}>{c.label}</Link> : <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>}
+      {c.href && i < crumbs.length - 1 ? <To href={c.href}>{c.label}</To> : <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>}
     </li>)}</ol>
   </nav>;
 }

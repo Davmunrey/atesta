@@ -10,16 +10,17 @@ import type { Evidence } from "./ens-story";
  * time (CLAUDE.md rules 9 and 10): which frameworks have a page is content, never a code path.
  * Build-time only: it reads the file system, so only server components and tests import it.
  */
-export type Item = { id: string; label: string; title_es: string; title_en: string | null; source: string | null };
+export type Item = { id: string; label: string; title_es: string; title_en: string | null; source: string | null; /** What our own guide says to have ready, where the pack has one (A11). */ evidence: string | null };
 export type Group = { prefix: string; title_es: string; title_en: string | null; items: Item[] };
 export type Related = { pack: string; name: string; count: number };
 export type MappingRow = { framework: string; items: Item[] };
 export type FrameworkMapping = { control: { id: string; title_es: string; title_en: string }; rows: MappingRow[] };
 export type FrameworkPageCatalog = {
-  key: string; pack: string; source: string; count: number; groups: Group[]; related: Related[];
+  key: string; pack: string; href: string; source: string; count: number; groups: Group[]; related: Related[];
   /** The address of its self-check, and whether the sample rehearsal is of this framework (A10). */ check: string | null; example: boolean;
   scope: string; limits: string; /** The pack holds the official text, and not only references to it. */ official: boolean; mapping: FrameworkMapping;
 };
+export type ComparisonCatalog = { frameworks: (FrameworkRow & { source: string })[]; mapping: FrameworkMapping };
 export type SelfCheck = { key: string; href: string; total: number; questions: { code: string; title: string; evidence: string }[] };
 export type FrameworkRow = { key: string; pack: string; href: string; count: number };
 /** A sheet of the home's story: a real requirement, whether the sample draws it and whether the shared control answers it. */
@@ -44,9 +45,15 @@ const mapped = (catalog: string, pack: string, control: string) =>
 /** "c2.art9" and "c4s1.art24" read "art. 9" and "art. 24"; a code that is already a reference stays as it is. */
 export const labelOf = (id: string) => id.replace(/^(?:c\d+(?:s\d+)?\.)?art/, "art. ");
 
+/** The evidence a pack's own guide ends with, as a sentence. */
+function evidenceOf(r: Requirement | undefined): string | null {
+  const text = r?.attributes.guidance_en?.split(/\bEvidence: /)[1]?.trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
+}
+
 function item(r: Requirement, home: string): Item {
   // A link that only repeats the framework's own page says nothing about this requirement.
-  return { id: r.id, label: labelOf(r.id), title_es: r.title_es, title_en: r.title_en, source: r.source === home ? null : r.source };
+  return { id: r.id, label: labelOf(r.id), title_es: r.title_es, title_en: r.title_en, source: r.source === home ? null : r.source, evidence: evidenceOf(r) };
 }
 
 /** The requirements one common control answers in each framework of the public site. */
@@ -72,11 +79,19 @@ export function loadSelfCheck(slug: string, catalog = CATALOG): SelfCheck {
   const requirements = new Map(requirementsOf(catalog, page.pack).map((r) => [r.id, r]));
   const questions = page.check.map((code) => {
     const r = requirements.get(code);
-    const evidence = r?.attributes.guidance_en?.split(/\bEvidence: /)[1]?.trim();
+    const evidence = evidenceOf(r);
     if (!r?.title_en || !evidence) throw new Error(`${page.pack}: ${code} has no title or evidence in its guide`);
-    return { code, title: r.title_en, evidence: evidence.charAt(0).toUpperCase() + evidence.slice(1) };
+    return { code, title: r.title_en, evidence };
   });
   return { key: page.key, href: page.href, total: requirements.size, questions };
+}
+
+/** The frameworks side by side (A11): what a pack knows of each, and one control they share. */
+export function loadComparison(catalog = CATALOG): ComparisonCatalog {
+  return {
+    frameworks: pages.map(({ key, pack, href }) => ({ key, pack, href, count: requirementsOf(catalog, pack).length, source: packOf(catalog, pack).source })),
+    mapping: mapping(catalog, fixture.rehearsal.control),
+  };
 }
 
 export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPageCatalog {
@@ -91,7 +106,7 @@ export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPag
   const orphan = requirements.find((r) => !groupOf(r.id));
   if (orphan) throw new Error(`${page.pack}: ${orphan.id} has no group`);
   return {
-    key: page.key, pack: page.pack, source: pack.source, count: requirements.length,
+    key: page.key, pack: page.pack, href: page.href, source: pack.source, count: requirements.length,
     // "CC1 · Culture and governance" already carries its number.
     groups: groups.map((g) => ({ prefix: /^c\d/.test(g.prefix) || g.title.includes(" · ") ? "" : labelOf(g.prefix), title_es: g.title, title_en: g.title_en ?? null, items: requirements.filter((r) => groupOf(r.id) === g.prefix).map((r) => item(r, pack.source)) })).filter((g) => g.items.length > 0),
     related: page.related.map((key) => ({ pack: key, name: packOf(catalog, key).name, count: requirementsOf(catalog, key).length })),
