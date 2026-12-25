@@ -202,3 +202,56 @@ def test_a_lane_that_ends_by_itself_starts_again_while_a_scan_runs(
             "DELETE FROM procrastinate_jobs"
             " WHERE task_name IN ('atesta1:long_scan', 'atesta1:late_notice')"
         )
+
+
+def test_old_finished_jobs_are_deleted_and_no_waiting_one(database: URL, superuser: Engine) -> None:
+    """Issue 780: succeeded after 7 days, failed after 90, never one that waits or runs."""
+    ages = {
+        ("succeeded", 6): True,
+        ("succeeded", 8): False,
+        ("failed", 89): True,
+        ("failed", 91): False,
+        ("cancelled", 91): False,
+        ("todo", 400): True,
+        ("doing", 400): True,
+    }
+    with superuser.begin() as conn:
+        for status, days in ages:
+            conn.execute(
+                text(
+                    "INSERT INTO procrastinate_jobs (queue_name, task_name, status)"
+                    " VALUES ('old', :name, CAST(:status AS procrastinate_job_status))"
+                ),
+                {"name": f"{status} {days}", "status": status},
+            )
+            conn.execute(
+                text(
+                    "UPDATE procrastinate_events SET at = now() - make_interval(days => :days)"
+                    " WHERE job_id = (SELECT id FROM procrastinate_jobs WHERE task_name = :name)"
+                ),
+                {"name": f"{status} {days}", "days": days},
+            )
+            # A finished job always has an event; one inserted as finished gets it here.
+            conn.execute(
+                text(
+                    "INSERT INTO procrastinate_events (job_id, type, at)"
+                    " SELECT id, 'started', now() - make_interval(days => :days)"
+                    " FROM procrastinate_jobs WHERE task_name = :name"
+                ),
+                {"name": f"{status} {days}", "days": days},
+            )
+    app = build_app(_app_url(database), "disable")
+
+    async def run() -> None:
+        async with app.open_async():
+            await app.tasks["atesta:forget_finished_jobs"].defer_async(timestamp=0)
+            await app.run_worker_async(queues=["maintenance"], wait=False)
+
+    asyncio.run(run())
+    with superuser.begin() as conn:
+        left = conn.execute(
+            text("DELETE FROM procrastinate_jobs WHERE queue_name = 'old' RETURNING task_name")
+        ).scalars()
+        kept = set(left)
+        conn.execute(text("DELETE FROM procrastinate_jobs WHERE queue_name = 'maintenance'"))
+    assert kept == {f"{status} {days}" for (status, days), stays in ages.items() if stays}

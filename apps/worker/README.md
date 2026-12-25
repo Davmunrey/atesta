@@ -26,6 +26,7 @@ the other goes on. On SIGTERM the process finishes the jobs it is running.
 | Job | Queue | Retry | Effect |
 |---|---|---|---|
 | `retry_stalled_jobs` | maintenance | n/a (every 5 min) | Retries jobs whose worker stopped sending heartbeats |
+| `forget_finished_jobs` | maintenance | n/a (every night) | Deletes jobs that succeeded over 7 days ago, and failed, cancelled or aborted ones over 90 days ago. Never one that waits or runs |
 | `schedule_scan` | scans | 3, transient database errors only | The daily scan of an active connection; queues itself again for the next day |
 | `run_scan` | scan-runs | 3, after 5, 10 and 15 minutes | One attempt of a scan in its own container |
 | `ingest_scan` | scans | 3, transient database errors only | Checks and stores the results of a collected scan |

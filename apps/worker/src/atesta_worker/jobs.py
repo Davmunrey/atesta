@@ -88,6 +88,8 @@ from atesta_worker.context import org_session, outbox_session
 from atesta_worker.scans import scan_config
 
 SCAN_RETRIES = 3  # after 300, 600 and 900 s (scanner-connectors spec, Retries)
+DONE_JOBS_HOURS = 7 * 24  # what a finished job says is in the audit log and the events above
+FAILED_JOBS_HOURS = 90 * 24  # long enough to investigate one
 RUNNER_ERROR_EXIT = 20  # a runner that raises counts as a failed engine run: transient
 scan_events = logging.getLogger("atesta.scan")
 retention_events = logging.getLogger("atesta.retention")
@@ -105,6 +107,19 @@ async def retry_stalled_jobs(context: JobContext, timestamp: int) -> None:
     manager = context.app.job_manager
     for job in await manager.get_stalled_jobs():
         await manager.retry_job(job)
+
+
+async def forget_finished_jobs(context: JobContext, timestamp: int) -> None:
+    """Delete old finished jobs with their events (issue 780): 3,168 periodic jobs a day would
+    otherwise stay for good. A job that waits or runs is never deleted, whatever its age."""
+    manager = context.app.job_manager
+    await manager.delete_old_jobs(nb_hours=DONE_JOBS_HOURS)
+    await manager.delete_old_jobs(
+        nb_hours=FAILED_JOBS_HOURS,
+        include_failed=True,
+        include_cancelled=True,
+        include_aborted=True,
+    )
 
 
 def snapshot_scores(organization_id: str, scan_id: str) -> None:
@@ -395,6 +410,9 @@ def make_blueprint() -> Blueprint:
     blueprint = Blueprint()
     task = blueprint.task(name="retry_stalled_jobs", queue="maintenance", pass_context=True)
     blueprint.periodic(cron="*/5 * * * *")(task(retry_stalled_jobs))
+    # At night, after the database's backup window (infra/modules/rds).
+    forget = blueprint.task(name="forget_finished_jobs", queue="maintenance", pass_context=True)
+    blueprint.periodic(cron="17 3 * * *")(forget(forget_finished_jobs))
     # Transient database errors only (serialization failures, lost connections). A scan the
     # ids do not find is never retried.
     transient = RetryStrategy(max_attempts=3, retry_exceptions={OperationalError})

@@ -656,6 +656,7 @@ tenant). The runner adds 21 timeout. All but 10 are transient.
 | `ingest_scan` | organization_id, scan_id | none | 3 | Ingest, coverage, control results, evidence |
 | `snapshot_scores` | organization_id, scan_id | none | 3 | One snapshot per released framework |
 | `retry_stalled_jobs` | none (periodic, 5 min) | none | n/a | `get_stalled_jobs` (worker heartbeat) then `retry_job` |
+| `forget_finished_jobs` | none (periodic, every night) | none | n/a | Deletes jobs that succeeded over 7 days ago, and failed, cancelled or aborted ones over 90 days ago, with their events (issue 780). Never one that waits or runs |
 
 Two lanes in one worker process (issue 779). `run_scan` has the queue `scan-runs` and runs up to
 `ATESTA_SCANS_AT_ONCE` at a time (1 to 20, 1 by default: each scan is a 2 vCPU container and a
