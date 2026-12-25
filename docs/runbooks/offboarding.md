@@ -6,18 +6,18 @@
 - **Who:** the customer's owner exports and may request the closure in the app. Operator portal
   admins ask for the export, start or follow the closure, and request and approve the erasure.
   The erasure runner executes it.
-- **Legal basis:** as processor, Atesta deletes or returns all personal data at the end of the
+- **Legal basis:** as processor, Grulla deletes or returns all personal data at the end of the
   service, at the controller's choice (GDPR art. 28(3)(g)).
 
 ## A person leaves, the organization stays
 
 An administrator removes them in *Members → Remove*. The panel counts the open work in their name and asks who takes each
 kind, or nobody. Anyone can also leave on their own from the same page, and an external auditor from their home. What they
-recorded keeps their name. The last owner cannot leave: make somebody else an owner first, or close the organization.
+recorded keeps their name. Their API keys and agents' grants are revoked for good. The last owner cannot leave: make somebody else an owner first, or close the organization.
 
 ## A pause, before a closure
 
-An owner can pause the organization in *Settings → Leave Atesta*. It is then read-only for everybody: no scan runs and no notice is
+An owner can pause the organization in *Settings → Leave Grulla*. It is then read-only for everybody: no scan runs and no notice is
 sent, except those about the service. Nothing is deleted, and the plan, the trial's end and a closure under way keep their dates.
 The same page, or the notice above every page, ends the pause. Staff can neither pause nor resume it.
 
@@ -26,22 +26,22 @@ The same page, or the notice above every page, ends the pause. Staff can neither
 1. **Written request.** Record the customer's request in the support ticket: who asked, their
    role, the date, and whether they want the data returned, deleted, or both. Only an owner
    closes an organization from the app. If the requester is not an owner, ask an owner to act.
-2. **Return (if asked).** In the portal, *Export and closure → Ask the owners to export* emails every owner and records the request in their Activity, as done by the Atesta
+2. **Return (if asked).** In the portal, *Export and closure → Ask the owners to export* emails every owner and records the request in their Activity, as done by the Grulla
    team. The
    owner opens *Settings → Take your data with you*, which lists each framework's dossier, the full JSON
    copy, and a ZIP of the uploaded evidence files. Credential references
-   and invitation token hashes are left out by design. **Atesta staff never download it on the
+   and invitation token hashes are left out by design. **Grulla staff never download it on the
    customer's behalf**, and the portal has no way to.
 3. **Closure.** Either:
-   - the owner opens *Settings → Leave Atesta → Close the organization* and types the name. Only the owner can
+   - the owner opens *Settings → Leave Grulla → Close the organization* and types the name. Only the owner can
      cancel it; or
    - an admin, on the customer's written request, chooses *Start the closure* in the portal, with
      the typed name and a sign-in within the last 15 minutes. Only a portal admin can cancel it.
 
    Every member then sees the erase date, 30 days later. Owners get an email when the closure
    starts or is cancelled, 7 days before the erase date and the day before.
-4. **Connected tenants.** Ask the customer to remove Atesta's application from their Microsoft
-   Entra ID or Google Workspace admin console. The steps are in *Settings → Take your data with you* while there is a connection. Atesta's access is read-only, but removing the
+4. **Connected tenants.** Ask the customer to remove Grulla's application from their Microsoft
+   Entra ID or Google Workspace admin console. The steps are in *Settings → Take your data with you* while there is a connection. Grulla's access is read-only, but removing the
    consent is the customer's own control. Note in the ticket when they confirm.
 5. **Erasure request.** An admin chooses *Erasure → Request erasure*, with the typed name and the
    ticket in the internal reason. The organization must already be closing. It can be done at any
@@ -90,10 +90,10 @@ takes the same arguments. Without an approved request, both refuse. There is no 
 
 ## Billing details after erasure
 
-`billing_profiles` is erased with the organization. Atesta's copy is a working copy. The invoices
+`billing_profiles` is erased with the organization. Grulla's copy is a working copy. The invoices
 and accounting records that tax and commercial law require keeping live in the owner's invoicing
 system: RD 1619/2012 art. 19, and Código de Comercio art. 30 (six years). **Candidate, open for
-the owner's tax adviser** (spec, "Owner answers" 4): if the adviser says Atesta itself must keep
+the owner's tax adviser** (spec, "Owner answers" 4): if the adviser says Grulla itself must keep
 them, the rows are blocked under LOPDGDD art. 32, readable by no role, and destroyed when the
 period ends. Until the adviser answers, erasure deletes them.
 

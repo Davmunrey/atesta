@@ -1,6 +1,6 @@
 # Product requirements
 
-What Atesta must do, for whom, and how far `main` is from it. The requirement ids that specs,
+What Grulla must do, for whom, and how far `main` is from it. The requirement ids that specs,
 ADRs and code cite are defined here.
 
 - **Source:** the owner's requirements plan of 2026-11-12, brought into the repository on 2026-12-25
@@ -17,7 +17,7 @@ A small or medium company that sells to the Spanish public sector must show that
 audits, and each framework asks for the same facts in different words. Keeping up means consultants,
 spreadsheets and screenshots with no date or source.
 
-Atesta keeps one dated record of controls and evidence, reads what it can from the customer's
+Grulla keeps one dated record of controls and evidence, reads what it can from the customer's
 systems with read-only access, and presents it in the order each framework and its auditor expect.
 It prepares the audit; it never certifies.
 
@@ -29,13 +29,13 @@ It prepares the audit; it never certifies.
 | Management of that company | Know what is missing and what falls due, and sign | Reports nobody but the technician can read |
 | Consultancy or managed service provider | Run the same service for many clients | No single place for all its clients |
 | External auditor (invited, read-only) | Complete evidence that can be checked | Screenshots without a date or a source |
-| Atesta's own team, in the operator portal | Manage organizations and plans | Must never see customer content (ADR-017) |
+| Grulla's own team, in the operator portal | Manage organizations and plans | Must never see customer content (ADR-017) |
 
 ## Product rules
 
 A feature that breaks one of these is not built, whatever its value:
 
-1. **Read-only** on every system Atesta assesses. The one exception is Slack and Teams, where
+1. **Read-only** on every system Grulla assesses. The one exception is Slack and Teams, where
    it posts its own messages and receives what a person sends to it (ADR-020).
 2. **People and deterministic checks decide.** AI never sets a pass or a fail (ADR-005).
 3. **No claim of conformity.** States say what is recorded, never that a customer complies
@@ -66,7 +66,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-07 | Organizational measures: a policy per measure, a review of its gaps, human approval | Should, v1 | Partial. Policies, reviews and approvals are built; the AI gap review is not ([written-policies](specs/written-policies.md), [manual-control-review](specs/manual-control-review.md)) |
 | FR-08 | Score per measure and dimension, with its trend | Must, v1 | Partial. The scoring engine is built, but every pack is a draft with scoring off. Progress of the self-assessment is shown instead ([insights](specs/insights.md)) |
 | FR-09 | Guide to fix each failing check, citing CCN-STIC | Must, v1 | Partial. Guides belong to the common control, not to each check, and await qualified review |
-| FR-10 | Evidence pack: a PDF summary, and a ZIP with hashed files and a manifest | Must, v1 | Partial. The dossier prints to PDF from the browser; there is no ZIP ([auditor-dossier](specs/auditor-dossier.md)). A signed copy can be checked by whoever receives it ([verifiable-dossier](specs/verifiable-dossier.md)) |
+| FR-10 | Evidence pack: a PDF summary, and a ZIP with hashed files and a manifest | Must, v1 | Partial. The dossier prints to PDF from the browser ([auditor-dossier](specs/auditor-dossier.md)) and downloads as Word, Excel, Markdown or CSV. The owner can take the evidence files in a ZIP that lists the hash of each ([organization-closure](specs/organization-closure.md)); no single pack joins both. A signed copy can be checked by whoever receives it ([verifiable-dossier](specs/verifiable-dossier.md)) |
 | FR-11 | Exceptions and risk acceptance with reason, owner and expiry | Should, v1 | Partial. Risks can be accepted, with a review date; a failing check cannot be excepted ([risk-register](specs/risk-register.md)) |
 | FR-12 | Email when a control that passed stops passing | Should, v1 | Built ([control-regressions](specs/control-regressions.md)); email has never been sent in production |
 | FR-13 | Audit log of what people do | Must, v1 | Built, append-only |
@@ -112,17 +112,16 @@ have no requirement id; each has a spec and a row in
   [an MCP server for AI agents](specs/mcp-server.md) and
   [Slack and Teams notices](specs/chat-notices.md), where a linked person can also
   [see what is due, assign and report an incident](specs/chat-desk.md).
-- **Before the auditor comes:** [an audit rehearsal](specs/audit-rehearsal.md): a sample Atesta picks and what an
-  auditor would ask about it. It gives no grade and does not say an audit would be passed.
+- **Before the auditor comes:** [an audit rehearsal](specs/audit-rehearsal.md): a sample Grulla picks and what an
+  auditor would ask about it, beside the sentence of the dossier it objects to. It gives no grade and does not say an audit would be passed.
 - **Watching the law:** [amendments to the texts behind each framework](specs/law-watch.md).
 - **Official exchange:** [the INES status report](specs/status-report-exchange.md),
   [the register of information of DORA](specs/official-forms.md) and
-  [its incident reports](specs/incident-reports.md). Atesta sends nothing to an authority.
-- **The day to day:** [a home for each role](specs/home-roles.md), with the audit date and what is
+  [its incident reports](specs/incident-reports.md). Grulla sends nothing to an authority.
+- **The day to day:** [one queue of what is next](specs/queue.md), [a home for each role](specs/home-roles.md), with the audit date and what is
   still open ([home-goals](specs/home-goals.md)),
   [tasks for people and a plan with dates](specs/work-plan.md), and
   [questions from the auditor on a measure](specs/auditor-questions.md).
-
 - **From joining to leaving:** [invitations by email, help from the team, a pause, the end of the trial and a
   certificate of erasure](specs/customer-experience.md).
 
@@ -143,7 +142,7 @@ New work gets an issue and a spec, not a new id here, unless the owner adds a re
 | NFR-09 | Accessibility | WCAG 2.1 AA | Checked with axe and by keyboard ([keyboard-and-screen-reader](specs/keyboard-and-screen-reader.md)); nobody has listened with a real screen reader |
 | NFR-10 | Language | English, with Spanish available in what an organization sends out; no text in code | Built, and tests guard it ([english-only](specs/english-only.md)) |
 | NFR-11 | Observability | Track errors, scan time and failure rate; alert above 5% of failed scans | The alarm is written in `infra/`, not applied |
-| NFR-12 | Own compliance | Atesta assesses itself against the ENS, category MEDIA | Not started |
+| NFR-12 | Own compliance | Grulla assesses itself against the ENS, category MEDIA | Not started |
 
 ## AI requirements
 
@@ -161,7 +160,7 @@ model ([assistant](specs/assistant.md)). These hold from the day one is added (A
 | AI-07 | 100 questions validated by an ENS auditor; under 90% faithfulness blocks the release | Must, v1 |
 | AI-08 | The corpus is versioned with the catalog and indexed again on each release | Should, v1 |
 | AI-09 | Cost per customer is tracked, with an alert | Should, v1 |
-| AI-10 | "Ask Atesta" over the customer's own evidence | Should, v2 |
+| AI-10 | "Ask Grulla" over the customer's own evidence | Should, v2 |
 
 ## When the first version is good enough
 

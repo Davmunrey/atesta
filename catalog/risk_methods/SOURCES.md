@@ -18,4 +18,4 @@ Choices where the source is unclear. A reviewer should check them against the pr
 - **A.4 dimensions.** The book prints "[A] disponibilidad". It is read as availability (D).
 - **Subtypes.** D.log and D.conf are recorded under their type, D. `keys` is recorded as K.
 - **Left out.** E.7 and E.14, which the book marks as obsolete.
-- **English labels** are Atesta's. Threat titles stay in Spanish, as published.
+- **English labels** are Grulla's. Threat titles stay in Spanish, as published.

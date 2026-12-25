@@ -84,7 +84,7 @@ Annex II is covered by the 73 imported measures. Every other unit is excluded wi
   - the intermediate report (23(4)(c)), which is due only on request;
   - the case of an incident still ongoing at the final report (23(4)(e)): a progress report then,
     and a final report within one month of handling the incident. That month starts from an
-    event Atesta does not record. Notes cover it for now.
+    event Grulla does not record. Notes cover it for now.
 
 ## National transposition record (2026-11-24, nis2-transposition spec, #437)
 
@@ -105,7 +105,7 @@ and it is unsigned.
   listed: "no measure notified as of 2026-11-24". Counts per country are in the file.
 - **Copied as published:**
   - titles, act types and national references, in the national language;
-  - the declaration code `NIM_DECLARTRS_CPL`, on the three Greek measures only. Atesta keeps
+  - the declaration code `NIM_DECLARTRS_CPL`, on the three Greek measures only. Grulla keeps
     the code and does not interpret it;
   - document and notification dates. Some notification dates predate the Directive (the
     earliest is 2004-01-19, on Czech and Hungarian measures); they are kept as published.

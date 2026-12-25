@@ -1,7 +1,8 @@
 # Spec: Local sign-in without AWS
 
 - Requirement ids: FR-01
-- Status: approved (owner chose "postpone AWS, simulate Cognito locally", 2026-11-13)
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  Approved (owner chose "postpone AWS, simulate Cognito locally", 2026-11-13)
 - ADRs: ADR-012
 - Build order: after the BFF (web-shell spec)
 

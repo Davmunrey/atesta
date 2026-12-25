@@ -1,7 +1,7 @@
 # Prowler coverage for Microsoft 365 and Google Workspace
 
 A scanner note, not a spec. It records, for the pinned engine, where each check lands in the
-common controls, how Prowler's own compliance mappings compare with Atesta's, and what the
+common controls, how Prowler's own compliance mappings compare with Grulla's, and what the
 PowerShell-backed M365 checks need. The rules live in the
 [scanner-connectors spec](../specs/scanner-connectors.md) (D1, D3, D6) and in
 `atesta_core.exclusions`; this note does not change them.
@@ -141,7 +141,7 @@ All mappings are candidates (`reviewed_by: null`).
 
 Prowler's mappings are a hint, not ground truth. None of them was copied into the catalog.
 
-| File (at 5.49.0 unless noted) | Requirements | With M365 or Google checks | Distinct checks | Checks in an Atesta control |
+| File (at 5.49.0 unless noted) | Requirements | With M365 or Google checks | Distinct checks | Checks in a Grulla control |
 |---|---:|---:|---:|---:|
 | `m365/cis_7.0_m365.json` (also 4.0, 6.0) | 160 | 115 | 113 | 113 |
 | `m365/iso27001_2022_m365.json` | 45 | 45 | 86 | 83 |
@@ -156,15 +156,15 @@ Prowler's mappings are a hint, not ground truth. None of them was copied into th
 The checks missing from the last column are the eight never-run ones.
 
 - **NIS2, GDPR, DORA.** Prowler maps these for AWS, Azure and GCP only. `dora_2022_2554.json`
-  lists no M365 or Google check. Atesta's mappings for these packs are its own.
+  lists no M365 or Google check. Grulla's mappings for these packs are its own.
 - **ENS for M365 (Prowler 5.51.0+).** Built from the 885A-D guides. Of its 30 mapped checks, 28
-  land in Atesta on a control mapped to the same measure. The other two were reviewed and not
+  land in Grulla on a control mapped to the same measure. The other two were reviewed and not
   adopted:
   - `entra_conditional_access_policy_mdm_compliant_device_required`: Prowler maps it to
     op.acc.6, reinforcement R9 (remote access). R9 asks for authorization, encryption and logging
-    of remote access. Device compliance fits Atesta's `device_management` (mp.eq.3, op.exp.2)
+    of remote access. Device compliance fits Grulla's `device_management` (mp.eq.3, op.exp.2)
     better.
-  - `entra_policy_restricts_user_consent_for_apps`: Prowler maps it to op.exp.2. Atesta keeps it in
+  - `entra_policy_restricts_user_consent_for_apps`: Prowler maps it to op.exp.2. Grulla keeps it in
     `app_governance` (op.acc.4, op.exp.3). User consent is an access-rights decision, and
     op.exp.3 is the configuration management measure. A reviewer may add op.exp.2.
 
@@ -172,11 +172,11 @@ The checks missing from the last column are the eight never-run ones.
   885 guides and could inform `manual: true` guides once reviewed.
 - **ENS for Azure (5.49.0).** `azure/ens_rd2022_azure.json` uses Azure provider check ids,
   not M365 ones, and maps loosely (op.mon.1 to security defaults, for example). It was not used.
-- **ISO/IEC 27001:2022.** Atesta's pack holds identifiers and its own guides, never licensed text; its
-  mappings are Atesta's own. Prowler's M365 file maps checks to 45 Annex A identifiers, many very broadly; it
+- **ISO/IEC 27001:2022.** Grulla's pack holds identifiers and its own guides, never licensed text; its
+  mappings are Grulla's own. Prowler's M365 file maps checks to 45 Annex A identifiers, many very broadly; it
   ties mail policies to A.5.2, for example. The useful part, as identifiers only:
 
-  | Annex A | Atesta controls |
+  | Annex A | Grulla controls |
   |---|---|
   | A.5.15, A.5.17, A.8.2, A.8.5 | identity controls: `admin_mfa`, `user_authentication`, `conditional_access_coverage`, `privileged_accounts`, `legacy_authentication`, `hybrid_identity` |
   | A.5.14, A.5.33, A.6.7 | sharing controls: `m365_external_sharing`, `teams_external_access`, `exchange_access_hardening` |
@@ -184,7 +184,7 @@ The checks missing from the last column are the eight never-run ones.
   | A.8.15, A.5.28 | `m365_audit_logging` |
 
   Treat the rest as noise until a reviewer maps the pack.
-- **CIS.** CIS M365 7.0 references 113 of the M365 checks; all are in an Atesta control. CIS
+- **CIS.** CIS M365 7.0 references 113 of the M365 checks; all are in a Grulla control. CIS
   Google 1.4 references 63, 58 of them in a control. CIS benchmark text is licensed, so only
   identifiers would ever enter the catalog.
 
@@ -219,12 +219,12 @@ data:
 - **Teams:** `Get-CsTeamsClientConfiguration`, `Get-CsTeamsMeetingPolicy`,
   `Get-CsTeamsMessagingPolicy`, `Get-CsTenantFederationConfiguration`.
 
-The other cmdlets in the file, and why Atesta never reaches them:
+The other cmdlets in the file, and why Grulla never reaches them:
 
-| Cmdlet | Where | Atesta |
+| Cmdlet | Where | Grulla |
 |---|---|---|
 | `Install-Module ... -Force` | `--init-modules` only (`m365_powershell.py:1203`) | Never passed. Modules are baked into the image; nothing installs at scan time (spec, Image) |
-| `Invoke-RestMethod` (token endpoint), `Get-MsalToken` | Client-secret path (`m365_powershell.py:191`, `:216`, `:250`) | Not used: Atesta authenticates with a certificate (`--certificate-auth`, `scanner/atesta_scanner/invocation.py`) |
+| `Invoke-RestMethod` (token endpoint), `Get-MsalToken` | Client-secret path (`m365_powershell.py:191`, `:216`, `:250`) | Not used: Grulla authenticates with a certificate (`--certificate-auth`, `scanner/atesta_scanner/invocation.py`) |
 | `Set-OrganizationConfig` | The only M365 fixer, `exchange_organization_delicensing_resiliency_enabled_fixer.py` | Never run: the wrapper never passes `--fixer` (spec, Image) |
 
 ### Permissions and rule 1
@@ -239,7 +239,7 @@ The other cmdlets in the file, and why Atesta never reaches them:
   `application_access` on the Skype and Teams Tenant Admin API. The spec never requests it,
   because the certificate path does not use it. That Global Reader suffices for the `Get-Cs*`
   cmdlets is still a candidate until the live golden in PR 10.
-- **Verdict.** No PowerShell-backed check needs a write scope, and the code paths Atesta runs
+- **Verdict.** No PowerShell-backed check needs a write scope, and the code paths Grulla runs
   issue only reads. All 54 do need admin consent to an application permission and a directory
   role. Microsoft labels Global Reader privileged, and it carries two Service Health `allTasks`
   actions (spec, D1). So all 54 stay **excluded** (`not_granted`) until the owner decides D1 and

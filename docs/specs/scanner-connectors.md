@@ -1,7 +1,8 @@
 # Spec: Scanner and connectors (Microsoft 365, Google Workspace)
 
 - Requirement ids: NFR-02, MF-02. Connector and scan requirements have no FR id in the repo yet.
-- Status: approved, with the defaults of D1 to D13 (the owner delegated design and product
+- Status: partly built (2026-12-25). In `main`: both connectors, the scan job, the image and the Fargate
+  runner. The PowerShell checks (PR 10) are not, and no real tenant has been scanned (#300). Approved, with the defaults of D1 to D13 (the owner delegated design and product
   decisions on 2026-11-13: "Tú decides siempre")
 - ADRs: ADR-002, ADR-003, ADR-004 (amendment 1 accepted), ADR-005, ADR-006, ADR-007, ADR-008,
   ADR-011, ADR-012 (amendment 2 accepted)

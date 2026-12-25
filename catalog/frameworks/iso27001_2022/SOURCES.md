@@ -3,8 +3,8 @@
 ## What is stored
 
 - **Identifiers only:** 30 of clauses 4 to 10 and 93 of Annex A. A number is a fact; the words of the standard are copyrighted and are not stored: no clause, control text, control title or table.
-- **Titles, guides and group headings are written by Atesta,** in Spanish and English. The console labels them so and sends the reader to their licensed copy.
-- **Climate change:** the guide to 4.1 mentions what Amendment 1:2024 added, in Atesta's words.
+- **Titles, guides and group headings are written by Grulla,** in Spanish and English. The console labels them so and sends the reader to their licensed copy.
+- **Climate change:** the guide to 4.1 mentions what Amendment 1:2024 added, in Grulla's words.
 
 ## Where the identifiers were checked (2026-12-24)
 

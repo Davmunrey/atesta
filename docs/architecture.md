@@ -1,6 +1,6 @@
 # Architecture
 
-How the parts of Atesta fit together. Each decision and its reasons are in an
+How the parts of Grulla fit together. Each decision and its reasons are in an
 [ADR](README.md#architecture-decisions); this page is the map between them.
 
 **What is real today:** everything below runs on a developer's machine and in CI. The AWS part is
@@ -12,7 +12,7 @@ written in `infra/` and has never been applied.
 flowchart LR
   member([Member]) --> web[Console and public site]
   auditor([External auditor]) --> web
-  staff([Atesta team]) --> portal[Operator portal]
+  staff([Grulla team]) --> portal[Operator portal]
   tools([Customer's tools and AI agents]) -->|API key| api[API]
   web --> api
   portal --> opapi[Operator API]
@@ -35,7 +35,7 @@ flowchart LR
 | API | `apps/api` | FastAPI modular monolith. Signs people in and keeps the session in sealed cookies | Tokens after signature, issuer and audience checks |
 | Worker | `apps/worker` | Background jobs from a queue kept in PostgreSQL (ADR-003) | Job arguments, which are ids only |
 | Scan container | `scanner` | One per scan (ADR-004): checks that access is read-only, then runs the pinned Prowler | Its job and its credential |
-| Operator API and portal | `apps/operator`, `apps/operator-web` | The Atesta team's tool: organization metadata, never content (ADR-017) | A separate staff sign-in and database role |
+| Operator API and portal | `apps/operator`, `apps/operator-web` | The Grulla team's tool: organization metadata, never content (ADR-017) | A separate staff sign-in and database role |
 | MCP server | `apps/mcp` | Tools for AI agents, each one a call to the API (ADR-016) | The caller's own key. The hosted form is off |
 
 Shared code: `packages/core` holds the domain rules as pure functions with no input or output, and
@@ -142,7 +142,7 @@ flowchart TB
 
 - **Sign-in:** Cognito with a mandatory second factor. The operator portal has its own pool, its own
   CloudFront distribution and its own service behind the same load balancer.
-- **Keys and secrets:** KMS keys managed by Atesta; secrets in Secrets Manager.
+- **Keys and secrets:** KMS keys managed by Grulla; secrets in Secrets Manager.
 - **Scheduled erasure:** a task runs every 6 hours as `atesta_owner` and erases the organizations whose
   approved date has passed. It deletes database rows, then the stored files.
 - **Residency:** everything in eu-south-2, except what ADR-007 lists.

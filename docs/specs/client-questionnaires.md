@@ -3,7 +3,8 @@
 - Requirement: FR-20. Builds on `requirement-register.md`, `written-policies.md`, `spreadsheet-import.md`,
   `audit-rehearsal.md` (its rules on a measure) and `work-plan.md`. It is the opposite of `supplier-assessment.md`:
   there the organization asks, here it answers.
-- Issue: #727. Status: approved. The owner, 2026-12-25: "Dale si" to three pieces, this one the third, and "Sigue
+- Issue: #727. Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one).
+  The owner, 2026-12-25: "Dale si" to three pieces, this one the third, and "Sigue
   desarrollando producto".
 
 ## Problem

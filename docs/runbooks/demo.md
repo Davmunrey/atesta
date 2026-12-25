@@ -16,7 +16,11 @@ For sales demos and pilot sessions on the local stack, never on a hosted environ
    - three policies, two of them approved;
    - a closed access review;
    - a closed training with three confirmations;
-   - an incident with a note;
+   - an incident with a note and its data breach;
+   - suppliers with contracts, reviews and a questionnaire answered through its link;
+   - internal audits, continuity, objectives and a management review;
+   - the privacy registers;
+   - an audit date, assigned measures and tasks with dates;
    - an API token with the scope `evidence:write` that has sent one evidence statement.
 3. The script prints the link. The content lives in `scripts/demo/data.json`: change names there, not
    in the script.

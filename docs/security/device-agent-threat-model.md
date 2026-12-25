@@ -8,19 +8,19 @@
 
 1. **The agent** runs on the employee's Mac as the logged-in standard user. It is trusted to read
    configuration, and never trusted to decide anything on the server.
-2. **The enrollment token** travels from an Atesta administrator to the device, through MDM or
+2. **The enrollment token** travels from a Grulla administrator to the device, through MDM or
    copy and paste.
 3. **The device credential** is kept in the macOS Keychain, in the agent's access group.
 4. **The report channel** is TLS from the agent to the API in eu-south-2.
 5. **The API** authenticates the device, validates the report against the closed schema, and
    stores it under the organization's RLS context.
-6. **Atesta's signing and notarization keys** are custodied by the owner.
+6. **Grulla's signing and notarization keys** are custodied by the owner.
 
 ## Threats and mitigations
 
 | # | Component | STRIDE | Threat | Mitigation in the design |
 | --- | --- | --- | --- | --- |
-| T1 | API ↔ agent | Elevation / Tampering | A compromised or malicious Atesta server tells agents to run commands, fleet-wide. | No command channel exists: the client parses only `next_report_after` and ignores everything else (acceptance test with a malicious reply). The binary contains no code path that executes server-supplied content. |
+| T1 | API ↔ agent | Elevation / Tampering | A compromised or malicious Grulla server tells agents to run commands, fleet-wide. | No command channel exists: the client parses only `next_report_after` and ignores everything else (acceptance test with a malicious reply). The binary contains no code path that executes server-supplied content. |
 | T2 | Distribution | Tampering | A modified agent package spreads through a customer's MDM. | Developer ID signing and notarization. `spctl --assess` in CI. Keys held by the owner, not in CI secrets, until a hardware-backed signing service is decided. |
 | T3 | Agent | Information disclosure | The agent collects more than declared (files, apps, names), by bug or by design creep. | A closed report schema on both sides; the API refuses unknown fields (422). Adding a field needs a spec change, a notice update and review (ADR-014). The hostname, serial and user name are never read. |
 | T4 | Enrollment token | Spoofing | A leaked token enrolls a rogue device that pollutes evidence. | Single display, 7-day expiry, a use limit and admin revocation. Every enrollment is audited and visible on the Devices page. Rogue reports are evidence noise, not access: a device credential reads nothing. |

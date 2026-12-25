@@ -17,7 +17,8 @@ pnpm check-licenses   # fails on GPL, AGPL or undeclared licenses
 
 Before uploading a public release, run `pnpm check-legal && pnpm check-landing`.
 These commands are separate from the build and CI: drafts may build and merge while public
-release stays blocked. They currently fail because the landing content is not implemented.
+release stays blocked. Both fail today: the legal entity still has placeholders, and the product view
+on the landing is illustrative, not recorded from a real scan.
 
 - `check-legal` requires `src/content/legal-entity.ts` to export `legalEntity` with non-blank
   string fields `name`, `nif`, `address`, `registry` and `email`.
@@ -28,7 +29,8 @@ Each command accepts one optional file path for isolated checks. Missing or malf
 block release; diagnostics name fields without printing their values. These checks establish
 metadata completeness, not the authenticity of a scan or legal approval. The lawyer review and
 recorded-product requirement in `docs/specs/landing-legal.md` remain release requirements.
-The future deploy job must run both gates before publishing; there is no deploy job yet.
+`.github/workflows/deploy.yml` does not run them yet (#788): run both by hand before the site
+is published, as the deploy runbook says.
 
 ## API contract
 
@@ -44,7 +46,7 @@ pnpm gen:api                                                                    
 Every error code needs a message under `errors.<code>` in `messages/en.json` (tested); an
 unknown code shows `errors.unknown`, never the raw code.
 
-- One language: `messages/en.json`. The Spanish of what leaves Atesta is `messages/outgoing-es.json`,
+- One language: `messages/en.json`. The Spanish of what leaves Grulla is `messages/outgoing-es.json`,
   drawn with `src/components/outgoing.tsx` (`docs/specs/english-only.md`).
 - Design tokens: `packages/ui/src/styles/tokens.css` is the only file with color, font or radius
   values (tested).

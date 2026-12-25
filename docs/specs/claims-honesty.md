@@ -21,7 +21,7 @@ know, and is a misleading claim (Ley 3/1991, art. 5).
 ## Forbidden patterns
 
 Checked by `apps/api/tests/test_claims.py` in every message value of
-`apps/web/messages/es.json` and `en.json`, and in `README.md` and `PRODUCT.md`:
+the web and API message files, in the assistant's product FAQ, and in `README.md` and `PRODUCT.md`:
 
 - ES: the verb forms `cumple`, `cumplen`, `cumplís`, `cumplimos`; `cumplimiento garantizado`;
   `garantiza`/`garantizamos` followed by `cumplimiento` or `certificación`; `certificado por Atesta`.

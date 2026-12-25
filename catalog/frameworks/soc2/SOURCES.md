@@ -3,7 +3,7 @@
 ## What is stored
 
 - **Identifiers only:** the 61 criteria of the 2017 Trust Services Criteria: 33 common (CC1 to CC9), 3 availability, 2 confidentiality, 5 processing integrity and 18 privacy. The AICPA's words are copyrighted and are not stored: no criterion and no point of focus.
-- **Titles, guides and group headings are written by Atesta,** in Spanish and English. The console labels them so.
+- **Titles, guides and group headings are written by Grulla,** in Spanish and English. The console labels them so.
 
 ## Where the identifiers were checked (2026-12-24)
 

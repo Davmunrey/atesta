@@ -1,6 +1,6 @@
 # Control catalog
 
-Atesta's core IP, framework-agnostic (ADR-011): common controls, framework packs, and the
+Grulla's core IP, framework-agnostic (ADR-011): common controls, framework packs, and the
 many-to-many mappings between them. Versioned with the code; every catalog release re-indexes the
 RAG corpus (ADR-010).
 
@@ -8,27 +8,32 @@ RAG corpus (ADR-010).
 
 ```text
 catalog/
-  law_watch.yaml            Spanish acts Atesta watches and their recorded amendments (facts only)
-  controls/                 Common Atesta controls, one YAML per control
+  client_questions.yaml     Topics that clients' security questionnaires ask about
+  plans.yaml                What each plan opens
+  start.yaml                The questions of the guided start and what each answer proposes
+  risk_methods/             The risk analysis method (MAGERIT) as content
+  law_watch.yaml            Spanish acts Grulla watches and their recorded amendments (facts only)
+  controls/                 Common Grulla controls, one YAML per control
   frameworks/<pack>/
     pack.yaml               Framework metadata and version
     form.yaml               Optional: tables to fill in for an authority (official-forms spec)
     reports.yaml            Optional: reports to an authority, filled in by stages (incident-reports spec)
     requirements.yaml       Requirements copied from the official text
     mappings.yaml           Requirement -> control mappings
-    review_notes.yaml       Atesta's case for each unsigned mapping, for the qualified reviewer
+    review_notes.yaml       Grulla's case for each unsigned mapping, for the qualified reviewer
     coverage.yaml           Every unit of the source: covered by requirements or excluded with a reason
     crosswalks/<pack>.yaml  Optional: how a published guide relates this pack to another one
     SOURCES.md              Provenance: captures, hashes, normalization and limits
 ```
 
-Pack order: ENS (wedge) -> NIS2 -> ISO 27001 -> RGPD art. 32 -> DORA -> SOC 2 and others on demand.
+All fifteen packs are drafts: ENS, NIS2 and its Implementing Regulation, GDPR Articles 32 to 34, LOPDGDD, DORA with
+seven technical standards, ISO/IEC 27001 and SOC 2. Others come on demand.
 
 ## Rules
 
 - Requirement ids, titles and levels are copied from official sources and verified by a qualified
   reviewer before release. Never written from memory. A licensed standard keeps its identifiers
-  only; its titles and guides are Atesta's own and are labelled so.
+  only; its titles and guides are Grulla's own and are labelled so.
 - Every mapping records `source` and `reviewed_by` (MF-06).
 - Every `prowler_checks` id must exist in the pinned Prowler version (validated in CI).
 - `manual: true` controls are organizational: evidence comes from documents, not scans.
@@ -45,7 +50,7 @@ needs its note there. Only `--write`, run on a workbook the reviewer signed, fil
 
 See [the preparation inventory](PREPARATION.md) for the six planned frameworks.
 `iso27001_2022` (123 references) and `soc2` (61 criteria) are reference packs: identifiers with
-titles and guides written by Atesta, and candidate mappings. The text of both standards is
+titles and guides written by Grulla, and candidate mappings. The text of both standards is
 copyrighted and never stored (`docs/specs/reference-packs.md`).
 `nis2` contains 23 requirements from Articles 20, 21 and 23 of Directive (EU) 2022/2555 in
 Spanish and English (read its `SOURCES.md`). `gdpr_art32` contains 14 requirements from

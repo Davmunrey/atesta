@@ -1,7 +1,8 @@
 # Spec: hosted environment, ready to deploy
 
 - Issue: #202. Builds on `infra-dev.md`, ADR-003, ADR-004, ADR-007 (and amendment 1), ADR-012.
-- Status: draft. Nothing is applied: the owner postponed AWS until after the 2026-12-18 go/no-go
+- Status: written in `infra/` and never applied (2026-12-25; the criteria below were not checked again one by one).
+  Nothing runs in AWS: the owner postponed AWS until after the 2026-12-18 go/no-go
   and asked for everything to be ready to deploy in a day (2026-11-23).
 
 ## Problem

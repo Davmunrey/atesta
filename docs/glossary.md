@@ -1,24 +1,24 @@
 # Glossary
 
 The words this repository uses, and their Spanish term, which the dossier, the policies and a Spanish
-questionnaire use. Definitions explain how Atesta uses
+questionnaire use. Definitions explain how Grulla uses
 a word; for a legal meaning, read the official text the pack cites.
 
-## Atesta
+## Grulla
 
 | Term | In Spanish | Meaning here |
 | --- | --- | --- |
 | Framework | Marco | A law or standard an organization prepares for |
 | Pack | | The versioned folder that holds one framework's content (`catalog/frameworks/`) |
 | Requirement | Requisito; in the ENS, medida | One unit of a framework |
-| Common control | Control | Something to have in place, written by Atesta, that serves requirements of several frameworks |
+| Common control | Control | Something to have in place, written by Grulla, that serves requirements of several frameworks |
 | Mapping | | The link between a requirement and a control, with its source and its reviewer |
 | Candidate | Candidato | Content no qualified person has reviewed yet |
 | Draft / released | Borrador / publicado | A pack's state. All are drafts today |
 | Check | Comprobación | An automatic test the scanner runs |
 | Finding | Hallazgo | One result of a check on one resource |
 | Manual control | Control documental | A control only a person can review |
-| Evidence statement | | A dated declaration, with an optional link. Atesta does not open the link |
+| Evidence statement | | A dated declaration, with an optional link. Grulla does not open the link |
 | Self-assessment | Autoevaluación | What the organization says about each of its measures |
 | Regression | | A control that passed and stopped passing |
 | Corrective action | Acción correctiva | Something to fix, with an owner and a date |
@@ -26,7 +26,7 @@ a word; for a legal meaning, read the official text the pack cites.
 | Verifiable copy | Copia verificable | A signed file of a dossier, or of its statement of applicability, that anyone checks at `/verify`. Not an electronic seal or signature in the sense of eIDAS |
 | Entitlement | | What an organization's plan opens |
 | Tenant | | In the code, an organization. In a connector, the customer's Microsoft or Google tenant |
-| Operator | Equipo de Atesta | The Atesta team, in its own portal |
+| Operator | Equipo de Grulla | The Grulla team, in its own portal |
 
 ## Spanish and European compliance
 
@@ -57,8 +57,8 @@ a word; for a legal meaning, read the official text the pack cites.
 | --- | --- |
 | RLS | Row-level security: PostgreSQL filters rows by organization, whatever the query says |
 | Tenant context | The organization a transaction works for, set only by `identity` |
-| Prowler | The open source scanner Atesta runs, pinned to one version (ADR-002) |
+| Prowler | The open source scanner Grulla runs, pinned to one version (ADR-002) |
 | OCSF | The open format of the scanner's results |
 | Golden test | It compares a run with a recorded, reviewed result |
-| MCP | Model Context Protocol: how an AI agent uses Atesta's tools (ADR-016) |
+| MCP | Model Context Protocol: how an AI agent uses Grulla's tools (ADR-016) |
 | Fragment | A file in `changes/` that describes one change for the next release |

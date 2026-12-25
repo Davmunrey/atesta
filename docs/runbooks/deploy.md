@@ -1,4 +1,4 @@
-# Runbook: deploy Atesta to AWS
+# Runbook: deploy Grulla to AWS
 
 The owner's one-day path from no AWS account to a running environment (hosted-environment spec,
 issue #220). Do dev first, end to end; prod repeats the same steps in its own account.
@@ -48,7 +48,7 @@ In prod, also pass these. The Cognito email identity is created in eu-west-3, an
 -var app_url=https://app.<domain>
 -var admin_url=https://admin.<domain>
 -var cognito_mail_domain=<domain>
--var cognito_from="Atesta <no-reply@<domain>>"
+-var cognito_from="Grulla <no-reply@<domain>>"
 ```
 
 ## 3. Domain, certificates and DNS
@@ -129,7 +129,7 @@ rm /dev/shm/origin-header
 To rotate it, put a new value and run the deploy: the distribution and the listener rule change
 in the same apply, so the portal may answer 404 for a minute.
 
-**M365 scanner credential** (scanner-connectors spec, AWS runner; issue 453). The "Atesta
+**M365 scanner credential** (scanner-connectors spec, AWS runner; issue 453). The "Grulla
 Scanner" app's client id and its certificate go in `atesta/<env>/m365/scanner` as JSON, with the
 same keys as a local credential file. `M365_CERTIFICATE_CONTENT` is the passwordless PFX in
 base64 on one line. Write the files in the tmpfs, never on the command line:
@@ -189,6 +189,10 @@ confirmation link to that address; click it once, or the scan failure-rate alarm
    `.github/rulesets/main-branch.json`, already lists it.
 
 ## 6. First deploy
+
+**Before any deploy that makes the public site reachable**, run `pnpm check-legal && pnpm check-landing` in
+`apps/web`. The workflow does not run them yet (#788), and it uploads the site with whatever the legal pages
+hold. Do not deploy to prod while either fails.
 
 1. **Actions → deploy → Run workflow → dev**, from `main`. The workflow:
    - builds and pushes the images, and builds the web app with its CSP;
@@ -419,7 +423,7 @@ files for GuardDuty (publication 2026-10-30), S3 (2026-11-21), SQS (2026-11-11) 
 
 ## 10. Scans for a new customer (owner only)
 
-Each customer's scan roles come from OpenTofu, applied by you (owner, 2026-11-24). No Atesta
+Each customer's scan roles come from OpenTofu, applied by you (owner, 2026-11-24). No Grulla
 process can create IAM roles.
 
 1. Find the organization's id (a lowercase UUID) and its connectors: `m365`,

@@ -1,6 +1,7 @@
 # Spec: Cookie and browser storage information
 
-Status: implementation slice of the approved landing-legal specification, 2026-11-13.
+Status: built. A slice of the landing-legal specification, 2026-11-13. The page is in English since
+[english-only](english-only.md).
 Depends on: organization-shell-design (#55). Independent of scanner ingestion (#56).
 
 ## Scope and verified inventory

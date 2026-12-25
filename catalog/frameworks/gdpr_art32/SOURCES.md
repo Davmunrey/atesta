@@ -49,4 +49,4 @@ The consolidated version above incorporates the ones in Spanish and English.
   needs the personal-data flag. The quoted texts are the imported `official_text_es` and
   `official_text_en` of `art33.1`.
 - Article 33(1) applies "where feasible" and not when the breach is unlikely to result in a risk;
-  Atesta shows the clock and leaves that judgement to the organization (ADR-005).
+  Grulla shows the clock and leaves that judgement to the organization (ADR-005).

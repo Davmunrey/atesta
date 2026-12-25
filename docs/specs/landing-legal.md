@@ -1,7 +1,8 @@
 # Spec: Public landing and legal pages
 
 - Requirement ids: none yet (owner request, 13/11/2026)
-- Status: approved (the owner delegated design and product decisions on 13/11/2026: "Tú decides
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  The site is not published, and its legal pages are drafts until a lawyer reviews them. Approved (the owner delegated design and product decisions on 13/11/2026: "Tú decides
   siempre")
 - ADRs: ADR-005 (AI never decides pass/fail), ADR-007 (EU only), ADR-011 (common controls),
   ADR-012 (tenant isolation)
@@ -546,7 +547,7 @@ Legal pages (Spanish is the binding version)
       cookies there is no consent banner. Adding any non-exempt cookie requires this spec to
       change first.
 
-Release gates (run by the deploy job, not by CI, so drafts can merge)
+Release gates (for the deploy job, not CI, so drafts can merge; by hand until #788)
 
 - [ ] `pnpm check-legal` fails while any field of the legal identity file (name, NIF, address,
       registry, email) is empty.
@@ -567,7 +568,8 @@ Both commands accept one optional input file path for isolated verification. Def
 relative to the web package, regardless of the caller's working directory. Missing, unreadable,
 malformed or incomplete input exits with code 1 and field names only, never the input values.
 Unexpected arguments also fail closed. Run both commands before uploading a public release;
-keep them separate from `build` and CI so drafts can still merge. No deploy job exists yet.
+keep them separate from `build` and CI so drafts can still merge. The deploy workflow does not run
+them yet (#788).
 Until the landing implementation supplies these files, both gates intentionally block release.
 
 ## Out of scope

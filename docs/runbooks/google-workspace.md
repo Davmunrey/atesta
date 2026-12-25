@@ -21,10 +21,10 @@ Anything not yet tried against a real Google organization is marked **candidate*
     `admin.directory.user.security`: Google describes each as manage or delete access (D6).
 - **Where keys are stored.**
   - For now keys go to the local credential store: dev only, a folder outside any repository,
-    mode 700, files mode 0600. Atesta does not encrypt it; on a Mac, FileVault protects it at rest.
+    mode 700, files mode 0600. Grulla does not encrypt it; on a Mac, FileVault protects it at rest.
   - Production keys go to AWS Secrets Manager under a KMS key. That path is added in the infra
     session (owner, 2026-11-24).
-- **One pair per organization.** Each Atesta organization gets its own scan and verifier service
+- **One pair per organization.** Each Grulla organization gets its own scan and verifier service
   accounts (D7). One shared client would let one customer's admin authorize another customer's
   reads.
 
@@ -33,8 +33,8 @@ Anything not yet tried against a real Google organization is marked **candidate*
 | Need | Note |
 |---|---|
 | A Mac with the Google Cloud CLI (`gcloud`) signed in as you | `gcloud auth login` |
-| `uv` and a checkout of the Atesta repository | The script runs `atesta-register-google` from it (PR #404) |
-| A Google Cloud organization for Atesta | A Google Cloud organization exists for a Google Workspace or Cloud Identity account. If Atesta has neither, sign up for Cloud Identity Free on a domain Atesta owns and verify it by DNS (**candidate**: confirm at sign-up) |
+| `uv` and a checkout of this repository | The script runs `atesta-register-google` from it (PR #404) |
+| A Google Cloud organization for Grulla | A Google Cloud organization exists for a Google Workspace or Cloud Identity account. If Grulla has neither, sign up for Cloud Identity Free on a domain Grulla owns and verify it by DNS (**candidate**: confirm at sign-up) |
 | The local credential store | `mkdir -m 700 ~/atesta-secrets`, outside every repository. The worker reads it as `ATESTA_SCAN_CREDENTIALS_DIR` |
 
 ## 1. One-time: the dedicated project
@@ -125,7 +125,7 @@ gcloud services enable admin.googleapis.com cloudidentity.googleapis.com --proje
 
 ## 3. Each customer
 
-1. **The customer creates the connection** in Atesta. It starts as "Waiting for preparation"
+1. **The customer creates the connection** in Grulla. It starts as "Waiting for preparation"
    (`pending_provisioning`). Copy the organization id and the connection id from the connection page.
 2. **You create the two service accounts and their keys:**
 
@@ -149,11 +149,11 @@ gcloud services enable admin.googleapis.com cloudidentity.googleapis.com --proje
      Domain Wide Delegation, Add new.
    - They add one entry per client ID with exactly its scope string.
    - If multi-party approval is on, a second super admin approves.
-4. **The customer names the super admin** Atesta reads as. An existing super admin is the
+4. **The customer names the super admin** Grulla reads as. An existing super admin is the
    recommendation (owner, 2026-11-24). The primary domain comes from that email. This step needs
    the onboarding screen, which comes after the console unification pass.
 5. **The customer selects Verificar.** Google says a delegation can take up to 24 hours to reach
-   every user. Until then the connection stays "Verifying" and Atesta tries again every hour.
+   every user. Until then the connection stays "Verifying" and Grulla tries again every hour.
 
 ## 4. Every 90 days: rotate the keys (D9)
 
@@ -181,7 +181,7 @@ customer to delete the two delegation entries; Google stops dependent apps at on
 
 1. Sign up a Google Workspace subscription that plays the customer, on a domain you can verify.
    The account that signs up is its first super admin; turn on 2-Step Verification for it.
-2. In Atesta (dev), create a Google connection in a test organization and follow section 3.
+2. In Grulla (dev), create a Google connection in a test organization and follow section 3.
 3. Record which candidates in the spec the run closes, with dates. See the spec's "Candidates"
    rows for Google, such as `API_SCOPES` after an edit, or `uniqueId` against `client_id`.
 

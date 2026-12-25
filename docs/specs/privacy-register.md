@@ -3,7 +3,7 @@
 - Issues: #608 (record of processing and processors), #609 (impact assessments), #610 (rights requests) and #611
   (breaches). Builds on `supplier-register.md`, `recorded-routines.md`, `auditor-dossier.md`, `management-report.md` and
   `notifications.md`.
-- Status: approved
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one)
 - Owner request, 2026-12-24: "Ponte con todo lo que queda para ser GRC tool", with "Adelante con todo, tú siempre
   decides" for product choices.
 

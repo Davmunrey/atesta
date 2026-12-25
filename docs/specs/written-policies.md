@@ -2,7 +2,7 @@
 
 - Issue: #584. Builds on `recorded-routines.md` (part A, "Policies"), `rbac.md`, `auditor-dossier.md` and
   `console-redesign.md`. Where this spec and the "Policies" part of `recorded-routines.md` differ, this one wins.
-- Status: approved
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one)
 - Owner request, 2026-12-24: "Entonces lo que necesito es que mejores el producto al 100%", with "Adelante con todo, tú
   siempre decides" for product choices.
 

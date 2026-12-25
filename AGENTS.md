@@ -4,13 +4,13 @@ Guidance for every coding agent working in this repository: Claude Code, Codex a
 `CLAUDE.md` imports this file, so there is one statement of the rules. Rule numbers are stable:
 ADRs, specs and skills cite them as "CLAUDE.md rule n" or "rule n", and both mean the rule below.
 
-## What Atesta is
+## What Grulla is
 
 Multi-framework compliance platform: continuous audit readiness for any framework, starting with
 ENS (RD 311/2022) and NIS2 for Spanish SMEs. Read-only connectors (Microsoft 365, Google
 Workspace; AWS from v1.1) feed a pinned Prowler scanner. Results land on common controls;
 framework packs map their requirements to those controls (ADR-011), so one scan scores every
-framework. Atesta builds evidence packs for auditors.
+framework. Grulla builds evidence packs for auditors.
 
 ## Architecture (see docs/adr)
 
@@ -39,7 +39,7 @@ uv run pytest
 ## Non-negotiable rules
 
 1. Never request, store or use write permissions on customer systems. Read-only scopes only.
-   One exception (owner, 2026-12-24, ADR-020): in a chat platform, Atesta may post its own
+   One exception (owner, 2026-12-24, ADR-020): in a chat platform, Grulla may post its own
    messages and receive what a person sends to it, and nothing more.
 2. Never log secrets, tokens or customer document contents.
 3. Every tenant table carries `organization_id` with Postgres RLS; every query runs in a tenant
@@ -80,7 +80,7 @@ in the rendered app, at 1280 and 375 pixels and in dark mode, before it is calle
 The interface is in English (`docs/specs/english-only.md`).
 - **Web:** text comes from `apps/web/messages/en.json`, never inline. Counts use ICU plural forms, and percentages use `percent()` from `@atesta/ui/format`.
 - **API:** user-facing text comes from `apps/api/src/atesta_api/messages`.
-- **What leaves Atesta:** the dossier, policies, employees' tasks and answers to questionnaires also exist in Spanish, in
+- **What leaves Grulla:** the dossier, policies, employees' tasks and answers to questionnaires also exist in Spanish, in
   `apps/web/messages/outgoing-es.json` and `apps/api/src/atesta_api/messages/spanish.json`. A new text in one of them needs both.
 - **Official text:** official text published only in Spanish is shown as is and marked `lang="es"`, never translated from memory.
 - **Guards:** `tests/unit/i18n.test.tsx`, `tests/unit/outgoing.test.tsx`, `tests/test_api_messages.py` and `tests/test_product_language.py` keep this true.
@@ -135,7 +135,7 @@ To save CI runs, prefer fewer, larger pull requests that each resolve their own 
 ## Definition of done
 
 Linked issue's criteria and spec criteria met, tests added, CI green, text in the message
-files (and in Spanish if it leaves Atesta), audit event emitted for user-visible actions, ADR updated if architecture changed.
+files (and in Spanish if it leaves Grulla), audit event emitted for user-visible actions, ADR updated if architecture changed.
 
 ## Verification rules
 

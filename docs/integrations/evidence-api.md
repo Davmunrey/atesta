@@ -2,9 +2,10 @@
 
 Spec: [`evidence-ingestion-api`](../specs/evidence-ingestion-api.md).
 
-An admin creates a token in **Integraciones**. The token can only record evidence; it cannot read
-anything. Store it as a secret in the tool that uses it, and revoke it when that tool no longer
-needs it.
+An admin creates a token in **Integrations** and ticks only "Record evidence" (`evidence:write`): a token can do
+what its scopes allow, and with this one alone it reads nothing. Store it as a secret in the tool that uses it, and
+revoke it when that tool no longer needs it. It also stops working while the person who created it is not an
+administrator, and for good when they leave the organization.
 
 ## Request
 
@@ -61,7 +62,7 @@ Content-Type: application/json
 
 - **Where the statement appears:** on the control, with source `api` and the token's name. Its
   author is the admin who created the token.
-- **The token's last use** is shown in Integraciones.
+- **The token's last use** is shown in *Integrations*.
 - **Audit log:** every write is an `evidence.ingested` event.
 - **No decisions:** the statement is evidence for a reviewer. Grulla does not decide pass or fail
   from it (ADR-005).

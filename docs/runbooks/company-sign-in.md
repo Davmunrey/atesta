@@ -20,7 +20,7 @@ It reuses the "Grulla Sign-in" registration and its certificate
 
 ## Google
 
-1. In a Google Cloud project of Atesta's own, configure the consent screen: external, scopes
+1. In a Google Cloud project of Grulla's own, configure the consent screen: external, scopes
    `openid` and `email`, the console's domain and the privacy page.
 2. Create an OAuth client of type "Web application" with the redirect URI
    `https://<console host>/auth/callback/google`.

@@ -2,7 +2,8 @@
 
 - Issue: #733. Builds on `console-navigation.md`, `console-unification.md`, `work-plan.md` and `audit-rehearsal.md`.
 - Requirement ids: none
-- Status: approved. The owner asked for "3 rediseños a la plataforma" on 2026-12-25, compared three working mock-ups and
+- Status: parts 1 and 3 built (in `main`, 2026-12-25; their criteria were not checked again one by one); part 2 not started.
+  The owner asked for "3 rediseños a la plataforma" on 2026-12-25, compared three working mock-ups and
   chose "Cola + simulacro del Expediente": the home becomes one list of tasks, and the rehearsal is read on the
   document, with the objections in the margin.
 
