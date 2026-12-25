@@ -40,8 +40,8 @@ export const isDesktop = () => !hasMedia() || window.matchMedia(DESKTOP).matches
  * mistake it for the console
  * (ADR-017, "Environment marker").
  */
-export function AppShell({ home, label, nav, navLabel, current, topbar, end, notices, footer, children }: {
-  home: string; label?: { full: string; short: string }; nav: NavGroup[] | null; navLabel: string; current?: string;
+export function AppShell({ home, label, nav, navSettled = true, navLabel, current, topbar, end, notices, footer, children }: {
+  home: string; label?: { full: string; short: string }; nav: NavGroup[] | null; /** False while its entries may still change: it keeps its place, unseen. */ navSettled?: boolean; navLabel: string; current?: string;
   topbar?: ReactNode; end: ReactNode; notices?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
   const c = useTranslations("console");
@@ -93,7 +93,7 @@ export function AppShell({ home, label, nav, navLabel, current, topbar, end, not
       <div className="topbar-end">{end}</div>
     </header>
     <div className="console-body">
-      {nav ? <SideNav id={navId} label={navLabel} groups={nav} current={current} collapsed={desktop && collapsed}
+      {nav ? <SideNav id={navId} label={navLabel} groups={nav} settled={navSettled} current={current} collapsed={desktop && collapsed}
         onNavigate={() => !desktop && setDrawer(false)} onEscape={closeDrawer} /> : null}
       {/* Pointer-only backdrop: keyboards close the drawer with Esc or the menu button. */}
       {drawer && !desktop ? <div className="drawer-scrim" aria-hidden="true" onClick={closeDrawer} /> : null}
@@ -107,10 +107,10 @@ export function AppShell({ home, label, nav, navLabel, current, topbar, end, not
   </div>;
 }
 
-function SideNav({ id, label, groups, current, collapsed, onNavigate, onEscape }: {
-  id: string; label: string; groups: NavGroup[]; current?: string; collapsed: boolean; onNavigate: () => void; onEscape: () => void;
+function SideNav({ id, label, groups, settled, current, collapsed, onNavigate, onEscape }: {
+  id: string; label: string; groups: NavGroup[]; settled: boolean; current?: string; collapsed: boolean; onNavigate: () => void; onEscape: () => void;
 }) {
-  return <nav id={id} aria-label={label} className="sidenav" data-collapsed={collapsed ? "true" : "false"}
+  return <nav id={id} aria-label={label} className="sidenav" data-collapsed={collapsed ? "true" : "false"} data-settled={settled} aria-busy={!settled}
     onKeyDown={(e) => { if (e.key === "Escape") onEscape(); }}>
     {groups.map(({ group, items, folded }) => {
       const list = <ul>{items.map((s) => <li key={s.key}>

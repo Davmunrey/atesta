@@ -46,7 +46,7 @@ keeps records, and this table.
   at the end with its count. Unsigned mappings count, so the menu never hides what a framework may ask for. No rule names a
   framework (ADR-011).
 - [ ] A record that has been used keeps its place: records are append-only, so a row once written stays.
-- [ ] While the answer loads, or if it fails, nothing is folded.
+- [ ] The menu is shown once the answer arrives, so no entry moves from under a person (issue 700). If it fails, nothing is folded.
 - [ ] The folded group is open on the page the person is on. In the icon rail its icons stay in sight.
 - [ ] Every page is in the search, folded or not. Invitations are reached from Miembros.
 

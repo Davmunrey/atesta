@@ -10,6 +10,7 @@ import type { components } from "@/lib/api/schema";
 import { loginUrl } from "@atesta/ui/auth";
 import { keepChatLink } from "@/lib/chat-return";
 import { goTo } from "@/lib/navigation";
+import { useTypefaceReady } from "@/lib/typeface";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
 type Me = components["schemas"]["MeOut"];
@@ -26,6 +27,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const t = useTranslations("app");
   const locale = useLocale();
   const me = useMeQuery();
+  const typeface = useTypefaceReady();
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => { if (userId) keepDraftsOf(userId); }, [userId]);
   useEffect(forgetOnSignOut, []);
 
-  if (me.data) return <MeContext value={me.data}>{children}</MeContext>;
+  if (me.data && typeface) return <MeContext value={me.data}>{children}</MeContext>;
   if (me.error && !signedOut) return <ErrorMessage error={me.error} />;
   return <p role="status">{t("loading")}</p>;
 }
