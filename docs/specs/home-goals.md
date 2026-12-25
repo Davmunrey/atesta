@@ -36,6 +36,8 @@ Every organization sees every framework, and a person's pending work is split be
   not depend on choosing a framework. A deadline already met stays, and the incident names the frameworks left out.
 - [x] The record stays honest: a closed incident and its closing evidence name the frameworks left out, the dossier of a
   framework counts its own overdue deadlines even when it is not followed, and the answer in Slack or Teams names them too.
+- [x] A closed incident keeps the choice of the day it was closed. Closing asks first when a framework not followed also
+  sets deadlines, and who cannot choose the frameworks is sent to an administrator.
 - [x] Following a framework again brings its deadlines back. What fell due meanwhile is told at once, and only once.
 - [x] Among the frameworks with recorded work, the home leads with the one audited next (today counts). With no audit to
   come, it leads with the one furthest along.

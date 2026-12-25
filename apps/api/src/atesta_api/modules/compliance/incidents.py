@@ -19,7 +19,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.goals import not_followed
+from atesta_api.modules.compliance.goals import NotFollowed, not_followed_history
 from atesta_api.modules.compliance.models import Framework, Incident, IncidentUpdate, Requirement
 from atesta_api.modules.compliance.privacy_models import IncidentBreach
 from atesta_api.modules.compliance.privacy_rules import find, privacy_rules
@@ -183,6 +183,11 @@ class UpdateOut(BaseModel):
     rating: RatingOut | None = None
 
 
+class UnfollowedFramework(BaseModel):
+    key: str
+    name: str
+
+
 class IncidentSummary(BaseModel):
     id: uuid.UUID
     title: str
@@ -195,17 +200,12 @@ class IncidentSummary(BaseModel):
     closed_at: datetime | None
     next_due_at: datetime | None
     overdue: int
-
-
-class UnfollowedFramework(BaseModel):
-    key: str
-    name: str
+    # Frameworks the organization does not follow that also set deadlines for this incident.
+    unfollowed: list[UnfollowedFramework]
 
 
 class IncidentOut(IncidentSummary):
     clocks: list[ClockOut]
-    # Frameworks the organization does not follow that also set deadlines for this incident.
-    unfollowed: list[UnfollowedFramework]
     updates: list[UpdateOut]
 
 
@@ -323,11 +323,12 @@ def _out(
     updates: list[IncidentUpdate],
     defs: list[ClockDef],
     breach: IncidentBreach | None,
-    hidden: Collection[str] = (),
+    dropped: NotFollowed = lambda _: set(),
 ) -> IncidentOut:
-    """`hidden` are the frameworks the organization chose not to follow (home-goals spec)."""
-    clocks, unfollowed = _followed(_clocks(incident, updates, defs, breach), defs, hidden)
+    """`dropped` says which frameworks the organization chose not to follow (home-goals spec). A
+    closed incident keeps the choice of the day it was closed, as its evidence does."""
     closed = next((u.recorded_at for u in updates if u.kind == "closed"), None)
+    clocks, unfollowed = _followed(_clocks(incident, updates, defs, breach), defs, dropped(closed))
     pending = [c.due_at for c in clocks if c.state in ("running", "overdue") and c.due_at]
     classified = _classification(updates)
     return IncidentOut(
@@ -375,7 +376,7 @@ def incident_state(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> 
         _updates(session, org, [incident_id]),
         clock_defs(session),
         current_breaches(session, org, [incident_id]).get(incident_id),
-        not_followed(session, org),
+        not_followed_history(session, org),
     )
 
 
@@ -406,8 +407,10 @@ def open_incidents(
     breaches = current_breaches(session, org, [i.id for i in incidents])
     if defs is None:
         defs = clock_defs(session)
-    hidden = not_followed(session, org) - {framework_key} if incidents else set()
-    return [_out(i, updates[i.id], defs, breaches.get(i.id), hidden) for i in incidents]
+    if not incidents:
+        return []
+    hidden = not_followed_history(session, org)(None) - {framework_key}
+    return [_out(i, updates[i.id], defs, breaches.get(i.id), lambda _: hidden) for i in incidents]
 
 
 def late_notices(
@@ -566,7 +569,7 @@ def record_incident(
     )
     defs = clock_defs(session)
     _schedule_notices(session, incident, updates, defs, None)
-    return _out(incident, updates, defs, None, not_followed(session, org))
+    return _out(incident, updates, defs, None, not_followed_history(session, org))
 
 
 def _classify(
@@ -604,11 +607,11 @@ def list_incidents(
     updates = _updates_by_incident(session, org, incidents)
     breaches = current_breaches(session, org, [i.id for i in incidents])
     defs = clock_defs(session)
-    hidden = not_followed(session, org)
+    dropped = not_followed_history(session, org)
     return [
         IncidentSummary(
-            **_out(i, updates[i.id], defs, breaches.get(i.id), hidden).model_dump(
-                exclude={"clocks", "unfollowed", "updates"}
+            **_out(i, updates[i.id], defs, breaches.get(i.id), dropped).model_dump(
+                exclude={"clocks", "updates"}
             )
         )
         for i in incidents
@@ -774,8 +777,8 @@ def add_incident_update(
     incident = _incident(session, org, incident_id)
     defs = clock_defs(session)
     breach = current_breaches(session, org, [incident_id]).get(incident_id)
-    hidden = not_followed(session, org)
-    before = _out(incident, _updates(session, org, [incident_id]), defs, breach, hidden)
+    dropped = not_followed_history(session, org)
+    before = _out(incident, _updates(session, org, [incident_id]), defs, breach, dropped)
     if before.closed_at is not None:
         raise _error(409, "compliance.incident_closed")
     if body.kind == "clock":
@@ -804,7 +807,7 @@ def add_incident_update(
         session.flush()
         session.refresh(update)
     updates = _updates(session, org, [incident_id])
-    after = _out(incident, updates, defs, breach, hidden)
+    after = _out(incident, updates, defs, breach, dropped)
     if body.kind == "closed":
         email, lang = signer(session, org, author)
         record_attestation(

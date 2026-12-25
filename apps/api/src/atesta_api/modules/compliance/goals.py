@@ -5,6 +5,7 @@ deleted and no score changes (ADR-005): this only says what to show.
 """
 
 import uuid
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from typing import Annotated
 
@@ -43,6 +44,25 @@ def goals(session: Session, org: uuid.UUID) -> dict[str, FrameworkGoal]:
 
 def not_followed(session: Session, org: uuid.UUID) -> set[str]:
     return {key for key, goal in goals(session, org).items() if not goal.followed}
+
+
+type NotFollowed = Callable[[datetime | None], set[str]]
+
+
+def not_followed_history(session: Session, org: uuid.UUID) -> NotFollowed:
+    """The frameworks not followed at a moment, or now for None: what is closed keeps the choice
+    of the day it was closed."""
+    rows = session.scalars(
+        select(FrameworkGoal)
+        .where(FrameworkGoal.organization_id == org)
+        .order_by(FrameworkGoal.set_at, FrameworkGoal.id)
+    ).all()
+
+    def at(moment: datetime | None) -> set[str]:
+        latest = {g.framework_key: g.followed for g in rows if moment is None or g.set_at <= moment}
+        return {key for key, followed in latest.items() if not followed}
+
+    return at
 
 
 def followed_frameworks(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:

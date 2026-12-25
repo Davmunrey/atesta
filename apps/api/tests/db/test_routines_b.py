@@ -598,3 +598,8 @@ def test_what_is_closed_or_exported_names_the_frameworks_left_out(
     (statement,) = _statements(superuser, org, "ctl.incident_response")
     left_out = statement.split("the organization does not follow: ")[1]
     assert "Synthetic" in left_out
+    _follow(client, org, owner, clock_pack, True)  # later choices do not rewrite what was closed
+    after = client.get(url, headers=auth(owner)).json()
+    assert named in after["unfollowed"] and _of(after, clock_pack) == []
+    (listed,) = client.get(f"/api/v1/orgs/{org}/incidents", headers=auth(owner)).json()
+    assert named in listed["unfollowed"]

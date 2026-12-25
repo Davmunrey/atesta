@@ -9,7 +9,7 @@ import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentRatings } from "./incident-exchange";
 import { localInput } from "./incidents-view";
 import { type Membership, orgFrameworks, orgHome, orgIncidents } from "@/lib/org";
-import { isContributor } from "@/lib/permissions";
+import { canReviewControls, isContributor } from "@/lib/permissions";
 import { articleOf } from "@/lib/legal-reference";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -37,6 +37,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
   const title = (c: IncidentClock) => c.title_en;
   const byRef = new Map(incident.clocks.map((c) => [c.ref, c]));
   const unsent = incident.clocks.filter((c) => c.state !== "met").length;
+  const others = { count: incident.unfollowed.length, frameworks: format.list(incident.unfollowed.map((f) => f.name)) };
   const close = () => update.mutate({ kind: "closed", note: "" }, { onSettled: () => setConfirming(false) });
   const flags = [incident.significant ? t("significant") : null, incident.personal_data ? t("personalData") : null].filter(Boolean).join(" · ");
   function addNote(e: FormEvent<HTMLFormElement>) {
@@ -62,11 +63,11 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
         // Sending a notice is the primary action; closing is secondary and asks first while
         // a notice is still unsent (console-unification spec).
         ? confirming ? <span className="confirm-row" role="group" aria-label={t("close")}>
-            <span>{t("closeConfirm", { count: unsent })}</span>
+            <span>{unsent > 0 ? t("closeConfirm", { count: unsent }) : t("closeUnfollowed", others)}</span>
             <button type="button" className="button-danger" disabled={update.isPending} onClick={close}>{t("closeAnyway")}</button>
             <button type="button" className="dashboard-button" onClick={() => setConfirming(false)}>{t("cancel")}</button>
           </span>
-          : <button type="button" className="dashboard-button" disabled={update.isPending} onClick={() => (unsent > 0 ? setConfirming(true) : close())}>{t("close")}</button>
+          : <button type="button" className="dashboard-button" disabled={update.isPending} onClick={() => (unsent + others.count > 0 ? setConfirming(true) : close())}>{t("close")}</button>
         : incident.closed_at ? <Badge state="incidentClosed">{t("closed")}</Badge> : null} />
     {update.isError && !classifying ? <ErrorMessage error={update.error} /> : null}
     {update.isSuccess && !open ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
@@ -84,10 +85,9 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
                   onClick={() => update.mutate({ kind: "clock", clock: c.ref, note: "" })}>{t("sent")}<span className="sr-only">{t("sentWhich", { clock: title(c) })}</span></button> : null}</td>
           </tr>)}</tbody>
         </table></div>}
-      {incident.unfollowed.length > 0 ? <p className="text-sm text-muted mt-4">{t.rich("unfollowed", {
-        count: incident.unfollowed.length, frameworks: format.list(incident.unfollowed.map((f) => f.name)),
-        link: (text) => <Link href={orgFrameworks(org.organization_id)} className="text-link underline">{text}</Link>,
-      })}</p> : null}
+      {others.count > 0 ? <p className="text-sm text-muted mt-4">{t("unfollowed", others)} {canReviewControls(org.role)
+        ? t.rich("unfollowedChoose", { ...others, link: (text) => <Link href={orgFrameworks(org.organization_id)} className="text-link underline">{text}</Link> })
+        : t("unfollowedAsk", others)}</p> : null}
       {open && incident.classified_at === null && (incident.significant || canAct) ? <div className="grid gap-5 mt-5">
         {incident.significant ? <p className="notice" data-severity="overdue" role="note"><Icon name="overdue" />{t("classificationMissingNotice")}</p> : null}
         {canAct && !incident.significant && !classifying

@@ -9727,6 +9727,8 @@ export interface components {
             significant: boolean;
             /** Title */
             title: string;
+            /** Unfollowed */
+            unfollowed: components["schemas"]["UnfollowedFramework"][];
         };
         /** IndexOut */
         IndexOut: {

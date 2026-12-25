@@ -12661,8 +12661,8 @@
           "closed_at",
           "next_due_at",
           "overdue",
-          "clocks",
           "unfollowed",
+          "clocks",
           "updates"
         ],
         "title": "IncidentOut",
@@ -12740,6 +12740,13 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "unfollowed": {
+            "items": {
+              "$ref": "#/components/schemas/UnfollowedFramework"
+            },
+            "title": "Unfollowed",
+            "type": "array"
           }
         },
         "required": [
@@ -12753,7 +12760,8 @@
           "created_at",
           "closed_at",
           "next_due_at",
-          "overdue"
+          "overdue",
+          "unfollowed"
         ],
         "title": "IncidentSummary",
         "type": "object"

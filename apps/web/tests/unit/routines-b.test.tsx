@@ -82,12 +82,29 @@ const incident = {
   updates: [{ kind: "clock", clock: "nis2:notification", note: "", recorded_at: "2026-11-22T08:00:00Z" }],
 };
 
+const alphaBeta = [{ key: "alpha", name: "Alpha" }, { key: "beta", name: "Beta" }];
+
 it("names the frameworks that also set deadlines and are not followed", async () => {
-  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: [{ key: "alpha", name: "Alpha" }, { key: "beta", name: "Beta" }] }] });
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: alphaBeta }] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
   const link = await screen.findByRole("link", { name: "choose what to follow in Frameworks" });
   expect(link.closest("p")!.textContent).toBe("Alpha and Beta also set deadlines for a significant incident, but the organization does not follow them. If they apply to you, choose what to follow in Frameworks.");
   expect(link.getAttribute("href")).toBe("/app/frameworks?org=" + owner.organization_id);
+});
+
+it("sends who cannot choose the frameworks to an administrator", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: alphaBeta }] });
+  renderWithProviders(<IncidentView org={{ ...owner, role: "member" }} incidentId="i1" />);
+  expect(await screen.findByText(/ask an administrator to follow them\.$/)).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /choose what to follow/ })).toBeNull();
+});
+
+it("asks before closing when only frameworks not followed set deadlines", async () => {
+  const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, clocks: [], unfollowed: alphaBeta }] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Close the incident" }));
+  expect(screen.getByText("Alpha and Beta also set deadlines, and the organization does not follow them. Close anyway?")).toBeTruthy();
+  expect(requests.filter((r) => r.method === "POST")).toHaveLength(0);
 });
 
 it("puts the deadlines before what is missing about the classification (#748)", async () => {

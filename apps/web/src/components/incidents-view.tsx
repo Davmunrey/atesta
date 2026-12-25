@@ -44,7 +44,7 @@ export function IncidentsView({ org }: { org: Membership }) {
             <td data-label={t("state")}>{i.closed_at ? <Badge state="incidentClosed">{t("closed")}</Badge>
               : i.overdue > 0 ? <Badge state="incidentOverdue">{t("overdue", { count: i.overdue })}</Badge>
               : i.next_due_at ? <><ClockBadge dueAt={i.next_due_at} /><span className="block text-sm text-muted">{t("next", { time: time(i.next_due_at) })}</span></>
-              : <span className="text-muted">{t("noClocks")}</span>}</td>
+              : <span className="text-muted">{t(i.unfollowed.length > 0 ? "noClocksFollowed" : "noClocks")}</span>}</td>
           </tr>)}</tbody>
         </table></div>}
     </Panel>

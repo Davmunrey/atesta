@@ -2093,8 +2093,8 @@
           "closed_at",
           "next_due_at",
           "overdue",
-          "clocks",
           "unfollowed",
+          "clocks",
           "updates"
         ],
         "title": "IncidentOut",
