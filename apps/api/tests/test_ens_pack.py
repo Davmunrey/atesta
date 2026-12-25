@@ -123,7 +123,7 @@ SUBSECTIONS = {
 
 def test_every_ens_measure_lists_the_evidence_ccn_stic_808_proposes() -> None:
     """requirement-register spec (#226): a candidate checklist for each Annex II measure, in
-    Atesta's words, citing the CCN-STIC 808 (April 2026) subsection, the measure and the printed
+    Grulla's words, citing the CCN-STIC 808 (April 2026) subsection, the measure and the printed
     page of its evidence proposal (body pages 18 to 105, where printed page = PDF page)."""
     pack = next(p for p in _catalog().packs if p.metadata.id == "ens_rd311_2022")
     signed = set()

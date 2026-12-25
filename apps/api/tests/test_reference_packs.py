@@ -1,4 +1,4 @@
-"""Reference packs (reference-packs spec): identifiers of a licensed standard with Atesta's own
+"""Reference packs (reference-packs spec): identifiers of a licensed standard with Grulla's own
 guides. The identifier sets were checked in the sources each pack's SOURCES.md names."""
 
 import pytest

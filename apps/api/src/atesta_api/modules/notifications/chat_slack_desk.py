@@ -1,4 +1,4 @@
-"""A linked person in Slack (chat-desk spec, issue 670): `/atesta`, the Home tab, the forms and
+"""A linked person in Slack (chat-desk spec, issue 670): `/grulla`, the Home tab, the forms and
 "Report an incident" on a message.
 
 Slack sends what a person typed after the command, or the one message they chose, and nothing else.

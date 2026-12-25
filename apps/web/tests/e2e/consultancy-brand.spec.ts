@@ -61,6 +61,6 @@ test("a consultancy puts its logo on two clients, and one of them removes it", a
   await page.getByRole("link", { name: "Settings" }).click();
   await check(page, "settings");
   await page.getByRole("button", { name: "Remove Consultora Norte" }).click();
-  await expect(page.getByText("Nobody: the documents carry only the Atesta name.")).toBeVisible();
+  await expect(page.getByText("Nobody: the documents carry only the Grulla name.")).toBeVisible();
   await expect(page.getByRole("banner").getByText(/Prepared with/)).toHaveCount(0);
 });

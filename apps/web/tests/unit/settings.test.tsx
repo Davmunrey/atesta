@@ -72,8 +72,8 @@ it("lists what to take with you, and how to remove the access of what is connect
   const take = within(screen.getByRole("region", { name: /Take your data with you/ }));
   expect((await take.findByRole("link", { name: "Open the ENS dossier" })).getAttribute("href")).toBe("/app/dossier?org=primary&framework=ens");
   expect(take.queryByText("DORA dossier")).toBeNull(); // nothing recorded on it
-  expect(await take.findByText("Remove Atesta's access in Microsoft 365")).toBeTruthy();
-  expect(take.queryByText("Remove Atesta's access in Google Workspace")).toBeNull();
+  expect(await take.findByText("Remove Grulla's access in Microsoft 365")).toBeTruthy();
+  expect(take.queryByText("Remove Grulla's access in Google Workspace")).toBeNull();
 });
 
 it("says what a pause does before it starts, and ends it with one press", async () => {

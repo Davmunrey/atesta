@@ -98,10 +98,10 @@ describe("official text (content model v2)", () => {
     expect(screen.getByText("Texto oficial en español.").closest("[lang]")!.getAttribute("lang")).toBe("es");
   });
 
-  it("shows a licensed standard's guide as Atesta's, never as official text", () => {
+  it("shows a licensed standard's guide as Grulla's, never as official text", () => {
     stubApi({});
     const { container } = renderWithProviders(<RequirementGuidance guidance={{ section: "A.5.1", guidance_es: "Guía propia.\n\nEvidencia: acta.", guidance_en: "Own guide.\n\nEvidence: minutes." }} />);
-    expect(screen.getByRole("heading", { name: "Atesta guide" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Grulla guide" })).toBeTruthy();
     expect(screen.getByText("Own guide.")).toBeTruthy();
     expect(screen.getByText("Evidence: minutes.")).toBeTruthy();
     expect(screen.getByText(/not the text of the standard/)).toBeTruthy();

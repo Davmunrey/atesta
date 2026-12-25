@@ -16,7 +16,7 @@ from atesta_api.modules.notifications.tokens import UnsubscribeTokens
 @dataclass(frozen=True, slots=True)
 class MailConfig:
     mailer: Mailer
-    sender_address: str  # ATESTA_MAIL_FROM; the display name is "Atesta · <organization>"
+    sender_address: str  # ATESTA_MAIL_FROM; the display name is "Grulla · <organization>"
     web_base_url: str
     tokens: UnsubscribeTokens | None  # without a key, optional email is not sent
 

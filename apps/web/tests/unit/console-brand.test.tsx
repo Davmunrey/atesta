@@ -20,8 +20,8 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 it("shows the seal lockup in the top bar, named by the brand", async () => {
   stubApi({ "GET /api/v1/me": [200, me], "GET /api/v1/orgs/primary/overview": [200, overview] });
   renderWithProviders(<AppLayout><h1>Page</h1></AppLayout>);
-  const home = await screen.findByRole("link", { name: "Atesta" });
-  expect(home.querySelector("svg.brand-seal[aria-hidden='true']")).toBeTruthy();
+  const home = await screen.findByRole("link", { name: "Grulla" });
+  expect(home.querySelector("svg.brand-mark[aria-hidden='true']")).toBeTruthy();
 });
 
 it("marks the lead framework's measures assessed as the home's one key figure", () => {

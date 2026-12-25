@@ -46,7 +46,7 @@ it("saves every answer over the version it read, and keeps the seconds nobody ch
   expect(await requests.at(-1)!.json()).toEqual({ version: 3, answers: {
     "1.1": "first", "1.2": "Banco", "1.5": "2026-12-24T08:30:17Z", "2.1": ["other"], "2.2": "Fuego", "2.3": "000:05:00" } });
   expect((screen.getByRole("button", { name: "Fill in and download" }) as HTMLButtonElement).disabled).toBe(false);
-  expect(screen.getByText(/^Nothing mandatory in this stage is missing, among what Atesta checks/)).toBeTruthy();
+  expect(screen.getByText(/^Nothing mandatory in this stage is missing, among what Grulla checks/)).toBeTruthy();
 });
 
 it("keeps what was typed when somebody else saved first", async () => {

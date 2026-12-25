@@ -44,7 +44,7 @@ it("tells an audit rehearsal, then the frameworks, the registers, the readers an
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
     "The auditor picks the sample. You do not.", "It asks what nobody had checked", "Every gap gets a name and a date",
     "Repeat the sample and see what you have fixed", "Record it once and it counts in five frameworks", "A page for each framework",
-    "Everything else, in the same place", "Why Atesta, depending on your role", "Before you write to us", "Bring your next audit and we will rehearse it with you",
+    "Everything else, in the same place", "Why Grulla, depending on your role", "Before you write to us", "Bring your next audit and we will rehearse it with you",
   ]);
   expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...REHEARSAL_SCENES]);
 });
@@ -55,7 +55,7 @@ it("leads with the audit, names the five frameworks and asks for access by email
   expect(screen.getByText("ENS, ISO 27001, NIS2, DORA and GDPR.")).toBeTruthy();
   const requests = screen.getAllByRole("link", { name: "Request access" });
   expect(requests).toHaveLength(2);
-  for (const link of requests) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Access%20to%20Atesta`);
+  for (const link of requests) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Access%20to%20Grulla`);
   expect(document.querySelector(screen.getByRole("link", { name: "See a rehearsal" }).getAttribute("href")!)).toBeTruthy();
 });
 
@@ -92,7 +92,7 @@ it("promises no result, says where the guide's requests exist, and hides the sta
   expect(screen.getByText(/it does not predict the audit's result/)).toBeTruthy();
   expect(screen.getByText(/That part exists only for the ENS today/)).toBeTruthy();
   expect(screen.getByText(/Fixed rules, no AI and no grade/)).toBeTruthy();
-  expect(screen.getByText(/^No\. Atesta prepares your requirements/)).toBeTruthy();
+  expect(screen.getByText(/^No\. Grulla prepares your requirements/)).toBeTruthy();
   expect(screen.getByText(/Most mappings between frameworks and controls are drafts, awaiting review by a specialist/)).toBeTruthy();
   expect(screen.getByText(/^Coming soon, with read-only permissions/)).toBeTruthy();
   expect(screen.getByText(/^It is not open to the public yet/)).toBeTruthy();
@@ -162,8 +162,8 @@ it("renders the English home completely", () => {
 // The critique's lines (A4): a sober, direct tone has no taglines, puns or plan wording.
 const BANNED = [
   "El ENS no cabe en una hoja de cálculo", "Tu próxima auditoría, preparada", "Míralo con tus propias measures",
-  "Lo que Atesta puede tocar", "Sin fuente, no hay answer", "Según el plan", "según tu plan", "Un año de ENS",
-  "does not fit in a spreadsheet", "Your next audit, prepared", "See it with your own measures", "What Atesta can touch, ",
+  "Lo que Grulla puede tocar", "Sin fuente, no hay answer", "Según el plan", "según tu plan", "Un año de ENS",
+  "does not fit in a spreadsheet", "Your next audit, prepared", "See it with your own measures", "What Grulla can touch, ",
   "No source, no answer", "By plan", "more by plan", "A year of ENS",
 ];
 it("keeps the replaced lines out of the messages", () => {
@@ -198,7 +198,7 @@ it("names every ENS measure in the product views exactly as the catalog does", (
 
 it("puts the brand lockup, sign-in and the access request in the landing header", () => {
   renderWithProviders(<PublicHeader />);
-  const home = screen.getByRole("link", { name: "Back to Atesta home" });
+  const home = screen.getByRole("link", { name: "Back to Grulla home" });
   expect(home.querySelector("svg[aria-hidden='true']")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/auth/login");
   expect(screen.getByRole("link", { name: "Request access" }).getAttribute("href")).toBe(`mailto:${legalEntity.email}`);
@@ -252,11 +252,11 @@ it("keeps the sample report in step with the other views", () => {
   expect(text).toContain("approve 1 continuity plan and treat or accept 1 risk above the limit");
 });
 
-it("says why Atesta to a company, a consultancy and an auditor", () => {
+it("says why Grulla to a company, a consultancy and an auditor", () => {
   landing();
-  const section = screen.getByRole("heading", { level: 2, name: "Why Atesta, depending on your role" }).closest("section")!;
+  const section = screen.getByRole("heading", { level: 2, name: "Why Grulla, depending on your role" }).closest("section")!;
   expect(within(section).getAllByRole("heading", { level: 3 })).toHaveLength(3);
-  expect(within(section).getByRole("link", { name: "Atesta for consultancies" }).getAttribute("href")).toBe("/consultancies");
+  expect(within(section).getByRole("link", { name: "Grulla for consultancies" }).getAttribute("href")).toBe("/consultancies");
 });
 
 it("sends whoever has the ENS to the self-diagnosis (issue 686)", () => {

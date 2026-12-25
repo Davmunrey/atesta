@@ -47,7 +47,7 @@ it("goes to Slack to choose the channel and remembers for which organization", a
 it("offers only the platform that is available, and none at the limit", async () => {
   stubApi({ [`GET ${base}`]: chat({ slack: false, teams_install_url: "https://teams.example/app" }) });
   renderWithProviders(<ChatChannels orgId="primary" />);
-  expect((await screen.findByRole("link", { name: "add the Atesta app" })).getAttribute("href")).toBe("https://teams.example/app");
+  expect((await screen.findByRole("link", { name: "add the Grulla app" })).getAttribute("href")).toBe("https://teams.example/app");
   expect(screen.queryByRole("button", { name: "Add to Slack" })).toBeNull();
   cleanup();
   stubApi({ [`GET ${base}`]: chat({ limit: 1, channels: [channel()] }) });
@@ -86,7 +86,7 @@ it("sends a test and shows who has seen each message", async () => {
 it("says that a channel is paused, and removes it only after confirming", async () => {
   const requests = stubApi({ [`GET ${base}`]: chat({ channels: [channel({ paused_at: "2026-12-03T10:00:00Z" })] }), [`DELETE ${base}/c1`]: [204, null] });
   renderWithProviders(<ChatChannels orgId="primary" />);
-  expect(await screen.findByText(/^Since 3 Dec 2026, Atesta has not been able to post there/)).toBeTruthy();
+  expect(await screen.findByText(/^Since 3 Dec 2026, Grulla has not been able to post there/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Remove #cumplimiento" }));
   expect(screen.getByText(/To take the app away, uninstall it in Slack or Teams/)).toBeTruthy();
   expect(requests.some((r) => r.method === "DELETE")).toBe(false);
@@ -100,7 +100,7 @@ it("explains how to link an account, and what «Enterado» is not", async () => 
   stubApi({ [`GET ${base}`]: chat({ channels: [channel()] }) });
   renderWithProviders(<ChatMine org={member("member")} />);
   expect(await screen.findByText(/You have no linked account/)).toBeTruthy();
-  expect(screen.getByText(/Assessing, approving and signing are done in Atesta/)).toBeTruthy();
+  expect(screen.getByText(/Assessing, approving and signing are done in Grulla/)).toBeTruthy();
 });
 
 it("offers incident clocks only to those who receive them", async () => {
@@ -136,7 +136,7 @@ it("connects a channel only after confirming, to an organization the person mana
   expect(requests).toHaveLength(1);
   fireEvent.change(org, { target: { value: "second" } });
   fireEvent.click(screen.getByRole("button", { name: "Connect the channel" }));
-  expect(await screen.findByText(/Atesta can now post in Compliance/)).toBeTruthy();
+  expect(await screen.findByText(/Grulla can now post in Compliance/)).toBeTruthy();
   expect(await requests[1]!.clone().json()).toEqual({ link: "sealed" });
   expect(readChatReturn()).toEqual({ from: "nowhere" });
 });
@@ -158,7 +158,7 @@ it("finishes adding Slack once and says so, or why it could not", async () => {
   window.history.replaceState(null, "", "/app/chat?code=c&state=s");
   const requests = stubApi({ [`POST ${base}/slack`]: [201, channel()] });
   renderWithProviders(<ChatConnect memberships={[member("owner")]} />);
-  expect(await screen.findByText(/Atesta can now post in #cumplimiento/)).toBeTruthy();
+  expect(await screen.findByText(/Grulla can now post in #cumplimiento/)).toBeTruthy();
   expect(requests).toHaveLength(1);
   expect(window.location.search).toBe("");
   cleanup();

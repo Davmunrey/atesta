@@ -1,8 +1,8 @@
 /** The check a receiver makes, shown in the API reference. `test_webhook_send.py` runs this exact
- *  text against a real notice, so the documentation cannot drift from what Atesta signs. */
+ *  text against a real notice, so the documentation cannot drift from what Grulla signs. */
 export const VERIFY_EXAMPLE = `import base64, hashlib, hmac, time
 
-def is_from_atesta(secret, headers, body):
+def is_from_grulla(secret, headers, body):
     """body: the bytes received, before reading the JSON."""
     sent_at = headers["webhook-timestamp"]
     if abs(time.time() - int(sent_at)) > 300:

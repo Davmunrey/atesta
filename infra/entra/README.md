@@ -1,6 +1,6 @@
 # Entra app registrations
 
-`scanner-app/<env>.json` is the `requiredResourceAccess` of the "Atesta Scanner" app registration
+`scanner-app/<env>.json` is the `requiredResourceAccess` of the "Grulla Scanner" app registration
 in that environment (scanner-connectors spec, rule 1). A unit test
 (`packages/core/tests/test_readonly.py`) fails if it differs from the expected set of the current
 allowlist version in `atesta_core.connectors.readonly`, and the live golden reads the live

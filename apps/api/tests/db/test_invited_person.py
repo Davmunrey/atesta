@@ -161,7 +161,7 @@ def test_the_email_goes_once_and_holds_no_secret(
         assert not send_invitation(session, *key, now=NOW)
         session.commit()
     [mail] = mailer.sent
-    assert (mail.to, mail.subject) == ("lucia@example.com", "You are invited to Org on Atesta")
+    assert (mail.to, mail.subject) == ("lucia@example.com", "You are invited to Org on Grulla")
     assert "https://app.example.com/app and sign in with lucia@example.com" in mail.body
     assert token_of(made["accept_link"]) not in mail.body and "invite#" not in mail.body
     listed = client.get(f"/api/v1/orgs/{org}/invitations", headers=auth(subs["owner"])).json()

@@ -2,7 +2,7 @@
 
 azure-identity ships only in the image (with Prowler), so stand-in modules play Entra here.
 Only answers that mean the customer removed the app or its consent may revoke a connection; a
-network failure is transient and any other refusal is Atesta's credential problem (exit 11).
+network failure is transient and any other refusal is Grulla's credential problem (exit 11).
 """
 
 import base64

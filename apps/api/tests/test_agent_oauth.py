@@ -92,7 +92,7 @@ def test_the_metadata_names_the_resource_its_authorization_server_and_its_scope(
         "authorization_servers": [ISSUER],
         "scopes_supported": [f"{RESOURCE}/agent"],
         "bearer_methods_supported": ["header"],
-        "resource_name": "Atesta",
+        "resource_name": "Grulla",
     }
     assert oauth().challenge() == (
         'Bearer resource_metadata="https://app.example.com/.well-known/oauth-protected-resource/mcp",'

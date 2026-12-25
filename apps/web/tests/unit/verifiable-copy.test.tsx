@@ -51,7 +51,7 @@ it("shows an authentic copy from its signed content, and sends nothing about the
   renderWithProviders(<VerifyCopy />);
   open("Verifiable copy", text(fixture.complete));
   expect(await screen.findByText("Authentic")).toBeTruthy();
-  expect(screen.getByText(/^It came from Atesta on 25 December 2026 \(.+\) and nobody has changed it\.$/)).toBeTruthy();
+  expect(screen.getByText(/^It came from Grulla on 25 December 2026 \(.+\) and nobody has changed it\.$/)).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Recurring records (last 12 months)" })).toBeTruthy();
   expect(screen.getByText("Consultora Ejemplo")).toBeTruthy();
   const { sha256 } = await checkCopy(text(fixture.complete), [key!]) as { sha256: string };
@@ -68,7 +68,7 @@ it("shows nothing of a changed file, not even after an authentic one", async () 
   expect(screen.getByText(/^This is an extract/)).toBeTruthy();
   expect(screen.queryByText("Check the evidence too")).toBeNull();
   open("Check another copy", text(changed), "other.json");
-  expect(await screen.findByText("This file is not the one Atesta issued.")).toBeTruthy();
+  expect(await screen.findByText("This file is not the one Grulla issued.")).toBeTruthy();
   expect(screen.queryByText("Signed content")).toBeNull();
   expect(screen.queryByText(/Otra S\.A\./)).toBeNull();
 });

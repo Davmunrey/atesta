@@ -59,9 +59,9 @@ entries:
   - art38
   - annex3
   status: excluded
-  reason_es: 'Auditoría y determinación de la conformidad: Atesta registra la autoevaluación y la revisión
+  reason_es: 'Auditoría y determinación de la conformidad: Grulla registra la autoevaluación y la revisión
     del responsable de la seguridad; la auditoría y la certificación las realiza un tercero.'
-  reason_en: 'Audit and conformity assessment: Atesta records the self-assessment and the security officer''s
+  reason_en: 'Audit and conformity assessment: Grulla records the self-assessment and the security officer''s
     review; audits and certification are carried out by a third party.'
 - units:
   - art29

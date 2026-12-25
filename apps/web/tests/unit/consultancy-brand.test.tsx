@@ -78,7 +78,7 @@ it("lets the owner see it in Settings and take it out", async () => {
   const requests = stubApi({ [`GET ${path("a")}`]: [200, brand], [`DELETE ${path("a")}`]: [204, null] });
   renderWithProviders(<BrandPanel org={client("a", { role: "owner" })} />);
   fireEvent.click(await screen.findByRole("button", { name: "Remove Consultora Norte" }));
-  expect(await screen.findByText("Nobody: the documents carry only the Atesta name.")).toBeTruthy();
+  expect(await screen.findByText("Nobody: the documents carry only the Grulla name.")).toBeTruthy();
   expect(requests.map((r) => r.method)).toEqual(["GET", "DELETE"]);
 });
 

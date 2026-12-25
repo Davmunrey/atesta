@@ -65,7 +65,7 @@ test("a copy is issued, then checked by someone with no account, and a changed o
   const copy = JSON.parse(file) as { payload: string };
   const payload = Buffer.from(copy.payload, "base64url").toString().replace("Organización de prueba", "Organización probada");
   await check("cambiada.json", JSON.stringify({ ...copy, payload: Buffer.from(payload).toString("base64url") }));
-  await expect(reader.getByText("This file is not the one Atesta issued.")).toBeVisible();
+  await expect(reader.getByText("This file is not the one Grulla issued.")).toBeVisible();
   await expect(reader.getByText("Signed content")).toHaveCount(0);
   await expectSound(reader, "changed");
   expect(new Set(sent)).toEqual(new Set(["GET /api/v1/dossier-copy-keys"]));

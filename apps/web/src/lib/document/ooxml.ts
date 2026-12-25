@@ -19,7 +19,7 @@ type Part = { path: string; type: string; rel: string; content: string };
 
 function office(main: Part, rel: string, parts: Part[], title: string): Uint8Array<ArrayBuffer> {
   const core: Part = { path: "docProps/core.xml", type: "application/vnd.openxmlformats-package.core-properties+xml", rel: "",
-    content: `<cp:coreProperties xmlns:cp="${PACKAGE}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xml(title)}</dc:title><dc:creator>Atesta</dc:creator></cp:coreProperties>` };
+    content: `<cp:coreProperties xmlns:cp="${PACKAGE}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xml(title)}</dc:title><dc:creator>Grulla</dc:creator></cp:coreProperties>` };
   const all = [main, ...parts, core];
   return zip([
     ["[Content_Types].xml", `${HEAD}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${

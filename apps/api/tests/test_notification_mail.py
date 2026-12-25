@@ -104,7 +104,7 @@ def test_the_key_must_be_32_bytes() -> None:
 def test_an_optional_message_carries_one_click_unsubscribe() -> None:
     message = compose(
         to="ana@example.com",
-        sender="Atesta <avisos@example.com>",
+        sender="Grulla <avisos@example.com>",
         kind=Kind.DUE_DIGEST,
         language="es",
         subject="Vencimientos próximos",
@@ -125,7 +125,7 @@ def test_a_critical_message_has_no_unsubscribe_and_says_why() -> None:
     for language in ("en", "es"):
         message = compose(
             to="ana@example.com",
-            sender="Atesta <avisos@example.com>",
+            sender="Grulla <avisos@example.com>",
             kind=Kind.CONNECTION_ALERT,
             language=language,
             subject="x",
@@ -230,7 +230,7 @@ def ses_message(name: str = "Clínica Núñez") -> Message:
     token = tokens().issue(ORG, USER, Kind.DUE_DIGEST, today=TODAY)
     return compose(
         to="ana@example.com",
-        sender=str(Address(display_name=f"Atesta · {name}", addr_spec="avisos@example.com")),
+        sender=str(Address(display_name=f"Grulla · {name}", addr_spec="avisos@example.com")),
         kind=Kind.DUE_DIGEST,
         language="es",
         subject="Esto vence en los próximos días",
@@ -262,7 +262,7 @@ def test_ses_gets_an_ascii_sender_that_decodes_to_the_organization_name(name: st
     encoded, address = parseaddr(sender)
     assert address == "avisos@example.com" and len(sender) <= 320  # SES's limit
     shown = str(make_header(decode_header(encoded)))
-    full = f"Atesta · {name}"
+    full = f"Grulla · {name}"
     assert shown == full or (len(name) > 100 and full.startswith(shown.removesuffix("…")))
     assert all(len(word) <= 75 for word in encoded.split())  # RFC 2047, section 2
 

@@ -60,7 +60,7 @@ describe("search", () => {
     expect(within(cards()[0] as HTMLElement).getByRole("link", { name: /official text/i }).getAttribute("href")).toMatch(/^https:\/\/www\.boe\.es\//);
   });
 
-  it.each(["op.acc.6", "copias de seguridad", "plazo NIS2 24 hours", "category MEDIA", "What does Atesta cover?", "perfil esencial 890C"])("every card for %s carries a citation", async (query) => {
+  it.each(["op.acc.6", "copias de seguridad", "plazo NIS2 24 hours", "category MEDIA", "What does Grulla cover?", "perfil esencial 890C"])("every card for %s carries a citation", async (query) => {
     panel();
     await ask(query);
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));
@@ -166,14 +166,14 @@ describe("guided flows", () => {
 
   it("FAQ: every entry, signed by the owner, so no card says it is pending review", async () => {
     panel();
-    await open(/What does Atesta cover\?/i);
+    await open(/What does Grulla cover\?/i);
     await waitFor(() => expect(cards()).toHaveLength(faq.entries.length));
     for (const card of cards()) expect((card)?.textContent).not.toMatch("Awaiting review");
   });
 
   it("a back button returns to the search", async () => {
     panel();
-    await open(/What does Atesta cover\?/i);
+    await open(/What does Grulla cover\?/i);
     fireEvent.click(await screen.findByRole("button", { name: "Back" }));
     expect(await screen.findByRole("searchbox")).toBeTruthy();
   });

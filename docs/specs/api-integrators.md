@@ -107,7 +107,7 @@ one or the other, so a route added later must be decided:
     12 months after it is announced, except where security or the law leaves no choice.
   - A retired route says so in each answer with `Deprecation` (RFC 9745) and `Sunset` (RFC 8594).
     None is retired today, so the code that sends them comes with the first one.
-- [ ] **Published contract:** `/openapi/atesta-v1.json` holds the key routes and only the schemas
+- [ ] **Published contract:** `/openapi/grulla-v1.json` holds the key routes and only the schemas
   they use, as OpenAPI 3.1. A client can be generated from it, so Atesta ships no SDK for now.
 - [ ] **Guard:** the contract test compares the code with that file and names each breaking change.
   Regenerating refuses to write one. Limit: it does not stop somebody editing the file by hand; the

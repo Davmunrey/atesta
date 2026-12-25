@@ -1,4 +1,4 @@
-"""Atesta's policy templates (written-policies spec): complete in both languages, tied to common
+"""Grulla's policy templates (written-policies spec): complete in both languages, tied to common
 controls, and free of licensed or framework text."""
 
 import re

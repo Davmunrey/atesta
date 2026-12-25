@@ -46,7 +46,7 @@ from atesta_api.modules.identity.api import (
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession, transaction
 
-FORMAT = "atesta-files-export/1"
+FORMAT = "grulla-files-export/1"
 _CHUNK = 1024 * 1024
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["evidence"])
 
@@ -211,7 +211,7 @@ def export_files(
         chain([first], parts),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f'attachment; filename="atesta-files-{org}-{stamp}.zip"',
+            "Content-Disposition": f'attachment; filename="grulla-files-{org}-{stamp}.zip"',
             "Content-Security-Policy": "sandbox; default-src 'none'",
         },
     )

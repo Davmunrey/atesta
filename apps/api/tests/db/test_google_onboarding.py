@@ -1,7 +1,7 @@
 """Google Workspace onboarding backend (scanner-connectors spec, Google onboarding; issue 398).
 
 The owner's runbook records the org's two service accounts; the customer names the super admin
-Atesta reads as; verification is the activation scan, a verify run then a scan run. While Google
+Grulla reads as; verification is the activation scan, a verify run then a scan run. While Google
 propagates the delegation (up to 24 h), an activation that only waits for it runs again an hour
 later and records nothing.
 """

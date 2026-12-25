@@ -12,7 +12,7 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 
 **Export** (owner only)
 - [ ] **Endpoint and content:** `GET /api/v1/orgs/{org}/export` returns a JSON file (`attachment`) with:
-  - `format`, which is `atesta-organization-export/1`;
+  - `format`, which is `grulla-organization-export/1`;
   - `exported_at`;
   - the organization;
   - one list per tenant table, holding that organization's rows, read under its RLS context;

@@ -135,7 +135,7 @@ def teams_message(
         card = _card(config, _ask(session, person, Ask(verb), now), person, now)
     else:
         card = teams_private(text("desk.write_me"))
-    message = teams_activity(card, "Atesta")
+    message = teams_activity(card, "Grulla")
     tasks.add_task(teams.post, str(activity["serviceUrl"]), conversation, message)
 
 
@@ -158,7 +158,7 @@ def teams_message_action(
     reply = _ask(session, person, ask, now)
     if isinstance(reply, Panel) and reply.done is not None:
         return {"task": {"type": "message", "value": reply.done}}
-    title = reply.title if isinstance(reply, Form) else "Atesta"
+    title = reply.title if isinstance(reply, Form) else "Grulla"
     card = _card(config, reply, person, now, dialog=True)
     shown = {
         "title": title,

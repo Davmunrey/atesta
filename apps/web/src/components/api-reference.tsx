@@ -42,7 +42,7 @@ export function ApiReference({ operations }: { operations: Operation[] }) {
         <section id="basics" aria-labelledby="basics-title">
           <h2 id="basics-title">{t("basics.title")}</h2>
           <p>{t("basics.key")}</p>
-          <pre className="code-example"><code>Authorization: Bearer atesta_…</code></pre>
+          <pre className="code-example"><code>Authorization: Bearer grulla_…</code></pre>
           <p>{t("basics.query")}</p>
           <p>{t("basics.limit")}</p>
           <p>{t("basics.language")}</p>
@@ -62,7 +62,7 @@ export function ApiReference({ operations }: { operations: Operation[] }) {
           <p>{t("contract.adds")}</p>
           <p>{t("contract.breaks")}</p>
           <p>{t("contract.retired")}</p>
-          <p>{t("contract.file")} <a href="/openapi/atesta-v1.json" download className="underline">{t("contract.download")}</a></p>
+          <p>{t("contract.file")} <a href="/openapi/grulla-v1.json" download className="underline">{t("contract.download")}</a></p>
         </section>
         <section id="webhooks" aria-labelledby="webhooks-title">
           <h2 id="webhooks-title">{t("webhooks.title")}</h2>

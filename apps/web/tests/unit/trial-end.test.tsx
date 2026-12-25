@@ -36,7 +36,7 @@ it("says what the organization has and how to go on, and the notice above does n
   expect(panel.textContent).toContain("31 of 72"); // as the figure below: neither what is to confirm nor a framework nobody has started
   expect(panel.textContent).toContain("Evidence recorded12");
   expect(panel.textContent).toContain("nothing is deleted");
-  expect(screen.getByRole("link", { name: "Continue with Atesta" }).getAttribute("href")).toBe("/app/org?org=primary&help=team");
+  expect(screen.getByRole("link", { name: "Continue with Grulla" }).getAttribute("href")).toBe("/app/org?org=primary&help=team");
   expect(screen.getAllByText(/The trial ends on/)).toHaveLength(1);
 });
 
@@ -44,7 +44,7 @@ it("adds the 7 days and leaves the home", async () => {
   const requests = home("owner", near);
   fireEvent.click(await screen.findByRole("button", { name: "Add 7 days" }));
   expect(await screen.findByText(/^The trial ends on 8 December 2026\./)).toBeTruthy(); // back in the notice
-  expect(screen.queryByRole("link", { name: "Continue with Atesta" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Continue with Grulla" })).toBeNull();
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
 });
 
@@ -59,5 +59,5 @@ it.each([["far from the end", { ...near, near: false }, {}], ["with a plan", { .
   home("owner", trial, extra);
   await screen.findByRole("navigation", { name: "Organization sections" });
   await new Promise((r) => setTimeout(r, 50));
-  expect(screen.queryByRole("link", { name: "Continue with Atesta" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Continue with Grulla" })).toBeNull();
 });

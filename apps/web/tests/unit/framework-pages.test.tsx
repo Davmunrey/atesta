@@ -54,7 +54,7 @@ it.each(["iso-27001", "nis2", "dora", "gdpr"])("/frameworks/%s lists every requi
   expect(main.textContent).not.toMatch(/Muñoz/);
 });
 
-it("says whose words the titles are: the law's, or Atesta's where the standard is copyrighted", () => {
+it("says whose words the titles are: the law's, or Grulla's where the standard is copyrighted", () => {
   expect(loadFrameworkPage("iso-27001", CATALOG).official).toBe(false);
   for (const slug of ["nis2", "dora", "gdpr"]) expect(loadFrameworkPage(slug, CATALOG).official, slug).toBe(true);
   renderWithProviders(<FrameworkPage catalog={loadFrameworkPage("iso-27001", CATALOG)} />);

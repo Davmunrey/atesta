@@ -8,7 +8,7 @@ No secret goes into a chat, an issue, a pull request, the repository or a screen
 
 ## Microsoft
 
-It reuses the "Atesta Sign-in" registration and its certificate
+It reuses the "Grulla Sign-in" registration and its certificate
 (`m365-test-tenant.md`). In that registration:
 
 1. **Authentication, Web:** add the redirect URI `https://<console host>/auth/callback/microsoft`.

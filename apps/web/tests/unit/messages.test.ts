@@ -15,7 +15,7 @@ function leaves(tree: object, prefix = ""): Map<string, unknown> {
   return out;
 }
 
-it("the Spanish of what leaves Atesta says what the English says, with the same values", () => {
+it("the Spanish of what leaves Grulla says what the English says, with the same values", () => {
   const values = (text: unknown) => [...String(text).matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]!).sort();
   const english = leaves(en);
   for (const [key, value] of leaves(outgoing)) {

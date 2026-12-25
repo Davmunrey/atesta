@@ -38,7 +38,7 @@ it("downloads the file under the name the API gives it, for the last 31 December
   Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => undefined });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { saved.push(this.download); });
   view("owner");
-  expect(await screen.findByText(/^No mandatory data is missing among what Atesta checks/)).toBeTruthy();
+  expect(await screen.findByText(/^No mandatory data is missing among what Grulla checks/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Download the file" }));
   expect(await screen.findByText(/^File downloaded\./)).toBeTruthy();
   expect(saved).toEqual(["CODE.IND.zip"]);

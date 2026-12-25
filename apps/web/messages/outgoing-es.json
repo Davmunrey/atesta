@@ -9,7 +9,7 @@
     "version": "Versión del marco",
     "catalog": "Versión del catálogo",
     "generated": "Generado",
-    "notCertification": "Este dossier reúne lo registrado por la organización en Atesta. No es una certificación ni una evaluación de conformidad; la decisión es del auditor.",
+    "notCertification": "Este dossier reúne lo registrado por la organización en Grulla. No es una certificación ni una evaluación de conformidad; la decisión es del auditor.",
     "signature": "Firma de la dirección",
     "signer": {
       "name": "Nombre",
@@ -90,7 +90,7 @@
     "fileUnchecked": "Sin análisis antimalware terminado.",
     "moreEvidence": "{shown, plural, one {Se muestra la más reciente} other {Se muestran las # más recientes}} de {total, plural, one {#} other {#}}. El resto está en la página de la medida.",
     "sources": {
-      "user": "Registrada en Atesta",
+      "user": "Registrada en Grulla",
       "api": "Enviada por una herramienta",
       "scan": "Escaneo",
       "upload": "Documento"
@@ -187,11 +187,11 @@
   },
   "expectedEvidence": {
     "title": "Evidencias que propone la guía ({count, plural, one {# elemento} other {# elementos}})",
-    "candidate": "Lista orientativa redactada por Atesta a partir de la guía citada. Pendiente de revisión cualificada; no valora a tu organización.",
-    "reviewed": "Lista redactada por Atesta a partir de la guía citada y revisada por {name} el {date}. No valora a tu organización.",
+    "candidate": "Lista orientativa redactada por Grulla a partir de la guía citada. Pendiente de revisión cualificada; no valora a tu organización.",
+    "reviewed": "Lista redactada por Grulla a partir de la guía citada y revisada por {name} el {date}. No valora a tu organización.",
     "reference": "{guide} ({edition}), apartado {section}, pág. {page}",
     "shared": "Referencia: {reference}",
-    "reviewedTeam": "Lista redactada por Atesta a partir de la guía citada y revisada por el equipo de Atesta. No valora a tu organización.",
+    "reviewedTeam": "Lista redactada por Grulla a partir de la guía citada y revisada por el equipo de Grulla. No valora a tu organización.",
     "sheet": "Lo que propone la guía",
     "item": "Evidencia propuesta",
     "guide": "Referencia"

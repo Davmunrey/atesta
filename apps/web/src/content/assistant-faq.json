@@ -5,14 +5,14 @@
   "entries": [
     {
       "id": "what",
-      "question": "What is Atesta?",
-      "answer": "Atesta helps SMEs prepare for and keep up with the ENS audit (RD 311/2022): the official text of each measure, your self-assessment, the records an auditor asks for and a dossier ready to sign.",
+      "question": "What is Grulla?",
+      "answer": "Grulla helps SMEs prepare for and keep up with the ENS audit (RD 311/2022): the official text of each measure, your self-assessment, the records an auditor asks for and a dossier ready to sign.",
       "keywords": ["producto", "product", "plataforma", "platform"]
     },
     {
       "id": "certify",
-      "question": "Does Atesta certify the ENS?",
-      "answer": "No. Atesta prepares the audit; certification is issued by an accredited certification body. Atesta's results are not a conformity assessment.",
+      "question": "Does Grulla certify the ENS?",
+      "answer": "No. Grulla prepares the audit; certification is issued by an accredited certification body. Grulla's results are not a conformity assessment.",
       "keywords": ["certificación", "certification", "auditor", "acreditada", "accredited"]
     },
     {
@@ -30,7 +30,7 @@
     {
       "id": "connect",
       "question": "Does it connect to Microsoft 365 or Google Workspace?",
-      "answer": "Coming soon. The connection will ask for read-only permissions only: Atesta never changes your systems' settings.",
+      "answer": "Coming soon. The connection will ask for read-only permissions only: Grulla never changes your systems' settings.",
       "keywords": ["conectar", "connect", "conector", "connector", "escaneo", "scan", "Microsoft", "Google", "lectura", "read-only"]
     },
     {
@@ -42,7 +42,7 @@
     {
       "id": "assistant",
       "question": "How does this assistant answer?",
-      "answer": "It searches Atesta's catalog and shows the text as it is, with its source. It uses no AI model, writes no answers, and your query never leaves your browser.",
+      "answer": "It searches Grulla's catalog and shows the text as it is, with its source. It uses no AI model, writes no answers, and your query never leaves your browser.",
       "keywords": ["asistente", "assistant", "IA", "AI", "privacidad", "privacy", "fuente", "source"]
     },
     {

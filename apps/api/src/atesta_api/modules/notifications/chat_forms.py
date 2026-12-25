@@ -108,7 +108,7 @@ def slack_said(line: str) -> dict[str, Any]:
     """A modal that only says something: Slack has no other private answer to a view."""
     return {
         "type": "modal",
-        "title": _plain("Atesta"),
+        "title": _plain("Grulla"),
         "close": _plain(text("desk.close")),
         "blocks": [{"type": "section", "text": _plain(_cut(line, 2000))}],
     }

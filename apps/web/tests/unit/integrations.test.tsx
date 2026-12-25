@@ -8,7 +8,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const base = "/api/v1/orgs/primary/api-tokens";
-const TOKEN = "atesta_" + "k".repeat(43);
+const TOKEN = "grulla_" + "k".repeat(43);
 const row = (over: object) => ({
   id: "t1", name: "GitHub Actions", prefix: "atesta_kkkkk", scopes: ["evidence:write"], rate_limit_per_minute: 60, read_only: false, created_by_email: "ana@example.com",
   created_at: "2026-11-01T10:00:00Z", expires_at: "2099-01-30T10:00:00Z", last_used_at: null, revoked_at: null, stopped: false, ...over,

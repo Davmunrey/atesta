@@ -1,9 +1,9 @@
 {
   "display_information": {
-    "name": "Atesta",
+    "name": "Grulla",
     "description": "Compliance due dates, assigned measures and incidents, in your channel and in private.",
-    "background_color": "#141414",
-    "long_description": "Atesta posts in the channel you choose what is coming due (reviews, policies, suppliers and assigned measures), the legal deadlines for reporting an incident and a weekly summary.\n\nEach person links their account to see what is due with /atesta or in the Home tab, press “Got it” and report an incident, also from a message. Owners and administrators can assign measures and change dates.\n\nAtesta does not read conversations or files and does not look up the list of people: it only receives what someone sends to it on purpose. Assessing a measure, approving and signing always happen in Atesta.\n\nYou need an Atesta account. To start, open Integrations in Atesta and press “Add to Slack”."
+    "background_color": "#26282b",
+    "long_description": "Grulla posts in the channel you choose what is coming due (reviews, policies, suppliers and assigned measures), the legal deadlines for reporting an incident and a weekly summary.\n\nEach person links their account to see what is due with /grulla or in the Home tab, press “Got it” and report an incident, also from a message. Owners and administrators can assign measures and change dates.\n\nGrulla does not read conversations or files and does not look up the list of people: it only receives what someone sends to it on purpose. Assessing a measure, approving and signing always happen in Grulla.\n\nYou need a Grulla account. To start, open Integrations in Grulla and press “Add to Slack”."
   },
   "features": {
     "app_home": {
@@ -12,7 +12,7 @@
       "messages_tab_read_only_enabled": true
     },
     "bot_user": {
-      "display_name": "Atesta",
+      "display_name": "Grulla",
       "always_online": false
     },
     "shortcuts": [
@@ -20,12 +20,12 @@
         "name": "Report an incident",
         "type": "message",
         "callback_id": "atesta_incident",
-        "description": "Report an incident in Atesta from this message"
+        "description": "Report an incident in Grulla from this message"
       }
     ],
     "slash_commands": [
       {
-        "command": "/atesta",
+        "command": "/grulla",
         "url": "{base_url}/api/v1/chat/slack/commands",
         "description": "What is due and where each framework stands",
         "usage_hint": "[incident]",

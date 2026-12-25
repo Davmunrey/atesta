@@ -84,7 +84,7 @@ it("shows every metadata group; support sees the billing summary only", async ()
   for (const panel of ["Overview", "Plan", "Billing details", "Usage", "Connections"]) expect(screen.getByRole("region", { name: panel })).toBeTruthy();
   const state = within(screen.getByRole("region", { name: "Overview" }));
   expect(state.getByText("Payment pending")).toBeTruthy();
-  expect(state.getByText(/by Atesta/)).toBeTruthy();
+  expect(state.getByText(/by Grulla/)).toBeTruthy();
   const billing = within(screen.getByRole("region", { name: "Billing details" }));
   expect(billing.getByText("Clínica Norte Sociedad Limitada")).toBeTruthy();
   expect(billing.getByText("Incomplete")).toBeTruthy();

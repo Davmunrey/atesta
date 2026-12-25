@@ -25,7 +25,7 @@ from atesta_scanner.run import (
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic" / "m365"
 GOOGLE_FIXTURES = FIXTURES.parent / "googleworkspace"
 TENANT = "11111111-1111-4111-8111-111111111111"
-SECRET = {  # Atesta's one M365 certificate: the tenant comes from the job (D5)
+SECRET = {  # Grulla's one M365 certificate: the tenant comes from the job (D5)
     "AZURE_CLIENT_ID": "22222222-aaaa-4bbb-8ccc-333333333333",
     "M365_CERTIFICATE_CONTENT": "TUlJS0h5LXRlc3QtY2VydGlmaWNhdGUtY29udGVudA==",
 }

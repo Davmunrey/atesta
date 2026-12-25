@@ -27,7 +27,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from atesta_mcp.server import build_server
 
-BEARER = re.compile(r"^Bearer atesta_[A-Za-z0-9_-]{20,193}$")
+BEARER = re.compile(r"^Bearer grulla_[A-Za-z0-9_-]{20,193}$")
 OAUTH_BEARER = re.compile(r"^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$")
 INTERNAL = "http://atesta.internal"  # in-process only: never resolved or reached on a network
 # Set by the gate after it has verified an OAuth token, and stripped from every incoming

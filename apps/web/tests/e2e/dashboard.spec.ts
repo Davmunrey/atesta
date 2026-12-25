@@ -62,9 +62,9 @@ test("recorded-result design supports filters, keyboard disclosure and responsiv
       await page.evaluate(() => document.fonts.ready);
       // A media override may be acknowledged before inherited theme colors settle.
       const dark = colorScheme === "dark";
-      await expect(page.locator("body")).toHaveCSS("background-color", dark ? "rgb(18, 21, 26)" : "rgb(255, 255, 255)");
-      await expect(row.locator("summary strong")).toHaveCSS("color", dark ? "rgb(242, 243, 245)" : "rgb(21, 23, 28)");
-      await expect(page.getByRole("contentinfo").getByRole("link", { name: /Cookies/ })).toHaveCSS("color", dark ? "rgb(173, 179, 191)" : "rgb(85, 91, 102)");
+      await expect(page.locator("body")).toHaveCSS("background-color", dark ? "rgb(21, 23, 26)" : "rgb(255, 255, 255)");
+      await expect(row.locator("summary strong")).toHaveCSS("color", dark ? "rgb(242, 243, 245)" : "rgb(29, 31, 34)");
+      await expect(page.getByRole("contentinfo").getByRole("link", { name: /Cookies/ })).toHaveCSS("color", dark ? "rgb(173, 179, 191)" : "rgb(86, 90, 96)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await settled(page);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

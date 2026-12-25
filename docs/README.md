@@ -61,6 +61,7 @@ Start with the question you have.
 - [auditor-dossier](specs/auditor-dossier.md)
 - [auditor-questions](specs/auditor-questions.md)
 - [billing-entitlements](specs/billing-entitlements.md)
+- [brand-grulla](specs/brand-grulla.md)
 - [business-continuity](specs/business-continuity.md)
 - [chat-desk](specs/chat-desk.md)
 - [chat-notices](specs/chat-notices.md)

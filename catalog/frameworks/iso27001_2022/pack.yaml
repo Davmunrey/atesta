@@ -4,17 +4,17 @@ version: 2022-amd1-2024.draft1
 jurisdiction: international
 source: https://www.iso.org/standard/27001
 license_notes: ISO material is copyrighted. The pack stores identifiers only (clause and Annex A numbers),
-  with titles and guides written by Atesta. No clause, control text, control title or table of the standard
+  with titles and guides written by Grulla. No clause, control text, control title or table of the standard
   is reproduced.
 status: draft
 attributes:
   content_state: reference
   assessment_enabled: false
   summary_es: Las 30 referencias de las cláusulas 4 a 10 y las 93 del Anexo A, cada una con una guía escrita
-    por Atesta y las evidencias que conviene reunir. No contiene el texto de la norma. Mapeos candidatos
+    por Grulla y las evidencias que conviene reunir. No contiene el texto de la norma. Mapeos candidatos
     pendientes de revisión cualificada. No es una certificación.
   summary_en: The 30 references of clauses 4 to 10 and the 93 of Annex A, each with a guide written by
-    Atesta and the evidence worth gathering. It does not contain the text of the standard. Candidate mappings
+    Grulla and the evidence worth gathering. It does not contain the text of the standard. Candidate mappings
     await qualified review. Not a certification.
   scope_es: Delimita organización, procesos, servicios, interfaces y alcance del sistema de gestión. Identifica
     la edición 2022 y su modificación de 2024 antes de revisar requisitos.

@@ -10,7 +10,7 @@ needs it.
 
 ```
 POST /api/v1/ingest/evidence
-Authorization: Bearer atesta_…
+Authorization: Bearer grulla_…
 Content-Type: application/json
 
 {
@@ -41,14 +41,14 @@ Content-Type: application/json
 ## GitHub Actions
 
 ```yaml
-- name: Record the restore test in Atesta
+- name: Record the restore test in Grulla
   if: success()
   env:
-    ATESTA_URL: ${{ vars.ATESTA_URL }}  # your Atesta address
-    ATESTA_TOKEN: ${{ secrets.ATESTA_TOKEN }}
+    GRULLA_URL: ${{ vars.GRULLA_URL }}  # your Grulla address
+    GRULLA_TOKEN: ${{ secrets.GRULLA_TOKEN }}
   run: |
-    curl --fail-with-body -sS -X POST "${ATESTA_URL}/api/v1/ingest/evidence" \
-      -H "Authorization: Bearer ${ATESTA_TOKEN}" \
+    curl --fail-with-body -sS -X POST "${GRULLA_URL}/api/v1/ingest/evidence" \
+      -H "Authorization: Bearer ${GRULLA_TOKEN}" \
       -H "Content-Type: application/json" \
       -d "{\"control\": \"ctl.continuity_restore\", \"title\": \"Restore test\",
            \"statement\": \"Restore of ${GITHUB_REPOSITORY} passed.\",
@@ -57,11 +57,11 @@ Content-Type: application/json
            \"external_id\": \"${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\"}"
 ```
 
-## What Atesta does with it
+## What Grulla does with it
 
 - **Where the statement appears:** on the control, with source `api` and the token's name. Its
   author is the admin who created the token.
 - **The token's last use** is shown in Integraciones.
 - **Audit log:** every write is an `evidence.ingested` event.
-- **No decisions:** the statement is evidence for a reviewer. Atesta does not decide pass or fail
+- **No decisions:** the statement is evidence for a reviewer. Grulla does not decide pass or fail
   from it (ADR-005).

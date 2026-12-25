@@ -24,9 +24,9 @@ attributes:
     Consulta a tu autoridad competente cómo y cuándo se entrega.
   applicability_en: Decide with your reviewer whether you keep the register at entity, sub-consolidated
     or consolidated level. Ask your competent authority how and when to submit it.
-  limitations_es: Atesta exporta el registro en el paquete CSV de la ABE y no lo envía a nadie. No genera
+  limitations_es: Grulla exporta el registro en el paquete CSV de la ABE y no lo envía a nadie. No genera
     el libro de Excel que piden algunas autoridades ni comprueba los códigos en registros externos. Las listas de los anexos II a IV se consultan en la fuente oficial.
-  limitations_en: Atesta exports the register as the EBA's CSV package and sends it to nobody. It does not
+  limitations_en: Grulla exports the register as the EBA's CSV package and sends it to nobody. It does not
     produce the Excel workbook some authorities ask for, or check codes against external registers. The lists in Annexes II to IV are read in the official source.
   preparation_controls:
   - ctl.supplier_cloud_review

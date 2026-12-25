@@ -76,7 +76,7 @@ it("sets an objective people measure", async () => {
   expect(await (await posted(requests)).json()).toEqual({ title: "Contener antes", indicator: "Hours", unit: "hours", source: "manual", framework_key: null, direction: "at_most", target: 7.5, due_on: "2027-06-30", owner_user_id: null, check_months: 3 });
 });
 
-it("sets an objective Atesta reads, asking only for the framework and the share", async () => {
+it("sets an objective Grulla reads, asking only for the framework and the share", async () => {
   const requests = stubApi({ ...lists(), ...around, [`POST ${base}/objectives`]: [201, objective()] });
   renderWithProviders(<GovernanceView org={org("owner")} />);
   fireEvent.click(await screen.findByRole("button", { name: "Set an objective" }));

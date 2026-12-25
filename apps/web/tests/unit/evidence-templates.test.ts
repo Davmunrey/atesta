@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 import en from "../../messages/en.json";
 import { evidenceTemplate, isSafeText, type TemplateFormat, USE_CASES, type UseCase } from "@/lib/evidence-templates";
 
-const ORIGIN = "https://atesta.example.test";
+const ORIGIN = "https://app.example.test";
 const FORMATS: TemplateFormat[] = ["powershell", "bash", "github"];
 const texts = (messages: typeof en, useCase: UseCase) => {
   const t = messages.integrations.templates;
@@ -22,8 +22,9 @@ it("every use case and format names its control, reads the token from a secret a
     expect(script).toContain(`${ORIGIN}/api/v1/ingest/evidence`);
     expect(script).toContain(USE_CASES[useCase].control);
     expect(script).toContain(USE_CASES[useCase].id);
-    expect(script).toMatch(/ATESTA_TOKEN/);
-    expect(script).not.toMatch(/atesta_[A-Za-z0-9_-]{20,}/); // never a literal token
+    expect(script.replace(text.secret, "")).toMatch(/GRULLA_TOKEN/); // the name the comment gives is the one it reads
+    expect(script).not.toMatch(/atesta/i);
+    expect(script).not.toMatch(/grulla_[A-Za-z0-9_-]{20,}/); // never a literal token
     expect(script).toContain(text.statement);
   }
 });

@@ -28,7 +28,7 @@ it("lists each type, locks security notices on, and says email has not started y
   expect(screen.getAllByText("Always on: this is a security notification.")).toHaveLength(2);
   const weekly = screen.getByRole("checkbox", { name: /Weekly summary/ }) as HTMLInputElement;
   expect(weekly.checked && !weekly.disabled).toBe(true);
-  expect(screen.getByText(/Atesta does not send these notifications yet/)).toBeTruthy();
+  expect(screen.getByText(/Grulla does not send these notifications yet/)).toBeTruthy();
 });
 
 it("turns a type off with a PUT and shows the saved state", async () => {

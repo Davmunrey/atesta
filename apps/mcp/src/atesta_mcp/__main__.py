@@ -1,6 +1,6 @@
-"""Local stdio MCP server (mcp-server spec): `atesta-mcp` or `python -m atesta_mcp`.
+"""Local stdio MCP server (mcp-server spec): `grulla-mcp` or `python -m atesta_mcp`.
 
-Reads ATESTA_API_URL and ATESTA_API_KEY from the environment, as the MCP specification asks
+Reads GRULLA_API_URL and GRULLA_API_KEY from the environment, as the MCP specification asks
 stdio servers to do, and calls the Atesta API over HTTPS with that key. It never prints the key.
 """
 
@@ -25,14 +25,14 @@ class ConfigError(Exception):
 
 def settings(env: Mapping[str, str]) -> tuple[str, str]:
     """The API's base URL and the key; refuses anything unsafe or missing."""
-    url = env.get("ATESTA_API_URL", "").rstrip("/")
-    key = env.get("ATESTA_API_KEY", "")
+    url = env.get("GRULLA_API_URL", "").rstrip("/")
+    key = env.get("GRULLA_API_KEY", "")
     parts = urlsplit(url)
     local = parts.scheme == "http" and parts.hostname in LOCAL_HOSTS
     if not url or not (parts.scheme == "https" or local) or not parts.hostname:
-        raise ConfigError("ATESTA_API_URL must be an https:// address (http only for localhost)")
-    if not key.startswith("atesta_"):
-        raise ConfigError("ATESTA_API_KEY must hold an Atesta API key (it starts with atesta_)")
+        raise ConfigError("GRULLA_API_URL must be an https:// address (http only for localhost)")
+    if not key.startswith("grulla_"):
+        raise ConfigError("GRULLA_API_KEY must hold a Grulla API key (it starts with grulla_)")
     return url, key
 
 
@@ -40,7 +40,7 @@ def main() -> None:
     try:
         url, key = settings(os.environ)
     except ConfigError as problem:
-        print(f"atesta-mcp: {problem}", file=sys.stderr)
+        print(f"grulla-mcp: {problem}", file=sys.stderr)
         raise SystemExit(2) from None
     headers = {"Authorization": f"Bearer {key}"}
 

@@ -51,7 +51,7 @@ it("explains the risk and shows the supplier's text and links as untrusted", asy
   expect(container.querySelector("img")).toBeNull();
   const link = screen.getByRole("link", { name: "Document at docs.nube.example" });
   expect(link.getAttribute("rel")).toContain("noreferrer");
-  expect(link.parentElement!.textContent).toContain("Atesta has not checked this link.");
+  expect(link.parentElement!.textContent).toContain("Grulla has not checked this link.");
   expect(screen.queryByRole("button")).toBeNull(); // an auditor only reads
 });
 

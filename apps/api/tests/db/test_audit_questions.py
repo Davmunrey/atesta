@@ -271,6 +271,6 @@ def test_admins_get_one_email_a_day_without_the_text(
             session.commit()
     assert len(mailer.sent) == 1  # the owner: not the contributor, not the auditor
     message = mailer.sent[0]
-    assert message.subject == "Atesta: the auditor has a question"
+    assert message.subject == "Grulla: the auditor has a question"
     assert f"/app/audit-questions?org={org}" in message.body
     assert "Texto reservado" not in message.body

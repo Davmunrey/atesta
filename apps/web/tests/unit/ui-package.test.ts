@@ -93,7 +93,7 @@ describe("the shared UI package", () => {
     expect([...owned]).toEqual(expect.arrayContaining(["dashboard-button", "button-primary", "button-danger", "field", "page-header",
       "breadcrumbs", "panel", "badge", "table-region", "state-loading", "state-error", "state-empty",
       // The app shell (#486): every signed-in app draws the same frame.
-      "console", "topbar", "topbar-brand", "sidenav", "console-page", "notice", "account-menu", "skip-link", "brand-seal",
+      "console", "topbar", "topbar-brand", "sidenav", "console-page", "notice", "account-menu", "skip-link", "brand-mark",
       "confirm-row", "form-actions", "facts", "filters", "pagination"]));
     const sharedSelectors = new Set(selectors(shared));
     const app = files(join(WEB, "src"), /\.css$/);

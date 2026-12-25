@@ -12,7 +12,7 @@ Until the settings in step 3 exist, both apps are off and the console says so.
 - No key goes into a chat, an issue, a pull request, this repository or a screenshot.
 - Never add a permission. The two lists are closed (ADR-020) and tests hold them. If a store asks for
   another one, stop and write a new decision.
-- These registrations are separate from "Atesta Sign-in" and "Atesta Scanner". Do not reuse them.
+- These registrations are separate from "Grulla Sign-in" and "Grulla Scanner". Do not reuse them.
 - Register a pair for testing first, with "(dev)" in the name, and the real pair later.
 
 ## 0. Before starting
@@ -27,7 +27,7 @@ Until the settings in step 3 exist, both apps are off and the console says so.
 uv run python integrations/build.py --base-url https://<host> --teams-app-id <application id> --check
 ```
 
-It writes `dist/slack-manifest.json` and `dist/atesta-teams.zip`, with nothing secret in them, and
+It writes `dist/slack-manifest.json` and `dist/grulla-teams.zip`, with nothing secret in them, and
 checks the Teams manifest against Microsoft's schema. For Slack alone, any lowercase GUID works.
 
 ## 1. Slack
@@ -54,7 +54,7 @@ checks the Teams manifest against Microsoft's schema. For Slack alone, any lower
    Microsoft no longer creates new multi-tenant bots; the application above is what lets it be
    installed in other tenants (**candidate**). The resource needs an Azure subscription: check its
    price with the owner before creating it.
-4. Upload `atesta-teams.zip` in Teams: Apps, Manage your apps, Upload an app. The tenant must allow
+4. Upload `grulla-teams.zip` in Teams: Apps, Manage your apps, Upload an app. The tenant must allow
    custom apps. A customer's administrator can upload the same file for their organization, before it
    is in the store.
 
@@ -81,7 +81,7 @@ The code was checked against a simulator that follows the published documentatio
 places where the platforms may behave differently, the most doubtful first. All are **candidates**.
 
 1. **Slack:** the form opens within 3 seconds of pressing a button or choosing "Report an incident", also when the API has been idle. Slack drops it after that.
-2. **Slack:** `/atesta` answers only to who typed it, and the Home tab fills when it is opened.
+2. **Slack:** `/grulla` answers only to who typed it, and the Home tab fills when it is opened.
 3. **Teams:** "Report an incident" appears in a message's menu, opens the form with its text and
    answers after sending it.
 4. **Teams:** a form in the personal chat can be sent, and a mistake is shown on the same card.

@@ -131,7 +131,7 @@ it("refuses a file it cannot read before sending it, and shows the API's refusal
   const requests = stubApi({ ...register, [`POST ${base}/document-readings`]: [422, { detail: { code: "documents.no_text" } }] });
   renderWithProviders(<DocumentReader org={org()} purpose="supplier" />);
   choose("foto.png");
-  expect(await screen.findByText(/^Atesta reads PDF and Word \(\.docx\) documents/)).toBeTruthy();
+  expect(await screen.findByText(/^Grulla reads PDF and Word \(\.docx\) documents/)).toBeTruthy();
   expect(posts(requests, "/document-readings")).toHaveLength(0);
   choose();
   expect(await screen.findByText(/scanned image/)).toBeTruthy();
@@ -166,7 +166,7 @@ it("records the approval of a new policy, and a second try does not add the poli
   expect(await posts(requests, "/policies/p1/approvals")[1]!.json()).toEqual({ version: "2.1", approver_name: "Ana Ejemplo", approved_on: "2026-05-04", sha256: "a".repeat(64) });
 });
 
-it("sends a policy written in Atesta to its own page instead of approving it here", async () => {
+it("sends a policy written in Grulla to its own page instead of approving it here", async () => {
   const mine = { id: "p9", title: "Security policy", location_url: null, template_key: "x", review_months: 12, created_at: "2026-01-01T00:00:00Z", text_number: 2, latest: null, next_review_on: null, retired: null };
   stubApi({ [`GET ${base}/policies`]: [200, [mine]], [`POST ${base}/document-readings`]: [200, policy] });
   renderWithProviders(<DocumentReader org={org("owner")} purpose="policy" />);

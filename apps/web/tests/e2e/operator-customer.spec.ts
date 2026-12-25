@@ -67,7 +67,7 @@ test("a suspended organization's member reads the generic text", async ({ page }
   await everyView(page, "suspended member");
 });
 
-test("after the trial the console says it is read-only, and Activity names the Atesta team", async ({ page }) => {
+test("after the trial the console says it is read-only, and Activity names the Grulla team", async ({ page }) => {
   const org = await signUp(page);
   await page.route("**/api/v1/orgs/*/trial", (route) => route.fulfill({ json: { ends_at: "2026-11-10T09:00:00Z", ended: true } }));
   await page.route("**/api/v1/orgs/*/activity*", async (route) => {
@@ -78,6 +78,6 @@ test("after the trial the console says it is read-only, and Activity names the A
   await page.goto(`/app/activity?org=${org}`);
   await expect(page.getByText(/The organization is read-only/)).toBeVisible();
   const row = page.getByRole("row", { name: /Changed the plan/ });
-  await expect(row.getByText("Atesta team")).toBeVisible();
+  await expect(row.getByText("Grulla team")).toBeVisible();
   await everyView(page, "trial ended, activity");
 });

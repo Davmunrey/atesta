@@ -112,12 +112,12 @@ describe("golden queries on the real catalog", () => {
     expect(first("perfil esencial 890C")?.kind).toBe("profile");
   });
 
-  it("¿Qué cubre Atesta? finds the product FAQ", () => {
-    expect(first("What does Atesta cover?")?.kind).toBe("faq");
+  it("¿Qué cubre Grulla? finds the product FAQ", () => {
+    expect(first("What does Grulla cover?")?.kind).toBe("faq");
   });
 
   it("an English question finds the FAQ", () => {
-    expect(first("does Atesta certify the ENS")).toMatchObject({ kind: "faq", id: "faq:certify" });
+    expect(first("does Grulla certify the ENS")).toMatchObject({ kind: "faq", id: "faq:certify" });
   });
 
   it("nonsense gets no answer", () => {

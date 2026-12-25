@@ -1,4 +1,4 @@
-"""Suspension, the ended trial, the owners' billing view and the Atesta actor, customer side
+"""Suspension, the ended trial, the owners' billing view and the Grulla actor, customer side
 (operator-portal spec; owner answer 1). Real Postgres with RLS, over every route of the API.
 
 The operator writes arrive in build step 4; here the superuser sets the same columns.

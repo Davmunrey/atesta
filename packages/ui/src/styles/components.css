@@ -6,7 +6,7 @@
  * stylesheet in an app defines these classes on their own (ui-package.test.ts).
  */
 @layer components {
-  /* Buttons (DESIGN.md, buttons): the default action bordered, the primary filled (ink in the console, the highlighter on public pages). */
+  /* Buttons (DESIGN.md, buttons): the default action bordered, the primary filled with the brand charcoal. */
   .dashboard-button { flex-shrink: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.5rem 0.875rem; font-size: 0.875rem; font-weight: 500; background: var(--color-bg); }
   .dashboard-button:hover { background: var(--color-surface); }
   .button-primary { min-height: 2.75rem; border-radius: var(--radius-md, 0.375rem); background: var(--color-primary); color: var(--color-primary-fg); padding: 0.5rem 1rem; font-weight: 500; }
@@ -114,16 +114,16 @@
   .panel .table-region thead th:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .panel .table-region tbody tr + tr { border-top: 1px solid var(--color-border-subtle); }
 
-  /* The app shell (AppShell, console-shell spec): an ink top bar, grouped side navigation, the page.
-     Focus switches to the highlighter on the bar so it shows on ink. */
+  /* The app shell (AppShell, console-shell spec): a charcoal top bar, grouped side navigation, the page.
+     Focus switches to the highlighter on the bar so it shows there. */
   .console { min-height: 100dvh; display: grid; grid-template-rows: 3.5rem minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: var(--color-page); }
 
-  .topbar { position: sticky; top: 0; z-index: 30; min-width: 0; overflow-x: clip; display: flex; align-items: center; gap: 0.75rem; padding-inline: 0.75rem 1rem; background: var(--color-topbar); color: var(--color-topbar-fg); --color-focus: var(--color-accent); }
+  .topbar { position: sticky; top: 0; z-index: 30; min-width: 0; overflow-x: clip; display: flex; align-items: center; gap: 0.75rem; padding-inline: 0.75rem 1rem; background: var(--color-topbar); color: var(--color-topbar-fg); --color-focus: var(--color-accent); --color-stone: var(--color-stone-on-ink); }
   .topbar-icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm); color: var(--color-topbar-fg); cursor: pointer; }
   .topbar-icon:hover { background: var(--color-topbar-field); }
-  /* Brand system (DESIGN.md, issue 330): the seal lockup on ink; the mark carries the highlighter. */
+  /* Brand system (DESIGN.md): the lockup on the charcoal bar. */
   .topbar-brand { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.03em; padding-inline: 0.25rem; line-height: 1.3; }
-  .topbar-brand .brand-seal { width: 1.5rem; height: 1.5rem; }
+  .topbar-brand .brand-mark { width: 1.75rem; height: 1.75rem; }
   /* An app's name beside the lockup (AppShell label): the operator portal says what it is. */
   .topbar-label { min-width: 0; padding-left: 0.75rem; border-left: 1px solid var(--color-topbar-field); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar-label > span + span { display: none; }
@@ -265,9 +265,10 @@
   }
   .skip-link { position: absolute; left: 1rem; top: 0.5rem; padding: 0.75rem 1rem; background: var(--color-accent); color: var(--color-accent-fg); z-index: 10; transform: translateY(-200%); }
   .skip-link:focus { transform: translateY(0); }
-  /* The lockup's mark (BrandMark): the seal, its middle line on the highlighter. */
-  .brand-seal { flex: none; width: 2rem; height: 2rem; }
-  .brand-seal-highlight { fill: var(--color-accent); }
+  /* The mark (BrandMark) and its stone, and the wordmark: written in lower case, read as a name. */
+  .brand-mark { flex: none; width: 2.25rem; height: 2.25rem; }
+  .brand-stone { fill: var(--color-stone); }
+  .brand-word { text-transform: lowercase; }
   /* An inline confirmation: the question, then confirm and cancel; a form's actions. */
   .confirm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
   .form-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
@@ -363,6 +364,8 @@ tr.row-detail > td { padding-top: 0; }
   .breadcrumbs li:nth-last-child(2)::before { content: ""; flex: none; width: 0.4375rem; height: 0.4375rem; margin-inline: 0.125rem 0.5rem; border: solid currentColor; border-width: 0 0 1.5px 1.5px; rotate: 45deg; }
 }
 
+/* The link colour is close to the text's: the underline is what says it is a link. A row's name opts out above. */
+.text-link { text-decoration-line: underline; text-underline-offset: 0.2em; }
 /* Links that stand alone as actions (not inside running text) are full-height targets. */
 .action-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
 /* One size for the text of every button in the signed-in apps, at any width (issue 757). */

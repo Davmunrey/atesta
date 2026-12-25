@@ -101,7 +101,7 @@ def test_owners_and_admins_are_told_3_days_before_and_once_it_ended(
         before = len(mailer.sent)
         _morning(db_commit, org, now + timedelta(days=day))
         told += [(day, m.subject.split(" ends on")[0]) for m in mailer.sent[before:]]
-    assert told == [(7, "Atesta: Org's trial")] * 2 + [(11, "Atesta: Org's trial has ended")] * 2
+    assert told == [(7, "Grulla: Org's trial")] * 2 + [(11, "Grulla: Org's trial has ended")] * 2
     first, last = mailer.sent[0].body, mailer.sent[-1].body
     assert "add 7 days" in first and "nothing is deleted" in first and "read-only" in last
 

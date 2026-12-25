@@ -18,6 +18,8 @@ export function PublicFooter() {
       <div className="public-footer-brand">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load lets View Transitions morph the page (A3) */}
         <a href="/" className="brand-lockup public-footer-lockup"><BrandMark /><span className="brand-word">{brand("name")}</span></a>
+        <p>{brand("tagline")}</p>
+        <p>{brand("say")}</p>
         <p>{t("footer.tagline")}</p>
         <p><a href={`mailto:${legalEntity.email}`} className="public-footer-link">{legalEntity.email}</a></p>
       </div>

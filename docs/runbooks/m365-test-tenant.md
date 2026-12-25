@@ -20,7 +20,7 @@ Anything not yet tried in a real tenant is marked **candidate**.
 | Tenant | Plays | Licence | Holds |
 |---|---|---|---|
 | **Test tenant** | A customer | Microsoft 365 Business Premium, paid, 1 seat | Its own users and policies, which Atesta scans. Its Global Administrator signs in and consents |
-| **Atesta dev** | Atesta | Microsoft Entra ID Free | The dev registrations "Atesta Sign-in (dev)" and "Atesta Scanner (dev)" |
+| **Atesta dev** | Atesta | Microsoft Entra ID Free | The dev registrations "Grulla Sign-in (dev)" and "Grulla Scanner (dev)" |
 
 Two tenants, so that the consent crosses tenants exactly as it will for every customer. Prod gets
 its own registrations later, in Atesta's prod tenant with a verified domain (D12). The names
@@ -67,13 +67,13 @@ nothing (Entra ID Free).
 All later steps run **in Atesta dev**. To switch, use the **Settings** icon in the top menu,
 then **Directories + subscriptions**.
 
-## 3. Register "Atesta Sign-in (dev)"
+## 3. Register "Grulla Sign-in (dev)"
 
 What it does: binds a connection to the tenant of a real admin. It has `openid profile` only and
 no application permissions (spec step 3).
 
 1. **Entra ID > App registrations > New registration.**
-   - Name: `Atesta Sign-in (dev)`.
+   - Name: `Grulla Sign-in (dev)`.
    - Supported account types: **Multiple Entra ID tenants**.
    - Leave the redirect URI empty here. Select **Register**.
 2. Copy the **Application (client) ID** from Overview. It is not a secret; you will need it in
@@ -100,13 +100,13 @@ no application permissions (spec step 3).
    **All properties** must be ticked. Since June 2026 it is on by default for new apps; check it
    anyway, then **Save**.
 
-## 4. Register "Atesta Scanner (dev)"
+## 4. Register "Grulla Scanner (dev)"
 
 What it does: receives the customer's admin consent for the read-only Graph application
 permissions and authenticates to Graph with a certificate only.
 
 1. **Entra ID > App registrations > New registration.**
-   - Name: `Atesta Scanner (dev)`.
+   - Name: `Grulla Scanner (dev)`.
    - Supported account types: **Multiple Entra ID tenants**.
    - Select **Register**. Copy the **Application (client) ID**.
 2. **Authentication > Add Redirect URI > Web:**
@@ -176,7 +176,7 @@ Until all three `ATESTA_M365_*` values are set, onboarding answers 503
    (the connect screen, or the API until that screen ships).
 2. Microsoft's sign-in opens. Sign in with the **test tenant's** Global Administrator, not the
    Atesta dev admin.
-3. The consent screen lists the 20 read permissions of "Atesta Scanner (dev)". The publisher may
+3. The consent screen lists the 20 read permissions of "Grulla Scanner (dev)". The publisher may
    show as unverified: admin consent without publisher verification is a candidate the live
    golden checks (spec, D12). Accept.
 4. Back in Atesta, start the verification. Expected result:
@@ -207,7 +207,7 @@ certificate, which has its own rotation.
 ## 9. Undo
 
 - **Revoke as a customer would:** in the test tenant, go to **Entra ID > Enterprise apps >
-  Atesta Scanner (dev) > Properties > Delete**. It can be restored for 30 days. Atesta marks the
+  Grulla Scanner (dev) > Properties > Delete**. It can be restored for 30 days. Atesta marks the
   connection `revoked` at its next verification.
 - **Retire a credential:** in Atesta dev, delete the certificate under
   **Certificates & secrets**, and delete its Secrets Manager entry in the same session.

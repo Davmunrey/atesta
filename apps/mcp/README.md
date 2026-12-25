@@ -13,10 +13,10 @@ An admin creates a key in Integraciones with only the scopes the agent needs. Th
 repository root:
 
 ```bash
-ATESTA_API_URL=https://app.example.com ATESTA_API_KEY=atesta_… uv run atesta-mcp
+GRULLA_API_URL=https://app.example.com GRULLA_API_KEY=grulla_… uv run grulla-mcp
 ```
 
-- `ATESTA_API_URL` must be `https://`; `http://localhost` and `http://127.0.0.1` are allowed for
+- `GRULLA_API_URL` must be `https://`; `http://localhost` and `http://127.0.0.1` are allowed for
   development.
 - The key is read from the environment and never printed.
 
@@ -25,7 +25,7 @@ ATESTA_API_URL=https://app.example.com ATESTA_API_KEY=atesta_… uv run atesta-m
 The API mounts the same tools at `/mcp` when `ATESTA_MCP_REMOTE=1`, which stays off until the
 AWS environment is live. `ATESTA_MCP_ALLOWED_HOSTS` lists the host names it answers to.
 
-- **Authentication:** clients send the key as `Authorization: Bearer atesta_…`.
+- **Authentication:** clients send the key as `Authorization: Bearer grulla_…`.
 - **Requests:** the endpoint is stateless and answers in JSON.
 
 ## Results are data

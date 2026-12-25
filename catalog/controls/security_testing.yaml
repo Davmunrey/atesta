@@ -7,14 +7,14 @@ description_es: |-
   3. Registra cada hallazgo con su causa, asigna responsable y plazo, y repite la prueba tras corregirlo.
   Evidencia: programa de pruebas, autorizaciones, alcance, informes, plan corrector y pruebas repetidas.
   Verificación: toma varios hallazgos cerrados y confirma con una nueva prueba que ya no se reproducen.
-  Límite: revisión documental candidata; Atesta no ejecuta pruebas de penetración. Contrasta cada requisito con su fuente oficial.
+  Límite: revisión documental candidata; Grulla no ejecuta pruebas de penetración. Contrasta cada requisito con su fuente oficial.
 description_en: |-
   1. Plan tests by risk: vulnerability assessments, penetration tests and, where required, threat-led tests. Set the scope and frequency, and who authorizes each one.
   2. Check the independence, competence and insurance of whoever tests. Agree the rules, the limits and how the test is stopped, in writing.
   3. Record each finding with its cause, assign an owner and a deadline, and test again after the fix.
   Evidence: test programme, authorizations, scope, reports, remediation plan and repeated tests.
   Verification: take several closed findings and confirm with a new test that they no longer occur.
-  Limit: candidate documentary review; Atesta does not run penetration tests. Check every requirement against its official source.
+  Limit: candidate documentary review; Grulla does not run penetration tests. Check every requirement against its official source.
 manual: true
 prowler_checks: []
 atesta_checks: []

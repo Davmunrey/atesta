@@ -246,7 +246,7 @@ def test_an_answer_the_records_stop_supporting(org: Org) -> None:
     found = read(org, made)
     assert (found["contradicted"], found["asked"][0]["answer"]["contradicted"]) == (1, True)
     assert org.ok(URL, method="GET")[0]["contradicted"] == 1
-    assert found["asked"][0]["answer"]["value"] == "yes"  # Atesta changes nothing
+    assert found["asked"][0]["answer"]["value"] == "yes"  # Grulla changes nothing
     org.declare("reg.continuity")
     org.ok(
         "/controls/ctl.continuity_restore/reviews",

@@ -8,8 +8,8 @@
   .public-surface :is(.document-header, .site-footer) { padding-inline: max(1.25rem, calc((100% - 73.5rem) / 2)); }
 
   /* Lockup: the mark beside the live wordmark. */
-  .brand-lockup { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--color-fg); }
-  .brand-word { font-family: var(--font-newsreader), serif; font-size: 1.75rem; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  .brand-lockup { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--color-brand); }
+  .brand-lockup > .brand-word { font-family: var(--font-source-serif), serif; font-size: 1.75rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
 
   .public-header-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
   .public-header-actions { display: flex; align-items: center; gap: 0.5rem 1rem; }
@@ -38,7 +38,7 @@
 
   /* Sections: a hairline divider with the highlighter tab, generous rhythm. */
   .landing-band { position: relative; display: grid; gap: 2rem; width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: clamp(4rem, 9vw, 7.5rem); border-top: 1px solid var(--color-border-subtle); }
-  .landing-band::before { content: ""; position: absolute; top: -2px; left: 0; width: 3rem; height: 4px; background: var(--color-accent); }
+  .landing-band::before { content: ""; position: absolute; top: -2px; left: 0; width: 3rem; height: 4px; background: var(--color-brand); }
   .landing-h2, .landing-moment-title { max-width: 16ch; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
   .landing-statement { max-width: 48ch; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem); line-height: 1.5; color: var(--color-muted); }
   @media (min-width: 64rem) {
@@ -54,7 +54,7 @@
   /* Product frames: ink bar with the mark, the highlighter tab and the sample-data label. */
   .landing-view { margin: 0; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel); }
   .lv-bar-top { position: relative; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem clamp(1rem, 3vw, 2.5rem); background: var(--color-ink); color: var(--color-on-ink); font-size: 0.875rem; }
-  .lv-bar-top::after { content: ""; position: absolute; bottom: 0; left: clamp(1rem, 3vw, 2.5rem); width: 3rem; height: 3px; background: var(--color-accent); }
+  .lv-bar-top::after { content: ""; position: absolute; bottom: 0; left: clamp(1rem, 3vw, 2.5rem); width: 3rem; height: 3px; background: var(--color-stone); }
   .lv-seal { width: 1.25rem; height: 1.25rem; }
   .lv-sample { margin-left: auto; font-size: 0.8125rem; color: var(--color-on-ink-muted); }
   .lv-body { display: grid; gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2.5rem); }
@@ -116,11 +116,14 @@
 @layer components {
   .story { position: relative; }
   .story-stage { display: none; }
+  :is(.story-ink, .landing-close, .lv-bar-top) { --color-stone: var(--color-stone-on-ink); }
   .story-ink { background: var(--color-ink); color: var(--color-on-ink); }
   .story-ink :focus-visible { outline-color: var(--color-cta); }
   .story-ink .landing-cta { background: var(--color-cta); color: var(--color-ink); }
-  .story-ink .hl { padding-inline: 0.12em; margin-inline: -0.06em; background: linear-gradient(var(--color-cta), var(--color-cta)) no-repeat 0 55% / 100% 76%; color: var(--color-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .story-ink .hl { background-image: none; padding-inline: 0; color: var(--color-cta); }
   .story-hero .hl { white-space: nowrap; }
+  .story-say { margin-top: 1.25rem; font-size: 0.9375rem; color: var(--color-on-ink-muted); }
+  @media (width < 48rem) { .story-hero .story-say { display: none; } }
   .story-ink .landing-sub, .story-ink .story-body { color: var(--color-on-ink-muted); }
   .story-hero .landing-title { max-width: 14ch; }
   .story-hero .landing-sub { margin-top: 1.5rem; max-width: 42ch; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); line-height: 1.5; }
@@ -161,7 +164,7 @@
   .story-tile[data-off="true"], [data-status="na"].story-tile { border-style: dashed; background: transparent; color: var(--color-muted); }
   .story-map .story-tile[data-off="false"] { border-color: var(--color-fg); background: var(--color-accent); }
   .story-tile[data-status="implemented"], .story-legend [data-status="implemented"]::before { border-color: var(--color-success); background: var(--color-success); color: var(--color-on-ink); }
-  .story-tile[data-status="partial"], .story-legend [data-status="partial"]::before { border-color: var(--color-cta); background: var(--color-cta); color: var(--color-ink); }
+  .story-tile[data-status="partial"], .story-legend [data-status="partial"]::before { border-color: var(--color-warning); background: var(--color-warning-soft); color: var(--color-warning); }
   .story-tile[data-status="missing"], .story-legend [data-status="missing"]::before { border-color: var(--color-danger); background: var(--color-danger); color: var(--color-on-ink); }
   .story-legend [data-status="na"]::before { border-style: dashed; background: transparent; }
   .story-group { font-size: 0.875rem; font-weight: 500; color: var(--color-muted); }
@@ -192,14 +195,15 @@
   .story-dossier .lm-sign div { padding-bottom: 1.75rem; }
 
   /* The home's rehearsal (A8): the sample's sheets, then what is asked about them. */
-  .story-rehearsal .story-hero .landing-title { max-width: 15ch; }
+  /* Room to spare: at 15ch a renderer that draws the serif a hair wider breaks the headline in four lines. */
+  .story-rehearsal .story-hero .landing-title { max-width: 16ch; }
   .story-rehearsal .story-hero .landing-title { line-height: 1.14; }
   .story-rehearsal .story-hero .hl { white-space: normal; background-position: 0 65%; background-size: 100% 82%; }
   .story-names { display: block; margin-top: 0.75rem; font-size: 1rem; font-weight: 500; color: var(--color-on-ink); }
   .story-lead { max-width: 30ch; font-family: var(--font-display); font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
   .story-ink .story-cite { font-size: 0.9375rem; }
   .story-tally { max-width: 46ch; font-weight: 500; }
-  .story-tile[data-tone="focus"] { border-color: var(--color-cta); background: var(--color-cta); color: var(--color-ink); }
+  .story-tile[data-tone="focus"] { border-color: var(--color-mark); background: var(--color-mark); color: var(--color-ink); }
   .story-map .story-tile[data-tone="yours"] { border-color: var(--color-fg); background: var(--color-accent); color: var(--color-accent-fg); }
   .rehearsal-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.375rem; }
   .rehearsal-strip .story-tile { height: 2rem; font-size: 0.8125rem; }
@@ -231,7 +235,7 @@
     .story-stage:not([data-codes="true"]) .story-tile::before { content: ""; width: 56%; height: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 5px 0 currentColor; opacity: 0.32; transform: translateY(-2.5px); }
     .story-stage .story-tile[data-tone="ink"] { border-color: var(--color-ink-tile-border); background: var(--color-ink-tile); color: var(--color-on-ink-muted); }
     .story-stage .story-tile[data-tone="yours"] { border-color: var(--color-fg); background: var(--color-accent); color: var(--color-accent-fg); }
-    .story-stage .story-tile[data-tone="focus"] { z-index: 1; border-color: var(--color-cta); background: var(--color-cta); color: var(--color-ink); }
+    .story-stage .story-tile[data-tone="focus"] { z-index: 1; border-color: var(--color-mark); background: var(--color-mark); color: var(--color-ink); }
     .story-stage .story-card { overflow: hidden; }
     /* A card short of room, by steps: use-stage.ts sets the first one that fits. */
     .story-stage .rehearsal-asks:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) :is(.story-note, .rehearsal-wants li + li) { display: none; }
@@ -350,10 +354,10 @@
   .landing-questions summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .landing-questions details > p { max-width: 60ch; padding-bottom: 1.25rem; color: var(--color-muted); }
 
-  /* The close, on the highlighter: the one place the page is all colour. */
-  .landing-close-accent { border-bottom: 0; background: var(--color-cta); color: var(--color-ink); }
-  .landing-close-accent .landing-close-body { margin-top: 0; color: var(--color-ink); }
-  .landing-close-accent :focus-visible { outline-color: var(--color-ink); }
+  /* The home's close: the brand charcoal, as the hero. */
+  .landing-close-accent { border-bottom: 0; }
+  .landing-close-accent .landing-close-body { margin-top: 0; }
+  .landing-close-accent .landing-cta { background: var(--color-cta); color: var(--color-ink); }
   .landing-close-accent .landing-cta { margin-top: 0; }
   .landing-close-accent .landing-actions { margin-top: 1.75rem; }
   .landing-close-mail { margin-top: 0.75rem; }

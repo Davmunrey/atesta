@@ -7,7 +7,7 @@ import { ApiReference } from "@/components/api-reference";
 import { McpGuide, MCP_TOOLS } from "@/components/mcp-guide";
 import { keyOperations } from "@/lib/api-reference";
 import { eventKey, WEBHOOK_EVENTS } from "@/lib/api/webhooks";
-import published from "../../public/openapi/atesta-v1.json";
+import published from "../../public/openapi/grulla-v1.json";
 import en from "../../messages/en.json";
 import { renderWithProviders } from "./render";
 
@@ -50,7 +50,7 @@ it("publishes the contract the page describes, and every notice in it", () => {
   expect([...events].sort()).toEqual(Object.keys(published.webhooks).sort());
   for (const messages of [en]) for (const event of events) expect(messages.integrations.webhooks.event[eventKey(event)], event).toBeTruthy();
   renderWithProviders(<ApiReference operations={ops} />);
-  expect(screen.getByRole("link", { name: "Download atesta-v1.json" }).getAttribute("href")).toBe("/openapi/atesta-v1.json");
+  expect(screen.getByRole("link", { name: "Download grulla-v1.json" }).getAttribute("href")).toBe("/openapi/grulla-v1.json");
   const webhooks = within(screen.getByRole("region", { name: "Webhooks" }));
   for (const event of events) expect(webhooks.getByRole("cell", { name: event })).toBeTruthy();
 });
@@ -67,10 +67,10 @@ it("explains the safety model and says the hosted server is not available yet", 
   expect(screen.getByRole("heading", { level: 1, name: "AI agent guide (MCP)" })).toBeTruthy();
   expect(screen.getByText(/it stays pending until a person confirms it in the app, and it is then recorded in that person's name/)).toBeTruthy();
   expect(screen.getByText(/The hosted server is not available yet/)).toBeTruthy();
-  expect(screen.getByText(/^With sign-in \(OAuth\), for the agents Atesta has approved/)).toBeTruthy();
+  expect(screen.getByText(/^With sign-in \(OAuth\), for the agents Grulla has approved/)).toBeTruthy();
   expect(screen.getByText(/It is not publicly distributed yet/)).toBeTruthy();
   const config = screen.getByLabelText("Client configuration") as HTMLTextAreaElement;
-  expect(JSON.parse(config.value).mcpServers.atesta.env.ATESTA_API_KEY).toBe("atesta_…");
+  expect(JSON.parse(config.value).mcpServers.grulla.env.GRULLA_API_KEY).toBe("grulla_…");
   cleanup();
   renderWithProviders(<McpGuide />);
   expect(screen.getByRole("heading", { level: 1, name: "AI agent guide (MCP)" })).toBeTruthy();

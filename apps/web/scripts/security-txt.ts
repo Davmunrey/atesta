@@ -29,7 +29,7 @@ const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d
 export function securityTxt(now: Date): string {
   const expires = new Date(now.getTime() + MAX_AGE_DAYS * DAY_MS).toISOString().replace(/\.\d{3}Z$/, "Z");
   return [
-    "# Atesta: how to report a security vulnerability (RFC 9116).",
+    "# Grulla: how to report a security vulnerability (RFC 9116).",
     ...CONTACTS.map((contact) => `Contact: ${contact}`),
     `Expires: ${expires}`,
     "Preferred-Languages: es, en",

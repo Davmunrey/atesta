@@ -39,7 +39,7 @@ test("the regulatory changes page is reachable and sound, empty and with a chang
   const org = new URL(page.url()).searchParams.get("org")!;
   await page.goto(`/app/law-changes?org=${org}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Regulatory changes");
-  await expect(page.getByText("None of your frameworks relies on a law that Atesta watches.")).toBeVisible();
+  await expect(page.getByText("None of your frameworks relies on a law that Grulla watches.")).toBeVisible();
   await expectSound(page, "empty");
 
   await page.route("**/law-changes", (route) => route.fulfill({ json: pending }));

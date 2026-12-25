@@ -5,16 +5,16 @@
 @theme {
   --color-*: initial;
   --color-bg: #ffffff;
-  --color-surface: #f3f4f6;
-  --color-fg: #15171c;
-  --color-muted: #555b66;
+  --color-surface: #f0f1f2;
+  --color-fg: #1d1f22;
+  --color-muted: #565a60;
   --color-border: #868c98;
-  --color-accent: #ffe58a;
-  --color-accent-fg: #141414;
-  --color-primary: #15171c; /* the one primary action per region: ink in the console */
+  --color-accent: #c5efdf;
+  --color-accent-fg: #1d1f22;
+  --color-primary: #26282b; /* the one primary action per region: the brand charcoal */
   --color-primary-fg: #ffffff;
-  --color-link: #2347c5;
-  --color-chart: #3a55c9; /* single-series marks; dataviz validator: all checks pass on this surface */
+  --color-link: #33373c;
+  --color-chart: #14907f; /* single-series marks; dataviz validator: all checks pass on this surface */
   --color-danger: #b3261e;
   --color-success: #1b6b45;
   --color-warning: #7d5200;
@@ -23,20 +23,24 @@
   --color-success-soft: #e5f4ec;
   --color-warning-soft: #fdf2d9;
   --color-neutral-soft: #eef0f3;
-  --color-focus: #2347c5;
-  /* Console workspace (console-redesign spec): white panels on a cool grey page, ink top bar. */
+  --color-focus: #26282b;
+  /* Console workspace (console-redesign spec): white panels on a cool grey page, charcoal top bar. */
   --color-page: #f6f7f9;
   --color-panel: #ffffff;
   --color-border-subtle: #e1e4e9;
-  --color-topbar: #15171c;
+  --color-topbar: #26282b;
   --color-topbar-fg: #ffffff;
-  --color-topbar-muted: #b6bac3;
-  --color-topbar-field: #2a2d34;
+  --color-topbar-muted: #c3c6ca;
+  --color-topbar-field: #3d4146;
+  /* The brand (brand-grulla spec): the mark's charcoal, and its mint stone on light and on charcoal. */
+  --color-brand: #26282b;
+  --color-stone: #4fc3a1;
+  --color-stone-on-ink: #87d7be;
   --color-plate: #ffffff; /* under a customer's logo, on every theme (consultancy-brand spec) */
 
   --font-*: initial;
-  --font-sans: var(--font-plex-sans), sans-serif;
-  --font-display: var(--font-newsreader), serif;
+  --font-sans: var(--font-figtree), sans-serif;
+  --font-display: var(--font-source-serif), serif;
   --font-mono: var(--font-plex-mono), monospace;
 
   --radius-*: initial;
@@ -55,33 +59,35 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-bg: #12151a;
-    --color-surface: #242830;
+    --color-bg: #15171a;
+    --color-surface: #292c30;
     --color-fg: #f2f3f5;
     --color-muted: #adb3bf;
     --color-border: #737a88;
-    --color-accent: #ffe58a;
-    --color-accent-fg: #141414;
-    --color-primary: #ffe58a;
-    --color-primary-fg: #141414;
-    --color-link: #a9bbff;
-    --color-chart: #6f86ff; /* single-series marks; dataviz validator: all checks pass on this surface */
+    --color-accent: #87d7be;
+    --color-accent-fg: #1d1f22;
+    --color-primary: #87d7be;
+    --color-primary-fg: #1d1f22;
+    --color-link: #a9e5d2;
+    --color-chart: #1f9e8a; /* single-series marks; dataviz validator: all checks pass on this surface */
     --color-danger: #ff9d94;
-    --color-success: #86d3a5;
+    --color-success: #b9dd7c;
     --color-warning: #edc06a;
     --color-danger-fg: #15171c;
     --color-danger-soft: #3b2020;
-    --color-success-soft: #1a3125;
+    --color-success-soft: #28321a;
     --color-warning-soft: #362b14;
     --color-neutral-soft: #2a2e37;
-    --color-focus: #ffe58a;
-    --color-page: #0f1115;
-    --color-panel: #181b21;
+    --color-focus: #87d7be;
+    --color-brand: #f2f3f5;
+    --color-stone: #87d7be;
+    --color-page: #121416;
+    --color-panel: #1c1f22;
     --color-border-subtle: #2c313a;
-    --color-topbar: #0a0c0f;
+    --color-topbar: #0b0c0e;
     --color-topbar-fg: #f2f3f5;
-    --color-topbar-muted: #adb3bf;
-    --color-topbar-field: #22262e;
+    --color-topbar-muted: #c3c6ca;
+    --color-topbar-field: #24272b;
   }
 }
 
@@ -89,44 +95,48 @@
 .public-surface {
   color-scheme: light;
   --color-bg: #f6f7f9;
-  --color-surface: #eceff3;
-  --color-fg: #15171c;
-  --color-muted: #555b66;
+  --color-surface: #eceeef;
+  --color-fg: #1d1f22;
+  --color-muted: #565a60;
   --color-border: #7d8390;
-  --color-accent: #ffe58a;
-  --color-accent-fg: #141414;
-  --color-link: #2347c5;
-  --color-chart: #3a55c9; /* single-series marks; dataviz validator: all checks pass on this surface */
+  --color-accent: #c5efdf;
+  --color-accent-fg: #1d1f22;
+  --color-link: #33373c;
+  --color-chart: #14907f; /* single-series marks; dataviz validator: all checks pass on this surface */
   --color-danger: #b3261e;
   --color-success: #1b6b45;
   --color-warning: #7d5200;
   --color-danger-fg: #ffffff;
-  --color-focus: #2347c5;
+  --color-focus: #26282b;
   /* The console's neutral palette (landing-legal A6), light whatever the OS theme. */
   --color-page: #f6f7f9;
   --color-panel: #ffffff;
   --color-border-subtle: #dde1e7;
-  /* The primary action is ink on light ground, as in the console; on ink bands it is the CTA yellow. */
-  --color-primary: #15171c;
+  /* The primary action is charcoal on light ground, as in the console; on charcoal bands it is mint. */
+  --color-primary: #26282b;
   --color-primary-fg: #ffffff;
   --color-neutral-soft: #eef0f3;
-  /* Landing (landing-legal L4): the closing band on ink with the yellow CTA. */
-  --color-ink: #15171c;
+  /* Bands (brand-grulla spec): `ink` is the brand charcoal, `night` the footer under it. */
+  --color-night: #17191b;
+  --color-mark: #87d7be; /* a story tile that is the subject */
+  --color-brand: #26282b;
+  --color-stone: #4fc3a1;
+  --color-ink: #26282b;
   --color-on-ink: #ffffff;
-  --color-on-ink-muted: #b6bac3;
-  --color-cta: #ffd23f;
-  --color-shadow: rgb(21 23 28 / 0.28); /* one soft shadow, under the story's sheets (A6) */
-  --color-ink-tile: #262a32;
-  --color-ink-tile-border: #414652;
+  --color-on-ink-muted: #c9ccd0;
+  --color-cta: #87d7be;
+  --color-shadow: rgb(23 25 27 / 0.28); /* one soft shadow, under the story's sheets (A6) */
+  --color-ink-tile: #373a3f;
+  --color-ink-tile-border: #5b6067;
   --color-success-soft: #e5f4ec;
   --color-warning-soft: #fdf2d9;
   --color-danger-soft: #fdeceb;
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  /* Two voices (A6): Atesta speaks in the sans, the law's own words are set in the serif. */
-  --font-display: var(--font-plex-sans), sans-serif;
-  --font-law: var(--font-newsreader), serif;
+  /* Brand titles and the law's words share the serif; a quotation carries its marks, its rule and its source. */
+  --font-display: var(--font-source-serif), serif;
+  --font-law: var(--font-source-serif), serif;
   /* Landing motion (landing-legal spec): ease-out, 200 ms hover, 700-1400 ms entrances, 24 px. */
   --ease-entrance: cubic-bezier(0.215, 0.61, 0.355, 1);
   --duration-hover: 200ms;
@@ -142,16 +152,16 @@
     --color-bg: #ffffff;
     --color-page: #ffffff;
     --color-panel: #ffffff;
-    --color-surface: #f4f1ea;
-    --color-fg: #141414;
-    --color-muted: #55514a;
-    --color-border: #888276;
-    --color-border-subtle: #d6d1c6;
-    --color-link: #23389a;
+    --color-surface: #eef1f4;
+    --color-fg: #1d1f22;
+    --color-muted: #4d5560;
+    --color-border: #7d8390;
+    --color-border-subtle: #d3d9e0;
+    --color-link: #26282b;
     --color-danger: #a3241c;
     --color-success: #236044;
     --color-warning: #76520d;
-    --color-primary: #141414;
+    --color-primary: #26282b;
     --color-primary-fg: #ffffff;
     --color-danger-soft: #ffffff;
     --color-success-soft: #ffffff;

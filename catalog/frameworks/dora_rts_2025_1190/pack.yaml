@@ -26,9 +26,9 @@ attributes:
   applicability_en: It applies only if your authority notifies you that you must perform the test. The
     criteria are in Article 2. If that is not your case, the tests of Articles 24 and 25 of DORA still
     apply.
-  limitations_es: Atesta no ejecuta pruebas de penetración ni guarda sus resultados. Los artículos y el
+  limitations_es: Grulla no ejecuta pruebas de penetración ni guarda sus resultados. Los artículos y el
     anexo dirigidos a las autoridades figuran en la cobertura con su motivo.
-  limitations_en: Atesta does not run penetration tests or keep their results. The articles and the annex
+  limitations_en: Grulla does not run penetration tests or keep their results. The articles and the annex
     addressed to the authorities are listed in the coverage with their reason.
   preparation_controls:
   - ctl.security_testing

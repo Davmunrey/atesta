@@ -274,7 +274,7 @@ def test_the_documented_check_accepts_a_real_notice_and_nothing_else(tmp_path: P
     source = Path(__file__).resolve().parents[3] / "apps/web/src/lib/webhook-example.ts"
     code = source.read_text().split("VERIFY_EXAMPLE = `")[1].split("`;")[0]
     (tmp_path / "receiver.py").write_text(code)
-    check = runpy.run_path(str(tmp_path / "receiver.py"))["is_from_atesta"]
+    check = runpy.run_path(str(tmp_path / "receiver.py"))["is_from_grulla"]
     keys, endpoint = WebhookKeys(bytes(range(32))), uuid.uuid4()
     body, now = b'{"type":"webhook.test"}', str(int(time.time()))
     signed = f"id-1.{now}.".encode() + body

@@ -15,13 +15,13 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 it("gives every public page one header: skip link, wordmark home and no language to choose", () => {
   renderWithProviders(<PublicHeader />);
   expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe("#content");
-  expect(screen.getByRole("link", { name: "Back to Atesta home" }).getAttribute("href")).toBe("/");
+  expect(screen.getByRole("link", { name: "Back to Grulla home" }).getAttribute("href")).toBe("/");
   expect(screen.queryByRole("navigation", { name: /language/i })).toBeNull();
 });
 
 it("frames the 404 page like every public page", () => {
   renderWithProviders(<NotFound />);
-  expect(screen.getByRole("link", { name: "Back to Atesta home" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Back to Grulla home" })).toBeTruthy();
   expect(screen.getByRole("heading", { level: 1, name: "This page does not exist." })).toBeTruthy();
   expect(document.querySelector("main#content")).toBeTruthy();
 });

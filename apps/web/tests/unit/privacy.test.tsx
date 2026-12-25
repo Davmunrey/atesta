@@ -77,7 +77,7 @@ it("leads with what needs action and says that the explanation awaits legal revi
   renderWithProviders(<PrivacyView org={org("auditor")} />);
   const lead = (await screen.findByText(/past its deadline,/)).closest(".record-summary")!;
   expect(lead.textContent).toBe("Needs action 1 request past its deadline, the record has not been confirmed by anyone and 1 activity with items to record.");
-  expect(await screen.findByText(/The labels and explanations are Atesta's, are pending legal review and are not legal advice/)).toBeTruthy();
+  expect(await screen.findByText(/The labels and explanations are Grulla's, are pending legal review and are not legal advice/)).toBeTruthy();
   expect(screen.getByRole("link", { name: "Payroll" }).getAttribute("href")).toBe("/app/processing-activity?org=primary&id=a1");
   expect(screen.getByText("2 items to record").closest(".badge")?.getAttribute("data-severity")).toBe("missing");
   expect(screen.getByText("The deadline passed on 20 Dec 2026").closest(".badge")?.getAttribute("data-severity")).toBe("overdue");
@@ -174,7 +174,7 @@ it("quotes the prior consultation when a high risk remains and asks for a decisi
 it("keeps the deadline while identity is pending and quotes the Spanish duty to block, marked as Spanish", async () => {
   stubApi({ ...page, [`GET ${base}/privacy/requests/r1`]: [200, request({ waiting_identity: true })] });
   renderWithProviders(<PrivacyRequestView org={org("member")} requestId="r1" />);
-  expect(await screen.findByText(/a person must judge that: Atesta keeps the date/)).toBeTruthy();
+  expect(await screen.findByText(/a person must judge that: Grulla keeps the date/)).toBeTruthy();
   expect((await screen.findByText("Text oficial blocking")).closest("[lang]")?.getAttribute("lang")).toBe("es");
   expect(screen.getByText("Official text erasure").closest("[lang]")).toBeNull();
   expect(screen.queryByText("Text oficial repetitive_access")).toBeNull();

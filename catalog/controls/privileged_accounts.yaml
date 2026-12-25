@@ -8,7 +8,7 @@ description_es: |
   3. En Microsoft Entra, activa la aprobación en PIM para los roles más críticos; revisa que las cuentas de administración sean solo de nube.
   4. En Defender XDR, comprueba que no haya credenciales de cuentas privilegiadas expuestas en equipos vulnerables.
   Evidencia: lista de cuentas privilegiadas con su responsable, configuración de PIM o equivalente y resultado del escaneo.
-  Límite: los checks miran la configuración del inquilino, no si cada administrador la usa bien. La revisión periódica de quién tiene el rol sigue siendo manual. El paso 4 no se escanea: el check necesita un permiso que Atesta no solicita. Aporta evidencia documental.
+  Límite: los checks miran la configuración del inquilino, no si cada administrador la usa bien. La revisión periódica de quién tiene el rol sigue siendo manual. El paso 4 no se escanea: el check necesita un permiso que Grulla no solicita. Aporta evidencia documental.
 description_en: |
   Prepare: list the accounts with global administrator or super administrator roles, who uses them and why.
   1. Keep between two and four global or super administrators, dedicated to that role and not used for daily work.
@@ -16,7 +16,7 @@ description_en: |
   3. In Microsoft Entra, require approval in PIM for the most critical roles; check that administrator accounts are cloud-only.
   4. In Defender XDR, check that no privileged account credentials are exposed on vulnerable endpoints.
   Evidence: list of privileged accounts with their owner, the PIM or equivalent settings, and the scan result.
-  Limit: the checks read tenant settings, not whether each administrator uses them well. Reviewing who holds each role stays manual. Step 4 is not scanned: the check needs a permission Atesta never requests. Provide documentary evidence.
+  Limit: the checks read tenant settings, not whether each administrator uses them well. Reviewing who holds each role stays manual. Step 4 is not scanned: the check needs a permission Grulla never requests. Provide documentary evidence.
 manual: false
 prowler_checks:
   - admincenter_users_between_two_and_four_global_admins

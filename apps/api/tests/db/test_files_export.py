@@ -39,7 +39,7 @@ def opened(response: Response) -> tuple[dict[str, bytes], list[dict[str, Any]]]:
         assert all(entry.date_time[0] >= 2026 for entry in archive.infolist())  # when uploaded
         held = {name: archive.read(name) for name in archive.namelist()}
     contents = json.loads(held.pop("files.json"))
-    assert contents["format"] == "atesta-files-export/1"
+    assert contents["format"] == "grulla-files-export/1"
     return held, contents["files"]
 
 
@@ -64,7 +64,7 @@ def test_the_owner_takes_every_file_of_their_organization_and_no_other(
     assert listed[0]["sha256"] == a["file"]["sha256"]
     assert response.headers["content-type"] == "application/zip"
     assert response.headers["content-disposition"].startswith(
-        f'attachment; filename="atesta-files-{org}-'
+        f'attachment; filename="grulla-files-{org}-'
     )
     with superuser.connect() as conn:
         recorded = conn.execute(

@@ -51,11 +51,11 @@ it("collapses the navigation to icons and remembers it", async () => {
 
 it("searches pages, frameworks and measures, and opens a measure with the keyboard", async () => {
   render();
-  const box = await screen.findByRole("combobox", { name: "Search Atesta" });
+  const box = await screen.findByRole("combobox", { name: "Search Grulla" });
   fireEvent.keyDown(document, { key: "k", ctrlKey: true });
   expect(document.activeElement).toBe(box);
   fireEvent.change(box, { target: { value: "auten" } });
-  const list = await screen.findByRole("listbox", { name: "Search Atesta" });
+  const list = await screen.findByRole("listbox", { name: "Search Grulla" });
   await within(list).findByText("Mecanismo de autenticación");
   expect(box.getAttribute("aria-expanded")).toBe("true");
   fireEvent.keyDown(box, { key: "Enter" });
@@ -64,10 +64,10 @@ it("searches pages, frameworks and measures, and opens a measure with the keyboa
 
 it("finds pages and frameworks by name before measures", async () => {
   render();
-  const box = await screen.findByRole("combobox", { name: "Search Atesta" });
+  const box = await screen.findByRole("combobox", { name: "Search Grulla" });
   fireEvent.focus(box);
   fireEvent.change(box, { target: { value: "synthetic" } });
-  const list = await screen.findByRole("listbox", { name: "Search Atesta" });
+  const list = await screen.findByRole("listbox", { name: "Search Grulla" });
   const options = await within(list).findAllByRole("option");
   expect(options[0]!.textContent).toContain("Framework");
   await act(async () => { fireEvent.keyDown(box, { key: "Escape" }); });

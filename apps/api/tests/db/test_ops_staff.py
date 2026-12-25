@@ -21,7 +21,7 @@ def _run(monkeypatch: pytest.MonkeyPatch, database: URL, *args: str) -> int:
 
 
 def _email() -> str:
-    return f"Person-{uuid.uuid4().hex[:8]}@Atesta.test"
+    return f"Person-{uuid.uuid4().hex[:8]}@Grulla.test"
 
 
 def _row(superuser: Engine, email: str) -> tuple[uuid.UUID, str, object] | None:
