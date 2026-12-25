@@ -235,7 +235,9 @@ def test_what_fell_due_yesterday_is_overdue_from_midnight_in_spain(
         items = client.get(f"/api/v1/orgs/{org}/routines/due", headers=auth(subs["owner"])).json()
         return [(d["kind"], d["id"]) for d in items]
 
-    assert due_at(datetime(2026, 12, 24, 22, 30, tzinfo=UTC)) == []  # 23:30 on the 24th
+    assert due_at(datetime(2026, 12, 24, 22, 30, tzinfo=UTC)) == [  # 23:30 on the 24th
+        ("access_review", review["id"])
+    ]
     assert due_at(datetime(2026, 12, 24, 23, 30, tzinfo=UTC)) == [
         ("access_review_overdue", review["id"])
     ]

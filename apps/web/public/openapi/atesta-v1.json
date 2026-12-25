@@ -1045,7 +1045,9 @@
             "enum": [
               "policy_review",
               "policy_unapproved",
+              "access_review",
               "access_review_overdue",
+              "training_open",
               "training_unclosed",
               "incident_clock",
               "supplier_unreviewed",
@@ -1080,6 +1082,18 @@
           "overdue": {
             "title": "Overdue",
             "type": "boolean"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
           },
           "requirement_code": {
             "anyOf": [

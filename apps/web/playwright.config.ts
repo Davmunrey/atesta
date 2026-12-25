@@ -15,7 +15,7 @@ const repo = "../..";
 
 // The ENS journey, from sign-in to the dossier: what WebKit (Safari's engine) and Firefox run on
 // every pull request. E2E_ALL=1, as the weekly run sets it, gives them every file (#617).
-const JOURNEY = /(shell|keyboard|self-assessment|framework|routines|suppliers|report|dossier)\.spec\.ts$/;
+const JOURNEY = /(shell|late-answers|keyboard|self-assessment|framework|routines|suppliers|report|dossier)\.spec\.ts$/;
 const others = process.env.E2E_ALL === "1" ? {} : { testMatch: JOURNEY };
 
 export default defineConfig({

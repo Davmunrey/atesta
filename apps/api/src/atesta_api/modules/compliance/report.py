@@ -17,7 +17,7 @@ from sqlalchemy import String, func, literal_column, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
-from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.corrective import corrects, open_actions
 from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.management_facts import (
     ActionFacts,
@@ -214,7 +214,11 @@ def _frameworks(
 def _work_overdue(
     session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape], month: str, today: date
 ) -> int:
-    dues = [state.due_on for _, state in open_actions(session, org) if state.due_on is not None]
+    dues = [
+        state.due_on
+        for action, state in open_actions(session, org)
+        if state.due_on is not None and corrects(action)
+    ]
     dues += open_dues(session, org, shapes)
     return sum(d < today and d.strftime("%Y-%m") == month for d in dues)
 

@@ -845,6 +845,7 @@ def open_decision_action(
             detail=decision.detail,
             requirement_code=body.requirement_code,
             owner_user_id=body.owner_user_id,
+            starts_on=body.starts_on,
             due_on=body.due_on,
         ),
     )

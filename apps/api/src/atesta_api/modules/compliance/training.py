@@ -366,14 +366,12 @@ def acknowledge(body: AcknowledgeIn, session: DbSession) -> Acknowledged:
     return Acknowledged(recorded=True)
 
 
-def unclosed_campaigns(session: Session, org: uuid.UUID) -> list[TrainingCampaign]:
-    """Open campaigns past their closing date: a reminder to close them and record evidence."""
+def open_campaigns(session: Session, org: uuid.UUID) -> list[TrainingCampaign]:
+    """Not closed yet: closing one records its evidence, also after its closing date."""
     return list(
         session.scalars(
             select(TrainingCampaign).where(
-                TrainingCampaign.organization_id == org,
-                TrainingCampaign.closed_at.is_(None),
-                TrainingCampaign.closes_on < local_today(),
+                TrainingCampaign.organization_id == org, TrainingCampaign.closed_at.is_(None)
             )
         )
     )

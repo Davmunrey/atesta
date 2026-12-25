@@ -19,6 +19,7 @@ with an in-page index and separated inventory rows fits the content; no cards or
 | `atesta_invite:v1` session storage | Keep an invitation through sign-in | Tab session; removed after successful acceptance |
 | `atesta_chat_link:v1` session storage | Keep a Slack or Teams link through sign-in (chat-notices spec) | Tab session; removed once connected |
 | `atesta_chat_org:v1` session storage | Know which organization Slack is being added for | Tab session; removed once Slack answers |
+| `atesta_measure_drafts:v1` session storage | Keep what was typed in a measure and not saved (#671) | Tab session; removed when saved, cancelled or signed out |
 
 Sources: `src/i18n/locale.ts`, `src/lib/invite.ts`, `src/lib/chat-return.ts`, and the API identity `bff.py`.
 Cookie expiry is not the access-token expiry or a promise that a session cannot end earlier.

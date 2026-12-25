@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, orderGroups, toConfirm, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
@@ -23,7 +23,7 @@ import { HelpTip } from "@atesta/ui/overlay";
 import { MeasureSheet } from "./measure-sheet";
 import { NationalTransposition } from "./national-transposition";
 import { OwnerInsights, ProgressInsights } from "./insights";
-import { AssessmentBadge, AssessmentForm, SelfAssessmentPanel } from "./self-assessment";
+import { AssessmentBadge, AssessmentForm, SelfAssessmentPanel, UnsavedTag } from "./self-assessment";
 
 // Recorded results carry an icon with their label, never colour alone (ui-polish spec).
 const RESULT_ICON: Record<string, "done" | "missing" | "pending" | "notApplicable"> = { pass: "done", fail: "missing", manual: "pending", not_evaluated: "pending", not_applicable: "notApplicable" };
@@ -227,9 +227,9 @@ const titleOf = (r: Requirement, english: boolean) => english ? r.title_en ?? r.
 const spanishOnly = (r: Requirement, english: boolean) => english && !r.title_en && Boolean(r.title_es);
 
 /** The state of a measure: its assessment, and what the scan recorded when there is one. */
-function MeasureState({ requirement: r, item, recorded }: { requirement: Requirement; item?: Item; recorded: boolean }) {
+function MeasureState({ requirement: r, item, recorded, unsaved }: { requirement: Requirement; item?: Item; recorded: boolean; unsaved?: ReactNode }) {
   const t = useTranslations("framework");
-  return <>{item ? <AssessmentBadge item={item} /> : null}
+  return <>{item ? <AssessmentBadge item={item}>{unsaved}</AssessmentBadge> : null}
     {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>;
 }
 
@@ -264,8 +264,8 @@ function RequirementRow({ requirement: r, initiallyOpen, page = false, review, c
   const status = !item || recorded ? <><p className="requirement-explanation">{t(`meaning.${r.status}`)}</p>
     <h3>{t("nextStep")}</h3><p>{t(`next.${r.status}`)}</p></> : null;
   return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly(r, english) ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, page, onToggle: setOpened }} ref={row}
-    state={<MeasureState requirement={r} item={item} recorded={recorded} />}
-    record={<>{item ? <AssessmentForm key={assessing ? "turn" : "own"} item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale}
+    state={<MeasureState requirement={r} item={item} recorded={recorded} unsaved={mayAssess ? <UnsavedTag of={{ user: review.userId ?? "", orgId: review.orgId, frameworkKey: review.frameworkKey, code: r.code }} /> : null} />}
+    record={<>{item ? <AssessmentForm key={assessing ? "turn" : "own"} item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale} userId={review.userId}
         startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
       {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
       {crosswalks.map((crosswalk) => <CrosswalkRow key={crosswalk.framework_key} crosswalk={crosswalk} code={r.code} />)}

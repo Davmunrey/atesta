@@ -173,7 +173,7 @@ it("offers acceptance to admins only", async () => {
 });
 
 it("adds a task with no measure to choose, and blocks closing while one is open", async () => {
-  const task = { id: "t1", title: "Pedir garantía", detail: "", requirement_code: null, created_at: "2026-12-01T10:00:00Z", status: "open" as const, owner_user_id: "u-ana", due_on: null, history: [] };
+  const task = { id: "t1", title: "Pedir garantía", detail: "", requirement_code: null, created_by: "u-ana", created_at: "2026-12-01T10:00:00Z", status: "open" as const, owner_user_id: "u-ana", starts_on: null, due_on: null, history: [] };
   const requests = open(detail({ actions: [task], open_actions: 1 }));
   fireEvent.click(await screen.findByRole("button", { name: "Añadir tarea" }));
   expect(screen.queryByLabelText("Medida")).toBeNull();
@@ -181,7 +181,7 @@ it("adds a task with no measure to choose, and blocks closing while one is open"
   press("Guardar");
   const request = await sent(requests);
   expect(new URL(request.url).pathname).toBe(`${api}/risks/r1/actions`);
-  expect(await request.json()).toEqual({ title: "Pedir aval", detail: "", owner_user_id: null, due_on: null });
+  expect(await request.json()).toEqual({ title: "Pedir aval", detail: "", owner_user_id: null, starts_on: null, due_on: null });
   expect(screen.getByText(/Queda 1 tarea abierta/)).toBeTruthy();
 });
 
@@ -209,10 +209,10 @@ it("edits without the supplier, and says what each version changed", async () =>
   expect(await (await sent(requests, "PUT")).json()).toEqual({ title: "Riesgo r1", description: "", category: "financial", owner_user_id: "u-ana", control_keys: ["ctl.x"], version_id: "v1" });
 });
 
-it("links a risk's task from Mi trabajo to the risk", async () => {
+it("links a risk's task from Mi trabajo to its detail in the plan", async () => {
   stubApi({ [`GET ${api}/my-work`]: [200, []], [`GET ${api}/my-work/corrective-actions`]: [200, [{ id: "t1", title: "Pedir aval", framework_key: null, framework_name: null, risk_id: "r1", risk_title: "Impago", requirement_code: null, due_on: null }]] });
   renderWithProviders(<MyWorkView org={org} />);
-  expect((await screen.findByRole("link", { name: "Pedir aval" })).getAttribute("href")).toBe("/app/risk?org=primary&id=r1#tasks");
+  expect((await screen.findByRole("link", { name: "Pedir aval" })).getAttribute("href")).toBe("/app/plan?org=primary&task=t1");
   expect(screen.getByText("Riesgo: Impago")).toBeTruthy();
 });
 

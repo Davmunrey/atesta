@@ -10,15 +10,16 @@ export type MyAction = components["schemas"]["MyAction"];
 
 /** One change to an action; each adds a line to its history (requirement-register spec). */
 export type ActionChange =
-  | { kind: "plan"; body: components["schemas"]["ActionPlanIn"] }
+  | { kind: "plan"; body: components["schemas"]["ActionChangeIn"] }
   | { kind: "close"; body: components["schemas"]["ActionCloseIn"] }
   | { kind: "reopen"; body: components["schemas"]["ActionNoteIn"] };
 
-/** What an action belongs to: a framework's review, or a risk of the register. */
-export type ActionParent = { framework: string } | { risk: string };
+/** What an action belongs to: a framework's review, a risk of the register, or nothing (a general task, work-plan spec). */
+export type ActionParent = { framework: string } | { risk: string } | { task: true };
 
 const LIST = "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions";
 const OF_RISK = "/api/v1/orgs/{org_id}/risks/{risk_id}/actions";
+const TASKS = "/api/v1/orgs/{org_id}/tasks";
 const key = (orgId: string, frameworkKey: string) => ["corrective-actions", orgId, frameworkKey] as const;
 const mine = (orgId: string) => ["my-corrective-actions", orgId] as const;
 
@@ -31,21 +32,29 @@ export function useCorrectiveActions(orgId: string, frameworkKey: string) {
 
 function useActionMutation<T>(orgId: string, parent: ActionParent, mutationFn: (input: T) => Promise<unknown>) {
   const client = useQueryClient();
-  const list = "risk" in parent ? ["risks", orgId] : key(orgId, parent.framework);
+  const list = "framework" in parent ? key(orgId, parent.framework) : ["risk" in parent ? "risks" : "tasks", orgId];
   return useMutation({
     mutationFn,
-    onSuccess: () => Promise.all([list, mine(orgId)].map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSuccess: () => Promise.all([list, mine(orgId), ["tasks", orgId], ["plan", orgId]].map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }
 
 export function useCreateCorrectiveAction(orgId: string, parent: ActionParent) {
-  return useActionMutation(orgId, parent, ({ requirement_code, ...task }: CorrectiveActionInput): Promise<unknown> => "risk" in parent
+  return useActionMutation(orgId, parent, ({ requirement_code, ...task }: CorrectiveActionInput): Promise<unknown> => "task" in parent
+    ? unwrap(api.POST(TASKS, { params: { path: { org_id: orgId } }, body: task }))
+    : "risk" in parent
     ? unwrap(api.POST(OF_RISK, { params: { path: { org_id: orgId, risk_id: parent.risk } }, body: task }))
     : unwrap(api.POST(LIST, { params: { path: { org_id: orgId, framework_key: parent.framework } }, body: { ...task, requirement_code } })));
 }
 
 export function useChangeCorrectiveAction(orgId: string, parent: ActionParent, actionId: string) {
   return useActionMutation(orgId, parent, (change: ActionChange): Promise<unknown> => {
+    if ("task" in parent) {
+      const params = { path: { org_id: orgId, task_id: actionId } };
+      if (change.kind === "plan") return unwrap(api.POST(`${TASKS}/{task_id}/plan`, { params, body: change.body }));
+      if (change.kind === "close") return unwrap(api.POST(`${TASKS}/{task_id}/close`, { params, body: change.body }));
+      return unwrap(api.POST(`${TASKS}/{task_id}/reopen`, { params, body: change.body }));
+    }
     if ("risk" in parent) {
       const params = { path: { org_id: orgId, risk_id: parent.risk, action_id: actionId } };
       if (change.kind === "plan") return unwrap(api.POST(`${OF_RISK}/{action_id}/plan`, { params, body: change.body }));
@@ -60,9 +69,9 @@ export function useChangeCorrectiveAction(orgId: string, parent: ActionParent, a
 }
 
 /** The open actions the signed-in person owns, across frameworks and risks (Mi trabajo). */
-export function useMyCorrectiveActions(orgId: string) {
+export function useMyCorrectiveActions(orgId: string, enabled = true) {
   return useQuery({
-    queryKey: mine(orgId), retry: false,
+    queryKey: mine(orgId), retry: false, enabled,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/my-work/corrective-actions", { params: { path: { org_id: orgId } } })),
   });
 }

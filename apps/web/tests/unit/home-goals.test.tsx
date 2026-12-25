@@ -82,21 +82,23 @@ it("Mi trabajo drops finished measures and shows the organization's routines apa
     title_es: `Medida ${code}`, title_en: null, due_on: null, applicability: null, implementation: null, ...over } as MyWorkItem);
   stubApi({
     "GET /api/v1/orgs/primary/my-work": [200, [work("R1"), work("R2", { applicability: "applies", implementation: "implemented" }), work("R3", { applicability: "not_applicable" })]],
-    "GET /api/v1/orgs/primary/routines/due": [200, [{ kind: "policy_unapproved", id: "p1", title: "Política sintética", due_on: null, overdue: false }]],
+    "GET /api/v1/orgs/primary/routines/due": [200, [{ kind: "policy_unapproved", id: "p1", title: "Política sintética", due_on: null, overdue: false, owner_user_id: null },
+      { kind: "policy_unapproved", id: "p2", title: "Política de otra persona", due_on: null, overdue: false, owner_user_id: "u-leo" }]],
   });
   renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null, closure_erase_after: null }} />);
   const measures = within(screen.getByRole("region", { name: "Medidas asignadas a ti" }));
   expect(await measures.findByText(/Medida R1/)).toBeTruthy();
   expect(measures.queryByText(/Medida R[23]/)).toBeNull();
-  const routines = within(screen.getByRole("region", { name: "Tareas de la organización" }));
+  const routines = within(screen.getByRole("region", { name: "Registros con algo pendiente" }));
   expect(await routines.findByRole("link", { name: /Política sintética/ })).toBeTruthy();
-  expect(routines.getByText(/No tienen una persona asignada/)).toBeTruthy();
+  expect(routines.queryByText(/otra persona»/)).toBeNull(); // somebody else is in charge of it (work-plan spec)
+  expect(routines.getByText(/los que no tienen responsable/)).toBeTruthy();
 });
 
 it("does not say that nothing is pending when the registers' tasks could not be read", async () => {
   stubApi({ "GET /api/v1/orgs/primary/my-work": [200, []], "GET /api/v1/orgs/primary/routines/due": [500, {}] });
   renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null, closure_erase_after: null }} />);
-  const tasks = within((await screen.findByRole("heading", { name: "Tareas de la organización" })).closest("section")!);
+  const tasks = within((await screen.findByRole("heading", { name: "Registros con algo pendiente" })).closest("section")!);
   expect(await tasks.findByRole("button", { name: /Reintentar|Volver a/ })).toBeTruthy();
   expect(tasks.queryByText("No hay tareas pendientes en los registros.")).toBeNull();
 });

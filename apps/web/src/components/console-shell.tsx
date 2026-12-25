@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useWaitOver } from "@/lib/late-answers";
+import { signOutDrafts } from "@/lib/measure-draft";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
 import { useOverview, useTrial } from "@/lib/api/hooks";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPolicies, orgPrivacy, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { Loading } from "@atesta/ui/page-frame";
+import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { TopbarBrand } from "./brand";
 import { useMe } from "./auth-gate";
@@ -34,6 +37,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/read-document": "/app/suppliers",
   "/app/policy": "/app/policies",
   "/app/audit": "/app/audits",
+  "/app/rehearsal": "/app/rehearsals",
   "/app/continuity-service": "/app/continuity",
   "/app/risk": "/app/risks",
   "/app/risk-analyses": "/app/risks",
@@ -47,10 +51,22 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/privacy-request": "/app/privacy",
   "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
 type Section = NavItem & { record?: RecordKey };
 
-/** The menu (console-navigation spec, which keeps the table of entries): two loose entries, five
+/** Whether what decides the entries of the menu has answered once, even with an error. Until then it is
+ *  not shown: an entry must not move from under the person who is about to press it (issue 700). Asking
+ *  again hides nothing: `isFetched` stays true, where `isPending` returns after an error. */
+function useMenuSettled(org: Membership | null): boolean {
+  const id = org?.organization_id ?? "";
+  const asks = org !== null && org.role !== "auditor";
+  const use = useRecordUse(id, org !== null);
+  const questions = useAuditQuestions(id, asks);
+  const waitOver = useWaitOver(id);
+  return org === null || waitOver || (use.isFetched && (!asks || questions.isFetched));
+}
+
+/** The menu (console-navigation spec, which keeps the table of entries): three loose entries, five
  *  sections, and the records nobody needs yet folded at the end. */
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
@@ -66,7 +82,8 @@ export function useSections(org: Membership | null): NavGroup[] {
   const groups: { group: string; items: Section[] }[] = [
     { group: "", items: [
       { key: "/app/org", label: t("overview"), href: orgHome(id), icon: "home" },
-      ...(contributor ? [{ key: "/app/my-work", label: t("myWork"), href: orgMyWork(id), icon: "work" }] : []),
+      ...(contributor ? [{ key: "/app/my-work", label: t("myWork"), href: orgMyWork(id), icon: "work" },
+        { key: "/app/plan", label: t("plan"), href: orgPlan(id), icon: "plan" }] : []),
     ] },
     { group: c("groups.compliance"), items: [
       { key: "/app/frameworks", label: c("frameworks"), href: orgFrameworks(id), icon: "frameworks" },
@@ -87,6 +104,7 @@ export function useSections(org: Membership | null): NavGroup[] {
     ] },
     { group: c("groups.audit"), items: [
       { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits", record: "audits" },
+      ...(contributor ? [{ key: "/app/rehearsals", label: c("rehearsals"), href: orgRehearsals(id), icon: "rehearsals" }] : []),
       { key: "/app/report", label: c("report"), href: orgReport(id), icon: "report" },
       ...(asked ? [{ key: "/app/audit-questions", label: c("auditQuestions"), href: orgAuditQuestions(id), icon: "assistant" }] : []),
       ...(admin ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" }] : []),
@@ -97,7 +115,7 @@ export function useSections(org: Membership | null): NavGroup[] {
       ...(org.role === "owner" ? [{ key: "/app/settings", label: t("settings"), href: orgSettings(id), icon: "settings" }] : []),
     ] },
   ];
-  // Until the answer arrives, or if it fails, nothing is folded: the menu never hides by mistake.
+  // If the answer fails, nothing is folded: the menu never hides an entry by mistake.
   const spare = new Set((use.data ?? []).filter((r) => !r.needed && !r.used).map((r) => r.key));
   const folds = (s: Section) => s.record !== undefined && spare.has(s.record);
   const folded = groups.flatMap((g) => g.items.filter(folds));
@@ -125,16 +143,21 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const navigable = inOrg && !suspended;
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
+  const menuSettled = useMenuSettled(navigable ? org : null);
+  // The notices are above the page: it is drawn once they are known, so that they never push it down (issue 700).
+  const trial = useTrial(org?.organization_id ?? "", navigable);
+  const waitOver = useWaitOver(org?.organization_id ?? "");
+  const noticesKnown = !navigable || trial.isFetched || waitOver;
   const account = org && navigable && isContributor(org.role) ? org : null;
-  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={current}
+  return <AppShell home="/app" nav={navigable ? groups : null} navSettled={menuSettled} navLabel={t("sections")} current={current}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <TopbarBrand orgId={org.organization_id} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
-    end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL}>
+    end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL} onSignOut={signOutDrafts}>
       {account ? <Link href={orgNotifications(account.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
     </AccountMenu></>}
     notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>
-    {org && replaced ? <SuspendedView org={org} /> : children}
+    {org && replaced ? <SuspendedView org={org} /> : noticesKnown ? children : <Loading />}
   </AppShell>;
 }
 
@@ -149,6 +172,7 @@ function OrgSwitcher({ org, memberships }: { org: Membership; memberships: Membe
     if (!target) return;
     const destination = pathname === "/app/members" && isContributor(target.role) ? orgMembers
       : pathname === "/app/my-work" && isContributor(target.role) ? orgMyWork
+      : pathname === "/app/plan" && isContributor(target.role) ? (next: string) => orgPlan(next)
       : pathname === "/app/invitations" && canInvite(target.role) ? orgInvitations
       : pathname === "/app/frameworks" ? orgFrameworks : orgHome;
     router.push(destination(next));

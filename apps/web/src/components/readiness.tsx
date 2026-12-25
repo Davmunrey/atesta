@@ -4,10 +4,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
-import { useMembers } from "@/lib/api/hooks";
+import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
+import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -26,6 +27,8 @@ export type Attention = {
   group: 0 | 1 | 2 | 3; due: number; dueAt?: string; label?: string;
   /** What it is about; shown when neither a clock nor a date says more (home-roles spec). */
   area?: Area;
+  /** Who is in charge of the record, if anyone (work-plan spec). */
+  owner?: string | null;
 };
 
 const AUDITOR_WARNING_DAYS = 14;
@@ -68,7 +71,7 @@ export function useRoutineTasks(id: string): Attention[] {
   const items: Attention[] = [];
   const hrefs = {
     policy_review: (d: string) => orgPolicy(id, d), policy_unapproved: (d: string) => orgPolicy(id, d),
-    access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
+    access_review: (d: string) => orgAccessReview(id, d), access_review_overdue: (d: string) => orgAccessReview(id, d), training_open: (d: string) => orgTrainingCampaign(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
     law_change: () => orgLawChanges(id),
@@ -83,7 +86,7 @@ export function useRoutineTasks(id: string): Attention[] {
     privacy_request: (d: string) => orgPrivacyRequest(id, d), privacy_register_review: () => orgPrivacy(id),
     impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
   } as const;
-  const areas = { policy_review: "policies", policy_unapproved: "policies", access_review_overdue: "access", training_unclosed: "training",
+  const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
     supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks",
     internal_audit: "audits", audit_finding: "audits", continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
@@ -101,14 +104,14 @@ export function useRoutineTasks(id: string): Attention[] {
     const href = hrefs[d.kind](d.id, d.item_id ?? d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {
       const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
-      items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, severity: d.overdue ? "overdue" : "clock", group: 0,
+      items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, owner: d.owner_user_id, severity: d.overdue ? "overdue" : "clock", group: 0,
         due: new Date(d.due_at).getTime(), dueAt: d.due_at, href,
         text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
     const unconfirmed = d.kind === "privacy_register_review" && !d.due_on;
     const severity = d.overdue ? "overdue" : unconfirmed || NEVER_DONE.has(d.kind) ? "missing" : "pending";
-    items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, area: areas[d.kind], group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
+    items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, owner: d.owner_user_id, severity, area: areas[d.kind], group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
       text: t(unconfirmed ? "due.privacy_register_unconfirmed" : `due.${d.kind}`, { title: d.title, date }), href });
   }
   return items;
@@ -116,8 +119,8 @@ export function useRoutineTasks(id: string): Attention[] {
 
 /**
  * What this person can do now, as one ordered list; only true items, each with where it is solved.
- * An admin sees the organization's tasks; a member, their own measures and the legal clocks, since
- * the routines wait in Mi trabajo; an auditor only reads (home-roles spec).
+ * An admin sees the organization's tasks; a member, their own work and the legal clocks, since
+ * the other routines wait in Mi trabajo; an auditor only reads (home-roles spec).
  */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
   const t = useTranslations("cockpit.attention");
@@ -129,6 +132,8 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   const members = useMembers(id, admin);
   const contributor = isContributor(org.role);
   const work = useMyWork(id, contributor);
+  const tasks = useMyCorrectiveActions(id, contributor);
+  const me = useMyId();
   const routines = useRoutineTasks(id);
   const questions = useAuditQuestions(id);
   const items: Attention[] = [];
@@ -146,12 +151,19 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
       label: overdue ? undefined : day(i.due_on), href: orgMeasure(id, i.framework_key, i.code),
       text: <><span className="requirement-code">{i.code}</span> <span lang={english && !i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
   }
+  for (const a of contributor ? tasks.data ?? [] : []) {
+    if (!a.due_on) continue;
+    const overdue = a.due_on < today;
+    if (!overdue && dayStart(a.due_on) > weekEnd) continue;
+    items.push({ key: `task:${a.id}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : 2, due: dayStart(a.due_on),
+      label: overdue ? undefined : day(a.due_on), href: orgPlan(id, a.id), text: `${a.title}${overdue ? ` · ${t("mineOverdue", { date: day(a.due_on) })}` : ""}` });
+  }
   const waiting = waitingForMe(questions.data, org.role);
   if (waiting.length > 0) {
     items.push({ key: "audit-questions", severity: "missing", group: 2, due: Math.min(...waiting.map((q) => new Date(q.messages.at(-1)!.written_at).getTime())),
       text: t(org.role === "auditor" ? "auditAnswers" : "auditQuestions", { count: waiting.length }), href: orgAuditQuestions(id) });
   }
-  if (!admin) return orderTasks([...items, ...(contributor ? routines.filter((r) => r.group === 0) : [])]);
+  if (!admin) return orderTasks([...items, ...(contributor ? routines.filter((r) => r.group === 0 || (r.owner && r.owner === me)) : [])]);
   for (const r of readiness.filter((x) => x.overdue > 0)) {
     const listed = mine.filter((i) => i.framework_key === r.key && isMyWorkOverdue(i, today)).length;
     const others = r.overdue - listed;

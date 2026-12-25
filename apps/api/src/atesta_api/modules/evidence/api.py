@@ -181,6 +181,74 @@ def evidence_by_control(
 
 
 @dataclass(frozen=True, slots=True)
+class PieceView:
+    """When a piece of evidence is from, who added it and whether there is anything to open
+    (audit-rehearsal spec). Never its content."""
+
+    collected_at: datetime
+    author: uuid.UUID | None  # None: a scan
+    opens: bool  # a link, a file that can be downloaded or a scan; a statement alone does not
+
+
+def pieces_by_control(
+    session: Session, organization_id: uuid.UUID, control_keys: Iterable[str]
+) -> dict[str, dict[uuid.UUID, PieceView]]:
+    """Every usable piece of each control, by its id."""
+    keys = set(control_keys)
+    if not keys:
+        return {}
+    links = session.execute(
+        select(EvidenceControl.control_key, EvidenceControl.evidence_id).where(
+            EvidenceControl.organization_id == organization_id,
+            EvidenceControl.control_key.in_(keys),
+        )
+    ).all()
+    pieces = pieces_by_id(session, organization_id, {evidence_id for _, evidence_id in links})
+    out: dict[str, dict[uuid.UUID, PieceView]] = {}
+    for key, evidence_id in links:
+        if evidence_id in pieces:
+            out.setdefault(key, {})[evidence_id] = pieces[evidence_id]
+    return out
+
+
+def pieces_by_id(
+    session: Session, organization_id: uuid.UUID, evidence_ids: Iterable[uuid.UUID]
+) -> dict[uuid.UUID, PieceView]:
+    """The usable ones. A file with malware is none: nobody can open it."""
+    from atesta_api.modules.evidence.models import EvidenceStatement
+
+    rows = session.execute(
+        select(
+            Evidence.id,
+            Evidence.collected_at,
+            Evidence.created_by,
+            EvidenceStatement.reference_url.is_not(None)
+            | (Evidence.source_type != "upload") & Evidence.storage_key.is_not(None)
+            # The download serves these two only; `not_scanned` is the development store's.
+            | EvidenceFileScan.status.in_(("no_threats_found", "not_scanned")),
+        )
+        .outerjoin(
+            EvidenceStatement,
+            (EvidenceStatement.organization_id == Evidence.organization_id)
+            & (EvidenceStatement.evidence_id == Evidence.id),
+        )
+        .outerjoin(
+            EvidenceFileScan,
+            (EvidenceFileScan.organization_id == Evidence.organization_id)
+            & (EvidenceFileScan.evidence_id == Evidence.id),
+        )
+        .where(
+            Evidence.organization_id == organization_id,
+            Evidence.id.in_(set(evidence_ids)),
+            EvidenceFileScan.status.is_distinct_from("threats_found"),
+        )
+    )
+    return {
+        i: PieceView(collected_at, author, bool(opens)) for i, collected_at, author, opens in rows
+    }
+
+
+@dataclass(frozen=True, slots=True)
 class CitedEvidence:
     """An evidence item a manual review cites (manual-control-review spec, #262)."""
 

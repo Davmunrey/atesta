@@ -33,14 +33,22 @@ from atesta_api.modules.compliance.objectives import objective_dues
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.privacy import privacy_dues
 from atesta_api.modules.compliance.privacy_requests import request_dues
+from atesta_api.modules.compliance.record_owners import RecordKind, record_owners
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
-from atesta_api.modules.compliance.training import unclosed_campaigns
+from atesta_api.modules.compliance.training import open_campaigns
 from atesta_api.modules.compliance.worsened import worsened_controls
 from atesta_api.modules.evidence.api import record_attestation
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import (
+    Member,
+    Role,
+    contributors,
+    person,
+    require_member,
+    require_role,
+)
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
@@ -395,7 +403,9 @@ class DueItem(BaseModel):
     kind: Literal[
         "policy_review",
         "policy_unapproved",
+        "access_review",
         "access_review_overdue",
+        "training_open",
         "training_unclosed",
         "incident_clock",
         "supplier_unreviewed",
@@ -437,6 +447,36 @@ class DueItem(BaseModel):
     detected_on: date | None = None  # when a control stopped passing
     framework_key: str | None = None  # a measure that control supports
     requirement_code: str | None = None
+    owner_user_id: uuid.UUID | None = None  # who is in charge of the record (work-plan spec)
+
+
+# The record each kind belongs to; the others have their own owner or none.
+RECORD_OF: dict[str, RecordKind] = {
+    "policy_review": "policy",
+    "policy_unapproved": "policy",
+    "access_review": "access_review",
+    "access_review_overdue": "access_review",
+    "training_open": "training",
+    "training_unclosed": "training",
+    "incident_clock": "incident",
+    "supplier_unreviewed": "supplier",
+    "supplier_review": "supplier",
+    "supplier_document": "supplier",
+    "internal_audit": "internal_audit",
+    "audit_finding": "internal_audit",
+    "continuity_unapproved": "continuity",
+    "continuity_review": "continuity",
+    "continuity_untested": "continuity",
+    "continuity_test": "continuity",
+    "risk_review": "risk_analysis",
+    "supplier_assessment": "supplier",
+    "supplier_evaluation": "supplier",
+    "incident_breach": "incident",
+    "meeting": "meeting",
+    "privacy_request": "privacy_request",
+    "impact_assessment": "processing_activity",
+    "impact_review": "processing_activity",
+}
 
 
 @router.get("/routines/due")
@@ -479,21 +519,36 @@ def due_items(
                     overdue=due < today,
                 )
             )
-    overdue_reviews = session.scalars(
+    dated_reviews = session.scalars(
         select(AccessReview).where(
             AccessReview.organization_id == org,
             AccessReview.closed_at.is_(None),
             AccessReview.due_on.is_not(None),
-            AccessReview.due_on < today,
+            AccessReview.due_on <= soon,
         )
     )
     items += [
-        DueItem(kind="access_review_overdue", id=r.id, title=r.title, due_on=r.due_on, overdue=True)
-        for r in overdue_reviews
+        DueItem(
+            kind="access_review_overdue" if late else "access_review",
+            id=r.id,
+            title=r.title,
+            due_on=r.due_on,
+            overdue=late,
+        )
+        for r in dated_reviews
+        for late in (r.due_on is not None and r.due_on < today,)
     ]
     items += [
-        DueItem(kind="training_unclosed", id=c.id, title=c.title, due_on=c.closes_on, overdue=True)
-        for c in unclosed_campaigns(session, org)
+        DueItem(
+            kind="training_unclosed" if late else "training_open",
+            id=c.id,
+            title=c.title,
+            due_on=c.closes_on,
+            overdue=late,
+        )
+        for c in open_campaigns(session, org)
+        if c.closes_on <= soon
+        for late in (c.closes_on < today,)
     ]
     items += [
         DueItem(
@@ -503,6 +558,7 @@ def due_items(
             title=d.title,
             due_on=d.due_on,
             overdue=d.due_on is not None and d.due_on < today,
+            owner_user_id=d.owner_user_id,
         )
         for d in supplier_dues(session, org)
         if d.due_on is None or d.due_on <= soon
@@ -562,13 +618,19 @@ def due_items(
             title=d.title,
             due_on=d.due_on,
             overdue=d.due_on is not None and d.due_on < today,
+            owner_user_id=d.owner_user_id,
         )
         for d in risk_dues(session, org)
         if d.due_on is None or d.due_on <= soon
     ]
     items += [
         DueItem(
-            kind=o.kind, id=o.objective_id, title=o.title, due_on=o.due_on, overdue=o.due_on < today
+            kind=o.kind,
+            id=o.objective_id,
+            title=o.title,
+            due_on=o.due_on,
+            overdue=o.due_on < today,
+            owner_user_id=o.owner_user_id,
         )
         for o in objective_dues(session, org)
         if o.due_on <= soon
@@ -632,6 +694,13 @@ def due_items(
                     ),
                 )
             )
+    owners = record_owners(session, org)
+    here = contributors(session, org, {i.owner_user_id for i in items if i.owner_user_id})
+    for item in items:
+        if kind := RECORD_OF.get(item.kind):
+            item.owner_user_id = owners.get((kind, item.id))
+        elif item.owner_user_id not in here:
+            item.owner_user_id = None  # whoever left cannot do it: it is everybody's again
     return sorted(
         items,
         key=lambda i: (

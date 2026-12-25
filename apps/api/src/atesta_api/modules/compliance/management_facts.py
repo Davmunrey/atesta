@@ -14,9 +14,10 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.corrective import corrects, open_actions
 from atesta_api.modules.compliance.coverage import evidence_since
 from atesta_api.modules.compliance.models import (
+    CorrectiveAction,
     CorrectiveActionUpdate,
     Requirement,
     RequirementAssessment,
@@ -111,11 +112,16 @@ def action_facts(
 ) -> ActionFacts:
     """Open ones as of today, in the frameworks the organization can open, and those done in the
     period that have not been reopened."""
-    dues = [state.due_on for _, state in open_actions(session, org)]
-    u = CorrectiveActionUpdate
+    dues = [state.due_on for action, state in open_actions(session, org) if corrects(action)]
+    a, u = CorrectiveAction, CorrectiveActionUpdate
     latest = session.scalars(
         select(u)
-        .where(u.organization_id == org, u.recorded_at < end)
+        .join(a, (a.organization_id == u.organization_id) & (a.id == u.action_id))
+        .where(
+            u.organization_id == org,
+            u.recorded_at < end,
+            a.framework_key.is_not(None) | a.risk_id.is_not(None),
+        )
         .ext(distinct_on(u.action_id))
         .order_by(u.action_id, u.recorded_at.desc(), u.id.desc())
     )

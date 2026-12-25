@@ -7,21 +7,22 @@ and to whom, is the organization's decision (ADR-005).
 
 import uuid
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal, cast
 
 from atesta_core.clocks import ClockRule, ClockState, clock_states
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.models import Framework, Incident, IncidentUpdate, Requirement
 from atesta_api.modules.compliance.privacy_models import IncidentBreach
 from atesta_api.modules.compliance.privacy_rules import find, privacy_rules
+from atesta_api.modules.compliance.record_owners import record_owners
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.evidence.api import record_attestation
@@ -374,6 +375,34 @@ def open_incidents(
     return [_out(i, updates[i.id], defs, breaches.get(i.id)) for i in incidents]
 
 
+def late_notices(
+    session: Session,
+    org: uuid.UUID,
+    framework_key: str,
+    since: date,
+    also: Collection[uuid.UUID] = (),
+) -> list[tuple[IncidentOut, int]]:
+    """Incidents known since then, open or closed, and those in `also`, with the notices of this
+    framework sent late or never sent in time (audit-rehearsal spec). Closing an
+    incident does not undo a late notice."""
+    defs = [d for d in clock_defs(session) if d.framework_key == framework_key]
+    if not defs:
+        return []
+    incidents = session.scalars(
+        select(Incident)
+        .where(
+            Incident.organization_id == org,
+            or_(Incident.aware_at >= since, Incident.id.in_(also)),
+        )
+        .order_by(Incident.aware_at.desc(), Incident.id)
+    ).all()
+    updates = _updates_by_incident(session, org, incidents)
+    breaches = current_breaches(session, org, [i.id for i in incidents])
+    found = [_out(i, updates[i.id], defs, breaches.get(i.id)) for i in incidents]
+    counted = [(i, sum(c.late or c.state == "overdue" for c in i.clocks)) for i in found]
+    return [(i, late) for i, late in counted if late]
+
+
 type Via = Mapping[str, str] | None  # an API key's audit metadata (api-keys-v2 spec)
 
 
@@ -411,6 +440,7 @@ def incident_clocks(
         incident_id=incident.id,
         title=incident.title,
         closed=out.closed_at is not None,
+        owner_user_id=record_owners(session, org).get(("incident", incident_id)),
         clocks=[
             IncidentClocks.Clock(
                 timing=timings[c.ref],

@@ -43,11 +43,12 @@ export function useRecordScope(orgId: string, frameworkKey: string) {
     unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/scope", { params: path(orgId, frameworkKey), body: { axis_values } })));
 }
 
-export function useRecordAssessment(orgId: string, frameworkKey: string) {
+/** `onStored` runs once the API has it, before the register is read again. */
+export function useRecordAssessment(orgId: string, frameworkKey: string, onStored?: () => void) {
   return useRegisterMutation(orgId, frameworkKey, ({ code, body }: { code: string; body: AssessmentInput }) =>
     unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/register/{requirement_code}", {
       params: { path: { org_id: orgId, framework_key: frameworkKey, requirement_code: code } }, body,
-    })));
+    })).then((stored) => { onStored?.(); return stored; }));
 }
 
 /** One owner and due date for many measures, all or nothing (guided-work spec). */

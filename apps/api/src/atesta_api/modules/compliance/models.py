@@ -496,16 +496,16 @@ class RequirementAssignment(TenantMixin, Base):
 
 
 class CorrectiveAction(TenantMixin, Base):
-    """What a review asks to be corrected (requirement-register spec, "Corrective actions"), or
-    what is to be done about a risk (risk-register spec). Fixed once written; its state is the
-    latest CorrectiveActionUpdate."""
+    """What a review asks to be corrected (requirement-register spec, "Corrective actions"), what
+    is to be done about a risk (risk-register spec), or, with neither, a task given to a person
+    (work-plan spec). Fixed once written; its state is the latest CorrectiveActionUpdate."""
 
     __tablename__ = "corrective_actions"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
         CheckConstraint("char_length(title) BETWEEN 1 AND 200", name="title"),
         CheckConstraint("char_length(detail) <= 2000", name="detail"),
-        CheckConstraint("num_nonnulls(framework_key, risk_id) = 1", name="one_parent"),
+        CheckConstraint("num_nonnulls(framework_key, risk_id) <= 1", name="one_parent"),
         CheckConstraint(
             "requirement_code IS NULL OR framework_key IS NOT NULL", name="code_of_framework"
         ),
@@ -543,6 +543,7 @@ class CorrectiveActionUpdate(TenantMixin, Base):
         CheckConstraint("status IN ('open', 'done', 'dropped')", name="status"),
         CheckConstraint("char_length(note) <= 2000", name="note"),
         CheckConstraint("status = 'open' OR char_length(note) > 0", name="closed_with_note"),
+        CheckConstraint("starts_on <= due_on", name="starts_before_due"),
         Index("ix_corrective_action_updates_latest", "organization_id", "action_id", "recorded_at"),
     )
 
@@ -550,12 +551,42 @@ class CorrectiveActionUpdate(TenantMixin, Base):
     action_id: Mapped[uuid.UUID]
     status: Mapped[str] = mapped_column(Text)
     owner_user_id: Mapped[uuid.UUID | None]
+    starts_on: Mapped[date | None] = mapped_column(Date)
     due_on: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str] = mapped_column(Text, server_default="")
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+RECORD_KIND_SQL = (
+    "record_kind IN ('policy', 'access_review', 'training', 'supplier', 'internal_audit',"
+    " 'continuity', 'risk_analysis', 'incident', 'meeting', 'privacy_request',"
+    " 'processing_activity')"
+)
+
+
+class RecordOwner(TenantMixin, Base):
+    """Who is in charge of a record (work-plan spec). Append-only; the latest row of each record is
+    current, and one with no person clears it. The record's existence is checked when it is
+    written: it lives in one of several tables. No FK to users (ADR-008)."""
+
+    __tablename__ = "record_owners"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint(RECORD_KIND_SQL, name="record_kind"),
+        Index(
+            "ix_record_owners_latest", "organization_id", "record_kind", "record_id", "set_at", "id"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    record_kind: Mapped[str] = mapped_column(Text)
+    record_id: Mapped[uuid.UUID]
+    owner_user_id: Mapped[uuid.UUID | None]
+    set_by: Mapped[uuid.UUID]
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class AuditQuestion(TenantMixin, Base):
@@ -1222,6 +1253,101 @@ IMPACTS = ("none", "low", "moderate", "severe")
 CONTINUITY_TESTS = ("restore", "switch", "desk")
 TEST_OUTCOMES = ("worked", "with_problems", "failed")
 YEAR_MINUTES = 527040  # 366 days
+
+
+REHEARSAL_KINDS = (
+    "unanswered",
+    "gap_without_plan",
+    "no_evidence",
+    "only_words",
+    "old_evidence",
+    "review_says_no",
+    "review_expired",
+    "check_fails",
+    "accounts_to_remove",
+    "training_reach",
+    "policy_unapproved",
+    "policy_review_due",
+    "supplier_unreviewed",
+    "supplier_review_due",
+    "supplier_not_acceptable",
+    "supplier_no_contract",
+    "supplier_document_expired",
+    "continuity_unapproved",
+    "continuity_untested",
+    "continuity_test_failed",
+    "risk_unaccepted",
+    "risk_review_due",
+    "incident_notice_late",
+    "audit_unanswered",
+    "one_person",
+    "expected",
+)
+
+
+class AuditRehearsal(TenantMixin, Base):
+    """A rehearsal of an audit (audit-rehearsal spec): which measures it asked about, and why each.
+    Append-only. `seed` names the draw; repeating a sample keeps the seed of the first."""
+
+    __tablename__ = "audit_rehearsals"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "repeats_id"],
+            ["audit_rehearsals.organization_id", "audit_rehearsals.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("jsonb_typeof(sample) = 'array'", name="sample_array"),
+        Index("ix_audit_rehearsals_framework", "organization_id", "framework_key", "started_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    framework_version: Mapped[str] = mapped_column(Text)
+    seed: Mapped[uuid.UUID]
+    repeats_id: Mapped[uuid.UUID | None]
+    # In order: code, reason and whether it was declared done, so its registers were read.
+    sample: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    started_by: Mapped[uuid.UUID]
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuditRehearsalQuestion(TenantMixin, Base):
+    """What a rehearsal asks. Fixed when it starts; updated only to answer it and to name the
+    corrective action it opened. The answer is what a person says: Atesta does not check it."""
+
+    __tablename__ = "audit_rehearsal_questions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "action_id"),
+        UniqueConstraint("organization_id", "rehearsal_id", "position"),
+        ForeignKeyConstraint(
+            ["organization_id", "rehearsal_id"],
+            ["audit_rehearsals.organization_id", "audit_rehearsals.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_id"],
+            ["corrective_actions.organization_id", "corrective_actions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(f"kind IN ({_sql_list(REHEARSAL_KINDS)})", name="kind"),
+        CheckConstraint("answer IN ('shown', 'missing')", name="answer"),
+        CheckConstraint(
+            "num_nonnulls(answer, answered_by, answered_at) IN (0, 3)", name="answered_together"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    rehearsal_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+    requirement_code: Mapped[str | None] = mapped_column(Text)  # None: about the whole sample
+    kind: Mapped[str] = mapped_column(Text)
+    detail: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    answer: Mapped[str | None] = mapped_column(Text)
+    answered_by: Mapped[uuid.UUID | None]
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    action_id: Mapped[uuid.UUID | None]
 
 
 class ContinuityService(TenantMixin, Base):

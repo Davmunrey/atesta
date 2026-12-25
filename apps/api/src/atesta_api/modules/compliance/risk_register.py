@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.control_access import control_is_visible
 from atesta_api.modules.compliance.corrective import (
+    ActionChangeIn,
     ActionCloseIn,
     ActionNoteIn,
     ActionPlanIn,
@@ -61,6 +62,7 @@ from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.identity.api import (
     Member,
     Role,
+    contributors,
     current_emails,
     require_member,
     require_role,
@@ -631,16 +633,19 @@ class RiskDue:
 
 
 def risk_dues(session: Session, org: uuid.UUID) -> list[RiskDue]:
-    """The next review of each open risk ("Ahora", the digest, the dossier)."""
+    """The next review of each open risk ("Ahora", the digest, the plan), with its owner while they
+    can still do the work: otherwise it is everybody's."""
+    rows = [r for r in _rows(session, org) if r.versions[0].status == "open"]
+    owners = {r.versions[0].owner_user_id for r in rows} - {None}
+    here = contributors(session, org, cast(set[uuid.UUID], owners))
     return [
         RiskDue(
             r.risk.id,
             r.versions[0].title,
-            r.versions[0].owner_user_id,
+            owner if (owner := r.versions[0].owner_user_id) in here else None,
             r.evaluations[0].review_on if r.evaluations else None,
         )
-        for r in _rows(session, org)
-        if r.versions[0].status == "open"
+        for r in rows
     ]
 
 
@@ -961,8 +966,8 @@ def add_task(risk_id: uuid.UUID, body: TaskIn, member: Admin, session: DbSession
 def plan_task(
     risk_id: uuid.UUID,
     action_id: uuid.UUID,
-    body: ActionPlanIn,
-    member: Admin,
+    body: ActionChangeIn,
+    member: Contributor,
     session: DbSession,
 ) -> RiskDetail:
     plan_action(session, member, Parent(risk_id=risk_id), action_id, body)

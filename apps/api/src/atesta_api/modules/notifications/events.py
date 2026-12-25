@@ -32,12 +32,23 @@ WEBHOOK_PAUSED = "webhook.paused"  # a connection alert: Atesta stopped telling 
 AUDITOR_QUESTION = "audit_question.asked"
 CHAT_PAUSED = "chat.paused"  # the same, for a Slack or Teams channel
 CHAT_NAMES = {"slack": "Slack", "teams": "Microsoft Teams"}
+# Someone gave this work to another person, whom the event names (work-plan spec).
+WORK_ASSIGNED = frozenset(
+    {
+        "corrective_action.created",
+        "corrective_action.planned",
+        "requirement.assigned",
+        "record.owner_set",
+    }
+)
 NOTIFIABLE = (
     frozenset(CONNECTION_ALERTS)
     | SCAN_PROBLEMS
+    | WORK_ASSIGNED
     | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CHAT_PAUSED, CONTROLS_WORSENED, AUDITOR_QUESTION}
 )
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
+CONTRIBUTORS = OWNERS_AND_ADMINS | {Role.MEMBER}
 
 
 def queue_event(
@@ -57,8 +68,8 @@ def queue_event(
 def handle_event(
     session: Session, organization_id: uuid.UUID, event_id: uuid.UUID, *, now: datetime
 ) -> None:
-    """The notify_event job: one notice per owner and admin, at most once. While mail is down it
-    defers itself again for whoever is still missing it."""
+    """The notify_event job: one notice per owner and admin, or only to the person who was given
+    work, at most once. While mail is down it defers itself again for whoever still misses it."""
     event = session.scalar(
         select(AuditEvent).where(
             AuditEvent.organization_id == organization_id, AuditEvent.id == event_id
@@ -70,6 +81,7 @@ def handle_event(
     profile = organization_profile(session, organization_id)
     locale = profile.locale
     base = f"/app/connections?org={organization_id}"
+    only: str | None = None  # the one person it is for
     if event.action in CONNECTION_ALERTS:
         kind, key = Kind.CONNECTION_ALERT, f"event:{event.id}"
         reason = CONNECTION_ALERTS[event.action]
@@ -96,6 +108,13 @@ def handle_event(
             org=profile.name,
             host=str(details.get("host")),
         )
+    elif event.action in WORK_ASSIGNED:  # one a day however much they are given, without titles
+        only = str(details.get("assigned_to"))
+        day = local_day(event.occurred_at)
+        kind, key = Kind.WORK_ASSIGNED, f"work_assigned:{day.isoformat()}"
+        link = f"/app/plan?org={organization_id}"  # it lists all of it, however far its date
+        subject = text(locale, "work_assigned.subject")
+        body = text(locale, "work_assigned.body", org=profile.name)
     elif event.action == AUDITOR_QUESTION:  # one a day however many they ask, without the text
         day = local_day(event.occurred_at)
         kind, key = Kind.AUDITOR_QUESTION, f"auditor_question:{day.isoformat()}"
@@ -135,7 +154,10 @@ def handle_event(
             provider=provider(details.get("provider")),
         )
     url = _url(link)
-    for person in recipients(session, organization_id, OWNERS_AND_ADMINS):
+    people = recipients(session, organization_id, CONTRIBUTORS if only else OWNERS_AND_ADMINS)
+    for person in people:
+        if only and str(person.user_id) != only:
+            continue
         deliver(
             session,
             organization_id,

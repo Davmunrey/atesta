@@ -126,6 +126,10 @@
       "subject": "Atesta: a scan did not finish",
       "body": "{org}: a {provider} scan did not finish after its retries. That connection's automated evidence is not refreshed until it is fixed."
     },
+    "work_assigned": {
+      "subject": "Atesta: you have been given work",
+      "body": "{org}: you have been given work. “Plan” shows what it is and when it is due."
+    },
     "auditor_question": {
       "subject": "Atesta: the auditor has a question",
       "body": "{org}: the auditor has asked about a measure and is waiting for an answer. The list of questions shows all those that wait for your organization."
@@ -146,8 +150,10 @@
       "control_review": "Review of the control “{title}”: expires on {date}",
       "policy_review": "Policy “{title}”: review on {date}",
       "access_review": "Access review “{title}”: due on {date}",
+      "training_open": "Training “{title}”: ends on {date}",
       "assignment": "Measure {title}: deadline on {date}",
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
+      "task": "Task “{title}”: due on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
       "supplier_assessment": "Supplier questionnaire “{title}”: answer due by {date}",

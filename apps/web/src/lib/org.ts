@@ -68,6 +68,9 @@ export const orgObjective = (orgId: string, id: string): string =>
   `/app/objective?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgMeeting = (orgId: string, id: string): string =>
   `/app/meeting?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgRehearsals = (orgId: string): string => `/app/rehearsals?org=${encodeURIComponent(orgId)}`;
+export const orgRehearsal = (orgId: string, id: string): string =>
+  `/app/rehearsal?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
@@ -107,6 +110,10 @@ export const orgIntegrations = (orgId: string): string => `/app/integrations?org
 export const orgReport = (orgId: string): string => `/app/report?org=${encodeURIComponent(orgId)}`;
 
 export const orgMyWork = (orgId: string): string => `/app/my-work?org=${encodeURIComponent(orgId)}`;
+
+/** The plan, or one task open on it (work-plan spec). */
+export const orgPlan = (orgId: string, task?: string): string =>
+  `/app/plan?org=${encodeURIComponent(orgId)}${task ? `&task=${encodeURIComponent(task)}` : ""}`;
 
 export const orgAuditQuestions = (orgId: string): string => `/app/audit-questions?org=${encodeURIComponent(orgId)}`;
 

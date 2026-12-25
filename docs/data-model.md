@@ -50,7 +50,8 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Guided start | `start_answers` |
 | Assessment | `framework_scopes`, `framework_goals` (which frameworks an organization follows, and the date of its audit), `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
 | Questions from an auditor | `audit_questions`, `audit_question_messages` |
-| Correction | `corrective_actions`, `corrective_action_updates` |
+| Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
+| Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
 | Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
 | Training | `training_campaigns`, `training_acknowledgements` |

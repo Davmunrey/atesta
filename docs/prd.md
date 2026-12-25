@@ -111,12 +111,15 @@ have no requirement id; each has a spec and a row in
 - **Integrations:** [API keys](specs/api-keys-v2.md), [webhooks](specs/api-integrators.md),
   [an MCP server for AI agents](specs/mcp-server.md) and
   [Slack and Teams notices](specs/chat-notices.md).
+- **Before the auditor comes:** [an audit rehearsal](specs/audit-rehearsal.md): a sample Atesta picks and what an
+  auditor would ask about it. It gives no grade and does not say an audit would be passed.
 - **Watching the law:** [amendments to the texts behind each framework](specs/law-watch.md).
 - **Official exchange:** [the INES status report](specs/status-report-exchange.md),
   [the register of information of DORA](specs/official-forms.md) and
   [its incident reports](specs/incident-reports.md). Atesta sends nothing to an authority.
 - **The day to day:** [a home for each role](specs/home-roles.md), with the audit date and what is
-  still open ([home-goals](specs/home-goals.md)), and
+  still open ([home-goals](specs/home-goals.md)),
+  [tasks for people and a plan with dates](specs/work-plan.md), and
   [questions from the auditor on a measure](specs/auditor-questions.md).
 
 New work gets an issue and a spec, not a new id here, unless the owner adds a requirement.

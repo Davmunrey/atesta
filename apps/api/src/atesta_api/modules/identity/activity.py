@@ -67,6 +67,24 @@ def can_contribute(session: Session, organization_id: uuid.UUID, user_id: uuid.U
     return role is not None and Role(role) is not Role.AUDITOR
 
 
+def contributors(
+    session: Session, organization_id: uuid.UUID, user_ids: Iterable[uuid.UUID]
+) -> set[uuid.UUID]:
+    """Those who can still do work in the organization: neither gone nor an auditor."""
+    asked = set(user_ids)
+    if not asked:
+        return set()
+    return set(
+        session.scalars(
+            select(Membership.user_id).where(
+                Membership.organization_id == organization_id,
+                Membership.user_id.in_(asked),
+                Membership.role != Role.AUDITOR.value,
+            )
+        )
+    )
+
+
 def person(session: Session, user_id: uuid.UUID) -> tuple[str, str]:
     """A signed-in person's email and language, for records written in their name (api.py)."""
     row = session.execute(select(User.email, User.locale).where(User.id == user_id)).one()

@@ -475,6 +475,19 @@ def read_analysis(analysis_id: uuid.UUID, member: Reader, session: DbSession) ->
     return _read(session, org, _analysis(session, org, analysis_id))
 
 
+def open_drafts(session: Session, org: uuid.UUID) -> list[RiskAnalysis]:
+    """The analyses nobody has accepted yet, without those a later accepted one replaced."""
+    return list(
+        session.scalars(
+            select(RiskAnalysis).where(
+                RiskAnalysis.organization_id == org,
+                RiskAnalysis.approved_at.is_(None),
+                RiskAnalysis.id.not_in(_superseded(session, org)),
+            )
+        )
+    )
+
+
 def current_reviews(session: Session, org: uuid.UUID) -> list[tuple[RiskAnalysis, date]]:
     """Accepted analyses and their next review, without those that a later copy replaced."""
     rows = session.scalars(

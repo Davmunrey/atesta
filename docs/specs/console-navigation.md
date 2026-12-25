@@ -11,12 +11,13 @@ and a small organization would see records that nothing asks it to keep.
 
 ## The menu
 
-Two loose entries and five sections. A piece adds one entry at most, in the section below.
+Three loose entries and five sections. A piece adds one entry at most, in the section below.
 
 | Section | Entry | Common control of its records | State |
 |---|---|---|---|
 | (none) | Resumen | | built |
 | (none) | Mi trabajo | | built |
+| (none) | Plan (not for auditors, `work-plan.md`) | | built |
 | Cumplimiento | Marcos (regulatory changes inside) | | built |
 | Cumplimiento | Políticas | `ctl.security_governance` | built |
 | Cumplimiento | Gobierno | `ctl.security_governance` | built |
@@ -29,6 +30,7 @@ Two loose entries and five sections. A piece adds one entry at most, in the sect
 | Personas | Formación | `ctl.people_awareness` | built |
 | Personas | Revisiones de acceso | `ctl.access_review` | built |
 | Auditoría | Auditorías | `ctl.internal_audit_review` | built |
+| Auditoría | Simulacro (not for auditors, `audit-rehearsal.md`) | | built |
 | Auditoría | Informe mensual | | built |
 | Auditoría | Preguntas del auditor (for the rest, once there is a question) | | built |
 | Auditoría | Actividad | | built |
@@ -44,7 +46,7 @@ keeps records, and this table.
   at the end with its count. Unsigned mappings count, so the menu never hides what a framework may ask for. No rule names a
   framework (ADR-011).
 - [ ] A record that has been used keeps its place: records are append-only, so a row once written stays.
-- [ ] While the answer loads, or if it fails, nothing is folded.
+- [ ] The menu is shown once the answer arrives, so no entry moves from under a person (issue 700). If it fails, nothing is folded.
 - [ ] The folded group is open on the page the person is on. In the icon rail its icons stay in sight.
 - [ ] Every page is in the search, folded or not. Invitations are reached from Miembros.
 

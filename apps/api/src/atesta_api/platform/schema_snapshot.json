@@ -163,6 +163,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "audit_rehearsal_questions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "audit_rehearsals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "authority_report_versions",
    "tenant_isolation",
    "ALL",
@@ -802,6 +820,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "record_owners",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "requirement_assessments",
    "tenant_isolation",
    "ALL",
@@ -1216,6 +1243,18 @@
   ],
   [
    "audit_questions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "audit_rehearsal_questions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "audit_rehearsals",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -1687,6 +1726,12 @@
    "",
    "atesta_app",
    "USAGE"
+  ],
+  [
+   "record_owners",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "requirement_assessments",

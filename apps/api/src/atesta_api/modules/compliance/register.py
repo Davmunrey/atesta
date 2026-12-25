@@ -45,7 +45,15 @@ from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.proposal_view import PendingProposal, pending_proposals
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.evidence.api import statements_in_org
-from atesta_api.modules.identity.api import Member, Role, is_member, require_member, require_role
+from atesta_api.modules.identity.api import (
+    Member,
+    Role,
+    can_contribute,
+    is_member,
+    require_member,
+    require_role,
+)
+from atesta_api.modules.notifications.api import queue_event
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
@@ -187,6 +195,7 @@ class ExclusionsOut(BaseModel):
 class AssignmentOut(BaseModel):
     owner_user_id: uuid.UUID | None
     due_on: date | None
+    assigned_by: uuid.UUID | None = None
     assigned_at: datetime
 
 
@@ -787,7 +796,8 @@ def confirm_exclusions(
 def _assign(
     session: Session, member: Member, framework_key: str, codes: list[str], body: AssignmentIn
 ) -> list[RequirementAssignment]:
-    """One append-only row and one audit event per requirement, all or nothing."""
+    """One append-only row and one audit event per requirement, all or nothing. Whoever is given
+    measures by someone else is told once, however many they are (work-plan spec)."""
     _framework(session, framework_key)
     if not set(codes) <= {r.code for r in _requirements(session, framework_key)}:
         raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
@@ -795,6 +805,10 @@ def _assign(
         session, member.organization_id, body.owner_user_id
     ):
         raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
+    before = _assignments(session, member.organization_id, framework_key)
+    given = body.owner_user_id not in (None, member.user_id) and any(
+        code not in before or before[code].owner_user_id != body.owner_user_id for code in codes
+    )
     rows = [
         RequirementAssignment(
             organization_id=member.organization_id,
@@ -809,7 +823,7 @@ def _assign(
     session.add_all(rows)
     session.flush()
     for row in rows:
-        record(
+        event = record(
             session,
             organization_id=member.organization_id,
             action="requirement.assigned",
@@ -819,9 +833,42 @@ def _assign(
             metadata={
                 "has_owner": body.owner_user_id is not None,
                 "has_due": body.due_on is not None,
+                **({"assigned_to": str(body.owner_user_id)} if given else {}),
             },
         )
+        if given:
+            queue_event(session, member.organization_id, event, "requirement.assigned")
+            given = False
     return rows
+
+
+def _hand_on(
+    session: Session, member: Member, framework_key: str, codes: list[str], body: AssignmentIn
+) -> list[RequirementAssignment]:
+    """Whoever has measures gives them to somebody else; each keeps its date (work-plan spec)."""
+    now = _assignments(session, member.organization_id, framework_key)
+    by_due: dict[date | None, list[str]] = {}
+    for code in codes:
+        mine = now.get(code)
+        if mine is None or mine.owner_user_id != member.user_id:
+            raise HTTPException(403, detail={"code": "compliance.not_owner"})
+        by_due.setdefault(mine.due_on, []).append(code)
+    moved = "due_on" in body.model_fields_set and set(by_due) != {body.due_on}
+    if body.owner_user_id is None or moved:
+        raise HTTPException(403, detail={"code": "compliance.not_owner"})
+    if not can_contribute(session, member.organization_id, body.owner_user_id):
+        raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
+    return [
+        row
+        for due, same in by_due.items()
+        for row in _assign(
+            session,
+            member,
+            framework_key,
+            same,
+            AssignmentIn(owner_user_id=body.owner_user_id, due_on=due),
+        )
+    ]
 
 
 @router.post("/register/{requirement_code}/assignment", status_code=201)
@@ -829,10 +876,13 @@ def record_assignment(
     framework_key: str,
     requirement_code: str,
     body: AssignmentIn,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> AssignmentOut:
-    [row] = _assign(session, member, framework_key, [requirement_code], body)
+    """An admin assigns any measure; whoever has one hands it on, with its date (work-plan spec)."""
+    _framework(session, framework_key)
+    write = _hand_on if member.role == Role.MEMBER else _assign
+    [row] = write(session, member, framework_key, [requirement_code], body)
     session.refresh(row)
     return AssignmentOut.model_validate(row, from_attributes=True)
 
@@ -841,12 +891,15 @@ def record_assignment(
 def record_assignments(
     framework_key: str,
     body: AssignmentsIn,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> AssignmentsOut:
-    """Many requirements to one owner and due date, in one step (guided-work spec)."""
+    """Many requirements to one owner and due date, in one step (guided-work spec); whoever has
+    them hands them on (work-plan spec)."""
+    _framework(session, framework_key)
+    write = _hand_on if member.role == Role.MEMBER else _assign
     codes = list(dict.fromkeys(body.requirement_codes))
-    return AssignmentsOut(assigned=len(_assign(session, member, framework_key, codes, body)))
+    return AssignmentsOut(assigned=len(write(session, member, framework_key, codes, body)))
 
 
 @router.get("/register/history")

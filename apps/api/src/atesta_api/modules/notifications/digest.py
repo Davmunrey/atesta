@@ -2,7 +2,7 @@
 
 One notify_daily chain per organization, at 08:00 Europe/Madrid. Compliance, scanning and
 connections supply the facts through their api.py; the worker composes them. Due notices go at
-30, 7 and 1 day before a date, one digest a day; members only see their own assigned measures.
+30, 7 and 1 day before a date, one digest a day; members only see what they have.
 The weekly summary is sent every Monday, even when nothing changed (owner, 2026-11-24).
 """
 
@@ -37,6 +37,7 @@ type DueKind = Literal[
     "control_review",
     "policy_review",
     "access_review",
+    "training_open",
     "assignment",
     "supplier_review",
     "supplier_document",
@@ -52,6 +53,7 @@ type DueKind = Literal[
     "supplier_assessment",
     "supplier_followup",
     "corrective_action",
+    "task",
     "risk_review",
     "register_risk_review",
 ]
@@ -63,8 +65,11 @@ class DueItem:
     title_es: str
     title_en: str | None
     due_on: date
-    owner_user_id: uuid.UUID | None  # an assignment's owner; None for org-level items
+    owner_user_id: uuid.UUID | None  # who has it; None when nobody is in charge
     path: str  # where in the app it is resolved
+    record: tuple[str, uuid.UUID] | None = None  # the record it belongs to, which has one in charge
+    # What names its own person, and where: a risk, an objective, or a supplier's follow-up.
+    owned_in: tuple[str, uuid.UUID] | None = None
 
 
 @dataclass(frozen=True, slots=True)
