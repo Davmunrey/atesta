@@ -38,7 +38,7 @@ control, so it shows wherever evidence is read.
   - **It asks until every one has a record:** a review closed in the last 12 months with an account
     without one is a task in the queue, the plan and the register's summary (`access_removal`, with no
     date, because nobody set one). An older review still takes records and no longer asks.
-  - **Evidence:** the record that leaves none pending writes a statement on `ctl.access_review` with the counts.
+  - **Evidence:** the record that leaves none pending writes a statement on `ctl.access_review` with the counts, and a later correction that changes them writes it again.
   - **The dossier** says how many removals are recorded, how many accounts stayed and how many have no
     record; the audit rehearsal asks only about the last ones.
 

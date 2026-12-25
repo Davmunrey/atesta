@@ -10,7 +10,7 @@ from datetime import date, datetime
 from typing import cast
 
 from fastapi import FastAPI
-from sqlalchemy import exists, func, insert, or_, select
+from sqlalchemy import case, exists, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.api import active_control_keys, control_is_active
@@ -205,7 +205,7 @@ class PieceView:
     (audit-rehearsal spec). Never its content."""
 
     collected_at: datetime
-    author: uuid.UUID | None  # None: a scan
+    author: uuid.UUID | None  # None: a scan, or a tool sent it
     opens: bool  # a link, a file that can be downloaded or a scan; a statement alone does not
 
 
@@ -240,7 +240,7 @@ def pieces_by_id(
         select(
             Evidence.id,
             Evidence.collected_at,
-            Evidence.created_by,
+            case((Evidence.source_type != "api", Evidence.created_by)),
             EvidenceStatement.reference_url.is_not(None)
             | (Evidence.source_type != "upload") & Evidence.storage_key.is_not(None)
             # The download serves these two only; `not_scanned` is the development store's.

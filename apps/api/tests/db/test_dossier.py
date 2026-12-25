@@ -292,6 +292,32 @@ def test_the_dossier_says_when_one_person_did_it_all(
     )
     assert review.status_code == 201, review.text
     assert seen() == (["m.cat"], {"assessed": 1, "by_reviewer": 1})
+    by_tool = "UPDATE evidence SET source_type = :t, source_id = :i WHERE organization_id = :o"
+    with superuser.begin() as conn:
+        before = conn.execute(
+            text("SELECT source_type, source_id FROM evidence WHERE organization_id = :o"),
+            {"o": org},
+        ).one()
+        conn.execute(text(by_tool), {"t": "api", "i": uuid.uuid4(), "o": org})
+    assert seen()[0] == []  # what a tool sent is not the person's own evidence
+    with superuser.begin() as conn:
+        conn.execute(text(by_tool), {"t": before[0], "i": before[1], "o": org})
+        conn.execute(
+            text(
+                "UPDATE requirements SET retired_at = now() WHERE code = 'm.cat'"
+                " AND framework_key = :k"
+            ),
+            {"k": framework},
+        )
+    assert seen()[1] == {"assessed": 0, "by_reviewer": 0}  # a retired measure is not counted
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE requirements SET retired_at = NULL WHERE code = 'm.cat'"
+                " AND framework_key = :k"
+            ),
+            {"k": framework},
+        )
     _reviewed(client, org, control, admin)
     assert seen() == ([], {"assessed": 1, "by_reviewer": 1})
 

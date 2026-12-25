@@ -2,9 +2,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { DossierDocument } from "@/components/dossier-view";
+import { OwnSample } from "@/components/public/own-sample";
 import { RepeatedDraws } from "@/components/public/repeated-draws";
 import { VerifyCopy } from "@/components/public/verify-copy";
 import { VerifiableCopies } from "@/components/verifiable-copies";
+import type { Dossier } from "@/lib/api/dossier";
 import { checkCopy, inGroups, type VerifiedCopy } from "@/lib/verifiable-copy";
 import fixture from "../fixtures/verifiable-copy.json";
 import { renderWithProviders, stubApi } from "./render";
@@ -209,6 +211,21 @@ it("draws measures from the signed content, repeats a draw with its seed, and se
   expect(await drawn("ours")).toEqual(first);
   expect(document.querySelector(section.getAllByRole("link")[0]!.getAttribute("href")!.replaceAll(".", "\\."))).toBeTruthy(); // its record, below
   expect(requests).toHaveLength(1); // the public keys
+});
+
+it("links a drawn measure only to a record that exists, and counts no file with malware (issue 824)", async () => {
+  const dossier = decode(fixture.complete.payload).dossier as Dossier;
+  const [first] = dossier.requirements.filter((r) => r.controls.some((c) => c.evidence.length > 0));
+  const blocked = first!.controls.map((c) => ({ ...c, manual: true, observed_status: null, review: null, evidence: c.evidence.map((e) => ({ ...e, scan_status: "threats_found" as const })) }));
+  const base = { ...first!, decision: "applies" as const, has_evidence: false };
+  const requirements = [{ ...base, code: "with.row", controls: blocked }, { ...base, code: "no.row", controls: [], expected_evidence: null }];
+  renderWithProviders(<OwnSample dossier={{ ...dossier, requirements }} organization="Acme" language="en" />);
+  fireEvent.click(screen.getByRole("button", { name: "Draw" }));
+  const [withRow, noRow] = await screen.findAllByRole("listitem");
+  expect(within(withRow!).getByRole("link", { name: "with.row" })).toBeTruthy();
+  expect(withRow!.textContent).toContain("Nothing recorded");
+  expect(noRow!.textContent).toContain("no.row");
+  expect(within(noRow!).queryByRole("link")).toBeNull();
 });
 
 it("compares several documents at once", async () => {

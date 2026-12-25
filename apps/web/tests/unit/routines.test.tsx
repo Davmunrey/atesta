@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { RecordRemovals } from "@/components/access-removals";
 import { AccessReviewView } from "@/components/access-review-view";
 import { PoliciesView } from "@/components/policies-view";
 import { parseAccounts } from "@/lib/api/routines";
@@ -80,6 +82,21 @@ it("asks what became of each account to remove, and records several at once (iss
   expect(screen.queryByRole("button", { name: "Record removals" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Correct the record of user2@example.com" }));
   expect(within(screen.getByRole("dialog")).getByRole<HTMLInputElement>("checkbox").checked).toBe(true);
+});
+
+it("sends no account that somebody else recorded while the panel was open (issue 815)", () => {
+  stubApi({});
+  const entries = review(["revoke", "revoke"], true).entries;
+  const Host = () => {
+    const [left, setLeft] = useState(entries);
+    return <><button type="button" onClick={() => setLeft(entries.slice(1))}>Refetch</button><RecordRemovals orgId="primary" reviewId="r1" onClose={() => {}} entries={left} /></>;
+  };
+  renderWithProviders(<Host />);
+  const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
+  fireEvent.click(screen.getAllByRole("checkbox")[0]!);
+  expect(save().disabled).toBe(false);
+  fireEvent.click(screen.getByText("Refetch"));
+  expect(save().disabled).toBe(true);
 });
 
 it("shows an auditor the records and no way to change them", async () => {

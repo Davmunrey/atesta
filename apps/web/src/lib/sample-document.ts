@@ -1,20 +1,21 @@
 import { type OutgoingLanguage, outgoing } from "@/components/outgoing";
 import type { AuditQuestion, AuditSample } from "@/lib/api/audit-questions";
 import type { Block, Cell, DocumentFile } from "@/lib/document";
+import { localDay } from "@/lib/document/dates";
 import { concludedOf, conclusionOf } from "@/lib/samples";
 import { isoToday } from "@/lib/today";
 
 /** The auditor's working paper of one sample: what was asked, what was answered and what they concluded (issue 816). */
-export function sampleDocument(s: AuditSample, questions: AuditQuestion[], organization: string, language: OutgoingLanguage): DocumentFile {
+export function sampleDocument(s: AuditSample, questions: AuditQuestion[], organization: string, language: OutgoingLanguage, timeZone: string | undefined): DocumentFile {
   const all = outgoing(language);
   const t = (key: Parameters<typeof words>[0], values?: Record<string, string | number>) => words(key, values);
-  const format = new Intl.DateTimeFormat(language === "es" ? "es" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const format = new Intl.DateTimeFormat(language === "es" ? "es" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone });
   const titleOf = (q: AuditQuestion) => (language === "es" ? q.title_es : q.title_en ?? q.title_es) ?? "";
   const { closed, insufficient } = concludedOf(questions);
   const rows: Cell[][] = questions.map((q) => {
     const conclusion = conclusionOf(q);
     return [q.requirement_code, titleOf(q), t(`state.${q.status}`), conclusion?.conclusion ? t(`conclusion.${conclusion.conclusion}`) : "", conclusion?.body ?? "",
-      conclusion ? { date: conclusion.written_at.slice(0, 10) } : null];
+      conclusion ? { date: localDay(conclusion.written_at, timeZone) } : null];
   });
   const table = { name: t("sheet"), columns: [t("measure"), t("measureTitle"), t("stateColumn"), t("conclusionColumn"), t("note"), t("closedOn")], rows };
   const turns = { name: t("thread"), columns: [t("measure"), t("when"), t("who"), t("text")],

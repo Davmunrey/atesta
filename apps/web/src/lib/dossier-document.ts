@@ -156,12 +156,15 @@ export const outdated = (r: Requirement) => r.old_evidence === true;
 /** Implemented, with nobody but its author behind it: assessed, reviewed and proved by one person (issue 813). */
 export const alone = (r: Requirement) => r.one_person === true;
 
+/** Whether the dossier has a row for a measure, to link to. */
+export const hasRow = (r: Requirement) => r.controls.length > 0 || Boolean(r.expected_evidence);
+
 export type Support = "read" | "recorded" | "none";
 /** What a measure rests on (issue 824): a check that Atesta read from a connected system, only what somebody
  *  or another tool recorded, or nothing. A copy issued before says it too: it is all in its controls. */
 export function supportOf(r: Requirement): Support {
   if (r.controls.some((c) => !c.manual && (c.observed_status === "pass" || c.observed_status === "fail"))) return "read";
-  return r.has_evidence || r.controls.some((c) => c.evidence.length > 0 || c.review !== null) ? "recorded" : "none";
+  return r.has_evidence || r.controls.some((c) => c.evidence.some((e) => e.scan_status !== "threats_found") || c.review !== null) ? "recorded" : "none";
 }
 
 /** What an auditor would ask about first, in order; only the kinds that have a measure. */
@@ -176,7 +179,7 @@ export function evidenceGroups(d: Dossier, english: boolean): EvidenceGroup[] {
   const headings = new Map(d.groups_es.map((g) => [g.prefix, g]));
   const groups: EvidenceGroup[] = [];
   for (const r of d.requirements) {
-    if (r.controls.length === 0 && !r.expected_evidence) continue;
+    if (!hasRow(r)) continue;
     const prefix = r.code.includes(".") ? r.code.slice(0, r.code.lastIndexOf(".")) : r.code;
     if (groups.at(-1)?.prefix !== prefix) {
       const heading = headings.get(prefix);

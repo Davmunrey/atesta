@@ -4,7 +4,7 @@ with a summary for management. Counts and dates only, never a score (ADR-005, cl
 
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -326,11 +326,17 @@ def dossier(
 
 
 def _overlap(
-    session: Session, org: uuid.UUID, framework_key: str, review: AssessmentReviewOut | None
+    session: Session,
+    org: uuid.UUID,
+    framework_key: str,
+    codes: Collection[str],
+    review: AssessmentReviewOut | None,
 ) -> ReviewOverlap | None:
+    """Over the measures that the counts are about: not the ones retired from the catalog."""
     if review is None:
         return None
-    by = [a.recorded_by for a in _assessments(session, org, framework_key).values()]
+    assessments = _assessments(session, org, framework_key)
+    by = [a.recorded_by for code, a in assessments.items() if code in codes]
     return ReviewOverlap(assessed=len(by), by_reviewer=by.count(review.recorded_by))
 
 
@@ -389,7 +395,9 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         summary=DossierSummary(
             counts=counts,
             review=review,
-            review_overlap=_overlap(session, org, framework_key, review),
+            review_overlap=_overlap(
+                session, org, framework_key, shapes[0].codes if shapes else (), review
+            ),
             corrective_actions=corrective_actions(session, org, Parent(framework_key)),
             routines=RoutineState(
                 policies_due=due["policy_review"],

@@ -6,7 +6,7 @@ import { MeasureLink } from "@/components/dossier-view";
 import { InLanguage, type OutgoingLanguage, outgoing } from "@/components/outgoing";
 import type { Dossier } from "@/lib/api/dossier";
 import { saveDocument } from "@/lib/document";
-import { supportOf, useDossierText } from "@/lib/dossier-document";
+import { hasRow, supportOf, useDossierText } from "@/lib/dossier-document";
 import { draw, newSeed } from "@/lib/draw";
 import { isoToday } from "@/lib/today";
 
@@ -53,7 +53,7 @@ export function OwnSample({ dossier, organization, language }: { dossier: Dossie
 function Measure({ r }: { r: Requirement }) {
   const t = useTranslations("readerSample");
   const text = useDossierText();
-  return <li><MeasureLink code={r.code} /> <span lang={text.title(r) === r.title_en ? "en" : "es"}>{text.title(r)}</span>
+  return <li>{hasRow(r) ? <MeasureLink code={r.code} /> : r.code} <span lang={text.title(r) === r.title_en ? "en" : "es"}>{text.title(r)}</span>
     <span className="block text-sm text-muted">{t(`support.${supportOf(r)}`)} · {text.pieces(r)}</span></li>;
 }
 

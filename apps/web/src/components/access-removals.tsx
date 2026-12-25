@@ -37,11 +37,12 @@ export function RecordRemovals({ orgId, reviewId, entries, onClose }: { orgId: s
   const [picked, setPicked] = useState<string[]>(entries.length === 1 ? [entries[0]!.id] : []);
   const [outcome, setOutcome] = useState<Outcome>("removed");
   const today = isoToday();
+  const chosen = entries.filter((e) => picked.includes(e.id)).map((e) => e.id); // not one that somebody else recorded meanwhile
   const toggle = (entry: string) => setPicked((now) => now.includes(entry) ? now.filter((x) => x !== entry) : [...now, entry]);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    save.mutate({ entry_ids: picked, outcome, done_on: String(data.get("done_on")), note: String(data.get("note")), reference_url: String(data.get("reference_url") ?? "") || null }, { onSuccess: onClose });
+    save.mutate({ entry_ids: chosen, outcome, done_on: String(data.get("done_on")), note: String(data.get("note")), reference_url: String(data.get("reference_url") ?? "") || null }, { onSuccess: onClose });
   };
   return <SidePanel title={t("record")} description={t("help")} onClose={onClose}>
     <form onSubmit={submit} className="register-form">
@@ -59,7 +60,7 @@ export function RecordRemovals({ orgId, reviewId, entries, onClose }: { orgId: s
       <label htmlFor={`${id}-link`}>{t("link")}</label>
       <input id={`${id}-link`} name="reference_url" type="url" pattern="https://.*" maxLength={2000} />
       {save.isError ? <ErrorMessage error={save.error} /> : null}
-      <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending || picked.length === 0}>{t("save")}</button></div>
+      <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending || chosen.length === 0}>{t("save")}</button></div>
     </form>
   </SidePanel>;
 }

@@ -437,6 +437,12 @@ def close_access_review(
     return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
 
 
+def _removed(review: AccessReviewOut) -> tuple[int, int, int, date | None]:
+    """What the evidence of the removals says."""
+    days = [e.removal.done_on for e in review.entries if e.removal]
+    return review.removals_pending, review.removed, review.kept_after_all, max(days, default=None)
+
+
 @router.post("/access-reviews/{review_id}/removals", status_code=201)
 def record_access_removals(
     review_id: uuid.UUID,
@@ -444,8 +450,8 @@ def record_access_removals(
     member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> AccessReviewOut:
-    """What became of accounts to remove, once the review is closed. The latest record counts; the
-    one that leaves none without a record writes the evidence."""
+    """What became of accounts to remove, once the review is closed. The latest record counts. With
+    none left without one, the evidence is written, and again when a correction changes it."""
     org = member.organization_id
     review = _review(session, org, review_id)
     if review.closed_at is None:
@@ -465,7 +471,7 @@ def record_access_removals(
         actor_user_id=member.user_id,
         metadata={"outcome": body.outcome, "accounts": len(body.entry_ids)},
     )
-    if before.removals_pending and not after.removals_pending:
+    if not after.removals_pending and _removed(before) != _removed(after):
         email, lang = signer(session, org, member.user_id)
         record_attestation(
             session,

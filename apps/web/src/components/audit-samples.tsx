@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTimeZone, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type AuditQuestion, type AuditSample, useRequestSample } from "@/lib/api/audit-questions";
 import { useReadiness, useRegister } from "@/lib/api/register-hooks";
@@ -25,6 +25,7 @@ export function AuditSamples({ org, samples, questions, onOpen }: { org: Members
 function Sample({ org, sample: s, questions, onOpen }: { org: Membership; sample: AuditSample; questions: AuditQuestion[]; onOpen: (id: string) => void }) {
   const t = useTranslations("auditQuestions.samples");
   const format = useFormatter();
+  const timeZone = useTimeZone();
   const [language, setLanguage] = useState<OutgoingLanguage>("en");
   const { closed, insufficient } = concludedOf(questions);
   const measures = <ul className="action-list question-list">{questions.map((q) => {
@@ -44,7 +45,7 @@ function Sample({ org, sample: s, questions, onOpen }: { org: Membership; sample
       <p className="text-sm text-muted">{t("paperHelp")}{s.seed ? ` ${t("seedHelp")}` : ""}</p>
       {s.seed ? <p className="text-sm">{t("seed")}: <code>{s.seed}</code></p> : null}
       <div className="form-actions"><LanguageSelect label={t("language")} value={language} onChange={setLanguage} />
-        <DownloadDocument orgId={org.organization_id} describe={() => sampleDocument(s, questions, org.organization_name, language)} /></div></details>
+        <DownloadDocument orgId={org.organization_id} describe={() => sampleDocument(s, questions, org.organization_name, language, timeZone)} /></div></details>
   </Panel>;
 }
 

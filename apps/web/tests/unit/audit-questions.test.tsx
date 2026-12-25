@@ -166,9 +166,11 @@ it("lets the auditor choose any measure, also one said not to apply", async () =
 
 it("writes the working paper in either language, with the draw and the conclusions", () => {
   const questions = [answered("a", { sample_id: "s1" }), concluded("b", "insufficient", { requirement_code: "R2" })];
-  const es = sampleDocument(sample(), questions, "Acme", "es");
+  const es = sampleDocument(sample(), questions, "Acme", "es", "UTC");
   expect(es.flat.rows).toEqual([["R1", "Copias", "Respondida", "", "", null], ["R2", "Copias", "Cerrada", "No suficiente", "No signature", { date: "2026-11-22" }]]);
-  const en = sampleDocument(sample(), questions, "Acme", "en");
+  const late = questions.map((q) => ({ ...q, messages: q.messages.map((m) => m.turn === "accepted" ? { ...m, written_at: "2026-11-22T23:30:00Z" } : m) }));
+  expect(sampleDocument(sample(), late, "Acme", "en", "Europe/Madrid").flat.rows[1]!.at(-1)).toEqual({ date: "2026-11-23" }); // the reader's day
+  const en = sampleDocument(sample(), questions, "Acme", "en", "UTC");
   const facts = en.blocks[0] as { items: [string, string][] };
   expect(facts.items.map(([, value]) => value)).toContain("2 measures drawn at random from the 3 that applied that day, one from each group first");
   expect(facts.items).toContainEqual(["Seed of the draw", "s1"]);

@@ -329,9 +329,13 @@ def test_a_closed_review_follows_each_account_until_its_removal_is_recorded(
     assert (listed["removed"], listed["kept_after_all"], listed["removals_pending"]) == (1, 1, 0)
     statement = _statements(superuser, org, "ctl.access_review")[-1]
     assert "Accounts to remove: 2; removed: 1; kept after all, with a reason: 1." in statement
-    assert removal(second).json()["removed"] == 2  # the latest counts, with no second statement
-    assert len(_statements(superuser, org, "ctl.access_review")) == 2
-    assert events(superuser, org, "access_review.removals_recorded") == 3
+    assert removal(second).json()["removed"] == 2  # the latest counts, and the evidence follows
+    corrected = _statements(superuser, org, "ctl.access_review")
+    assert len(corrected) == 3
+    assert "Accounts to remove: 2; removed: 2;" in corrected[-1]
+    removal(second, note="Checked again.")  # nothing that the evidence says has changed
+    assert len(_statements(superuser, org, "ctl.access_review")) == 3
+    assert events(superuser, org, "access_review.removals_recorded") == 4
 
 
 def test_only_the_organizations_people_record_a_removal(

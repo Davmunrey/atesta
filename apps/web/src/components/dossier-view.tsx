@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
-import { type EvidenceGroup, doubts, evidenceGroups, useDossierDocument, useDossierText } from "@/lib/dossier-document";
+import { type EvidenceGroup, doubts, evidenceGroups, hasRow, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { AskQuestion } from "./audit-questions";
 import { ControlRecord } from "./control-record";
@@ -230,7 +230,7 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
 function Samples({ d }: { d: Dossier }) {
   const t = useTranslations("dossier");
   const samples = useDossierText().samples(d);
-  const linked = new Set(d.requirements.filter((r) => r.controls.length > 0 || r.expected_evidence).map((r) => r.code)); // the ones with a row above
+  const linked = new Set(d.requirements.filter(hasRow).map((r) => r.code));
   return samples.length === 0 ? null : <section className="dossier-section" aria-labelledby={sectionId("samples")}>
     <SectionTitle id={sectionId("samples")} title={t("samples")} help={t("samplesHelp")} />
     {samples.map((s) => <div key={s.id}><h3>{s.title}</h3>

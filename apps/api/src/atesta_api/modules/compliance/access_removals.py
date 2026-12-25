@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -98,6 +98,7 @@ def record_removals(session: Session, org: uuid.UUID, author: uuid.UUID, body: R
             note=body.note,
             reference_url=body.reference_url,
             recorded_by=author,
+            recorded_at=func.clock_timestamp(),  # after the lock, so the last one counts
         )
         for entry in body.entry_ids
     )
