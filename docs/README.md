@@ -50,7 +50,7 @@ Start with the question you have.
 | [ADR-018: Webhooks carry ids only, to addresses the customer chooses](adr/0018-webhooks.md) | accepted (2026-12-24) |
 | [ADR-019: Members sign in with Microsoft or Google through Atesta's own OpenID Connect](adr/0019-company-sign-in.md) | proposed (2026-12-24) |
 | [ADR-020: The Slack and Teams apps write their own messages and read nothing](adr/0020-chat-apps.md) | accepted (2026-12-24) |
-| [ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser](adr/0021-verifiable-copies.md) | proposed (2026-12-25) |
+| [ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser](adr/0021-verifiable-copies.md) | accepted (2026-12-25) |
 
 ## Feature specs
 

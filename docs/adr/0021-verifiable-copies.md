@@ -1,6 +1,7 @@
 # ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser
 
-- Status: proposed (2026-12-25). Accepting it is the owner's decision. The feature is off until
+- Status: accepted by the owner (2026-12-25), who chose "Aceptar la decisión" when asked whether
+  Atesta may sign copies of a dossier with a key of its own. The feature is off until
   `ATESTA_DOSSIER_KEY` is set in an environment.
 - Issue: #726. Spec: `docs/specs/verifiable-dossier.md`.
 
