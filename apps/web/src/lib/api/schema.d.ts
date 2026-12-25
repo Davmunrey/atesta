@@ -3571,6 +3571,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/record-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Record Link
+         * @description Adds the link or takes it away; asking for what already is records nothing. A closed
+         *     incident can still change: its cause is often known later.
+         */
+        post: operations["set_record_link_api_v1_orgs__org_id__record_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/record-links/{kind}/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Record Links */
+        get: operations["read_record_links_api_v1_orgs__org_id__record_links__kind___record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/record-owners": {
         parameters: {
             query?: never;
@@ -10414,6 +10452,21 @@ export interface components {
             /** Sent To */
             sent_to: string;
         };
+        /** @enum {string} */
+        LinkedKind: "supplier" | "asset" | "continuity" | "incident" | "risk";
+        /** LinkedRecord */
+        LinkedRecord: {
+            /** Ended */
+            ended: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["LinkedKind"];
+            /** Name */
+            name: string;
+        };
         /**
          * Listing
          * @description Each row must also be in `table`: `columns` pairs a column here with its column there.
@@ -12772,6 +12825,34 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** RecordLinkIn */
+        RecordLinkIn: {
+            /**
+             * From Id
+             * Format: uuid
+             */
+            from_id: string;
+            from_kind: components["schemas"]["LinkedKind"];
+            /** Linked */
+            linked: boolean;
+            /**
+             * To Id
+             * Format: uuid
+             */
+            to_id: string;
+            to_kind: components["schemas"]["LinkedKind"];
+        };
+        /** RecordLinks */
+        RecordLinks: {
+            /** Choices */
+            choices: components["schemas"]["LinkedRecord"][];
+            /** Linked From */
+            linked_from: components["schemas"]["LinkedRecord"][];
+            /** Links */
+            links: components["schemas"]["LinkedRecord"][];
+            /** Stops */
+            stops: components["schemas"]["StoppedService"][];
+        };
         /** RecordOwnerIn */
         RecordOwnerIn: {
             /**
@@ -14277,6 +14358,25 @@ export interface components {
              * Format: date-time
              */
             written_at: string;
+        };
+        /** StoppedService */
+        StoppedService: {
+            /** Approved */
+            approved: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            last_test: components["schemas"]["ContinuityTestOutcome"] | null;
+            /** Name */
+            name: string;
+            /** Rto Minutes */
+            rto_minutes: number;
+            /** Through */
+            through: string[];
+            /** Tolerated Minutes */
+            tolerated_minutes: number;
         };
         /** @enum {string} */
         Subcontracting: "specific" | "general" | "none";
@@ -23239,6 +23339,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationReadiness"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_record_link_api_v1_orgs__org_id__record_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLinks"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_record_links_api_v1_orgs__org_id__record_links__kind___record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "supplier" | "asset" | "continuity" | "incident" | "risk";
+                record_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLinks"];
                 };
             };
             /** @description Validation Error */

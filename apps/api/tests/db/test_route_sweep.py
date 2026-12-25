@@ -162,6 +162,8 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/tasks"),
     ("GET", f"{ORG}/tasks/{{task_id}}"),
     ("POST", f"{ORG}/record-owners"),
+    ("GET", f"{ORG}/record-links/{{kind}}/{{record_id}}"),
+    ("POST", f"{ORG}/record-links"),
     ("GET", f"{ORG}/assets"),
     ("GET", f"{ORG}/assets/{{asset_id}}"),
     ("POST", f"{ORG}/assets"),

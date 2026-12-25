@@ -109,6 +109,8 @@
   .policy-list > li { padding-block: 0.875rem; border-bottom: 1px solid var(--color-border-subtle); }
   .policy-list > li:last-child { border-bottom: 0; }
   .policy-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem 1rem; }
+  /* A row with a state or an action, not both: it ends where the row does. */
+  @media (min-width: 40.0625rem) { .policy-row > :nth-child(2):last-child { grid-column: 2 / -1; } }
   /* On phones a row's action keeps its own width, leaving the launcher's corner free. */
   @media (max-width: 40rem) { .policy-row { grid-template-columns: minmax(0, 1fr); } .policy-row > :is(button, .dashboard-button) { justify-self: start; } }
   .law-change > h3 { font-size: 1rem; max-width: 72ch; }

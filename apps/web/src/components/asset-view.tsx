@@ -13,6 +13,7 @@ import { useFormFocus } from "@atesta/ui/focus";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { AssetForm } from "./asset-form";
 import { RecordFacts, useDay } from "./record-facts";
+import { RecordLinkPanels } from "./record-links";
 import { useTerm } from "./risk-forms";
 
 /** One asset of the inventory (linked-records spec): what it is, where it is used and its history. */
@@ -28,6 +29,7 @@ export function AssetView({ org, assetId }: { org: Membership; assetId: string }
     <PageHeader crumbs={[...crumbs, { label: asset.name }]} title={asset.name} description={asset.description || undefined}
       actions={asset.ended_on ? <Badge state="assetEnded">{t("ended", { date: day(asset.ended_on) })}</Badge> : asset.owner ? undefined : <Badge state="assetUnowned">{t("unowned")}</Badge>} />
     <Profile orgId={orgId} asset={asset} canEdit={isContributor(org.role)} />
+    <RecordLinkPanels org={org} kind="asset" id={asset.id} />
     <Panel title={t("usedIn")} help={t("usedInHelp")}>
       {asset.used_in.length === 0 ? <p className="text-muted">{t("notUsed")}</p>
         : <ul className="policy-list">{asset.used_in.map((a) => <li key={a.id}><Link href={orgRiskAnalysis(orgId, a.id)} className="text-link underline">{a.title}</Link>

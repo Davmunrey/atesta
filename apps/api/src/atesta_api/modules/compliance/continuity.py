@@ -352,6 +352,11 @@ def _summary(row: _Row) -> ContinuitySummary:
     )
 
 
+def continuity_summaries(session: Session, org: uuid.UUID) -> list[ContinuitySummary]:
+    """Every service, those that ended included, by name."""
+    return [_summary(row) for row in _rows(session, org)]
+
+
 def _out(session: Session, org: uuid.UUID, service_id: uuid.UUID) -> ContinuityOut:
     row = _row(session, org, service_id)
     return ContinuityOut(
@@ -441,7 +446,7 @@ def tested_service(
 def list_continuity(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[ContinuitySummary]:
-    return [_summary(row) for row in _rows(session, member.organization_id)]
+    return continuity_summaries(session, member.organization_id)
 
 
 @router.get("/{service_id}")

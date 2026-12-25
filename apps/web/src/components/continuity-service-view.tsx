@@ -12,6 +12,7 @@ import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./c
 import { ContinuityForm } from "./continuity-form";
 import { ContinuityStatus } from "./continuity-view";
 import { DurationField, minutesOf, useSpan } from "./duration";
+import { RecordLinkPanels } from "./record-links";
 import { isoToday } from "@/lib/today";
 
 const OUTCOME_STATE = { worked: "testWorked", with_problems: "testProblems", failed: "testFailed" } as const;
@@ -36,6 +37,7 @@ export function ContinuityServiceView({ org, serviceId }: { org: Membership; ser
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: s.name }]} title={s.name} description={s.purpose} actions={<ContinuityStatus service={s} />} />
     <Analysis service={s} orgId={orgId} canEdit={isContributor(org.role)} />
+    <RecordLinkPanels org={org} kind="continuity" id={s.id} />
     <Panel title={t("approval")} help={t("approvalHelp")}>
       <Approvals service={s} />
       {open && canReviewControls(org.role) ? <Approve service={s} orgId={orgId} /> : null}

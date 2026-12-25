@@ -29,6 +29,7 @@ from atesta_api.modules.compliance.asset_inventory import (
     lock_inventory,
 )
 from atesta_api.modules.compliance.models import AssetReview, AssetVersion, RiskAssetRevision
+from atesta_api.modules.compliance.record_links import current_links
 from atesta_api.modules.compliance.risk_method import current_method, keys, methods
 from atesta_api.modules.compliance.suppliers import author
 from atesta_api.modules.compliance.text import collapse, collapse_lines, filled, same_name
@@ -389,11 +390,17 @@ def take_from_inventory(
     here |= {same_name(inventory[i].name): own for i, own in new.items()}
     graph = {i: [uuid.UUID(d) for d in r.depends_on] for i, r in rows.items()}
     elsewhere = _elsewhere(session, org, analysis.method)
+    links = current_links(session, org)
     for i, own in new.items():
         asset = inventory[i]
         values, lower = elsewhere.get(i) or elsewhere.get(same_name(asset.name)) or ({}, [])
         graph[own] = []
-        for name in lower:
+        linked_to = [
+            same_name(inventory[t].name)
+            for kind, t in links.get(("asset", i), [])
+            if kind == "asset"
+        ]
+        for name in dict.fromkeys([*lower, *linked_to]):
             if (target := here.get(name)) not in (None, own):
                 linked = {**graph, own: [*graph[own], target]}
                 if not core.has_cycle(linked):  # two analyses may link a pair both ways

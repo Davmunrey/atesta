@@ -526,6 +526,9 @@
       "asset_changed": "Someone changed this asset while you had it open, and nothing was saved. Check the new version and try again.",
       "asset_name_taken": "There is already an asset in use with that name.",
       "asset_inventory_empty": "There are no assets in use to review.",
+      "link_invalid": "Those two records cannot be linked.",
+      "link_ended": "That record is no longer in use. Reload the page and choose another.",
+      "link_circle": "That asset already depends on this one, directly or through others.",
       "client_questionnaire_not_found": "We could not find that questionnaire.",
       "client_question_not_found": "This question is not in this questionnaire. Reload the page.",
       "client_topic_unknown": "That topic no longer exists. Reload the page.",
@@ -1511,6 +1514,8 @@
       "asset_created": "Added an asset to the inventory",
       "asset_updated": "Changed an asset of the inventory",
       "asset_inventory_reviewed": "Recorded a review of the asset inventory",
+      "record_link_added": "Linked two records",
+      "record_link_removed": "Took away the link between two records",
       "client_questionnaire_created": "Added a client's questionnaire",
       "client_questionnaire_updated": "Changed a client's questionnaire",
       "client_questionnaire_answered": "Answered questions of a client's questionnaire",
@@ -6513,6 +6518,75 @@
       "documents": "Upload a certificate, a contract or a policy, and Grulla proposes its details with the page they come from.",
       "batch": "Assess measures one after another and assign several at once."
     }
+  },
+  "recordLinks": {
+    "loading": "Loading the links…",
+    "title": {
+      "supplier": "Named by",
+      "risk": "Incidents about this risk",
+      "continuity": "Suppliers and assets it depends on",
+      "asset": "What it depends on",
+      "incident": "What it is about"
+    },
+    "help": {
+      "continuity": "Link each supplier and asset that this service needs. Their pages, and those of the incidents, then say that this service would stop.",
+      "asset": "Link the suppliers and the other assets that this one needs to work.",
+      "incident": "Link the suppliers, services, assets and risks involved. You can do it after the incident is closed too, when the cause is known."
+    },
+    "stops": {
+      "supplier": "What stops if this supplier fails",
+      "asset": "What stops if this asset fails",
+      "incident": "Other services it may reach"
+    },
+    "stopsHelp": "The services in use that depend on it, directly or through your assets, as people linked them. The one that tolerates the shortest interruption goes first.",
+    "noStops": {
+      "supplier": "No service is linked to this supplier, directly or through an asset. Link it from each service that needs it.",
+      "asset": "No service is linked to this asset. Link it from each service that needs it.",
+      "incident": "No other service depends on the suppliers and assets linked to this incident."
+    },
+    "openContinuity": "See the services",
+    "times": "It tolerates {tolerated} without service. Its plan recovers it in {rto}.",
+    "through": "Through {names}",
+    "plan": {
+      "unapproved": "Plan not approved",
+      "untested": "Plan not tested",
+      "worked": "The last test worked",
+      "with_problems": "The last test had problems",
+      "failed": "The last test failed"
+    },
+    "linkedFrom": "Named by",
+    "kinds": {
+      "supplier": "Supplier",
+      "asset": "Asset",
+      "continuity": "Service",
+      "incident": "Incident",
+      "risk": "Risk"
+    },
+    "group": {
+      "supplier": "Suppliers",
+      "asset": "Assets",
+      "continuity": "Services",
+      "risk": "Risks"
+    },
+    "plural": {
+      "supplier": "suppliers",
+      "asset": "assets",
+      "continuity": "services",
+      "risk": "risks"
+    },
+    "ended": "no longer in use",
+    "closed": "closed",
+    "none": "Nothing linked yet.",
+    "add": "Link a record",
+    "addHelp": "Choose one that is already in Grulla. The link can be taken away later.",
+    "record": "Record",
+    "choose": "Choose…",
+    "link": "Link",
+    "nothing": "There are no other {kinds} to link. Record it first.",
+    "remove": "Unlink",
+    "removeNamed": "Unlink {name}",
+    "added": "Record linked.",
+    "removed": "Link taken away."
   },
   "taskProposals": {
     "title": "Failures without a task",
