@@ -249,6 +249,7 @@
       "link_first": "Link your account to Atesta first. The link is only for you and lasts one hour.",
       "suspended": "Your organization is suspended in Atesta. Talk to whoever administers it.",
       "trial_ended": "The Atesta trial has ended and your organization is read-only. Nothing was saved.",
+      "paused": "Your organization is paused and read-only. Nothing was saved. An owner can resume it.",
       "managers_only": "Only an owner or admin of the organization in Atesta can assign measures and change dates.",
       "no_access": "This account no longer has access to that organization in Atesta. Nothing was saved.",
       "no_measures": "There are no measures left to assign. If you have not set a framework's scope yet, do it in Atesta.",

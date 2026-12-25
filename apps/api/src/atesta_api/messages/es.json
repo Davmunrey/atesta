@@ -249,6 +249,7 @@
       "link_first": "Vincula primero tu cuenta con Atesta. El enlace es solo para ti y dura una hora.",
       "suspended": "Tu organización está suspendida en Atesta. Habla con quien la administra.",
       "trial_ended": "La prueba de Atesta ha terminado y tu organización solo puede consultar. No se ha guardado nada.",
+      "paused": "Tu organización está en pausa y solo puede consultar. No se ha guardado nada. Una persona propietaria puede reanudarla.",
       "managers_only": "Asignar medidas y cambiar fechas es cosa de quien administra la organización en Atesta.",
       "no_access": "Esta cuenta ya no tiene acceso a esa organización en Atesta. No se ha guardado nada.",
       "no_measures": "No queda ninguna medida por asignar. Si aún no has definido el alcance de un marco, hazlo en Atesta.",
