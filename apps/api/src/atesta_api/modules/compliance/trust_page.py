@@ -135,6 +135,11 @@ class PublicControl(BaseModel):
     title_en: str
 
 
+class PublicFramework(BaseModel):
+    name: str
+    status: str  # draft: not validated yet, and the page says so
+
+
 class PublicTrustPage(BaseModel):
     """What anybody with the address reads."""
 
@@ -142,15 +147,14 @@ class PublicTrustPage(BaseModel):
     intro: str
     contact_email: str
     updated_on: datetime
-    frameworks: list[str]
+    frameworks: list[PublicFramework]
     certificates: list[TrustCertificate]
     policies: list[PublicPolicy]
     controls: list[PublicControl]
 
 
-class FrameworkChoice(BaseModel):
+class FrameworkChoice(PublicFramework):
     key: str
-    name: str
 
 
 class PolicyChoice(PublicPolicy):
@@ -205,7 +209,7 @@ def held_controls(session: Session, org: uuid.UUID) -> set[str]:
 class _Holding:
     """Everything the organization could show today."""
 
-    frameworks: dict[str, str]
+    frameworks: dict[str, PublicFramework]
     policies: dict[uuid.UUID, PublicPolicy]
     controls: dict[str, PublicControl]
 
@@ -219,7 +223,7 @@ def _holding(session: Session, org: uuid.UUID) -> _Holding:
     approvals = latest_approvals(session, org)
     return _Holding(
         frameworks={
-            f.key: f.name
+            f.key: PublicFramework(name=f.name, status=f.status)
             for f in followed_frameworks(session, org)
             if grants_framework(session, org, f.key)
         },
@@ -337,7 +341,9 @@ def _out(request: Request, session: Session, org: uuid.UUID, row: TrustPage | No
         can_publish=has_plan(session, org),
         address=f"{base}/trust?id={row.address}" if row else None,
         picked=picked,
-        frameworks=[FrameworkChoice(key=k, name=n) for k, n in holding.frameworks.items()],
+        frameworks=[
+            FrameworkChoice(key=k, **f.model_dump()) for k, f in holding.frameworks.items()
+        ],
         policies=[PolicyChoice(id=k, **p.model_dump()) for k, p in holding.policies.items()],
         controls=[ControlChoice(key=k, **c.model_dump()) for k, c in holding.controls.items()],
         left_out=_left_out(session, org, picked, holding),

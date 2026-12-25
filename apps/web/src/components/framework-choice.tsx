@@ -16,13 +16,17 @@ type Framework = components["schemas"]["FrameworkSummary"];
 export function FrameworkChoice({ frameworks, readiness, orgId }: { frameworks: Framework[]; readiness: Readiness[]; orgId: string }) {
   const t = useTranslations("cockpit.choice");
   const start = useTranslations("guidedStart");
+  const dashboard = useTranslations("dashboard");
   const panel = useCreatePanel();
   const save = useSetGoal(orgId);
   const goals = new Map(readiness.map((r) => [r.key, r]));
   const usable = frameworks.filter((f) => goals.has(f.key));
   const followed = usable.filter((f) => goals.get(f.key)!.followed !== false);
   if (usable.length < 2) return null;
+  // Said once when it is true of all of them, as in the list of frameworks.
+  const allDraft = usable.every((f) => f.status === "draft");
   return <><CreateButton panel={panel} secondary>{t("open")}</CreateButton><CreatePanel panel={panel} title={t("title")} description={t("help")}>
+    {allDraft ? <p className="text-sm text-muted">{dashboard("allDraft")}</p> : null}
     <ul className="framework-choice">{usable.map((f) => {
       const goal = goals.get(f.key)!;
       const on = goal.followed !== false;
@@ -30,7 +34,7 @@ export function FrameworkChoice({ frameworks, readiness, orgId }: { frameworks: 
       return <li key={f.key}><label>
         <input type="checkbox" checked={saving ? !on : on} disabled={save.isPending || (on && followed.length === 1)}
           onChange={() => save.mutate({ frameworkKey: f.key, body: { followed: !on, audit_on: goal.audit_on ?? null } })} />
-        {f.name}</label></li>;
+        <span>{f.name}{f.status === "draft" && !allDraft ? <span className="text-sm text-muted"> · {dashboard("draft")}</span> : null}</span></label></li>;
     })}</ul>
     <p className="text-sm text-muted" role="status">{t("count", { count: followed.length, total: usable.length })}</p>
     {save.isError ? <ErrorMessage error={save.error} /> : null}

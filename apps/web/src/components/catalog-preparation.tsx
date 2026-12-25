@@ -16,7 +16,6 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
   return <section className="catalog-preparation" aria-labelledby="preparation-title">
     <h2 id="preparation-title">{t(`states.${context.content_state}`)}</h2>
     <p>{context.summary_en}</p>
-    <p className="catalog-boundary">{t("disabled")}</p>
     <nav className="preparation-jumps" aria-label={t("navigate")}>
       <a href="#requirements-heading">{t("requirementsCount", { count: requirements })}</a>
       {controls > 0 ? <a href="#preparation-controls-heading">{t("controlsCount", { count: controls })}</a> : null}

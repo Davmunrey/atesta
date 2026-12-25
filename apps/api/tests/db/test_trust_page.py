@@ -122,6 +122,20 @@ def test_nothing_is_picked_or_public_beforehand(
     refused(public(client, saved["address"]), *NOT_FOUND)
 
 
+def test_a_framework_that_is_not_validated_says_so_to_whoever_reads_the_page(
+    client: TestClient, superuser: Engine, published: dict[str, Any]
+) -> None:
+    with superuser.begin() as conn:
+        conn.execute(
+            text("UPDATE frameworks SET status = 'draft' WHERE key = :key"),
+            {"key": published["framework"]},
+        )
+    [shown] = ok(public(client, published["address"]), 200)["frameworks"]
+    assert shown == {"name": "Synthetic active", "status": "draft"}
+    choices = page(client, published["org"], published["root"])["frameworks"]
+    assert {c["key"]: c["status"] for c in choices}[published["framework"]] == "draft"
+
+
 def test_a_trial_prepares_the_page_and_publishes_only_with_a_plan(
     client: TestClient, superuser: Engine, held: dict[str, Any]
 ) -> None:
@@ -149,7 +163,7 @@ def test_a_published_page_shows_what_was_picked_and_nothing_else(
         "organization_name": "Org",
         "intro": published["picked"]["intro"],
         "contact_email": "security@example.com",
-        "frameworks": ["Synthetic active"],
+        "frameworks": [{"name": "Synthetic active", "status": "released"}],
         "certificates": [CERTIFICATE],
         "policies": [{"title": "Access policy", "approved_on": day(0)}],
         "controls": [{"title_es": "Revisión", "title_en": "Review"}],

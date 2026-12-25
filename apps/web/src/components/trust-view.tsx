@@ -83,7 +83,7 @@ function Editor({ orgId, page, work, onWork }: { orgId: string; page: TrustPage;
   // What was picked and does not hold today stays in the list, so that it can be taken away.
   const gone = (list: Listed): Choice[] => page.left_out.filter((x) => x.kind === KIND[list]).map((x) => ({ key: x.key, label: x.title_en, note: t(`reasons.${x.reason}`) }));
   const choices: Record<Listed, Choice[]> = {
-    frameworks: [...page.frameworks.map((f) => ({ key: f.key, label: f.name })), ...gone("frameworks")],
+    frameworks: [...page.frameworks.map((f) => ({ key: f.key, label: f.name, note: f.status === "draft" ? t("frameworks.draft") : undefined })), ...gone("frameworks")],
     policies: [...page.policies.map((p) => ({ key: p.id, label: p.title })), ...gone("policies")],
     controls: [...page.controls.map((c) => ({ key: c.key, label: c.title_en })), ...gone("controls")],
   };

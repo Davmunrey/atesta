@@ -113,6 +113,7 @@ class Citation(BaseModel):
     source_sha256: str | None
     catalog_version: str | None
     framework_version: str
+    framework_status: str  # `draft`: nobody qualified has reviewed its mappings to controls
 
 
 class MeasureDetail(BaseModel):
@@ -135,6 +136,7 @@ class MeasureDetail(BaseModel):
 class Gap(BaseModel):
     framework_key: str
     framework_name: str
+    framework_status: str
     code: str
     title_es: str
     title_en: str | None
@@ -215,6 +217,7 @@ def read_measure(
             source_sha256=context.source_sha256 if context else None,
             catalog_version=framework.catalog_version,
             framework_version=framework.version,
+            framework_status=framework.status,
         ),
         expected_evidence=context.expected_evidence.items
         if context and context.expected_evidence
@@ -251,6 +254,7 @@ def list_gaps(caller: ComplianceReader, session: DbSession) -> list[Gap]:
                 Gap(
                     framework_key=framework.key,
                     framework_name=framework.name,
+                    framework_status=framework.status,
                     code=r.code,
                     title_es=r.title_es,
                     title_en=r.title_en,

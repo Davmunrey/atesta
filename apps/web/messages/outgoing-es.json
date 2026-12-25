@@ -9,6 +9,7 @@
     "version": "Versión del marco",
     "catalog": "Versión del catálogo",
     "generated": "Generado",
+    "notValidated": "Grulla aún no ha validado este marco: falta que una persona cualificada revise cómo se relacionan sus requisitos con los controles. No tiene puntuación.",
     "notCertification": "Este dossier reúne lo registrado por la organización en Grulla. No es una certificación ni una evaluación de conformidad; la decisión es del auditor.",
     "signature": "Firma de la dirección",
     "signer": {

@@ -52,6 +52,7 @@ class Reason(BaseModel):
 class FrameworkProposalOut(BaseModel):
     framework_key: str
     name: str
+    status: str  # `draft`: not validated
     measures: int
     reasons: list[Reason]
 
@@ -117,11 +118,12 @@ def _proposals(session: Session, answers: Mapping[str, list[str]]) -> list[Frame
         FrameworkProposalOut(
             framework_key=p.framework,
             name=visible[p.framework].name,
+            status=visible[p.framework].status,
             measures=len(visible[p.framework].codes),
             reasons=[rules[rule] for rule in p.rules],
         )
         for p in propose(rules, answers)
-        if p.framework in visible  # a draft pack that production does not show is not proposed
+        if p.framework in visible
     ]
 
 

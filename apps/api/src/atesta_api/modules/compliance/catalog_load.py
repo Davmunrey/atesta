@@ -9,7 +9,7 @@ name these keys. It keeps the status that a framework has: releasing one is the 
 from collections import defaultdict
 from typing import Any, cast
 
-from sqlalchemy import Connection, Table, and_, func, insert, select, update
+from sqlalchemy import Connection, Table, and_, func, insert, select, tuple_, update
 
 from atesta_api.modules.compliance.catalog import Catalog
 from atesta_api.modules.compliance.catalog_rows import pack_rows
@@ -20,6 +20,7 @@ from atesta_api.modules.compliance.models import (
     Framework,
     Mapping,
     Requirement,
+    RequirementAssessment,
 )
 from atesta_api.platform.db import Base
 
@@ -53,7 +54,8 @@ def _on(row: dict[str, Any]) -> bool:
 
 def load_catalog(conn: Connection, catalog: Catalog) -> dict[str, str]:
     """What happened to each framework: added, changed, retired or unchanged. All or nothing: the
-    caller's transaction commits it. ValueError when a released framework would change."""
+    caller's transaction commits it. ValueError when a released framework would change, or when a
+    requirement that a customer has assessed would go."""
     if conn.exec_driver_sql("SELECT current_user").scalar_one() != "atesta_owner":
         raise RuntimeError("the catalog load needs the migration role")
     if not catalog.packs:
@@ -88,6 +90,11 @@ def load_catalog(conn: Connection, catalog: Catalog) -> dict[str, str]:
             f"released frameworks are never changed in place: {', '.join(broken)}."
             " A new version is a new framework"
         )
+    if lost := _assessed_and_gone(conn, changes):
+        raise ValueError(
+            f"customers have assessed {', '.join(lost)}: retiring them would hide that work."
+            " A new version is a new framework"
+        )
     return {
         key: changes[Framework].get((key,), "changed" if key in touched else "unchanged")
         for key in sorted(
@@ -95,6 +102,21 @@ def load_catalog(conn: Connection, catalog: Catalog) -> dict[str, str]:
         )
         if key not in closed
     }
+
+
+def _assessed_and_gone(conn: Connection, changes: dict[type[Base], dict[_Key, str]]) -> list[str]:
+    """Requirements that this load retires and somebody has assessed. Customers work with drafts
+    too, and the register, the counts and the dossier read active requirements only."""
+    gone = [key for key, change in changes[Requirement].items() if change == "retired"]
+    work = select(RequirementAssessment.framework_key, RequirementAssessment.requirement_code)
+    found = conn.execute(
+        work.where(
+            tuple_(RequirementAssessment.framework_key, RequirementAssessment.requirement_code).in_(
+                gone
+            )
+        ).distinct()
+    )
+    return sorted(f"{framework} {code}" for framework, code in found)
 
 
 def _write(conn: Connection, table: Table, stored: _Rows, wanted: _Rows) -> dict[_Key, str]:

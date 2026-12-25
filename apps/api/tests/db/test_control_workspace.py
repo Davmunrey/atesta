@@ -143,7 +143,7 @@ def test_workspace_hides_foreign_and_invisible_controls(
     headers = auth(subs["owner"])
     with superuser.begin() as conn:
         conn.execute(
-            text("UPDATE frameworks SET status = 'draft' WHERE key = :k"), {"k": workspace}
+            text("UPDATE frameworks SET retired_at = now() WHERE key = :k"), {"k": workspace}
         )
     assert client.get(base + "/evidence", headers=headers).status_code == 404
     assert client.post(base + "/evidence", headers=headers, json=statement()).status_code == 404

@@ -13,7 +13,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const r = (over: Partial<Readiness> = {}): Readiness => ({
-  key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 0,
+  key: "synthetic_alpha", name: "Synthetic Alpha", status: "released", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 0,
   not_applicable: 1, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {},
   last_assessed_at: null, followed: true, audit_on: null, groups: [], ...over,
 });
@@ -74,7 +74,7 @@ it("stops following a framework, keeps its date, and never leaves the organizati
   unmount();
   renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ followed: false }), r({ key: "synthetic_beta" })]} />);
   fireEvent.click(screen.getByRole("button", { name: "Choose frameworks" }));
-  expect((screen.getByLabelText("Beta") as HTMLInputElement).disabled).toBe(true);
+  expect((screen.getByLabelText("Beta · Not validated") as HTMLInputElement).disabled).toBe(true);
   expect((screen.getByLabelText("Alpha") as HTMLInputElement).disabled).toBe(false);
 });
 

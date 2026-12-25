@@ -128,7 +128,7 @@ test("preparation exposes scope, missing work, official rules and configuration 
     ...preparationFramework, requirements: [{ ...framework.requirements[0], status: "not_evaluated", guidance: requirementGuidance }],
   } }));
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
-  await expect(page.getByText(/Automatic scoring is disabled/)).toBeVisible();
+  await expect(page.getByText(/^Not validated yet:/)).toBeVisible();
   for (const label of ["Scope and applicability", "What is missing for assessment", "Official sources"]) await page.locator("summary").getByText(label, { exact: true }).click();
   await expect(page.getByText("Reviewed requirements and mappings are missing.")).toBeVisible();
   await page.getByRole("link", { name: "1 preparation guide" }).click();

@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -204,7 +205,9 @@ def test_nobody_releases_a_framework_while_it_is_being_loaded(
             conn.exec_driver_sql("DELETE FROM frameworks")
 
 
-def test_a_control_that_only_drafts_use_raises_no_alert(owner: Connection, files: Path) -> None:
+def test_a_control_raises_alerts_while_a_framework_in_force_uses_it(
+    owner: Connection, files: Path
+) -> None:
     """A scan compares the controls of `active_control_checks`, and tells of the worse ones."""
     load_catalog(owner, read(files))
     owner.execute(text("UPDATE controls SET manual = false"))
@@ -213,11 +216,12 @@ def test_a_control_that_only_drafts_use_raises_no_alert(owner: Connection, files
         text("INSERT INTO control_checks VALUES ('ctl.review', 'prowler', 'known_check')")
     )
     session = Session(owner)
+    assert active_control_checks(session) == {"ctl.review": [("prowler", "known_check")]}
+    assert control_is_visible(session, "ctl.review")  # a draft is enough: customers see it
+    owner.execute(text("UPDATE frameworks SET retired_at = now()"))
+    session.expire_all()
     assert active_control_checks(session) == {}
     assert not control_is_visible(session, "ctl.review")
-    release(owner)
-    assert active_control_checks(session) == {"ctl.review": [("prowler", "known_check")]}
-    assert control_is_visible(session, "ctl.review")
 
 
 def test_an_empty_catalog_is_refused(owner: Connection, files: Path) -> None:
@@ -249,6 +253,30 @@ def test_an_invalid_pack_stops_the_command_before_the_database(
         command.main(["--load"])
     assert stopped.value.code == 2
     assert "not valid, nothing was changed" in capsys.readouterr().err
+
+
+def test_a_draft_never_loses_a_requirement_that_a_customer_has_assessed(
+    owner: Connection, files: Path
+) -> None:
+    codes(files, "R1", "R2", "R3")
+    load_catalog(owner, read(files))
+    ids = {"org": uuid.uuid4(), "user": uuid.uuid4()}
+    owner.exec_driver_sql("RESET ROLE")
+    for statement in (
+        "INSERT INTO users (id, cognito_sub, email, email_verified)"
+        " VALUES (:user, 'load', 'load@example.test', true)",
+        "INSERT INTO organizations (id, name) VALUES (:org, 'Load')",
+        "INSERT INTO requirement_assessments (id, organization_id, framework_key,"
+        " requirement_code, applicability, implementation, regularly_reviewed, recorded_by)"
+        " VALUES (gen_random_uuid(), :org, 'sample', 'R2', 'applies', 'implemented', false, :user)",
+    ):
+        owner.execute(text(statement), ids)
+    owner.exec_driver_sql("SET LOCAL ROLE atesta_owner")
+    codes(files, "R1", "R2")
+    assert load_catalog(owner, read(files)) == {"sample": "changed"}  # nobody had assessed R3
+    codes(files, "R1")
+    with pytest.raises(ValueError, match="customers have assessed sample R2"):
+        load_catalog(owner, read(files))
 
 
 def test_the_command_tells_first_and_writes_only_when_asked(

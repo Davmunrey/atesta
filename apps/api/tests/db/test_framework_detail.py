@@ -146,7 +146,7 @@ def test_framework_detail_gates_membership_and_catalog(
     assert (
         client.get(url(org, detail_catalog["active"]), headers=auth(new_sub())).status_code == 404
     )
-    for key in ("missing", detail_catalog["draft"], detail_catalog["retired"]):
+    for key in ("missing", detail_catalog["retired"]):
         response = client.get(url(org, key), headers=auth(subs["owner"]))
         assert response.status_code == 404
         assert response.json() == {"detail": {"code": "compliance.not_found"}}

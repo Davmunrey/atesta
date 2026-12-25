@@ -1,6 +1,7 @@
 {
   "statement": {
-    "not_a_certification": "Generado por Grulla a partir de los registros de la propia organización. No es una certificación."
+    "not_a_certification": "Generado por Grulla a partir de los registros de la propia organización. No es una certificación.",
+    "not_validated": "Grulla aún no ha validado este marco: falta que una persona cualificada revise cómo se relacionan sus requisitos con los controles."
   },
   "applicability": {
     "framework": "Marco",

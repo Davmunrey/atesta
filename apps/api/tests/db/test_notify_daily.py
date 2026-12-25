@@ -218,6 +218,29 @@ def test_the_compliance_side_of_the_week_counts_due_and_overdue_items(
     assert (got.due_soon, got.overdue) == (3, 0)  # tomorrow, in 5 days and in 7 days
 
 
+def test_the_week_never_says_that_a_draft_has_no_results_yet(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session]
+) -> None:
+    """Nothing scores a draft, so there is no result to wait for."""
+    org, _ = org_with(client, superuser)
+    row = (
+        "INSERT INTO frameworks (key, name, version, jurisdiction, source, license_notes, status,"
+        " attributes) VALUES (:k, :k, '1', 'EU', 'test', 'test', :s, '{}')"
+    )
+    states = {"fw_week_draft": "draft", "fw_week_released": "released"}
+    try:
+        with superuser.begin() as conn:
+            for key, status in states.items():
+                conn.execute(text(row), {"k": key, "s": status})
+        with in_org(db_commit, org) as session:
+            got = weekly_compliance(session, uuid.UUID(org), today=TODAY)
+        named = [name for name, _ in got.frameworks if name in states]
+        assert named == ["fw_week_released"]
+    finally:
+        with superuser.begin() as conn:
+            conn.execute(text("DELETE FROM frameworks WHERE key LIKE 'fw_week_%'"))
+
+
 def test_the_daily_chain_runs_at_eight_in_madrid_and_keeps_one_waiting_job(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session]
 ) -> None:

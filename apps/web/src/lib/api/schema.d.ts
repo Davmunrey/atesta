@@ -6558,6 +6558,8 @@ export interface components {
             framework_key: string;
             /** Framework Name */
             framework_name: string;
+            /** Framework Status */
+            framework_status: string;
             /** Framework Version */
             framework_version: string;
             /**
@@ -7573,6 +7575,8 @@ export interface components {
         Citation: {
             /** Catalog Version */
             catalog_version: string | null;
+            /** Framework Status */
+            framework_status: string;
             /** Framework Version */
             framework_version: string;
             /** Section */
@@ -9093,6 +9097,8 @@ export interface components {
             framework_key: string;
             /** Framework Name */
             framework_name: string;
+            /** Framework Status */
+            framework_status: string;
             /** Framework Version */
             framework_version: string;
             /**
@@ -9902,6 +9908,8 @@ export interface components {
             key: string;
             /** Name */
             name: string;
+            /** Status */
+            status: string;
         };
         /** FrameworkDetail */
         FrameworkDetail: {
@@ -9959,6 +9967,8 @@ export interface components {
             name: string;
             /** Reasons */
             reasons: components["schemas"]["Reason"][];
+            /** Status */
+            status: string;
         };
         /** FrameworkReadiness */
         FrameworkReadiness: {
@@ -9990,6 +10000,8 @@ export interface components {
             review_on: string | null;
             /** Scope Defined */
             scope_defined: boolean;
+            /** Status */
+            status: string;
             /** To Confirm */
             to_confirm: number;
             /** Total */
@@ -10033,6 +10045,8 @@ export interface components {
             review_on: string | null;
             /** Scope Defined */
             scope_defined: boolean;
+            /** Status */
+            status: string;
             /** To Confirm */
             to_confirm: number;
             /** Total */
@@ -10064,6 +10078,8 @@ export interface components {
             framework_key: string;
             /** Framework Name */
             framework_name: string;
+            /** Framework Status */
+            framework_status: string;
             state: components["schemas"]["GapState"];
             /** Title En */
             title_en: string | null;
@@ -11119,6 +11135,8 @@ export interface components {
             framework_key: string;
             /** Framework Name */
             framework_name: string;
+            /** Framework Status */
+            framework_status: string;
             maturity: components["schemas"]["IndexOut"] | null;
             /** Rows */
             rows: components["schemas"]["MaturityRow"][];
@@ -12190,6 +12208,8 @@ export interface components {
             review_on: string | null;
             /** Scope Defined */
             scope_defined: boolean;
+            /** Status */
+            status: string;
             /** To Confirm */
             to_confirm: number;
             /** Total */
@@ -13071,6 +13091,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PublicFramework */
+        PublicFramework: {
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
         /** PublicPolicy */
         PublicPolicy: {
             /**
@@ -13110,7 +13137,7 @@ export interface components {
             /** Controls */
             controls: components["schemas"]["PublicControl"][];
             /** Frameworks */
-            frameworks: string[];
+            frameworks: components["schemas"]["PublicFramework"][];
             /** Intro */
             intro: string;
             /** Organization Name */

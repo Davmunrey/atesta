@@ -167,6 +167,7 @@ class Dossier(BaseModel):
     framework_key: str
     framework_name: str
     framework_version: str
+    framework_status: str  # a `draft` is not validated, and the document says so
     catalog_version: str | None
     generated_at: datetime
     statement: str = NOT_A_CERTIFICATION
@@ -284,6 +285,7 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         framework_key=detail.key,
         framework_name=detail.name,
         framework_version=detail.version,
+        framework_status=detail.status,
         catalog_version=detail.catalog_version,
         generated_at=datetime.now().astimezone(),
         signer=statement.signer,

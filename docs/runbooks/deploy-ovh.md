@@ -161,8 +161,8 @@ cd /opt/atesta && sudo docker compose --env-file /root/images.env run --rm catal
   python -m atesta_api.ops.catalog
 ```
 
-**A framework in `draft` is loaded but no customer sees it.** Only a released one is listed and
-scored, and the owner releases it after a qualified person signs its mappings (control-model-schema
+**A framework in `draft` is shown as not validated and is never scored.** Customers work with it. The
+owner releases it after a qualified person signs its mappings (control-model-schema
 spec).
 
 Before the first customer, sign in, upload a file, see it checked, and download it.

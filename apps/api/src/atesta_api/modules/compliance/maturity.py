@@ -60,6 +60,7 @@ class IndexOut(BaseModel):
 class MaturityReport(BaseModel):
     framework_key: str
     framework_name: str
+    framework_status: str  # `draft`: not validated
     scale: MaturityScaleOut
     category: str | None
     undecided: int
@@ -103,6 +104,7 @@ def maturity_report(session: Session, org: uuid.UUID, framework_key: str) -> Mat
     return MaturityReport(
         framework_key=framework.key,
         framework_name=framework.name,
+        framework_status=framework.status,
         scale=scale,
         category=category,
         undecided=sum(r.applies is None for r in rows),
@@ -149,6 +151,8 @@ def maturity_csv(
     buffer.write("\ufeff")  # UTF-8 byte order mark: Excel then reads accents correctly
     writer = csv.writer(buffer)
     writer.writerow([f"# {NOT_A_CERTIFICATION}"])
+    if report.framework_status == "draft":
+        writer.writerow([f"# {message('statement.not_validated')}"])
     writer.writerow([f"# {say('category')}", report.category or ""])
     for key, index in (("maturity", report.maturity), ("compliance", report.compliance)):
         if index is not None:

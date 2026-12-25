@@ -208,13 +208,13 @@ def test_append_only_and_isolated(tx: Session, statement: str) -> None:
         )
 
 
-def test_only_released_active_frameworks_are_listed_and_scored(
+def test_every_active_framework_is_listed_and_only_a_released_one_is_scored(
     tx: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The listing and scoring share one gate (rule 10 at runtime)."""
+    """Rule 10 at runtime: a draft is worked with, as not validated (owner, 2026-12-25)."""
     keys = [f.key for f in active_frameworks(tx)]
-    assert "fw_x" in keys and "fw_y" in keys
-    assert "fw_d" not in keys  # draft
+    assert {"fw_x", "fw_y", "fw_d"} <= set(keys)
+    assert snap(tx, "fw_d") is None
     assert "fw_r" not in keys  # released but retired
     assert snap(tx, "fw_r") is None
     monkeypatch.setenv("ATESTA_CATALOG_INCLUDE_DRAFTS", "true")

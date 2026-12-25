@@ -74,6 +74,7 @@ function Choice({ orgId, start, frameworks, today, heading, onBack, onDone }: {
   orgId: string; start: Start; frameworks: Framework[]; today: string[]; heading: React.RefObject<HTMLHeadingElement | null>; onBack: () => void; onDone: () => void;
 }) {
   const t = useTranslations("guidedStart");
+  const dashboard = useTranslations("dashboard");
   const save = useChooseFrameworks(orgId);
   const proposed = start.proposals;
   const rest = frameworks.filter((f) => f.requirements > 0 && !proposed.some((p) => p.framework_key === f.key));
@@ -88,8 +89,8 @@ function Choice({ orgId, start, frameworks, today, heading, onBack, onDone }: {
   const names = new Map([...proposed.map((p) => [p.framework_key, p.name] as const), ...rest.map((f) => [f.key, f.name] as const)]);
   const target = followed.includes(dated) ? dated : followed[0] ?? "";
   const toggle = (key: string) => setFollowed((now) => now.includes(key) ? now.filter((k) => k !== key) : [...now, key]);
-  const box = (key: string, name: string, measures: number) => <label><input type="checkbox" checked={followed.includes(key)} onChange={() => toggle(key)} />
-    <span>{name} <span className="text-sm text-muted">{t("measures", { count: measures })}</span></span></label>;
+  const box = (key: string, name: string, measures: number, status: string) => <label><input type="checkbox" checked={followed.includes(key)} onChange={() => toggle(key)} />
+    <span>{name} <span className="text-sm text-muted">{t("measures", { count: measures })}{status === "draft" ? ` · ${dashboard("draft")}` : ""}</span></span></label>;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (followed.length > 0) save.mutate({ followed, audit_on: date || null, audit_framework: date ? target : null }, { onSuccess: onDone });
@@ -98,17 +99,17 @@ function Choice({ orgId, start, frameworks, today, heading, onBack, onDone }: {
     <h3 ref={heading} tabIndex={-1}>{proposed.length > 0 ? t("proposed", { count: proposed.length }) : t("nothingProposed")}</h3>
     <p className="text-sm text-muted">{t("orientative")}</p>
     {proposed.length > 0 ? <ul className="start-proposals">{proposed.map((p) => <li key={p.framework_key}>
-      {box(p.framework_key, p.name, p.measures)}
+      {box(p.framework_key, p.name, p.measures, p.status)}
       <ul>{p.reasons.map((r) => <li key={`${r.question}:${r.option}`} className="text-sm">
         <span className="text-muted">{t("said", { answer: labels.get(`${r.question}:${r.option}`) ?? "" })}</span> {r.reason_en}{" "}
         <a href={r.source} target="_blank" rel="noopener" className="text-link underline">{r.locator_en}</a></li>)}</ul>
     </li>)}</ul> : null}
     {kept.length > 0 ? <><p className="font-medium">{t("kept", { count: kept.length })}</p>
-      <ul className="framework-choice">{kept.map((f) => <li key={f.key}>{box(f.key, f.name, f.requirements)}</li>)}</ul></> : null}
+      <ul className="framework-choice">{kept.map((f) => <li key={f.key}>{box(f.key, f.name, f.requirements, f.status)}</li>)}</ul></> : null}
     {start.to_find_out.length > 0 ? <div className="start-unknown"><p>{t("toFindOut")}</p>
       <ul className="dossier-list">{start.questions.filter((q) => start.to_find_out.includes(q.id)).map((q) => <li key={q.id}>{q.title_en}</li>)}</ul></div> : null}
     {others.length > 0 ? <details className="row-section" open={proposed.length + kept.length === 0}><summary>{t("others", { count: others.length })}</summary>
-      <ul className="framework-choice">{others.map((f) => <li key={f.key}>{box(f.key, f.name, f.requirements)}</li>)}</ul></details> : null}
+      <ul className="framework-choice">{others.map((f) => <li key={f.key}>{box(f.key, f.name, f.requirements, f.status)}</li>)}</ul></details> : null}
     <div className="form-row register-form">
       <span><label htmlFor={`${id}-date`}>{t("date")}</label><input id={`${id}-date`} type="date" value={date} aria-describedby={`${id}-date-help`} onChange={(e) => setDate(e.target.value)} />
         <span id={`${id}-date-help`} className="text-sm text-muted">{t("dateHelp")}</span></span>

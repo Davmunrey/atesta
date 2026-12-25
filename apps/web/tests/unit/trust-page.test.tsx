@@ -15,12 +15,12 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); address = "abc"; });
 const url = "/api/v1/orgs/primary/trust-page";
 const org = (role: "owner" | "admin" | "member" | "auditor") => ({ organization_id: "primary", organization_name: "Synthetic Team", role, access_expires_on: null, closure_erase_after: null });
 const empty: PublicTrustPage = { organization_name: "Synthetic Team", intro: "", contact_email: "", updated_on: "2026-12-25T10:00:00Z", frameworks: [], certificates: [], policies: [], controls: [] };
-const shown: PublicTrustPage = { ...empty, intro: "<img src=x onerror=alert(1)> **safe**", contact_email: "security@example.com", frameworks: ["Framework A"],
+const shown: PublicTrustPage = { ...empty, intro: "<img src=x onerror=alert(1)> **safe**", contact_email: "security@example.com", frameworks: [{ name: "Framework A", status: "released" }],
   certificates: [{ title: "Certificate X", issuer: "Body Y", valid_until: "2027-06-01", url: "https://body.example/x" }],
   policies: [{ title: "Access policy", approved_on: "2026-10-01" }], controls: [{ title_es: "Copias", title_en: "Backups" }] };
 const nothing = { intro: "", contact_email: "", frameworks: [], certificates: [], policies: [], controls: [] };
 const editor = (over: Partial<TrustPage> = {}): TrustPage => ({ version: 0, published: false, can_publish: true, address: null, picked: nothing, left_out: [], preview: empty,
-  frameworks: [{ key: "fw", name: "Framework A" }], policies: [{ id: "p1", title: "Access policy", approved_on: "2026-10-01" }], controls: [{ key: "ctl.a", title_es: "Copias", title_en: "Backups" }], ...over });
+  frameworks: [{ key: "fw", name: "Framework A", status: "released" }], policies: [{ id: "p1", title: "Access policy", approved_on: "2026-10-01" }], controls: [{ key: "ctl.a", title_es: "Copias", title_en: "Backups" }], ...over });
 /** What a person does when they come back to the tab: the page is asked for again. */
 async function reload(requests: Request[]) {
   const before = requests.length;
@@ -40,6 +40,14 @@ it("shows in public what was picked, as text, and says what it is not", async ()
   expect(screen.getByRole("link", { name: "Check at body.example" }).getAttribute("rel")).toContain("noreferrer");
   expect(screen.getByText(/It is not a certification or an audit\./)).toBeTruthy();
   expect(screen.getByText("Stated by the organization. Confirm them with the issuer.")).toBeTruthy();
+});
+
+it("says which framework is not validated yet, to the reader and to who picks it", async () => {
+  stubApi({ "GET /api/v1/trust/abc": [200, { ...shown, frameworks: [{ name: "Framework A", status: "released" }, { name: "Framework B", status: "draft" }] }] });
+  show(<PublicTrust />);
+  const [a, b] = await screen.findAllByText(/^Framework [AB]/, { selector: "li" });
+  expect(a?.textContent).toBe("Framework A");
+  expect(b?.textContent).toContain("Grulla has not validated its content for this framework yet");
 });
 
 it("leaves out the sections with nothing to show", async () => {

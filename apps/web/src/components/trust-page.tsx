@@ -33,7 +33,7 @@ export function TrustContent({ page: p, preview = false }: { page: PublicTrustPa
     <p className="text-muted">{t("lead")}</p>
     {p.intro ? <p className="action-text">{p.intro}</p> : null}
     {p.contact_email ? <p>{t("contact")} <a href={`mailto:${p.contact_email}`} className="text-link underline wrap-anywhere">{p.contact_email}</a></p> : null}
-    <Section title={t("frameworks")} help={t("frameworksHelp")} preview={preview} items={p.frameworks} />
+    <Section title={t("frameworks")} help={t("frameworksHelp")} preview={preview} items={p.frameworks.map((f) => <>{f.name}{f.status === "draft" ? <span className="trust-fact">{t("notValidated")}</span> : null}</>)} />
     <Section title={t("certificates")} help={t("certificatesHelp")} preview={preview} items={p.certificates.map((c) => <>
       <strong>{c.title}</strong>
       <span className="trust-fact">{t("certificate", { issuer: c.issuer, date: day(c.valid_until) })}{c.url ? <> · <OutsideLink url={c.url} label={(domain) => t("certificateLink", { domain })} /></> : null}</span></>)} />

@@ -206,7 +206,7 @@ it("orders assessed frameworks, then those with requirements, then empty templat
 it("orders frameworks in progress by their self-assessment, most advanced first", () => {
   const ledger = (key: string, name: string) => ({ ...overview.frameworks[3]!, key, name, requirements: 10, snapshot: null });
   const ready = (key: string, assessed: number) => ({
-    key, name: key, total: 10, assessed, implemented: assessed, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0,
+    key, name: key, status: "released", total: 10, assessed, implemented: assessed, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0,
     has_axes: false, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: null,
   });
   renderWithProviders(<FrameworkLedger orgId="primary" frameworks={[ledger("a", "Untouched"), ledger("b", "Started"), ledger("c", "Advanced")]}
