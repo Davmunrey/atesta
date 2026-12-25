@@ -600,7 +600,7 @@ resource "aws_service_discovery_service" "egress" {
 # --- Tasks and services ---------------------------------------------------------------------
 
 resource "aws_ecs_task_definition" "this" {
-  for_each                 = { api = aws_iam_role.api.arn, worker = aws_iam_role.worker.arn, migrate = null, bootstrap = null, erasure = null }
+  for_each                 = { api = aws_iam_role.api.arn, worker = aws_iam_role.worker.arn, migrate = null, bootstrap = null, erasure = aws_iam_role.erasure.arn }
   family                   = "${var.name}-${each.key}"
   network_mode             = "awsvpc"
   requires_compatibilities = ["FARGATE"]

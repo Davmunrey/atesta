@@ -253,7 +253,8 @@ def test_cancel_before_it_runs_never_after(
     seed.run(
         superuser,
         "INSERT INTO erasure_receipts (id, organization_id, closure_requested_at, note,"
-        " row_counts) VALUES (:r, :o, now(), 'test', '{\"memberships\": 2, \"users\": 1}')",
+        " row_counts) VALUES (:r, :o, now(), 'test', jsonb_build_object('memberships', 2,"
+        " 'users', 1, 'files_erased', 7, 'files_left', 1))",
         r=receipt,
         o=executed.id,
     )
@@ -272,7 +273,11 @@ def test_cancel_before_it_runs_never_after(
     receipts = client.get("/api/v1/erasure-receipts", headers=admin).json()
     mine = [r for r in receipts["rows"] if r["id"] == str(receipt)]
     assert mine and mine[0]["rows"] == 3 and mine[0]["organization_id"] == str(executed.id)
-    assert set(mine[0]) == {"id", "organization_id", "closure_requested_at", "erased_at", "rows"}
+    assert (mine[0]["files_erased"], mine[0]["files_left"]) == (7, 1)  # apart from the rows
+    assert set(mine[0]) == {
+        "id", "organization_id", "closure_requested_at", "erased_at", "rows",
+        "files_erased", "files_left",
+    }  # fmt: skip
     detail = client.get(f"/api/v1/organizations/{executed.id}", headers=admin).json()
     assert detail["erasure"]["state"] == "executed" and detail["erasure"]["receipt_id"] == str(
         receipt

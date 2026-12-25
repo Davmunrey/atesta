@@ -5,7 +5,9 @@
 # Object Lock (#263, owner 2026-11-23): every object version is retained 365 days in governance
 # mode. A lifecycle expiration cannot delete a locked version (AWS, "Managing S3 Lifecycle
 # policies with Object Lock"), so noncurrent versions live at least that long. The bucket policy
-# denies s3:BypassGovernanceRetention to every principal, the deploy role's s3:* included.
+# denies s3:BypassGovernanceRetention to every principal, the deploy role's s3:* included, except
+# the erasure task's role: an approved erasure deletes a closed organization's files 30 days after
+# the closure (owner, 2026-12-25, #690).
 #
 # Malware scanning (evidence-malware-scanning spec): GuardDuty Malware Protection for S3 scans
 # every new object version and tags it GuardDutyMalwareScanStatus. The whole bucket is protected:
@@ -123,7 +125,7 @@ data "aws_iam_policy_document" "bucket" {
       values   = ["false"]
     }
   }
-  # Explicit deny beats every allow. Erasing locked evidence means changing this policy first.
+  # Explicit deny beats every allow. Only the erasure task (ecs module, runner.tf) is left out.
   statement {
     sid       = "DenyGovernanceBypass"
     effect    = "Deny"
@@ -132,6 +134,11 @@ data "aws_iam_policy_document" "bucket" {
     principals {
       type        = "*"
       identifiers = ["*"]
+    }
+    condition {
+      test     = "ArnNotEquals"
+      variable = "aws:PrincipalArn"
+      values   = [local.erasure_role]
     }
   }
   # Scan storage is write-once (scanner-connectors spec, AWS runner; issue 453). The scan roles
@@ -239,6 +246,7 @@ locals {
   # Role ARNs as aws:PrincipalArn reports them for an assumed role (the role, not the session).
   scan_roles   = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/atesta-scan/${var.name}/*"
   worker_role  = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.name}-worker"
+  erasure_role = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.name}-erasure"
   managed_rule = "arn:aws:events:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*"
 }
 

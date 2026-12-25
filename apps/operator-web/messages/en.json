@@ -351,6 +351,10 @@
     "requested": "Closure requested",
     "erasedAt": "Erased",
     "rows": "Rows erased",
+    "files": "Files erased",
+    "filesUnknown": "Not counted",
+    "filesLeft": "{count, plural, one {# file left to erase} other {# files left to erase}}",
+    "filesLeftUnknown": "There may be files left to erase",
     "empty": "No organization has been erased yet."
   },
   "form": {

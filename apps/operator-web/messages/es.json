@@ -351,6 +351,10 @@
     "requested": "Cierre pedido",
     "erasedAt": "Borrada",
     "rows": "Filas borradas",
+    "files": "Archivos borrados",
+    "filesUnknown": "Sin contar",
+    "filesLeft": "{count, plural, one {Queda # archivo por borrar} other {Quedan # archivos por borrar}}",
+    "filesLeftUnknown": "Puede que queden archivos por borrar",
     "empty": "Aún no se ha borrado ninguna organización."
   },
   "form": {

@@ -3,14 +3,17 @@
 import base64
 import hashlib
 import io
+import uuid
 from pathlib import Path
 from typing import Any
 
 import boto3
 import pytest
 from atesta_api.modules.evidence.api import (
+    FilesErased,
     LocalEvidenceStore,
     ObjectMissingError,
+    ObjectRefusedError,
     S3EvidenceStore,
     StoreUnavailableError,
     store_from_env,
@@ -135,6 +138,74 @@ def test_the_s3_store_reads_the_scanned_version_when_one_is_given(s3: Any) -> No
         )
         assert S3EvidenceStore(BUCKET, s3).read(KEY, len(DATA) + 1, version="v-scanned") == DATA
         stub.assert_no_pending_responses()
+
+
+ORG = uuid.UUID(int=7)
+
+
+def _page(*versions: str, marker: str | None = None) -> dict[str, Any]:
+    page: dict[str, Any] = {"Versions": [{"Key": KEY, "VersionId": v} for v in versions]}
+    return {**page, "DeleteMarkers": [{"Key": KEY, "VersionId": marker}]} if marker else page
+
+
+def test_erasing_an_organization_deletes_every_version_and_counts_what_is_left(s3: Any) -> None:
+    """Issue 690: versions and delete markers of its prefix only, lifting their lock."""
+    listed = {"Bucket": BUCKET, "Prefix": f"{ORG}/"}
+    with Stubber(s3) as stub:
+        stub.add_response("list_object_versions", _page("v1", "v2", marker="m1"), listed)
+        denied = {"Key": KEY, "VersionId": "v2", "Code": "AccessDenied", "Message": "locked"}
+        asked = [{"Key": KEY, "VersionId": v} for v in ("v1", "v2", "m1")]
+        stub.add_response(
+            "delete_objects",
+            {"Errors": [denied]},
+            {
+                "Bucket": BUCKET,
+                "Delete": {"Objects": asked, "Quiet": True},
+                "BypassGovernanceRetention": True,
+            },
+        )
+        store = S3EvidenceStore(BUCKET, s3)
+        assert store.erase(ORG, execute=True) == FilesErased(erased=2, left=1)
+        stub.add_response("list_object_versions", _page("v2"), listed)
+        assert store.erase(ORG, execute=False) == FilesErased(erased=0, left=1)  # a dry run
+        stub.assert_no_pending_responses()
+
+
+def test_an_outage_midway_keeps_the_count_of_what_was_erased(s3: Any) -> None:
+    """A receipt must not lose the versions deleted before the store stopped answering."""
+    store = S3EvidenceStore(BUCKET, s3)
+    with Stubber(s3) as stub:
+        first = {**_page("v1"), "IsTruncated": True, "NextKeyMarker": KEY, "KeyMarker": ""}
+        stub.add_response("list_object_versions", {**first, "NextVersionIdMarker": "v1"})
+        stub.add_response("delete_objects", {})
+        stub.add_client_error("list_object_versions", service_error_code="InternalError")
+        assert store.erase(ORG, execute=True) == FilesErased(erased=1, left=None)
+        stub.add_client_error("list_object_versions", service_error_code="AccessDenied")
+        assert store.erase(ORG, execute=False) == FilesErased(erased=0, left=None)
+
+
+def test_an_object_the_bucket_refuses_is_told_apart_from_an_outage(s3: Any) -> None:
+    store = S3EvidenceStore(BUCKET, s3)
+    with Stubber(s3) as stub:
+        stub.add_client_error("get_object", service_error_code="AccessDenied")
+        with pytest.raises(ObjectRefusedError):
+            store.read(KEY, max_bytes=10)
+        stub.add_client_error("get_object", service_error_code="InternalError")
+        with pytest.raises(StoreUnavailableError) as outage:
+            store.read(KEY, max_bytes=10)
+        assert not isinstance(outage.value, ObjectRefusedError)
+
+
+def test_the_local_store_erases_one_organization_only(tmp_path: Path, dev: None) -> None:
+    store = LocalEvidenceStore(tmp_path / "evidence")
+    other = uuid.UUID(int=8)
+    for org in (ORG, other):
+        for name in ("evidence/a.pdf", "scans/s/out/b.json"):
+            store.write(f"{org}/{name}", io.BytesIO(DATA), sha256=DIGEST, media_type="x/y", size=1)
+    assert store.erase(ORG, execute=False) == FilesErased(erased=0, left=2)
+    assert store.erase(ORG, execute=True) == FilesErased(erased=2, left=0)
+    assert store.erase(ORG, execute=True) == FilesErased(erased=0, left=0)
+    assert store.erase(other, execute=False).left == 2
 
 
 def test_only_the_s3_store_has_a_scanner(tmp_path: Path, dev: None, s3: Any) -> None:

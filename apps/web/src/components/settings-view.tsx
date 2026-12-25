@@ -35,7 +35,10 @@ export function SettingsView({ org }: { org: Membership }) {
     <BillingDetails orgId={org.organization_id} />
 
     <Panel title={t("exportTitle")} help={t("exportHelp")} className="panel-flow">
-      <p><a className="dashboard-button action-link" href={`/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export`} download>{t("exportAction")}</a></p>
+      <p className="flex flex-wrap gap-3">
+        <a className="dashboard-button action-link" href={`/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export`} download>{t("exportAction")}</a>
+        <a className="dashboard-button action-link" href={`/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export/files`} download>{t("exportFiles")}</a>
+      </p>
     </Panel>
 
     <Panel title={t("closeTitle")} className="danger-zone panel-flow">

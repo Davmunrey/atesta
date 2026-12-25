@@ -663,7 +663,7 @@
     "plan": "Plan",
     "auditorUntil": "Auditor access, to read and ask, until {date}",
     "settings": "Settings",
-    "closing": "This organization will close and its data will be erased on {date}. Export what you need before then.",
+    "closing": "This organization will close and its data and files will be erased on {date}. Export what you need before then.",
     "trialEnds": "14-day trial: it ends on {date}. After that the organization is read only: nothing is deleted and you can export everything.",
     "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}."
   },
@@ -1254,6 +1254,7 @@
       "incident_clock_met": "Marked an incident notice as sent",
       "incident_closed": "Closed an incident",
       "organization_exported": "Exported the organization's data",
+      "organization_files_exported": "Downloaded all the organization's files",
       "organization_report_viewed": "Opened the monthly report",
       "organization_closure_requested": "Asked to close the organization",
       "organization_closure_cancelled": "Cancelled the organization's closure",
@@ -1467,13 +1468,14 @@
   "settings": {
     "ownersOnly": "Only the organization's owner can see its settings.",
     "exportTitle": "Export the data",
-    "exportHelp": "Download everything the organization has recorded in Atesta as a JSON file: members, scope, assessments, reviews, evidence and activity. Credentials are never included.",
+    "exportHelp": "Download everything the organization has recorded in Atesta as a JSON file: members, scope, assessments, reviews, evidence and activity. Credentials are never included. Evidence files are downloaded separately, in a ZIP: if one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why.",
     "exportAction": "Download export",
+    "exportFiles": "Download the files",
     "closeTitle": "Close the organization",
-    "closeHelp": "Closing it erases its data 30 days later. Until then everything keeps working and you can cancel. Export first what you want to keep.",
+    "closeHelp": "Closing it erases its data and files 30 days later. Until then everything keeps working and you can cancel. Export first what you want to keep.",
     "confirmLabel": "Type “{org}” to confirm",
     "closeAction": "Close the organization",
-    "closing": "Closure requested: the data will be erased on {date}.",
+    "closing": "Closure requested: the data and files will be erased on {date}.",
     "cancelAction": "Cancel the closure",
     "crumb": "Settings",
     "languageTitle": "Notice language",
@@ -3730,8 +3732,9 @@
       "security_review": "security review",
       "other": "other reason"
     },
-    "ownerActions": "Meanwhile you can export the data or close the organization.",
+    "ownerActions": "Meanwhile you can export the data and the files, or close the organization.",
     "export": "Export the data",
+    "exportFiles": "Download the files",
     "closure": "Close the organization"
   },
   "auditQuestions": {

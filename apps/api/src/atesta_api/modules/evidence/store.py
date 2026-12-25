@@ -6,7 +6,9 @@ and is never echoed in an error: it carries a file name (rule 2).
 
 import base64
 import shutil
-from collections.abc import Mapping
+import uuid
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
@@ -25,8 +27,21 @@ class StoreUnavailableError(Exception):
     """The store did not accept the write or could not answer the read."""
 
 
+class ObjectRefusedError(StoreUnavailableError):
+    """The store refuses this one object. In the bucket it is missing, or its clean tag is: the API
+    may not list, so S3 answers 403 for both."""
+
+
 class ObjectMissingError(Exception):
     """No object under the key: for a recorded file, an integrity failure."""
+
+
+@dataclass(frozen=True, slots=True)
+class FilesErased:
+    """Stored versions under an organization's prefix: a replaced file counts once per version."""
+
+    erased: int
+    left: int | None  # None: the store stopped answering, so what is left is not known
 
 
 class EvidenceStore(Protocol):
@@ -39,6 +54,12 @@ class EvidenceStore(Protocol):
     def read(self, key: str, max_bytes: int, version: str | None = None) -> bytes:
         """At most max_bytes of the object (of that version, when given), so a swapped-in huge
         object cannot fill memory."""
+
+    def erase(self, organization_id: uuid.UUID, *, execute: bool) -> FilesErased:
+        """Delete every stored version of an erased organization, scan outputs included, lifting
+        its lock (owner, 2026-12-25, #690). A version the store does not delete is counted as left.
+        It never raises for an outage: what was erased before it still counts. Without execute,
+        only count."""
 
 
 class LocalEvidenceStore:
@@ -73,6 +94,15 @@ class LocalEvidenceStore:
                 return handle.read(max_bytes)
         except FileNotFoundError:
             raise ObjectMissingError from None
+
+    def erase(self, organization_id: uuid.UUID, *, execute: bool) -> FilesErased:
+        folder = self._path(str(organization_id))
+        found = sum(1 for p in folder.rglob("*") if p.is_file() or p.is_symlink())
+        if not execute:
+            return FilesErased(0, found)
+        if folder.exists():
+            shutil.rmtree(folder)
+        return FilesErased(found, 0)
 
 
 class S3EvidenceStore:
@@ -110,12 +140,43 @@ class S3EvidenceStore:
             response = self._client.get_object(**where)
             data: bytes = response["Body"].read(max_bytes)
         except ClientError as error:
-            if error.response.get("Error", {}).get("Code") in ("NoSuchKey", "NoSuchVersion"):
+            reason = error.response.get("Error", {}).get("Code")
+            if reason in ("NoSuchKey", "NoSuchVersion"):
                 raise ObjectMissingError from None
+            if reason == "AccessDenied":
+                raise ObjectRefusedError(reason) from None
             raise StoreUnavailableError(type(error).__name__) from None
         except BotoCoreError as error:
             raise StoreUnavailableError(type(error).__name__) from None
         return data
+
+    def _versions(self, organization_id: uuid.UUID) -> Iterator[list[dict[str, str]]]:
+        """Pages of every version and delete marker under the prefix, a page at most 1,000."""
+        pages = self._client.get_paginator("list_object_versions").paginate(
+            Bucket=self._bucket, Prefix=f"{organization_id}/"
+        )
+        for page in pages:
+            found = [*page.get("Versions", []), *page.get("DeleteMarkers", [])]
+            yield [{"Key": v["Key"], "VersionId": v["VersionId"]} for v in found]
+
+    def erase(self, organization_id: uuid.UUID, *, execute: bool) -> FilesErased:
+        erased = left = 0
+        try:
+            for versions in self._versions(organization_id):
+                kept = len(versions)
+                if execute and versions:
+                    # Only the erasure task's role may lift the lock (infra, s3-evidence).
+                    answer = self._client.delete_objects(
+                        Bucket=self._bucket,
+                        Delete={"Objects": versions, "Quiet": True},
+                        BypassGovernanceRetention=True,
+                    )
+                    kept = len(answer.get("Errors", []))
+                erased += len(versions) - kept
+                left += kept
+        except (BotoCoreError, ClientError):
+            return FilesErased(erased, None)
+        return FilesErased(erased, left)
 
 
 def store_from_env(env: Mapping[str, str]) -> EvidenceStore | None:

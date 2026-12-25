@@ -207,10 +207,13 @@ def test_only_an_approved_live_request_is_executed_with_its_receipt(su: Connecti
     su.execute(text(APPROVE), {"a": _staff(su), "i": request})
     _refused(
         su,
-        "executed_together",
+        "executed_receipt",
         "UPDATE erasure_requests SET executed_at = now() WHERE id = :i",
         i=request,
     )
+    # Between the rows and the files (#690) it has its receipt and is not executed yet.
+    link = "UPDATE erasure_requests SET receipt_id = :r WHERE id = :i"
+    su.execute(text(link), {"r": receipt, "i": request})
     su.execute(text(execute), {"r": receipt, "i": request})
 
 

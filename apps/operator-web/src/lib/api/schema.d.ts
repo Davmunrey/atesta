@@ -725,6 +725,10 @@ export interface components {
              * Format: date-time
              */
             erased_at: string;
+            /** Files Erased */
+            files_erased: number | null;
+            /** Files Left */
+            files_left: number | null;
             /**
              * Id
              * Format: uuid

@@ -33,8 +33,10 @@ from atesta_api.modules.evidence.models import Evidence, EvidenceControl, Eviden
 from atesta_api.modules.evidence.schemas import ScanStatus
 from atesta_api.modules.evidence.store import (
     EvidenceStore,
+    FilesErased,
     LocalEvidenceStore,
     ObjectMissingError,
+    ObjectRefusedError,
     S3EvidenceStore,
     StoreUnavailableError,
     store_from_env,
@@ -45,12 +47,14 @@ _UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
 def install_evidence(app: FastAPI) -> None:
     from atesta_api.modules.evidence.files import router as files_router
+    from atesta_api.modules.evidence.files_export import router as files_export_router
     from atesta_api.modules.evidence.ingest import router as ingest_router
     from atesta_api.modules.evidence.routes import router
     from atesta_api.modules.evidence.token_routes import token_router
 
     app.include_router(router)
     app.include_router(files_router)
+    app.include_router(files_export_router)
     app.include_router(ingest_router)
     app.include_router(token_router)
 
@@ -442,9 +446,11 @@ def register_scan_output(
 __all__ = [
     "CredentialLinkError",
     "EvidenceStore",
+    "FilesErased",
     "LocalEvidenceStore",
     "MALWARE_FOUND",
     "ObjectMissingError",
+    "ObjectRefusedError",
     "RecordedScan",
     "SCAN_RESULTS",
     "ScanEvent",

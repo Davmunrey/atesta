@@ -58,13 +58,13 @@ happen now, at no cost. Applying it is the owner's decision.
       governance mode by default. A lifecycle expiration cannot delete a locked version (AWS,
       "Managing S3 Lifecycle policies with Object Lock"), so replaced versions live at least that
       long; the 90-day noncurrent rule applies after.
-    - The bucket policy denies `s3:BypassGovernanceRetention` to every principal. The deploy
-      role's `s3:*` on the environment's buckets therefore cannot remove a locked version. Erasing
-      one (a GDPR request, a customer leaving) is an owner step: change the bucket policy, delete
-      with the `x-amz-bypass-governance-retention` header, restore the policy. CloudTrail records
-      each step.
-    - Residual, accepted with governance mode: whoever can change the bucket policy (the owner,
-      the apply role) can lift the lock. Compliance mode would close that and would also block
+    - The bucket policy denies `s3:BypassGovernanceRetention` to every principal except the
+      erasure task's role (owner, 2026-12-25, #690). The deploy role's `s3:*` on the environment's
+      buckets therefore cannot remove a locked version. The erasure task deletes every version
+      under the prefix of an organization whose erasure was approved and is due. IAM does not know
+      which organization that is: the command limits it, not the policy.
+    - Residual, accepted with governance mode: whoever can change the bucket policy or run a
+      task as the erasure role (the owner, the apply role) can lift the lock. Compliance mode would close that and would also block
       GDPR erasure for the retention period.
     - Every read, download or export of a stored evidence file recomputes its sha256 and refuses
       a mismatch with a stable error code and an audit event, never serving the file. Ingest

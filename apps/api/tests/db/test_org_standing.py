@@ -40,6 +40,7 @@ __all__ = ["mailer"]  # the fixture
 CLOSURE = "/api/v1/orgs/{org_id}/closure"
 OWNER_WHILE_SUSPENDED = {
     ("GET", "/api/v1/orgs/{org_id}/export"),
+    ("GET", "/api/v1/orgs/{org_id}/export/files"),
     ("POST", CLOSURE),
     ("DELETE", CLOSURE),
     ("GET", "/api/v1/orgs/{org_id}/billing-profile"),

@@ -272,9 +272,10 @@ class ErasureRequest(Base):
         CheckConstraint(
             "(cancelled_by IS NULL) = (cancelled_at IS NULL)", name="cancelled_together"
         ),
-        CheckConstraint("(executed_at IS NULL) = (receipt_id IS NULL)", name="executed_together"),
+        # The receipt comes with the rows; executed_at, once no stored file is left (issue 690).
+        CheckConstraint("executed_at IS NULL OR receipt_id IS NOT NULL", name="executed_receipt"),
         CheckConstraint(
-            "executed_at IS NULL OR (approved_at IS NOT NULL AND cancelled_at IS NULL)",
+            "receipt_id IS NULL OR (approved_at IS NOT NULL AND cancelled_at IS NULL)",
             name="executed_only_approved",
         ),
         CheckConstraint(

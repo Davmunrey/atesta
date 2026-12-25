@@ -111,5 +111,12 @@ def read_only_transaction() -> Iterator[Session]:
         session.close()
 
 
+@contextmanager
+def transaction() -> Iterator[Session]:
+    """A short transaction of its own, for what happens after the request's has ended (a download
+    still being sent). The caller enters a tenant context before any query."""
+    yield from get_db()
+
+
 # Function scope commits before the response is sent. Handlers depend on DbSession only.
 DbSession = Annotated[Session, Depends(get_db, scope="function")]

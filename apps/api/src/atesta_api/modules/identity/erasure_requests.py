@@ -26,6 +26,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.closure import GRACE
+from atesta_api.modules.identity.erasure import FILE_COUNTS
 from atesta_api.modules.identity.for_operator import OperatorError
 from atesta_api.modules.identity.models import ErasureReceipt, ErasureRequest, OperatorStaff
 from atesta_api.platform.tenancy import Organization
@@ -90,7 +91,7 @@ def _cancel(session: Session, request_id: uuid.UUID, staff_id: uuid.UUID) -> Non
 
 
 type _Request = Row[
-    uuid.UUID, uuid.UUID, datetime | None, datetime | None, datetime | None, bool, bool
+    uuid.UUID, uuid.UUID, datetime | None, datetime | None, uuid.UUID | None, bool, bool
 ]
 
 
@@ -101,7 +102,7 @@ def _locked_request(session: Session, request_id: uuid.UUID) -> _Request:
             ErasureRequest.requested_by,
             ErasureRequest.approved_at,
             ErasureRequest.cancelled_at,
-            ErasureRequest.executed_at,
+            ErasureRequest.receipt_id,
             _expired().label("expired"),
             (ErasureRequest.requested_at + COOLING_OFF > func.now()).label("cooling"),
         )
@@ -110,7 +111,7 @@ def _locked_request(session: Session, request_id: uuid.UUID) -> _Request:
     ).one_or_none()
     if row is None:
         raise OperatorError("not_found")
-    if row.executed_at is not None:
+    if row.receipt_id is not None:  # its rows are gone, even while files are left
         raise OperatorError("erasure_executed")
     if row.cancelled_at is not None:
         raise OperatorError("erasure_cancelled")
@@ -198,6 +199,8 @@ class ReceiptRow:
     closure_requested_at: datetime
     erased_at: datetime
     rows: int
+    files_erased: int | None  # None: an erasure from before files were counted
+    files_left: int | None
 
 
 def erasure_receipts(session: Session, page: int, size: int) -> tuple[list[ReceiptRow], int]:
@@ -216,5 +219,12 @@ def erasure_receipts(session: Session, page: int, size: int) -> tuple[list[Recei
         .offset((max(page, 1) - 1) * size)
     ).all()
     total = session.scalar(select(func.count()).select_from(ErasureReceipt)) or 0
-    rows = [ReceiptRow(r[0], r[1], r[2], r[3], sum(int(n) for n in r[4].values())) for r in found]
-    return rows, int(total)
+    return [_receipt(*r) for r in found], int(total)
+
+
+def _receipt(
+    receipt: uuid.UUID, org: uuid.UUID, closure: datetime, erased: datetime, counts: dict[str, int]
+) -> ReceiptRow:
+    rows = sum(int(n) for name, n in counts.items() if name not in FILE_COUNTS)
+    files = [counts.get(name) for name in FILE_COUNTS]
+    return ReceiptRow(receipt, org, closure, erased, rows, *files)

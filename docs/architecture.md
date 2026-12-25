@@ -144,7 +144,7 @@ flowchart TB
   CloudFront distribution and its own service behind the same load balancer.
 - **Keys and secrets:** KMS keys managed by Atesta; secrets in Secrets Manager.
 - **Scheduled erasure:** a task runs every 6 hours as `atesta_owner` and erases the organizations whose
-  approved date has passed. It deletes database rows, not files in S3.
+  approved date has passed. It deletes database rows, then the stored files.
 - **Residency:** everything in eu-south-2, except what ADR-007 lists.
 - **Environments:** `dev` and `prod` share one module, `infra/modules/platform`, and differ in size.
 - **Deploying, rolling back and cost:** [runbooks/deploy.md](runbooks/deploy.md).

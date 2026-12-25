@@ -97,9 +97,9 @@ the evidence store under the organization's prefix; the row keeps their SHA-256.
 | Data | Kept | Where it is decided |
 | --- | --- | --- |
 | An organization's records | Database rows: until it closes, then erased 30 days after the request | [organization-closure](specs/organization-closure.md) |
-| Evidence files and scan outputs in AWS | No version can be deleted for 365 days. **After that they stay: erasure does not reach them, and how they will be deleted is not decided** | [offboarding](runbooks/offboarding.md), [hosted-environment](specs/hosted-environment.md) |
+| Evidence files and scan outputs in AWS | Until the organization closes, then erased 30 days after the request, with its rows. Until then no version can be deleted for 365 days | [organization-closure](specs/organization-closure.md), [hosted-environment](specs/hosted-environment.md) |
 | Usage log of API keys | 90 days | [api-keys-v2](specs/api-keys-v2.md) |
-| Erasure receipts | Kept: ids, dates and row counts, no names | ADR-012 amendment 3 |
+| Erasure receipts | Kept: ids, dates and counts of rows and files, no names | ADR-012 amendment 3 |
 
 ## Changing the schema
 

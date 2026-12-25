@@ -84,6 +84,7 @@ from atesta_api.modules.identity.erasure import (
     ErasureRun,
     due_erasure_requests,
     run_erasure_request,
+    settle_erasure_files,
 )
 from atesta_api.modules.identity.erasure_requests import (
     ApprovedErasure,
@@ -240,6 +241,7 @@ __all__ = [
     "ErasureRun",
     "due_erasure_requests",
     "run_erasure_request",
+    "settle_erasure_files",
     "ReceiptRow",
     "erasure_receipts",
     "latest_erasure",

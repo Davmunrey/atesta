@@ -9,7 +9,7 @@ added later is covered without code changes; a table outside platform.tables fai
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from graphlib import TopologicalSorter
 
 from sqlalchemy import (
@@ -123,19 +123,25 @@ def erase_organization(
 # --- erasure requests (operator-portal spec, "Erasure"; the runner, #502) ---------------------
 
 _REQUEST = """
-SELECT organization_id, approved_at, cancelled_at, executed_at FROM erasure_requests WHERE id = :r
+SELECT organization_id, approved_at, cancelled_at, executed_at, receipt_id
+FROM erasure_requests WHERE id = :r
 FOR UPDATE
 """
 _DUE = """
-SELECT r.id FROM erasure_requests r JOIN organizations o ON o.id = r.organization_id
+SELECT r.id FROM erasure_requests r LEFT JOIN organizations o ON o.id = r.organization_id
 WHERE r.approved_at IS NOT NULL AND r.cancelled_at IS NULL AND r.executed_at IS NULL
-  AND o.closure_requested_at IS NOT NULL AND o.closure_requested_at + :grace <= :now
+  AND (r.receipt_id IS NOT NULL OR o.closure_requested_at + :grace <= :now)
 ORDER BY r.approved_at, r.id
 """
 
 
 # An operator-trail action (staff NULL: the runner), never a customer Activity action.
 RUNNER_ACTION = "erasure.executed"
+# Beside the tables in a receipt's row_counts: stored versions, never table names (issue 690).
+FILE_COUNTS = ("files_erased", "files_left")
+# A scan or an upload already under way can still write a file after the rows are erased. The
+# longest scan the worker accepts runs 24 hours, so only a later run that finds nothing is final.
+CONFIRM_AFTER = timedelta(hours=24)
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,7 +153,8 @@ class ErasureRun:
 
 
 def due_erasure_requests(conn: Connection, now: datetime | None = None) -> list[uuid.UUID]:
-    """Approved, open requests whose organization's closure date has passed."""
+    """Approved, open requests whose organization's closure date has passed, and those whose rows
+    are erased while files are left or not confirmed gone."""
     found = conn.execute(text(_DUE), {"grace": GRACE, "now": now or datetime.now(UTC)})
     return [request for (request,) in found]
 
@@ -156,8 +163,9 @@ def run_erasure_request(
     conn: Connection, request_id: uuid.UUID, *, execute: bool, now: datetime | None = None
 ) -> ErasureRun:
     """Erase the organization of an approved, uncancelled, unexecuted request whose closure date
-    has passed. Executing also marks the request with its receipt and writes `erasure.executed`
-    to the operator trail (no staff: the runner), in the caller's transaction."""
+    has passed, and link the request to its receipt. It is not executed yet: the caller then erases
+    the stored files and calls `settle_erasure_files`. A request whose rows are already gone only
+    has files left, so this erases nothing more."""
     row = conn.execute(text(_REQUEST), {"r": request_id}).first()
     if row is None:
         raise ErasureRefusedError(f"{request_id}: no erasure request")
@@ -168,21 +176,55 @@ def run_erasure_request(
     if row.approved_at is None:
         raise ErasureRefusedError(f"{request_id}: not approved")
     org_id: uuid.UUID = row.organization_id
+    if row.receipt_id is not None:
+        return ErasureRun(request_id, org_id, row.receipt_id, {})
     receipt = uuid.uuid4() if execute else None
     note = f"erasure request {request_id}"
     rows = erase_organization(conn, org_id, note=note, execute=execute, now=now, receipt_id=receipt)
     if receipt is not None:
         conn.execute(
-            text("UPDATE erasure_requests SET executed_at = now(), receipt_id = :c WHERE id = :r"),
+            text("UPDATE erasure_requests SET receipt_id = :c WHERE id = :r"),
             {"c": receipt, "r": request_id},
         )
-        conn.execute(
-            insert(OperatorAuditEvent).values(
-                id=uuid.uuid4(),
-                action=RUNNER_ACTION,
-                organization_id=org_id,
-                target_id=str(request_id),
-                details={"receipt_id": str(receipt)},
-            )
-        )
     return ErasureRun(request_id, org_id, receipt, rows)
+
+
+def settle_erasure_files(
+    conn: Connection,
+    request_id: uuid.UUID,
+    *,
+    erased: int,
+    left: int | None,
+    now: datetime | None = None,
+) -> bool:
+    """Add a run's files to the receipt; `left` is None when the store did not say. When it
+    found nothing, CONFIRM_AFTER the rows were erased, mark the request executed and write
+    `erasure.executed` to the operator trail (no staff: the runner), in the caller's transaction.
+    True once executed."""
+    row = conn.execute(text(_REQUEST), {"r": request_id}).one()
+    if row.receipt_id is None or row.executed_at is not None:
+        raise ErasureRefusedError(f"{request_id}: no erasure under way")
+    erased_at = conn.scalar(
+        text(
+            "UPDATE erasure_receipts SET row_counts = row_counts || jsonb_build_object("
+            "'files_erased', coalesce((row_counts->>'files_erased')::int, 0) + CAST(:e AS int),"
+            " 'files_left', CAST(:l AS int)) WHERE id = :r RETURNING erased_at"
+        ),
+        {"e": erased, "l": left, "r": row.receipt_id},
+    )
+    found_nothing = erased == 0 and left == 0
+    if not found_nothing or (now or datetime.now(UTC)) < erased_at + CONFIRM_AFTER:
+        return False
+    conn.execute(
+        text("UPDATE erasure_requests SET executed_at = now() WHERE id = :r"), {"r": request_id}
+    )
+    conn.execute(
+        insert(OperatorAuditEvent).values(
+            id=uuid.uuid4(),
+            action=RUNNER_ACTION,
+            organization_id=row.organization_id,
+            target_id=str(request_id),
+            details={"receipt_id": str(row.receipt_id)},
+        )
+    )
+    return True

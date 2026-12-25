@@ -4,7 +4,7 @@ answer 1).
 `enforce` is the one enforcement point, like ADR-009's entitlements gate: `require_member` and the
 API-key check call it after entering the organization's context, so no route can forget it.
 - **Suspended:** every route answers 403 `identity.organization_suspended`, except what owners
-  keep (GDPR art. 20): export, their own closure, and the billing details.
+  keep (GDPR art. 20): both exports, their own closure, and the billing details.
 - **Trial ended without a plan:** the organization is read-only. Every write answers 403
   `billing.trial_ended`; owners can still close, and anyone keeps their notification choices.
 """
@@ -25,7 +25,12 @@ from atesta_api.platform.tenancy import Organization
 ORG = "/api/v1/orgs/{org_id}"
 CLOSURE = (("POST", f"{ORG}/closure"), ("DELETE", f"{ORG}/closure"))
 OWNERS_WHILE_SUSPENDED = frozenset(
-    {("GET", f"{ORG}/export"), *CLOSURE, ("GET", f"{ORG}/billing-profile")}
+    {
+        ("GET", f"{ORG}/export"),
+        ("GET", f"{ORG}/export/files"),
+        *CLOSURE,
+        ("GET", f"{ORG}/billing-profile"),
+    }
 )
 OWNER_WRITES_AFTER_TRIAL = frozenset(CLOSURE)
 DESTINATION = "/chat/{destination_id}"  # notices in Slack or Teams

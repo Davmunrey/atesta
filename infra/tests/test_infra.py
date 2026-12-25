@@ -246,11 +246,11 @@ def test_the_evidence_bucket_locks_every_version_for_a_year_in_governance_mode()
     assert "${aws_s3_bucket_versioning.this}" in lock.get("depends_on", [])
 
 
-def test_no_principal_may_bypass_the_evidence_lock() -> None:
+def test_only_the_erasure_task_may_bypass_the_evidence_lock() -> None:
     """An explicit deny in the bucket policy beats any allow, the deploy role's s3:* included.
 
-    Erasing locked evidence (a GDPR request) means changing this policy first, which CloudTrail
-    records (hosted-environment spec, Evidence bucket).
+    The erasure task alone is left out: it deletes a closed organization's files (owner,
+    2026-12-25, #690; hosted-environment spec, Evidence bucket).
     """
     data = load("modules/s3-evidence/main.tf")["data"]
     document = next(
@@ -260,7 +260,15 @@ def test_no_principal_may_bypass_the_evidence_lock() -> None:
     assert deny["effect"] == "Deny"
     assert deny["actions"] == ["s3:BypassGovernanceRetention"]
     assert deny["principals"][0] == {"type": "*", "identifiers": ["*"]}
-    assert "condition" not in deny
+    assert deny["condition"] == [
+        {
+            "test": "ArnNotEquals",
+            "variable": "aws:PrincipalArn",
+            "values": ["${local.erasure_role}"],
+        }
+    ]
+    locals_ = next(b for b in load("modules/s3-evidence/main.tf")["locals"] if "erasure_role" in b)
+    assert locals_["erasure_role"].endswith(":role/${var.name}-erasure")
     policy = EVIDENCE["aws_s3_bucket_policy.this"]
     assert policy["policy"] == "${data.aws_iam_policy_document.bucket.json}"
 
@@ -1433,7 +1441,8 @@ def test_the_erasure_runner_runs_the_pending_requests_with_the_migration_credent
     assert "image = var.images.api" in runner
     assert "secrets = [for k, arn in var.secrets.migrate :" in runner
     task = ECS["aws_ecs_task_definition.this"]["for_each"]
-    assert task["erasure"] is None  # no task role: it talks to Postgres only
+    assert task["erasure"] == "${aws_iam_role.erasure.arn}"
+    assert "for k, v in var.environment" in runner  # the evidence store's settings
     platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
     migration = "module.database.migration_url_secret_arn"
     holders = [k for k, v in platform["ecs"]["secrets"].items() if migration in str(v)]
@@ -1441,6 +1450,28 @@ def test_the_erasure_runner_runs_the_pending_requests_with_the_migration_credent
     for name, container in CONTAINERS.items():
         if "var.secrets.migrate" in container:
             assert name in ("migrate", "erasure"), name
+
+
+def test_the_erasure_task_deletes_evidence_versions_and_nothing_else_does() -> None:
+    assert RUNNER["aws_iam_role.erasure"]["name"] == "${var.name}-erasure"  # the bucket policy's
+    assert RUNNER["aws_iam_role_policy.erasure"]["role"] == "${aws_iam_role.erasure.id}"
+    statements = {s["sid"]: s for s in RUNNER_POLICIES["erasure"]["statement"]}
+    assert set(statements) == {"ListVersions", "EraseVersions"}
+    assert statements["ListVersions"]["actions"] == ["s3:ListBucketVersions"]
+    assert statements["ListVersions"]["resources"] == ["${var.evidence_bucket_arn}"]
+    erase = statements["EraseVersions"]
+    assert erase["actions"] == [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:BypassGovernanceRetention",
+    ]
+    assert erase["resources"] == ["${var.evidence_bucket_arn}/*"]
+    others = {**ECS_POLICIES, **{f"scan-{k}": v for k, v in SCAN_ORG_DOCS.items()}}
+    for name, document in others.items():
+        for statement in document["statement"]:
+            allowed = [a for a in statement["actions"] if a in ("s3:*", "*")]
+            allowed += [a for a in statement["actions"] if a.startswith(("s3:Delete", "s3:Bypass"))]
+            assert not allowed, name
 
 
 def test_eventbridge_scheduler_starts_only_the_runner_on_this_cluster() -> None:
@@ -1456,7 +1487,10 @@ def test_eventbridge_scheduler_starts_only_the_runner_on_this_cluster() -> None:
     statements = {s["sid"]: s for s in RUNNER_POLICIES["erasure_scheduler"]["statement"]}
     assert statements["RunErasure"]["actions"] == ["ecs:RunTask"]
     assert statements["RunErasure"]["resources"] == ["${local.erasure_family_arn}:*"]
-    assert statements["PassExecutionRole"]["resources"] == ["${aws_iam_role.execution.arn}"]
+    assert statements["PassTaskRoles"]["resources"] == [
+        "${aws_iam_role.execution.arn}",
+        "${aws_iam_role.erasure.arn}",
+    ]
     trust = RUNNER_POLICIES["scheduler_trust"]["statement"][0]
     assert trust["principals"][0]["identifiers"] == ["scheduler.amazonaws.com"]
     assert {c["variable"] for c in trust["condition"]} == {"aws:SourceAccount", "aws:SourceArn"}
