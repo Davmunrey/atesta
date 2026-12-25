@@ -120,3 +120,12 @@ it("defines each list row's class in one stylesheet only", () => {
   }
   expect(source("audit-questions.tsx")).not.toContain('"question-row"');
 });
+
+it("paints a measure that is not implemented as the charts do, and tells every legend entry apart (#751)", () => {
+  const css = (name: string) => readFileSync(join(__dirname, "../../src/styles", name), "utf8");
+  expect(css("framework.css")).toMatch(/\.requirement-state\[data-assessment="not_implemented"\] \{ color: var\(--color-danger\); \}/);
+  const swatches = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed", "to_confirm"]
+    .map((k) => css("console.css").match(new RegExp(`\\.readiness-legend > \\[data-readiness="${k}"\\]::before \\{([^}]*)\\}`))?.[1]);
+  expect(swatches).not.toContain(undefined);
+  expect(new Set(swatches).size).toBe(6);
+});

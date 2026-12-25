@@ -207,7 +207,8 @@
   .proposal-notice h4 svg { flex: none; }
   .proposal-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .requirement-state[data-assessment="implemented"] { color: var(--color-success); }
-  .requirement-state[data-assessment="partially_implemented"], .requirement-state[data-assessment="not_implemented"] { color: var(--color-warning); }
+  .requirement-state[data-assessment="partially_implemented"] { color: var(--color-warning); }
+  .requirement-state[data-assessment="not_implemented"] { color: var(--color-danger); }
   .requirement-state[data-assessment="not_applicable"], .requirement-state[data-assessment="pending"] { color: var(--color-muted); }
   .proposal-hint { font-weight: 400; }
   .requirement-group { margin-top: 1.5rem; }

@@ -61,6 +61,9 @@
   .readiness-legend > [data-readiness="partial"]::before { background: var(--color-warning); }
   .readiness-legend > [data-readiness="not_implemented"]::before { background: var(--color-danger); }
   .readiness-legend > [data-readiness="not_applicable"]::before { background: var(--color-border); }
+  /* Both are the bar's empty track: an outline makes them visible, and dashes mark what waits for a person. */
+  .readiness-legend > [data-readiness="unassessed"]::before { border: 1px solid var(--color-border); }
+  .readiness-legend > [data-readiness="to_confirm"]::before { border: 1px dashed var(--color-muted); background: transparent; }
   .readiness-legend dt { color: var(--color-muted); }
   .readiness-legend dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
   .lead-framework + .framework-lines, .lead-framework + .framework-untouched { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
