@@ -10,7 +10,7 @@ import { sentenceCase } from "@/lib/summaries";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
-import { localInput } from "./incidents-view";
+import { localInput } from "@/lib/today";
 import { RuleSelect, ruleOf, useDay, useRule } from "./privacy-rules";
 import { isoToday } from "@/lib/today";
 

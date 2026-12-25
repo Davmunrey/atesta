@@ -13,6 +13,7 @@ class Kind(StrEnum):
     SCAN_PROBLEM = "scan_problem"
     WORK_ASSIGNED = "work_assigned"  # at most one a day (work-plan spec)
     AUDITOR_QUESTION = "auditor_question"  # at most one a day (auditor-questions spec)
+    EMPLOYEE_REPORT = "employee_report"  # at most one an hour (employee-training spec)
     LAW_CHANGE = "law_change"
     DUE_DIGEST = "due_digest"
     WEEKLY_SUMMARY = "weekly_summary"

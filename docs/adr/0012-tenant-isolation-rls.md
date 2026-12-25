@@ -497,3 +497,27 @@ organización aún la cita, queda sin nombre ni correo."
   organization sets the same column for the people it leaves with none, where it used to delete the row only.
 - **One new right:** the erasure task's role may call `cognito-idp:AdminDeleteUser` on the customers' pool. No service that
   answers requests can.
+
+## Amendment 20 (accepted by the owner 2026-12-25, employee-training spec): links that name their row
+
+Status: accepted. On 2026-12-25 the owner was asked on a card "¿Aceptas que los empleados entren por enlace propio, sin cuenta?" and
+chose "Aceptar". The limits on emails and on what the shared link proves came later, from the review, and only narrow it.
+
+Employees read and answer trainings, and report what they see, without an account (`employee-training.md`).
+
+- **Sealed links:** a token sealed with AES-GCM under `ATESTA_NOTIFICATIONS_KEY`, bound to its purpose, holds the organization's
+  id and a row's id. Opening it needs no read before the context, so it adds no named read policy. Nothing about it is stored.
+  A link kept as a hash (amendments 4 and 15) cannot be written again, and each reminder and each training page has to.
+- **What it enters:** the organization's context, for the existing reason `training_link` or for a new one, `report_link`. The row
+  it names must then exist and still be open: a recipient still on the list, or the organization's one open report link. The
+  earlier links, found by their SHA-256 (amendment 4), keep working.
+- **Email to people without an account:** the worker emails those an administrator put on the list, in the organization's context.
+  An organization without a contracted plan lists at most 25. Emails have a daily limit, and stop when the organization is stopped, its trial has ended or it asked to
+  close. A name that a mail program would turn into a link is left out.
+- **New tenant tables:** `training_people`, `training_recipients`, `training_attempts`, `employee_report_links`,
+  `employee_reports` and `employee_report_decisions`, with the standard policy. Attempts, reports and decisions are append-only for
+  `atesta_app`.
+- **Consequence:** whoever holds that key can make links to any organization's training or report page. It opens nothing else:
+  those pages show the training or the organization's name, and take answers and reports.
+- **`training_acknowledgements.own_link`:** only a person's own link completes a training for them. What comes through the shared
+  link is recorded apart, because whoever has it types the name.

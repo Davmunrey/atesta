@@ -1,0 +1,102 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: reporting
+order: 8
+minutes: 2
+reviewed_by: null
+answers:
+- 0
+- 2
+- 1
+- 0
+en:
+  title: Reporting something odd
+  summary: When to report, what to say and why a false alarm is welcome.
+  points:
+  - 'Report anything that does not fit: a strange message, a file that will not open, someone you do not
+    know in a restricted area.'
+  - Do it at once, even if you are not sure. Finding out is someone else's job.
+  - Say what you saw, when, and what you did afterwards.
+  - 'Do not delete, switch off or try to fix anything unless you are told to: it may be needed to find
+    out what happened.'
+  - If it was your own mistake, report it just the same. Telling in time is always in your favour.
+  example:
+    title: The file with a strange name
+    story: On a Tuesday morning Pau sees that three files in a shared folder have a strange ending and
+      will not open. He thinks that someone else must have reported it. He reports it anyway. He was the
+      first, and the systems team cut off the affected computer before it reached the rest of the folders.
+    lesson: Everyone in the office had seen the files. Reporting something already known costs a minute;
+      not reporting it can cost days.
+  questions:
+  - text: You notice something odd and are not sure that it matters. What do you do?
+    options:
+    - Report it now
+    - Wait until you are sure
+    - Mention it at the next meeting
+    why: Someone else will find out whether it matters. A false alarm costs little; a late one can cost
+      a lot.
+  - text: Your files will not open and a message demands money. What must you not do?
+    options:
+    - Report it by phone
+    - Take a photo of the screen
+    - Pay or delete files on your own
+    why: Paying guarantees nothing, and deleting removes what is needed to recover and to find out.
+  - text: What is most useful in a report?
+    options:
+    - Who you think is to blame
+    - What you saw, when, and what you did afterwards
+    - A technical explanation
+    why: The time and the facts let others follow the trail. The rest is found out afterwards.
+  - text: You opened an attachment that you should not have. What is best for everyone?
+    options:
+    - To report it yourself, now
+    - To close it and say nothing
+    - To see whether the computer behaves oddly first
+    why: Many programs of this kind show nothing for days. Those are the days in which something can still
+      be done.
+es:
+  title: Avisar de algo raro
+  summary: Cuándo avisar, qué contar y por qué una falsa alarma es bienvenida.
+  points:
+  - 'Avisa de todo lo que no encaje: un mensaje extraño, un archivo que no se abre, alguien desconocido
+    en una zona restringida.'
+  - Hazlo enseguida, aunque no tengas la certeza. Averiguarlo es trabajo de otra persona.
+  - Cuenta qué has visto, cuándo y qué hiciste después.
+  - 'No borres, apagues ni intentes arreglar nada si no te lo piden: puede hacer falta para saber qué
+    pasó.'
+  - Si ha sido un error tuyo, avisa igual. Decirlo a tiempo siempre juega a tu favor.
+  example:
+    title: El archivo con un nombre raro
+    story: Un martes por la mañana, Pau ve que tres archivos de una carpeta compartida tienen una terminación
+      extraña y no se abren. Piensa que alguien habrá avisado ya. Avisa de todos modos. Fue el primero,
+      y el equipo de sistemas aisló el ordenador afectado antes de que llegara al resto de las carpetas.
+    lesson: Toda la oficina había visto los archivos. Avisar de algo ya sabido cuesta un minuto; no avisar
+      puede costar días.
+  questions:
+  - text: Ves algo raro y no sabes si es importante. ¿Qué haces?
+    options:
+    - Avisar ahora
+    - Esperar a tener la certeza
+    - Comentarlo en la próxima reunión
+    why: Otra persona averiguará si importa. Una falsa alarma cuesta poco; un aviso tardío puede costar
+      mucho.
+  - text: Tus archivos no se abren y un mensaje exige dinero. ¿Qué no debes hacer?
+    options:
+    - Avisar por teléfono
+    - Hacer una foto de la pantalla
+    - Pagar o borrar archivos por tu cuenta
+    why: Pagar no garantiza nada, y borrar elimina lo que hace falta para recuperar los datos y saber
+      qué pasó.
+  - text: ¿Qué es lo más útil en un aviso?
+    options:
+    - Quién crees que tiene la culpa
+    - Qué viste, cuándo y qué hiciste después
+    - Una explicación técnica
+    why: La hora y los hechos permiten seguir el rastro. Lo demás se averigua después.
+  - text: Has abierto un adjunto que no debías. ¿Qué es lo mejor para todos?
+    options:
+    - Avisar tú, ahora
+    - Cerrarlo y no decir nada
+    - Ver antes si el ordenador hace algo raro
+    why: Muchos de estos programas no muestran nada durante días. Son los días en los que aún se puede
+      hacer algo.

@@ -1,0 +1,91 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: remote_work
+order: 6
+minutes: 3
+reviewed_by: null
+answers:
+- 2
+- 1
+- 0
+- 1
+en:
+  title: Working outside the office
+  summary: At home, at a client's or on the move, with the same care as at your desk.
+  points:
+  - Connect the way the organization has set up, such as its VPN, when a system asks for it.
+  - In a café, a station or a hotel, prefer your phone's connection to the open Wi-Fi.
+  - Sit so that nobody reads your screen, and do not discuss confidential matters where others can hear.
+  - Work on the organization's devices. Do not lend them, not even at home.
+  - Keep your home router up to date, with its own password and not the one it came with.
+  example:
+    title: The call in the carriage
+    story: Two people from a company discuss a client's offer by video call on a train, with names and
+      prices. A person who works for a competitor is sitting behind them. They find out a week later,
+      when the client mentions it.
+    lesson: No system failed. What is said aloud in public also leaves the organization.
+  questions:
+  - text: You need to send a contract from an airport. Which connection is best?
+    options:
+    - The open Wi-Fi with the strongest signal
+    - Any network without a password
+    - Your phone's connection
+    why: You do not know who runs an open network, or whether it is the one it says it is.
+  - text: You have to take a call about a client on a train. What do you do?
+    options:
+    - Speak more quietly
+    - Leave it for later or go where nobody hears you
+    - Use only the client's first name
+    why: A few details are often enough to know who it is about.
+  - text: Your daughter needs a computer for homework. Do you lend her the one from work?
+    options:
+    - 'No'
+    - Yes, if you stay beside her
+    - Yes, with your session open
+    why: An innocent download is enough. What is on that computer is not only yours.
+  - text: A system you need works only through the organization's VPN. What do you do?
+    options:
+    - Ask a colleague to send you the data by email
+    - Connect to the VPN and use it as usual
+    - Copy the data to your personal cloud to have it at hand
+    why: The other two take the data out of the place where it is protected.
+es:
+  title: Trabajar fuera de la oficina
+  summary: En casa, en un cliente o de viaje, con el mismo cuidado que en tu mesa.
+  points:
+  - Conéctate como la organización lo tiene previsto, por ejemplo con su VPN, cuando un sistema lo pida.
+  - En una cafetería, una estación o un hotel, usa mejor la conexión de tu móvil que la wifi abierta.
+  - Siéntate donde nadie lea tu pantalla y no trates asuntos confidenciales donde te puedan oír.
+  - Trabaja con los dispositivos de la organización. No los prestes, tampoco en casa.
+  - Mantén actualizado el router de casa y ponle una contraseña propia, no la que traía.
+  example:
+    title: La llamada en el vagón
+    story: Dos personas de una empresa comentan por videollamada, en un tren, la oferta para un cliente,
+      con nombres y precios. Detrás se sienta alguien que trabaja en un competidor. Se enteran una semana
+      después, cuando el cliente lo menciona.
+    lesson: No falló ningún sistema. Lo que se dice en voz alta en público también sale de la organización.
+  questions:
+  - text: Tienes que enviar un contrato desde un aeropuerto. ¿Qué conexión es mejor?
+    options:
+    - La wifi abierta con más señal
+    - Cualquier red sin contraseña
+    - La de tu móvil
+    why: No sabes quién gestiona una red abierta ni si es la que dice ser.
+  - text: Tienes que atender en un tren una llamada sobre un cliente. ¿Qué haces?
+    options:
+    - Hablar más bajo
+    - Dejarla para después o ir a donde nadie te oiga
+    - Usar solo el nombre de pila del cliente
+    why: Unos pocos detalles suelen bastar para saber de quién se habla.
+  - text: Tu hija necesita un ordenador para los deberes. ¿Le dejas el del trabajo?
+    options:
+    - 'No'
+    - Sí, si te quedas a su lado
+    - Sí, con tu sesión abierta
+    why: Basta una descarga inocente. Lo que hay en ese ordenador no es solo tuyo.
+  - text: Un sistema que necesitas solo funciona con la VPN de la organización. ¿Qué haces?
+    options:
+    - Pedir a un compañero que te envíe los datos por correo
+    - Conectarte a la VPN y usarlo como siempre
+    - Copiar los datos en tu nube personal para tenerlos a mano
+    why: Las otras dos opciones sacan los datos del lugar donde están protegidos.

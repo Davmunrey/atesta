@@ -85,7 +85,8 @@ up() {
   ATESTA_SESSION_KEY=$(head -c 32 /dev/urandom | base64)
   ATESTA_WEBHOOK_KEY=$(head -c 32 /dev/urandom | base64)
   ATESTA_DOSSIER_KEY=$(head -c 32 /dev/urandom | base64)
-  export ATESTA_SESSION_KEY ATESTA_WEBHOOK_KEY ATESTA_DOSSIER_KEY
+  ATESTA_NOTIFICATIONS_KEY=$(head -c 32 /dev/urandom | base64)
+  export ATESTA_SESSION_KEY ATESTA_WEBHOOK_KEY ATESTA_DOSSIER_KEY ATESTA_NOTIFICATIONS_KEY
   if [ "${COMPANY_SIGN_IN:-}" = 1 ]; then
     start company http://localhost:9002/oauth2/v3/certs \
       uv run python apps/api/devtools/fake_company_idp.py
@@ -107,7 +108,7 @@ up() {
   start api http://localhost:8000/health \
     uv run uvicorn atesta_api.main:app --port 8000 --no-access-log
   cd apps/web
-  NO_REFERRER=/invite,/training,/unsubscribe,/supplier-questionnaire,/evidence start web http://localhost:3000/ \
+  NO_REFERRER=/invite,/training,/report,/unsubscribe,/supplier-questionnaire,/evidence start web http://localhost:3000/ \
     node node_modules/@atesta/ui/scripts/serve.mjs
   node scripts/demo-seed.ts
 }

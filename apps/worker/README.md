@@ -38,6 +38,7 @@ the other goes on. On SIGTERM the process finishes the jobs it is running.
 | `email_invitation` | notifications | 6, about an hour, while mail or the database is down | Emails one invitation |
 | `email_closure` | notifications | 6, about an hour, while mail or the database is down | Tells the owners that a closure started or was cancelled |
 | `email_support_team` | notifications | 6, about an hour, while mail or the database is down | Tells the Grulla team that a customer waits for an answer, without the text |
+| `email_training` | notifications | 6, about an hour, while mail or the database is down | A training's first emails and its reminders, 50 in a job: each is sent and marked in its own transaction, so a retry writes only to those still missing (employee-training spec) |
 | `notify_daily`, `retry_daily_mail` | notifications | 3, transient database errors only | At 08:00 in Madrid, what the service owes (a closure, the end of a trial), the due digest, new amendments to the law, on Monday the weekly summary and at the start of a month the monthly report; later the same day, whatever mail refused. The daily job also deletes key usage older than 90 days |
 | `deliver_webhook` | webhooks | Each failed attempt queues the next | One webhook notice |
 | `deliver_chat` | notifications | Each failed attempt queues the next | One Slack or Teams message |

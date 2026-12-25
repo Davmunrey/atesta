@@ -51,6 +51,7 @@ export const orgAccessReview = (orgId: string, id: string): string =>
 export const orgPolicies = (orgId: string): string => `/app/policies?org=${encodeURIComponent(orgId)}`;
 export const orgPolicy = (orgId: string, id: string): string =>
   `/app/policy?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgTrainingPeople = (orgId: string): string => `/app/training-people?org=${encodeURIComponent(orgId)}`;
 export const orgTraining = (orgId: string): string => `/app/training-campaigns?org=${encodeURIComponent(orgId)}`;
 export const orgTrainingCampaign = (orgId: string, id: string): string =>
   `/app/training-campaign?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
@@ -104,6 +105,8 @@ export const orgEvidenceRequests = (orgId: string): string => `/app/evidence-req
 /** The public trust page: what it shows and whether it is published (trust-page spec). */
 export const orgTrust = (orgId: string): string => `/app/trust?org=${encodeURIComponent(orgId)}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
+export const REPORTS_ID = "employee-reports";
+export const orgEmployeeReports = (orgId: string): string => `${orgIncidents(orgId)}#${REPORTS_ID}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 

@@ -39,9 +39,9 @@ test("a double click on a form creates one record", async ({ page }) => {
   await page.goto(`/app/training-campaigns?org=${org}`);
   await page.getByRole("button", { name: "New training course" }).click();
   await page.getByLabel("Training name").fill("Phishing");
-  await page.getByLabel("Link to the material (https)").fill("https://example.test/phishing.pdf");
+  await page.getByLabel("Link to your own material (https, optional)").fill("https://example.test/phishing.pdf");
   await page.getByLabel("Closing date").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
-  requests.training = await sent(page, /\/training[\w-]*$/, "Create and get the link");
+  requests.training = await sent(page, /\/training[\w-]*$/, "Create the course");
 
   await page.goto(`/app/incidents?org=${org}`);
   await page.getByRole("button", { name: "Record an incident" }).click();

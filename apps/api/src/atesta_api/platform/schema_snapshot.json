@@ -451,6 +451,33 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "employee_report_decisions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "employee_report_links",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "employee_reports",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "evidence",
    "tenant_isolation",
    "ALL",
@@ -1306,6 +1333,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "training_attempts",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "training_campaigns",
    "tenant_isolation",
    "ALL",
@@ -1322,6 +1358,24 @@
    "public",
    "((token_sha256)::text = app_setting_text('app.training_token_sha256'::text))",
    ""
+  ],
+  [
+   "training_people",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "training_recipients",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
    "trust_pages",
@@ -1630,6 +1684,24 @@
   ],
   [
    "corrective_actions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "employee_report_decisions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "employee_report_links",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "employee_reports",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -2223,7 +2295,25 @@
    "INSERT,SELECT"
   ],
   [
+   "training_attempts",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "training_campaigns",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "training_people",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "training_recipients",
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"

@@ -179,6 +179,21 @@ WITH c AS (INSERT INTO training_campaigns (id, organization_id, title, material_
   RETURNING id)
 INSERT INTO training_acknowledgements (id, organization_id, campaign_id, full_name, email)
   SELECT gen_random_uuid(), :o, id, 'n', 'n@example.com' FROM c;
+WITH p AS (INSERT INTO training_people (id, organization_id, full_name, email, added_by)
+  VALUES (gen_random_uuid(), :o, 'n', 'n@example.com', :u) RETURNING id)
+INSERT INTO training_recipients (id, organization_id, campaign_id, person_id)
+  SELECT gen_random_uuid(), :o, c.id, p.id FROM training_campaigns c, p
+  WHERE c.organization_id = :o;
+INSERT INTO training_attempts
+  (id, organization_id, campaign_id, email, correct, total, passed, own_link)
+  SELECT gen_random_uuid(), :o, id, 'n@example.com', 1, 4, false, false FROM training_campaigns
+  WHERE organization_id = :o;
+WITH l AS (INSERT INTO employee_report_links (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id)
+INSERT INTO employee_reports (id, organization_id, link_id, what, noticed_at)
+  SELECT gen_random_uuid(), :o, id, 'w', now() FROM l;
+INSERT INTO employee_report_decisions (organization_id, report_id, note, decided_by)
+  SELECT :o, id, 'n', :u FROM employee_reports WHERE organization_id = :o;
 WITH i AS (INSERT INTO incidents (id, organization_id, title, aware_at, significant,
   personal_data, created_by) VALUES (gen_random_uuid(), :o, 't', now(), true, false, :u)
   RETURNING id)

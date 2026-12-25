@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0078`.
+Tables as of migration `0079`.
 
 ## Kinds of table
 
@@ -56,8 +56,9 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |
 | Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
-| Training | `training_campaigns`, `training_acknowledgements` |
+| Training | `training_campaigns`, `training_acknowledgements`, `training_people` (employees, without an account), `training_recipients` (whom a training is for, and what was emailed), `training_attempts` |
 | Incidents | `incidents`, `incident_updates` |
+| Reports from employees | `employee_report_links`, `employee_reports` (their own words, untrusted), `employee_report_decisions` |
 | Suppliers | `suppliers`, `supplier_versions`, `supplier_documents`, `supplier_reviews` |
 | Supplier assessments | `supplier_questionnaires`, `supplier_questionnaire_versions`, `supplier_assessments` (the link's token only as its SHA-256), `supplier_responses`, `supplier_evaluations`, `supplier_followups`, `supplier_followup_updates` |
 | Public trust page | `trust_pages` (one row per organization: what was picked, and its public address) |

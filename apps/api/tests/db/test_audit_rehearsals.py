@@ -8,6 +8,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
+from atesta_api.modules.compliance.training_catalog import training_guides
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -269,6 +270,27 @@ def test_the_guide_asks_for_three_things_of_what_is_declared_done(org: Org) -> N
     items = [q["detail"]["item"]["es"] for q in asked if q["requirement_code"] == "doc.1"]
     assert items == sorted(set(items))
     assert asked[0]["detail"]["item"]["ref"] == REF
+
+
+def test_a_training_with_a_list_is_asked_about_who_did_not_complete_it(org: Org) -> None:
+    people = [{"full_name": n, "email": f"{n}@example.com"} for n in ("ana", "luis", "eva")]
+    org.ok("/training-people", {"people": people})
+    course = {"title": "Phishing", "guides": ["phishing"], "closes_on": day(30)}
+    listed = org.ok("/training-campaigns", {**course, "audience": "everyone"})
+    token = listed["link"].partition("token=")[2]
+    answers = {"phishing": list(training_guides()["phishing"].answers)}
+    done = org.client.post(
+        "/api/v1/training/acknowledge", json={"token": token, "answers": answers, **people[0]}
+    )
+    assert done.json()["recorded"] is True, done.text
+
+    def asked() -> list[tuple[str, int]]:
+        found = org.rehearse()["questions"]
+        return [(q["kind"], q["detail"]["count"]) for q in found if "training" in q["kind"]]
+
+    org.declare("reg.training")
+    org.ok(f"/training-campaigns/{listed['id']}/close")
+    assert asked() == [("training_missing", 2)]
 
 
 def _access_review(org: Org) -> str:

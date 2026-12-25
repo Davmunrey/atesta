@@ -51,7 +51,7 @@ happen now, at no cost. Applying it is the owner's decision.
     - The static export lives in a private S3 bucket behind CloudFront with origin access control.
     - `/api/*` and `/auth/*` go to the API's load balancer.
     - A response headers policy carries the CSP built by `scripts/csp.ts`, HSTS, nosniff,
-      `Referrer-Policy: same-origin`, and `no-referrer` on `/invite` and `/training`
+      `Referrer-Policy: same-origin`, and `no-referrer` on `/invite`, `/training` and `/report`
       (web-shell spec).
   - **`s3-evidence`:** private and encrypted with its key. Versioning is on and public access is
     blocked. Keys use the `<organization_id>/` prefix that the evidence model already checks.

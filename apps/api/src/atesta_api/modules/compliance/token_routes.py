@@ -76,7 +76,6 @@ from atesta_api.modules.compliance.scoring import FrameworkInfo, active_framewor
 from atesta_api.modules.compliance.training import (
     CampaignIn,
     CampaignOut,
-    CreatedCampaign,
     campaigns,
     start_campaign,
 )
@@ -305,14 +304,24 @@ def update_incident(
     return add_incident_update(session, org, author, incident_id, body, via(caller))
 
 
+class CampaignForKey(CampaignOut):
+    # v1 promises a link: a training with no material of its own links to its page in the app.
+    material_url: str
+
+
+class CreatedCampaignForKey(CampaignForKey):
+    link: str  # shown once; the API keeps only the SHA-256 of the token
+
+
 @router.post("/training-campaigns", status_code=201)
 def create_campaign(
     body: CampaignIn, request: Request, caller: RoutineWriter, session: DbSession
-) -> CreatedCampaign:
+) -> CreatedCampaignForKey:
     base = request.app.state.web_base_url
-    return start_campaign(
+    made = start_campaign(
         session, caller.organization_id, caller.created_by, body, base, via(caller)
     )
+    return CreatedCampaignForKey(**{**made.model_dump(), "material_url": body.material_url})
 
 
 @router.post("/access-reviews", status_code=201)
@@ -353,9 +362,16 @@ def list_policies(
 
 
 @router.get("/training-campaigns")
-def list_campaigns(caller: RoutineReader, session: DbSession) -> list[CampaignOut]:
+def list_campaigns(
+    caller: RoutineReader, session: DbSession, request: Request
+) -> list[CampaignForKey]:
     """Counts only: who confirmed a training is not opened to keys."""
-    return campaigns(session, caller.organization_id)
+    org = caller.organization_id
+    page = f"{request.app.state.web_origin}/app/training-campaign?org={org}&id="
+    return [
+        CampaignForKey(**{**c.model_dump(), "material_url": c.material_url or f"{page}{c.id}"})
+        for c in campaigns(session, org)
+    ]
 
 
 @router.get("/reports/monthly/{month}")

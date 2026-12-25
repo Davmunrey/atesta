@@ -27,7 +27,7 @@ it("counts open and closed access reviews, accounts still to decide and reviews 
 });
 
 it("counts open trainings and every confirmation", () => {
-  const campaign = (id: string, acknowledged: number, closed: boolean) => ({ id, title: id, material_url: "https://example.com", closes_on: "2026-12-01", created_at: "2026-11-01T00:00:00Z", closed_at: closed ? "2026-11-02T00:00:00Z" : null, acknowledged });
+  const campaign = (id: string, acknowledged: number, closed: boolean) => ({ id, title: id, material_url: "https://example.com", closes_on: "2026-12-01", created_at: "2026-11-01T00:00:00Z", closed_at: closed ? "2026-11-02T00:00:00Z" : null, acknowledged, guides: [], policies: [], addressed: false, teams: [], remind: "never" as const });
   expect(trainingSummary([campaign("a", 3, true), campaign("b", 2, false)])).toEqual({ total: 2, open: 1, acknowledged: 5 });
 });
 

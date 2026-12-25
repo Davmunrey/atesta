@@ -141,15 +141,15 @@ test("security.txt is served where RFC 9116 says, as UTF-8 text, and has not exp
   expect(new Date(expires!).getTime()).toBeGreaterThan(Date.now());
 });
 
-test("security headers on every page; no referrer from /invite, /training, /unsubscribe, /supplier-questionnaire or /evidence", async ({ request }) => {
-  for (const path of ["/", "/app", "/invite", "/training", "/unsubscribe", "/supplier-questionnaire", "/evidence", "/no-such-page"]) {
+test("security headers on every page; no referrer from /invite, /training, /report, /unsubscribe, /supplier-questionnaire or /evidence", async ({ request }) => {
+  for (const path of ["/", "/app", "/invite", "/training", "/report", "/unsubscribe", "/supplier-questionnaire", "/evidence", "/no-such-page"]) {
     const response = await request.get(path);
     const headers = response.headers();
     expect(headers["content-security-policy"], path).toContain("frame-ancestors 'none'");
     expect(headers["content-security-policy"], path).not.toContain("unsafe-inline");
     expect(headers["x-content-type-options"], path).toBe("nosniff");
     expect(headers["strict-transport-security"], path).toContain("max-age=");
-    expect(headers["referrer-policy"], path).toBe(["/invite", "/training", "/unsubscribe", "/supplier-questionnaire", "/evidence"].includes(path) ? "no-referrer" : "same-origin");
+    expect(headers["referrer-policy"], path).toBe(["/invite", "/training", "/report", "/unsubscribe", "/supplier-questionnaire", "/evidence"].includes(path) ? "no-referrer" : "same-origin");
   }
   expect((await request.get("/no-such-page")).status()).toBe(404);
 });

@@ -92,6 +92,7 @@ Start with the question you have.
 - [document-downloads](specs/document-downloads.md)
 - [document-reading](specs/document-reading.md)
 - [dora-technical-standards](specs/dora-technical-standards.md)
+- [employee-training](specs/employee-training.md)
 - [english-only](specs/english-only.md)
 - [eu-hosting](specs/eu-hosting.md)
 - [european-frameworks](specs/european-frameworks.md)

@@ -1,0 +1,95 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: handling_information
+order: 5
+minutes: 3
+reviewed_by: null
+answers:
+- 1
+- 0
+- 2
+- 1
+en:
+  title: Sharing information with care
+  summary: Sending, storing and throwing away documents so that only the right people see them.
+  points:
+  - Check the address before you send. The one the program suggests is not always the one you meant.
+  - Share with named people, not with anyone who has the link.
+  - Use blind copy when you write to several people who do not know each other.
+  - Keep work documents in the organization's own places, not in your personal email or cloud.
+  - Shred confidential paper, and do not leave it on the printer or on the table.
+  example:
+    title: The second Laura
+    story: Diego sends a contract to “Laura”. The program completes the address with that of another Laura,
+      at a client. He notices after five minutes. He tells his manager and the person who handles data
+      protection, asks the client to delete it, and it is written down.
+    lesson: A mistaken email happens to everyone. What matters is that it is known the same day, because
+      there may be a legal deadline to report it.
+  questions:
+  - text: You are about to send a file with personal data. What do you check first?
+    options:
+    - That the file is not too large
+    - That the recipient is the right one
+    - That the subject reads well
+    why: The wrong recipient is one of the most common ways for data to get out.
+  - text: You need to share a folder with two people from a supplier. How do you do it?
+    options:
+    - Giving access to those two people only
+    - With a link that anyone can open
+    - Sending them your password
+    why: A link that anyone can open can be forwarded and stays open when the work ends.
+  - text: You write to forty clients about a change of opening hours. Where do the addresses go?
+    options:
+    - In the To field
+    - In the Cc field
+    - In the Bcc field
+    why: In the other two fields every client sees the addresses of the rest, and those are personal data.
+  - text: You notice that you sent a list of employees to the wrong person. What do you do?
+    options:
+    - Nothing, if the person is trustworthy
+    - Report it at once, even if you have asked for it to be deleted
+    - Send a second email so that the first is not noticed
+    why: The organization may have to assess it and report it within a short time. It can only do so if
+      it knows.
+es:
+  title: Compartir información con cuidado
+  summary: Enviar, guardar y tirar documentos de forma que solo los vea quien debe.
+  points:
+  - Comprueba la dirección antes de enviar. La que sugiere el programa no siempre es la que querías.
+  - Comparte con personas concretas, no con cualquiera que tenga el enlace.
+  - Usa la copia oculta cuando escribas a varias personas que no se conocen.
+  - Guarda los documentos de trabajo en los espacios de la organización, no en tu correo o tu nube personal.
+  - Destruye el papel confidencial y no lo dejes en la impresora ni encima de la mesa.
+  example:
+    title: La otra Laura
+    story: Diego envía un contrato a «Laura». El programa completa la dirección con la de otra Laura,
+      que trabaja en un cliente. Se da cuenta a los cinco minutos. Avisa a su responsable y a quien lleva
+      la protección de datos, pide al cliente que lo borre y queda anotado.
+    lesson: Un correo equivocado le pasa a cualquiera. Lo importante es que se sepa el mismo día, porque
+      puede haber un plazo legal para notificarlo.
+  questions:
+  - text: Vas a enviar un archivo con datos personales. ¿Qué compruebas primero?
+    options:
+    - Que el archivo no pese demasiado
+    - Que el destinatario es el correcto
+    - Que el asunto se lee bien
+    why: Equivocarse de destinatario es una de las formas más habituales de que salgan datos.
+  - text: Tienes que compartir una carpeta con dos personas de un proveedor. ¿Cómo lo haces?
+    options:
+    - Dando acceso solo a esas dos personas
+    - Con un enlace que puede abrir cualquiera
+    - Enviándoles tu contraseña
+    why: Un enlace que abre cualquiera se puede reenviar y sigue abierto cuando termina el trabajo.
+  - text: Escribes a cuarenta clientes por un cambio de horario. ¿Dónde pones las direcciones?
+    options:
+    - En el campo Para
+    - En el campo CC
+    - En el campo CCO
+    why: En los otros dos campos, cada cliente ve las direcciones de los demás, y son datos personales.
+  - text: Te das cuenta de que has enviado una lista de empleados a quien no debías. ¿Qué haces?
+    options:
+    - Nada, si la persona es de confianza
+    - Avisar enseguida, aunque hayas pedido que la borre
+    - Enviar otro correo para que no se note el primero
+    why: Puede que la organización tenga que valorarlo y notificarlo en poco tiempo. Solo puede hacerlo
+      si lo sabe.

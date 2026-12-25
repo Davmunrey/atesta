@@ -128,6 +128,16 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/policies/{{policy_id}}/retirement"),
     ("GET", f"{ORG}/training-campaigns/{{campaign_id}}"),  # names and emails of who confirmed
     ("POST", f"{ORG}/training-campaigns/{{campaign_id}}/close"),
+    # who works here, what they completed and what they report (employee-training spec)
+    ("GET", f"{ORG}/training-guides"),
+    ("GET", f"{ORG}/training-people"),
+    ("POST", f"{ORG}/training-people"),
+    ("DELETE", f"{ORG}/training-people/{{person_id}}"),
+    ("GET", f"{ORG}/employee-reports"),
+    ("POST", f"{ORG}/employee-reports/link"),
+    ("DELETE", f"{ORG}/employee-reports/link"),
+    ("POST", f"{ORG}/employee-reports/{{report_id}}/incident"),
+    ("POST", f"{ORG}/employee-reports/{{report_id}}/dismissal"),
     ("GET", f"{ORG}/incidents/exchanges"),
     ("GET", f"{ORG}/incidents/criteria"),
     ("POST", f"{ORG}/incidents/{{incident_id}}/ratings"),
@@ -434,6 +444,9 @@ PUBLIC = {
     ("POST", "/api/v1/evidence-request/answer"),
     ("POST", "/api/v1/evidence-request/link"),
     ("GET", "/api/v1/trust/{address}"),
+    # What anyone who works there reports: a sealed token, ADR-012 amendment 20 (employee-training).
+    ("POST", "/api/v1/employee-reports"),
+    ("POST", "/api/v1/employee-reports/link"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
     ("POST", "/api/v1/unsubscribe"),
     # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).

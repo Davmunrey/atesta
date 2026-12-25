@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { IncidentView } from "@/components/incident-view";
-import { IncidentsView, localInput } from "@/components/incidents-view";
+import { IncidentsView } from "@/components/incidents-view";
+import { localInput } from "@/lib/today";
 import { useAttention } from "@/components/readiness";
 import { captureTrainingToken, TrainingConfirm } from "@/components/training-confirm";
 import { TrainingView } from "@/components/training-view";
@@ -22,8 +23,8 @@ async function posted(requests: Request[], path: string) {
 it("takes the token from the fragment, clears it, and confirms with name and email", async () => {
   window.history.replaceState(null, "", `/training#token=${TOKEN}`);
   const requests = stubApi({
-    "POST /api/v1/training/link": [200, { lang: "en", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31" }],
-    "POST /api/v1/training/acknowledge": [200, { recorded: true }],
+    "POST /api/v1/training/link": [200, { lang: "en", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31", guides: [], policies: [], person: null, completed: false, report_token: null, minutes: 0, organization: "Synthetic Team" }],
+    "POST /api/v1/training/acknowledge": [200, { recorded: true, passed: true, correct: 0, total: 0, review: [] }],
   });
   renderWithProviders(<TrainingConfirm />);
   expect(await screen.findByRole("heading", { name: "Phishing 2026" })).toBeTruthy();
@@ -35,7 +36,7 @@ it("takes the token from the fragment, clears it, and confirms with name and ema
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ana@example.com" } });
   fireEvent.click(screen.getByLabelText("I have read the material"));
   fireEvent.submit(screen.getByRole("form", { name: "Confirm you read it" }));
-  expect(await posted(requests, "/training/acknowledge")).toEqual({ token: TOKEN, full_name: "Ana Pérez", email: "ana@example.com" });
+  expect(await posted(requests, "/training/acknowledge")).toEqual({ token: TOKEN, full_name: "Ana Pérez", email: "ana@example.com", answers: {} });
   expect(await screen.findByText("Thank you. Your confirmation is recorded.")).toBeTruthy();
 });
 
@@ -53,15 +54,17 @@ it("shows a new training link once, for copying", async () => {
   const link = `https://app.example.com/training#token=${TOKEN}`;
   const requests = stubApi({
     [`GET ${base}/training-campaigns`]: [200, []],
-    [`POST ${base}/training-campaigns`]: [201, { id: "c1", title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31", created_at: "2026-11-23T10:00:00Z", closed_at: null, acknowledged: 0, link }],
+    [`GET ${base}/training-guides`]: [200, []], [`GET ${base}/policies`]: [200, []],
+    [`GET ${base}/training-people`]: [200, { people: [], limit: 25, by_email: false }],
+    [`POST ${base}/training-campaigns`]: [201, { id: "c1", title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31", created_at: "2026-11-23T10:00:00Z", closed_at: null, acknowledged: 0, guides: [], policies: [], addressed: false, teams: [], remind: "never", link }],
   });
   renderWithProviders(<TrainingView org={owner} />);
   fireEvent.click(await screen.findByRole("button", { name: "New training course" }));
   fireEvent.change(await screen.findByLabelText("Training name"), { target: { value: "Phishing" } });
-  fireEvent.change(screen.getByLabelText("Link to the material (https)"), { target: { value: "https://example.com/m" } });
+  fireEvent.change(screen.getByLabelText("Link to your own material (https, optional)"), { target: { value: "https://example.com/m" } });
   fireEvent.change(screen.getByLabelText("Closing date"), { target: { value: "2026-12-31" } });
-  fireEvent.click(screen.getByRole("button", { name: "Create and get the link" }));
-  expect(await posted(requests, "/training-campaigns")).toEqual({ title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31" });
+  fireEvent.click(screen.getByRole("button", { name: "Create the course" }));
+  expect(await posted(requests, "/training-campaigns")).toEqual({ title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31", guides: [], policy_ids: [], audience: "link", teams: [], remind: "never" });
   expect(await screen.findByDisplayValue(link)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Copy the link" })).toBeTruthy();
 });

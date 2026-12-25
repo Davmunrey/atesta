@@ -164,7 +164,11 @@ from atesta_api.modules.identity.staff import (
     staff_by_email,
     staff_list,
 )
-from atesta_api.modules.identity.standing import is_stopped, is_suspended
+from atesta_api.modules.identity.standing import (
+    is_stopped,
+    is_suspended,
+    may_write_to_outsiders,
+)
 from atesta_api.modules.identity.trial import Trial, trial
 
 
@@ -350,6 +354,7 @@ __all__ = [
     "current_emails",
     "is_member",
     "is_stopped",
+    "may_write_to_outsiders",
     "is_suspended",
     "member_read",
     "chat_account_read",

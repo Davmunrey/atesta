@@ -258,6 +258,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employee-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Employee Report */
+        post: operations["send_employee_report_api_v1_employee_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employee-reports/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Report Link */
+        post: operations["read_report_link_api_v1_employee_reports_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/evidence-request/answer": {
         parameters: {
             query?: never;
@@ -1919,6 +1953,78 @@ export interface paths {
          * @description Propose what a certificate, a contract or a policy says. Records nothing in a register.
          */
         post: operations["read_api_v1_orgs__org_id__document_readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Employee Reports */
+        get: operations["list_employee_reports_api_v1_orgs__org_id__employee_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Employee Report Link
+         * @description The first one, or a new one in place of it: the earlier one stops working at once.
+         */
+        post: operations["open_employee_report_link_api_v1_orgs__org_id__employee_reports_link_post"];
+        /** Close Employee Report Link */
+        delete: operations["close_employee_report_link_api_v1_orgs__org_id__employee_reports_link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports/{report_id}/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Report */
+        post: operations["dismiss_report_api_v1_orgs__org_id__employee_reports__report_id__dismissal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports/{report_id}/incident": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Is Incident */
+        post: operations["report_is_incident_api_v1_orgs__org_id__employee_reports__report_id__incident_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5237,6 +5343,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/training-guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Training Guides
+         * @description Grulla's guides, in the language the organization's employees read.
+         */
+        get: operations["list_training_guides_api_v1_orgs__org_id__training_guides_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/training-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Training People */
+        get: operations["list_training_people_api_v1_orgs__org_id__training_people_get"];
+        put?: never;
+        /**
+         * Add Training People
+         * @description Adds, or updates by email. Whoever joins gets the open trainings that are for them.
+         */
+        post: operations["add_training_people_api_v1_orgs__org_id__training_people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/training-people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Training Person
+         * @description They left: no more emails, and their links stop working.
+         */
+        delete: operations["remove_training_person_api_v1_orgs__org_id__training_people__person_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/trial": {
         parameters: {
             query?: never;
@@ -6031,17 +6198,32 @@ export interface components {
         };
         /** AcknowledgeIn */
         AcknowledgeIn: {
+            /**
+             * Answers
+             * @default {}
+             */
+            answers: {
+                [key: string]: number[];
+            };
             /** Email */
-            email: string;
+            email?: string | null;
             /** Full Name */
-            full_name: string;
+            full_name?: string | null;
             /** Token */
             token: string;
         };
         /** Acknowledged */
         Acknowledged: {
+            /** Correct */
+            correct: number;
+            /** Passed */
+            passed: boolean;
             /** Recorded */
             recorded: boolean;
+            /** Review */
+            review: components["schemas"]["AnswerReview"][];
+            /** Total */
+            total: number;
         };
         /** AcknowledgementOut */
         AcknowledgementOut: {
@@ -6647,6 +6829,17 @@ export interface components {
             /** Question */
             question: number;
             value: components["schemas"]["AnswerValue"] | null;
+        };
+        /** AnswerReview */
+        AnswerReview: {
+            /** Guide */
+            guide: string;
+            /** Question */
+            question: number;
+            /** Right */
+            right: boolean;
+            /** Why */
+            why: string;
         };
         /** @enum {string} */
         AnswerValue: "yes" | "partial" | "no" | "not_applicable";
@@ -7557,6 +7750,11 @@ export interface components {
             acknowledged: number;
             /** Acknowledgements */
             acknowledgements: components["schemas"]["AcknowledgementOut"][];
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -7564,11 +7762,78 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed?: number | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Material Url */
+            material_url: string | null;
+            /** Missing */
+            missing?: number | null;
+            /** People */
+            people: components["schemas"]["PersonState"][];
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
+            /** Title */
+            title: string;
+            /** Typed */
+            typed?: number | null;
+        };
+        /** CampaignForKey */
+        CampaignForKey: {
+            /** Acknowledged */
+            acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /** Completed */
+            completed?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
             /**
              * Id
              * Format: uuid
@@ -7576,8 +7841,24 @@ export interface components {
             id: string;
             /** Material Url */
             material_url: string;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
             /** Title */
             title: string;
+            /** Typed */
+            typed?: number | null;
         };
         /** CampaignIn */
         CampaignIn: {
@@ -7595,6 +7876,11 @@ export interface components {
         CampaignOut: {
             /** Acknowledged */
             acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -7602,20 +7888,45 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed?: number | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
             /**
              * Id
              * Format: uuid
              */
             id: string;
             /** Material Url */
-            material_url: string;
+            material_url: string | null;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
             /** Title */
             title: string;
+            /** Typed */
+            typed?: number | null;
         };
         /** Candidate */
         Candidate: {
@@ -8861,6 +9172,11 @@ export interface components {
         CreatedCampaign: {
             /** Acknowledged */
             acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -8868,11 +9184,78 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed?: number | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link */
+            link: string;
+            /** Material Url */
+            material_url: string | null;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
+            /** Title */
+            title: string;
+            /** Typed */
+            typed?: number | null;
+        };
+        /** CreatedCampaignForKey */
+        CreatedCampaignForKey: {
+            /** Acknowledged */
+            acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /** Completed */
+            completed?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
             /**
              * Id
              * Format: uuid
@@ -8882,8 +9265,24 @@ export interface components {
             link: string;
             /** Material Url */
             material_url: string;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
             /** Title */
             title: string;
+            /** Typed */
+            typed?: number | null;
         };
         /** CreatedEvidenceRequest */
         CreatedEvidenceRequest: {
@@ -9423,7 +9822,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -9442,6 +9841,87 @@ export interface components {
             status: components["schemas"]["ActionStatus"] | null;
             /** Title */
             title: string;
+        };
+        /** EmployeeReportIn */
+        EmployeeReportIn: {
+            /**
+             * Contact
+             * @default
+             */
+            contact: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Noticed At
+             * Format: date-time
+             */
+            noticed_at: string;
+            /** Token */
+            token: string;
+            /** What */
+            what: string;
+        };
+        /** EmployeeReportLinkIn */
+        EmployeeReportLinkIn: {
+            /** Token */
+            token: string;
+        };
+        /** EmployeeReportLinkOut */
+        EmployeeReportLinkOut: {
+            /** Available */
+            available: boolean;
+            /** Url */
+            url: string | null;
+        };
+        /** EmployeeReportOut */
+        EmployeeReportOut: {
+            /** Contact */
+            contact: string;
+            decision: components["schemas"]["ReportDecisionOut"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Noticed At
+             * Format: date-time
+             */
+            noticed_at: string;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** What */
+            what: string;
+        };
+        /** EmployeeReportPage */
+        EmployeeReportPage: {
+            lang: components["schemas"]["Language"];
+            /** Organization */
+            organization: string;
+        };
+        /** EmployeeReportReceived */
+        EmployeeReportReceived: {
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+        };
+        /** EmployeeReportsOut */
+        EmployeeReportsOut: {
+            link: components["schemas"]["EmployeeReportLinkOut"];
+            /** Reports */
+            reports: components["schemas"]["EmployeeReportOut"][];
+            /** Waiting */
+            waiting: number;
         };
         /** @enum {string} */
         EntryKind: "note" | "identity_asked" | "identity_confirmed" | "extended" | "answered";
@@ -10370,6 +10850,15 @@ export interface components {
             /** Title En */
             title_en?: string | null;
         };
+        /** GuideExample */
+        GuideExample: {
+            /** Lesson */
+            lesson: string;
+            /** Story */
+            story: string;
+            /** Title */
+            title: string;
+        };
         /** GuideNoteOut */
         GuideNoteOut: {
             /** En */
@@ -10377,6 +10866,24 @@ export interface components {
             /** Es */
             es: string;
             ref: components["schemas"]["GuideRef"];
+        };
+        /** GuideOut */
+        GuideOut: {
+            example: components["schemas"]["GuideExample"];
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Points */
+            points: string[];
+            /** Questions */
+            questions: string[];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
         };
         /** GuideRef */
         GuideRef: {
@@ -11165,7 +11672,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "work_assigned" | "auditor_question" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
+        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "work_assigned" | "auditor_question" | "employee_report" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
         /** @enum {string} */
         Language: "es" | "en";
         /**
@@ -12618,6 +13125,90 @@ export interface components {
             /** Token Prefix */
             token_prefix: string;
         };
+        /** PeopleAdded */
+        PeopleAdded: {
+            /** Added */
+            added: number;
+            /** Updated */
+            updated: number;
+        };
+        /** PeopleIn */
+        PeopleIn: {
+            /** People */
+            people: components["schemas"]["PersonIn"][];
+        };
+        /** PeopleOut */
+        PeopleOut: {
+            /** By Email */
+            by_email: boolean;
+            /** Limit */
+            limit: number;
+            /** People */
+            people: components["schemas"]["PersonOut"][];
+        };
+        /** PersonIn */
+        PersonIn: {
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Team
+             * @default
+             */
+            team: string;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pending */
+            pending: number;
+            /** Team */
+            team: string;
+        };
+        /**
+         * PersonState
+         * @description One of the people a training is addressed to.
+         */
+        PersonState: {
+            /** Attempts */
+            attempts: number;
+            /** Completed At */
+            completed_at: string | null;
+            /** Correct */
+            correct: number | null;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Left */
+            left: boolean;
+            /** Mailed At */
+            mailed_at: string | null;
+            /** Mails */
+            mails: number;
+            /** Missing */
+            missing: boolean;
+            /** Team */
+            team: string;
+            /** Total */
+            total: number | null;
+            /** Typed At */
+            typed_at: string | null;
+        };
         /** @enum {string} */
         PickReason: "group" | "random";
         /** Plan */
@@ -12841,6 +13432,18 @@ export interface components {
             text_number: number | null;
             /** Title */
             title: string;
+        };
+        /** PolicyRef */
+        PolicyRef: {
+            /**
+             * Policy Id
+             * Format: uuid
+             */
+            policy_id: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
         };
         /** PolicyTemplateOut */
         PolicyTemplateOut: {
@@ -13313,9 +13916,22 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed: boolean;
+            /** Guides */
+            guides: components["schemas"]["TrainingGuideText"][];
             lang: components["schemas"]["Language"];
             /** Material Url */
-            material_url: string;
+            material_url: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Organization */
+            organization: string;
+            person: components["schemas"]["TrainingLinkPerson"] | null;
+            /** Policies */
+            policies: components["schemas"]["TrainingPolicyText"][];
+            /** Report Token */
+            report_token: string | null;
             /** Title */
             title: string;
         };
@@ -14030,7 +14646,7 @@ export interface components {
             requirement_code: string | null;
         };
         /** @enum {string} */
-        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "training_reach" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
+        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "training_reach" | "training_missing" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
         /**
          * RehearsalSummary
          * @description Counts only: never a percentage or a verdict.
@@ -14087,6 +14703,8 @@ export interface components {
             title_es?: string | null;
         };
         RelatedState: components["schemas"]["Implementation"] | "not_applicable";
+        /** @enum {string} */
+        Remind: "never" | "weekly" | "monthly";
         /** Report */
         Report: {
             actions: components["schemas"]["ActionFacts"] | null;
@@ -14132,6 +14750,25 @@ export interface components {
             status_is_current: boolean;
             /** Work Overdue */
             work_overdue: number;
+        };
+        /** ReportDecisionOut */
+        ReportDecisionOut: {
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Decided By */
+            decided_by: string | null;
+            /** Incident Id */
+            incident_id: string | null;
+            /** Note */
+            note: string;
+        };
+        /** ReportDismissalIn */
+        ReportDismissalIn: {
+            /** Note */
+            note: string;
         };
         /**
          * ReportOffer
@@ -16334,6 +16971,81 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** TrainingGuideText */
+        TrainingGuideText: {
+            example: components["schemas"]["GuideExample"];
+            /** Key */
+            key: string;
+            /** Points */
+            points: string[];
+            /** Questions */
+            questions: components["schemas"]["TrainingQuestion"][];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * TrainingIn
+         * @description What a person starts in the app: any mix of guides, policies and their own material.
+         */
+        TrainingIn: {
+            /**
+             * Audience
+             * @default link
+             * @enum {string}
+             */
+            audience: "link" | "everyone" | "teams";
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
+            /** Material Url */
+            material_url?: string | null;
+            /**
+             * Policy Ids
+             * @default []
+             */
+            policy_ids: string[];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
+            /** Title */
+            title: string;
+        };
+        /** TrainingLinkPerson */
+        TrainingLinkPerson: {
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+        };
+        /** TrainingPolicyText */
+        TrainingPolicyText: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+        };
+        /** TrainingQuestion */
+        TrainingQuestion: {
+            /** Options */
+            options: string[];
+            /** Text */
+            text: string;
+        };
         /**
          * Transposition
          * @description National measures notified for a directive, for exactly the 27 Member States, from one
@@ -17058,6 +17770,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DueItem"][];
+                };
+            };
+        };
+    };
+    send_employee_report_api_v1_employee_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportReceived"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_report_link_api_v1_employee_reports_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeReportLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -20682,6 +21460,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentReadingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_employee_reports_api_v1_orgs__org_id__employee_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_employee_report_link_api_v1_orgs__org_id__employee_reports_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_employee_report_link_api_v1_orgs__org_id__employee_reports_link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_report_api_v1_orgs__org_id__employee_reports__report_id__dismissal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportDismissalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_is_incident_api_v1_orgs__org_id__employee_reports__report_id__incident_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentOut"];
                 };
             };
             /** @description Validation Error */
@@ -27986,7 +28927,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CampaignIn"];
+                "application/json": components["schemas"]["TrainingIn"];
             };
         };
         responses: {
@@ -28062,6 +29003,133 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CampaignDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_guides_api_v1_orgs__org_id__training_guides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_people_api_v1_orgs__org_id__training_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_training_people_api_v1_orgs__org_id__training_people_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeopleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_training_person_api_v1_orgs__org_id__training_people__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -28854,7 +29922,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignOut"][];
+                    "application/json": components["schemas"]["CampaignForKey"][];
                 };
             };
         };
@@ -28878,7 +29946,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreatedCampaign"];
+                    "application/json": components["schemas"]["CreatedCampaignForKey"];
                 };
             };
             /** @description Validation Error */

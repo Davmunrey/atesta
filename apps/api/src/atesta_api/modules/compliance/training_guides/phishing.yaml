@@ -1,0 +1,104 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: phishing
+order: 1
+minutes: 4
+reviewed_by: null
+answers:
+- 1
+- 2
+- 0
+- 1
+en:
+  title: Spotting scam messages
+  summary: How to recognise an email, text or call that wants your password or your money.
+  points:
+  - Be wary of a message that hurries you, frightens you or offers you something you did not ask for.
+  - Look at the full address of the sender, not only the name that shows.
+  - Do not open a link to sign in. Go to the service yourself, from your bookmarks or by typing its address.
+  - Do not open an attachment you were not expecting, even from someone you know. Ask them by another
+    way first.
+  - If you clicked or gave a password, say so at once. Minutes count, and nobody will blame you for telling.
+  example:
+    title: The parcel that was never ordered
+    story: 'Marta gets a text message: a parcel is held until she pays 1.99 euros. The page looks like
+      the carrier''s and asks for her card. Her company is expecting a delivery that day, so she almost
+      pays. She opens the carrier''s own app instead, and no parcel is waiting for a payment.'
+    lesson: The message worked because it arrived at the right moment, not because anyone knew about the
+      delivery. Checking in the official app took one minute.
+  questions:
+  - text: An email from your bank asks you to confirm your details today through a link. What do you do?
+    options:
+    - Open the link, because the logo is right
+    - Go to the bank's site or app yourself and look there
+    - Answer the email to ask if it is real
+    why: A logo is easy to copy, and an answer goes to whoever wrote the message. Going there yourself
+      avoids the link.
+  - text: A colleague sends you a file you did not expect, with the text “look at this”. What is best?
+    options:
+    - 'Open it: you know the person'
+    - Forward it to someone else to open
+    - Ask your colleague by phone or chat whether they sent it
+    why: Their account may have been stolen. A question by another way settles it.
+  - text: You typed your password on a page and now you think it was fake. What comes first?
+    options:
+    - Report it at once and change the password
+    - Wait to see whether anything happens
+    - Delete the email so nobody else sees it
+    why: The sooner it is known, the less can be done with your password. The email is also useful to
+      warn others.
+  - text: Which of these is the clearest warning sign?
+    options:
+    - The message has a spelling mistake
+    - It asks you to act right now and to skip the usual steps
+    - It arrives early in the morning
+    why: Many scams are now written without mistakes. Hurry and skipping the usual steps are what they
+      have in common.
+es:
+  title: Reconocer mensajes fraudulentos
+  summary: Cómo detectar un correo, un SMS o una llamada que busca tu contraseña o tu dinero.
+  points:
+  - Desconfía de un mensaje que te mete prisa, te asusta o te ofrece algo que no has pedido.
+  - Mira la dirección completa de quien lo envía, no solo el nombre que aparece.
+  - No abras un enlace para iniciar sesión. Entra tú en el servicio, desde tus favoritos o escribiendo
+    su dirección.
+  - No abras un adjunto que no esperabas, aunque venga de alguien conocido. Pregúntale antes por otra
+    vía.
+  - Si has pulsado o has dado una contraseña, avisa enseguida. Los minutos cuentan y nadie te culpará
+    por decirlo.
+  example:
+    title: El paquete que nadie había pedido
+    story: 'Marta recibe un SMS: hay un paquete retenido hasta que pague 1,99 euros. La página parece
+      la de la empresa de transporte y le pide la tarjeta. Ese día su empresa espera una entrega, así
+      que está a punto de pagar. En lugar de eso abre la aplicación oficial de la empresa, y no hay ningún
+      pago pendiente.'
+    lesson: El mensaje funcionó porque llegó en el momento justo, no porque alguien supiera de la entrega.
+      Comprobarlo en la aplicación oficial llevó un minuto.
+  questions:
+  - text: Un correo de tu banco te pide confirmar tus datos hoy mismo con un enlace. ¿Qué haces?
+    options:
+    - Abrir el enlace, porque el logotipo es correcto
+    - Entrar tú en la web o la aplicación del banco y mirarlo allí
+    - Contestar al correo para preguntar si es real
+    why: Un logotipo se copia con facilidad, y la respuesta le llega a quien escribió el mensaje. Si entras
+      tú, no necesitas el enlace.
+  - text: Un compañero te envía un archivo que no esperabas, con el texto «mira esto». ¿Qué es lo mejor?
+    options:
+    - Abrirlo, porque conoces a la persona
+    - Reenviarlo para que lo abra otra persona
+    - Preguntarle por teléfono o por chat si lo ha enviado
+    why: Pueden haberle robado la cuenta. Una pregunta por otra vía lo aclara.
+  - text: Has escrito tu contraseña en una página y ahora crees que era falsa. ¿Qué va primero?
+    options:
+    - Avisar enseguida y cambiar la contraseña
+    - Esperar a ver si pasa algo
+    - Borrar el correo para que nadie más lo vea
+    why: Cuanto antes se sepa, menos se puede hacer con tu contraseña. El correo sirve además para avisar
+      a los demás.
+  - text: ¿Cuál de estas es la señal de alerta más clara?
+    options:
+    - El mensaje tiene una falta de ortografía
+    - Te pide actuar ya y saltarte los pasos habituales
+    - Llega a primera hora de la mañana
+    why: Muchos fraudes ya se escriben sin faltas. Lo que tienen en común es la prisa y saltarse los pasos
+      habituales.

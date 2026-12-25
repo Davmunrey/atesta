@@ -68,7 +68,10 @@ def _training(look: _Look) -> Iterator[Asked]:
     for c in closed:
         if c.closed_at and (c is last or c.id in look.before):
             on = local_day(c.closed_at)
-            yield Asked("training_reach", "training", c.id, c.title, c.acknowledged, on)
+            if c.expected is None:
+                yield Asked("training_reach", "training", c.id, c.title, c.acknowledged, on)
+            elif c.missing:
+                yield Asked("training_missing", "training", c.id, c.title, c.missing, on)
 
 
 def _policies(look: _Look) -> Iterator[Asked]:

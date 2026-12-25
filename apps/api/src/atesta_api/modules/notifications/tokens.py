@@ -3,6 +3,9 @@
 Sealed with AES-GCM under ATESTA_NOTIFICATIONS_KEY and bound to the name `unsubscribe`: the token
 hides who and what it names, and a token sealed for anything else does not open. The worker
 issues them, so it holds this key and never the session-cookie key.
+
+`SealedLinks` uses the same key for the links Grulla can write again (employee-training spec): an
+employee's own training link and the link to report something to the organization.
 """
 
 import base64
@@ -13,6 +16,7 @@ import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Literal
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -72,3 +76,38 @@ class UnsubscribeTokens:
         if opened.kind not in OPTIONAL or not issued <= today <= issued + LIFETIME:
             raise TokenError("expired or not optional")
         return opened
+
+
+type LinkPurpose = Literal["training", "employee_report"]
+
+
+class SealedLinks:
+    """Links that name an organization and a row of it. Nothing about them is stored, so each email
+    can carry the link again; the row they name says whether they still work."""
+
+    LENGTH = 80  # of the token: nonce, organization, row and tag, in base64
+
+    def __init__(self, key: bytes) -> None:
+        if len(key) != 32:
+            raise ValueError("the notifications key must be 32 bytes")
+        self._aead = AESGCM(key)
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] = os.environ) -> "SealedLinks | None":
+        raw = env.get("ATESTA_NOTIFICATIONS_KEY")
+        return cls(base64.b64decode(raw)) if raw else None
+
+    def seal(self, purpose: LinkPurpose, organization_id: uuid.UUID, row_id: uuid.UUID) -> str:
+        nonce = os.urandom(_NONCE)
+        payload = organization_id.bytes + row_id.bytes
+        sealed = nonce + self._aead.encrypt(nonce, payload, purpose.encode())
+        return base64.urlsafe_b64encode(sealed).decode().rstrip("=")
+
+    def open(self, purpose: LinkPurpose, token: str) -> tuple[uuid.UUID, uuid.UUID]:
+        """The organization and the row it names."""
+        try:
+            raw = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))
+            data = self._aead.decrypt(raw[:_NONCE], raw[_NONCE:], purpose.encode())
+            return uuid.UUID(bytes=data[:16]), uuid.UUID(bytes=data[16:])
+        except (InvalidTag, ValueError):  # binascii.Error is a ValueError
+            raise TokenError("invalid link") from None

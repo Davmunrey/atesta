@@ -21,6 +21,7 @@ class ContextReason(StrEnum):
     ASSESSMENT_LINK = "assessment_link"  # ADR-012 amendment 15: a supplier's valid link
     EVIDENCE_REQUEST_LINK = "evidence_request_link"  # ADR-012 amendment 18: a valid link
     TRUST_PAGE = "trust_page"  # ADR-012 amendment 18: a page its organization published
+    REPORT_LINK = "report_link"  # ADR-012 amendment 20: an employee's report, no account
     API_TOKEN = "api_token"  # noqa: S105 - a context reason, not a secret (ADR-012 amendment 5)
     UNSUBSCRIBE_LINK = "unsubscribe_link"  # ADR-012 amendment 7: one-click unsubscribe, no session
     CHAT_ACTION = "chat_action"  # ADR-012 amendment 14: a signed Slack or Teams request

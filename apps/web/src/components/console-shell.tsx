@@ -35,6 +35,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/form": "/app/frameworks",
   "/app/access-review": "/app/access-reviews",
   "/app/training-campaign": "/app/training-campaigns",
+  "/app/training-people": "/app/training-campaigns",
   "/app/incident": "/app/incidents",
   "/app/authority-report": "/app/incidents",
   "/app/asset": "/app/assets",
@@ -59,7 +60,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/privacy-request": "/app/privacy",
   "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/assets", "/app/asset", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/client-questionnaires", "/app/client-questionnaire", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions", "/app/evidence-requests", "/app/trust"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/training-people", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/assets", "/app/asset", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/client-questionnaires", "/app/client-questionnaire", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions", "/app/evidence-requests", "/app/trust"];
 /** The entry of the menu that a page belongs to. */
 function sectionOf(pathname: string, params: { has: (name: string) => boolean; get: (name: string) => string | null }): string {
   if (pathname === "/app/import") return params.has("framework") ? "/app/frameworks" : params.has("analysis") ? "/app/risk-analyses" : "/app/suppliers";

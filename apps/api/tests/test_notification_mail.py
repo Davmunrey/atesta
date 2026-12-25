@@ -54,6 +54,7 @@ def test_kinds_split_into_critical_and_optional() -> None:
         Kind.CONTROL_WORSENED,
         Kind.SCAN_PROBLEM,
         Kind.AUDITOR_QUESTION,
+        Kind.EMPLOYEE_REPORT,
         Kind.LAW_CHANGE,
         Kind.DUE_DIGEST,
         Kind.WEEKLY_SUMMARY,

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from atesta_api.modules.notifications.mail import FileMailer, Mailer, SesMailer
-from atesta_api.modules.notifications.tokens import UnsubscribeTokens
+from atesta_api.modules.notifications.tokens import SealedLinks, UnsubscribeTokens
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +19,7 @@ class MailConfig:
     sender_address: str  # ATESTA_MAIL_FROM; the display name is "Grulla · <organization>"
     web_base_url: str
     tokens: UnsubscribeTokens | None  # without a key, optional email is not sent
+    links: SealedLinks | None = None  # without a key, no training email either
 
 
 _config: MailConfig | None = None
@@ -67,4 +68,5 @@ def mail_config_from_env(
         sender_address=env["ATESTA_MAIL_FROM"],
         web_base_url=(web or "").rstrip("/"),
         tokens=UnsubscribeTokens.from_env(env),
+        links=SealedLinks.from_env(env),
     )

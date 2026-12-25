@@ -577,6 +577,7 @@ def test_the_distribution_routes_api_and_private_pages_and_forces_https() -> Non
     assert console["no_referrer_paths"] == [
         "/invite*",
         "/training*",
+        "/report*",
         "/unsubscribe*",
         "/supplier-questionnaire*",
         "/evidence*",

@@ -83,9 +83,9 @@ def test_people_confirm_through_the_link_and_closing_leaves_evidence(
     assert link.status_code == 200, link.text
     assert link.json()["title"] == "Phishing 2026"
     first = _ack(client, token, "ana@example.com")
-    assert (first.status_code, first.json()) == (200, {"recorded": True})  # type: ignore[attr-defined]
+    assert (first.status_code, first.json()["recorded"]) == (200, True)  # type: ignore[attr-defined]
     again = _ack(client, token, "ANA@example.com", "Someone else")
-    assert again.json() == {"recorded": False}  # type: ignore[attr-defined]
+    assert again.json()["recorded"] is False  # type: ignore[attr-defined]
     url = f"/api/v1/orgs/{org}/training-campaigns/{campaign['id']}"
     detail = client.get(url, headers=auth(subs["ana"])).json()
     assert detail["acknowledged"] == 1
@@ -126,7 +126,7 @@ def test_the_public_link_refuses_what_it_should(
     assert _ack(client, token, "b@example.com").status_code == 200  # type: ignore[attr-defined]
     full = _ack(client, token, "c@example.com")
     assert (full.status_code, full.json()["detail"]["code"]) == (409, "compliance.training_full")  # type: ignore[attr-defined]
-    assert _ack(client, token, "a@example.com").json() == {"recorded": False}  # type: ignore[attr-defined]
+    assert _ack(client, token, "a@example.com").json()["recorded"] is False  # type: ignore[attr-defined]
     with superuser.begin() as conn:
         conn.execute(
             text("UPDATE training_campaigns SET closes_on = :d WHERE id = :i"),

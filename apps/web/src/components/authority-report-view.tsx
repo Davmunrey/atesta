@@ -12,7 +12,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Fact, Facts } from "@atesta/ui/facts";
 import { FormField } from "@atesta/ui/form";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
-import { localInput } from "./incidents-view";
+import { localInput } from "@/lib/today";
 import { useOptionName, useTitle } from "./option-name";
 import { RecordSummary } from "./record-summary";
 

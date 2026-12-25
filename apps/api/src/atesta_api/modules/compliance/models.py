@@ -837,11 +837,27 @@ class TrainingCampaign(TenantMixin, Base):
         ),
         CheckConstraint("token_sha256 ~ '^[0-9a-f]{64}$'", name="token_format"),
         CheckConstraint("(closed_at IS NULL) = (closed_by IS NULL)", name="closed_together"),
+        CheckConstraint(
+            "CASE WHEN jsonb_typeof(guides) = 'array' AND jsonb_typeof(policies) = 'array'"
+            " THEN material_url IS NOT NULL OR jsonb_array_length(guides) > 0"
+            " OR jsonb_array_length(policies) > 0 ELSE false END",
+            name="has_content",
+        ),
+        CheckConstraint("jsonb_typeof(teams) = 'array'", name="teams_array"),
+        CheckConstraint("remind IN ('never', 'weekly', 'monthly')", name="remind"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(Text)
-    material_url: Mapped[str] = mapped_column(Text)
+    material_url: Mapped[str | None] = mapped_column(Text)
+    guides: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    # What each policy said when the training was created: {"policy_id", "text_number", "version"}.
+    policies: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, server_default=text("'[]'::jsonb")
+    )
+    addressed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    teams: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    remind: Mapped[str] = mapped_column(Text, server_default="never")
     closes_on: Mapped[date] = mapped_column(Date)
     token_sha256: Mapped[str] = mapped_column(CHAR(64), index=True)
     created_by: Mapped[uuid.UUID]
@@ -850,11 +866,172 @@ class TrainingCampaign(TenantMixin, Base):
     closed_by: Mapped[uuid.UUID | None]
 
 
+class TrainingPerson(TenantMixin, Base):
+    """Someone who works for the organization and has no account (employee-training spec)."""
+
+    __tablename__ = "training_people"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "email"),
+        CheckConstraint("length(btrim(full_name)) BETWEEN 1 AND 200", name="name_length"),
+        CheckConstraint("length(email) BETWEEN 3 AND 320", name="email_length"),
+        CheckConstraint("length(team) <= 100", name="team_length"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    full_name: Mapped[str] = mapped_column(Text)
+    email: Mapped[str] = mapped_column(Text)
+    team: Mapped[str] = mapped_column(Text, server_default="")
+    added_by: Mapped[uuid.UUID]
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    left_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TrainingRecipient(TenantMixin, Base):
+    """A person a training is for, and when Grulla last wrote to them. The row is what their own
+    link names."""
+
+    __tablename__ = "training_recipients"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "campaign_id", "person_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "campaign_id"],
+            ["training_campaigns.organization_id", "training_campaigns.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "person_id"],
+            ["training_people.organization_id", "training_people.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("(mails = 0) = (mailed_at IS NULL)", name="mailed_together"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    campaign_id: Mapped[uuid.UUID]
+    person_id: Mapped[uuid.UUID]
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    mails: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    mailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TrainingAttempt(TenantMixin, Base):
+    """One go at a training's questions: how many were right, never which."""
+
+    __tablename__ = "training_attempts"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "campaign_id"],
+            ["training_campaigns.organization_id", "training_campaigns.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("correct BETWEEN 0 AND total AND total > 0", name="correct_of_total"),
+        CheckConstraint("length(email) BETWEEN 3 AND 320", name="email_length"),
+        Index("ix_training_attempts_email", "organization_id", "campaign_id", "email"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    campaign_id: Mapped[uuid.UUID]
+    email: Mapped[str] = mapped_column(Text)
+    correct: Mapped[int]
+    total: Mapped[int]
+    passed: Mapped[bool] = mapped_column(Boolean)
+    own_link: Mapped[bool] = mapped_column(Boolean)  # else the shared one, open to whoever has it
+    answered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class EmployeeReportLink(TenantMixin, Base):
+    """The link with which anyone in the organization reports something odd. One is open at a time;
+    replacing it closes the one before."""
+
+    __tablename__ = "employee_report_links"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("(closed_at IS NULL) = (closed_by IS NULL)", name="closed_together"),
+        Index(
+            "uq_employee_report_links_open",
+            "organization_id",
+            unique=True,
+            postgresql_where=text("closed_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_by: Mapped[uuid.UUID | None]
+
+
+class EmployeeReport(TenantMixin, Base):
+    """What someone saw, in their words. Their name and contact are theirs to give or not."""
+
+    __tablename__ = "employee_reports"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "link_id"],
+            ["employee_report_links.organization_id", "employee_report_links.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(what)) BETWEEN 1 AND 4000", name="what_length"),
+        CheckConstraint("length(name) <= 200", name="name_length"),
+        CheckConstraint("length(contact) <= 320", name="contact_length"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    link_id: Mapped[uuid.UUID]
+    what: Mapped[str] = mapped_column(Text)
+    noticed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    name: Mapped[str] = mapped_column(Text, server_default="")
+    contact: Mapped[str] = mapped_column(Text, server_default="")
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class EmployeeReportDecision(TenantMixin, Base):
+    """What a person decided about a report, once: an incident, or nothing more to do."""
+
+    __tablename__ = "employee_report_decisions"
+    __table_args__ = (
+        PrimaryKeyConstraint("organization_id", "report_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "report_id"],
+            ["employee_reports.organization_id", "employee_reports.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "incident_id"],
+            ["incidents.organization_id", "incidents.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("(incident_id IS NULL) = (length(note) > 0)", name="incident_or_note"),
+        CheckConstraint("length(note) <= 1000", name="note_length"),
+    )
+
+    report_id: Mapped[uuid.UUID]
+    incident_id: Mapped[uuid.UUID | None]
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    decided_by: Mapped[uuid.UUID]
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class TrainingAcknowledgement(TenantMixin, Base):
     __tablename__ = "training_acknowledgements"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
-        UniqueConstraint("organization_id", "campaign_id", "email"),
+        UniqueConstraint(
+            "organization_id",
+            "campaign_id",
+            "email",
+            "own_link",
+            name="uq_training_acknowledgements_once",
+        ),
         ForeignKeyConstraint(
             ["organization_id", "campaign_id"],
             ["training_campaigns.organization_id", "training_campaigns.id"],
@@ -868,6 +1045,8 @@ class TrainingAcknowledgement(TenantMixin, Base):
     campaign_id: Mapped[uuid.UUID]
     full_name: Mapped[str] = mapped_column(Text)
     email: Mapped[str] = mapped_column(Text)
+    # False: through the shared link, where whoever answers types the name and the email.
+    own_link: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     acknowledged_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -1299,6 +1478,7 @@ REHEARSAL_KINDS = (
     "check_fails",
     "accounts_to_remove",
     "training_reach",
+    "training_missing",
     "policy_unapproved",
     "policy_review_due",
     "supplier_unreviewed",

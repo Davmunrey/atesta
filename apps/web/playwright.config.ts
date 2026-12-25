@@ -70,6 +70,7 @@ export default defineConfig({
         ATESTA_WEB_ORIGIN: "https://localhost:3000",
         ATESTA_WEB_BASE_URL: "https://localhost:3000",
         ATESTA_SESSION_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
+        ATESTA_NOTIFICATIONS_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
         ATESTA_DOSSIER_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
         // Sign-in for agents (mcp-oauth spec), with one synthetic approved client.
         ATESTA_MCP_REMOTE: "1",
@@ -95,7 +96,7 @@ export default defineConfig({
       url: "https://localhost:3000/",
       reuseExistingServer: false,
       ignoreHTTPSErrors: true,
-      env: { TLS: "1", NO_REFERRER: "/invite,/training,/unsubscribe,/supplier-questionnaire,/evidence" },
+      env: { TLS: "1", NO_REFERRER: "/invite,/training,/report,/unsubscribe,/supplier-questionnaire,/evidence" },
     },
   ],
 });

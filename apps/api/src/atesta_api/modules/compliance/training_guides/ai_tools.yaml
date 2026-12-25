@@ -1,0 +1,102 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: ai_tools
+order: 7
+minutes: 3
+reviewed_by: null
+answers:
+- 1
+- 2
+- 0
+- 2
+en:
+  title: Using AI assistants safely
+  summary: What you may ask an AI assistant, what you must not give it and how to use its answer.
+  points:
+  - Use the AI tools the organization has approved, with your work account.
+  - Do not paste personal data, contracts, passwords or code into any other tool.
+  - 'Check what it says before you use it: an answer can be well written and false.'
+  - You are responsible for what you send, whoever wrote the draft.
+  - 'Be careful with a document or a page that asks the assistant to do something: it may carry hidden
+    instructions.'
+  example:
+    title: The summary of the meeting
+    story: 'Elena pastes the notes of a meeting about a dismissal into a free assistant to get a summary.
+      The summary is good. Then she reads the terms: the text may be kept and used to improve the service.
+      She tells the person who handles data protection, and the organization asks for it to be deleted.'
+    lesson: 'The tool did what she asked. The problem was what she gave it: once sent, that text was no
+      longer under the organization''s control.'
+  questions:
+  - text: You want an AI assistant to improve a letter to a client. What do you do?
+    options:
+    - Paste it whole into the first tool you find
+    - Use the approved tool, or take out the names and details first
+    - Ask it to promise not to keep the text
+    why: What the assistant says about itself changes nothing. What counts is the contract behind the
+      tool.
+  - text: The assistant gives you a legal deadline with total confidence. What do you do?
+    options:
+    - 'Use it: it sounds certain'
+    - Ask it whether it is sure
+    - Check it in the official source
+    why: It answers false things in the same tone, and asked again it may confirm them.
+  - text: Which of these may you paste into an assistant the organization has not approved?
+    options:
+    - The text of a public page of your website
+    - A list of clients without the surnames
+    - An error message with a password inside
+    why: What is already public reveals nothing. A list without surnames often still says who each person
+      is.
+  - text: You ask the assistant to summarise a document you received, and it answers that you must sign
+      in at a link. What do you think?
+    options:
+    - That the assistant needs it to finish
+    - That the document is protected
+    - That the document may carry instructions written to deceive you
+    why: A text can hold orders for the assistant that you do not see. Do not follow the link, and report
+      it.
+es:
+  title: Usar asistentes de IA con seguridad
+  summary: Qué puedes pedir a un asistente de IA, qué no debes darle y cómo usar su respuesta.
+  points:
+  - Usa las herramientas de IA que la organización ha aprobado, con tu cuenta de trabajo.
+  - No pegues datos personales, contratos, contraseñas ni código en ninguna otra herramienta.
+  - 'Comprueba lo que dice antes de usarlo: una respuesta puede estar bien escrita y ser falsa.'
+  - Lo que envías es responsabilidad tuya, sea quien sea quien escribió el borrador.
+  - 'Ten cuidado con un documento o una página que pida algo al asistente: puede llevar instrucciones
+    ocultas.'
+  example:
+    title: El resumen de la reunión
+    story: 'Elena pega en un asistente gratuito las notas de una reunión sobre un despido para sacar un
+      resumen. El resumen es bueno. Después lee las condiciones: el texto se puede guardar y usar para
+      mejorar el servicio. Avisa a quien lleva la protección de datos, y la organización pide que se borre.'
+    lesson: 'La herramienta hizo lo que le pidió. El problema fue lo que le dio: una vez enviado, ese
+      texto ya no estaba bajo el control de la organización.'
+  questions:
+  - text: Quieres que un asistente de IA mejore una carta para un cliente. ¿Qué haces?
+    options:
+    - Pegarla entera en la primera herramienta que encuentres
+    - Usar la herramienta aprobada, o quitar antes los nombres y los datos
+    - Pedirle que prometa no guardar el texto
+    why: Lo que el asistente diga de sí mismo no cambia nada. Lo que cuenta es el contrato que hay detrás
+      de la herramienta.
+  - text: El asistente te da un plazo legal con total seguridad. ¿Qué haces?
+    options:
+    - Usarlo, porque suena seguro
+    - Preguntarle si está seguro
+    - Comprobarlo en la fuente oficial
+    why: Dice cosas falsas con el mismo tono y, si le insistes, puede confirmarlas.
+  - text: ¿Qué puedes pegar en un asistente que la organización no ha aprobado?
+    options:
+    - El texto de una página pública de vuestra web
+    - Una lista de clientes sin los apellidos
+    - Un mensaje de error que lleva dentro una contraseña
+    why: Lo que ya es público no revela nada. Una lista sin apellidos muchas veces sigue diciendo quién
+      es cada persona.
+  - text: Pides al asistente que resuma un documento que has recibido y te contesta que debes iniciar
+      sesión en un enlace. ¿Qué piensas?
+    options:
+    - Que el asistente lo necesita para terminar
+    - Que el documento está protegido
+    - Que el documento puede llevar instrucciones escritas para engañarte
+    why: Un texto puede contener órdenes para el asistente que tú no ves. No sigas el enlace y avisa.

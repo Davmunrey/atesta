@@ -309,18 +309,44 @@
       },
       "AcknowledgeIn": {
         "properties": {
+          "answers": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "default": {},
+            "maxProperties": 20,
+            "title": "Answers",
+            "type": "object"
+          },
           "email": {
-            "maxLength": 320,
-            "minLength": 3,
-            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
-            "title": "Email",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
           },
           "full_name": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Full Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
           },
           "token": {
             "maxLength": 200,
@@ -330,22 +356,43 @@
           }
         },
         "required": [
-          "token",
-          "full_name",
-          "email"
+          "token"
         ],
         "title": "AcknowledgeIn",
         "type": "object"
       },
       "Acknowledged": {
         "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
           "recorded": {
             "title": "Recorded",
             "type": "boolean"
+          },
+          "review": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerReview"
+            },
+            "title": "Review",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
           }
         },
         "required": [
-          "recorded"
+          "recorded",
+          "passed",
+          "correct",
+          "total",
+          "review"
         ],
         "title": "Acknowledged",
         "type": "object"
@@ -2027,6 +2074,34 @@
           "document_url"
         ],
         "title": "AnswerOut",
+        "type": "object"
+      },
+      "AnswerReview": {
+        "properties": {
+          "guide": {
+            "title": "Guide",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "boolean"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guide",
+          "question",
+          "right",
+          "why"
+        ],
+        "title": "AnswerReview",
         "type": "object"
       },
       "AnswerValue": {
@@ -4515,6 +4590,11 @@
             "title": "Acknowledgements",
             "type": "array"
           },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
+          },
           "closed_at": {
             "anyOf": [
               {
@@ -4532,10 +4612,40 @@
             "title": "Closes On",
             "type": "string"
           },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -4543,12 +4653,68 @@
             "type": "string"
           },
           "material_url": {
-            "title": "Material Url",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Url"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonState"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
           },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
           }
         },
         "required": [
@@ -4559,9 +4725,141 @@
           "created_at",
           "closed_at",
           "acknowledged",
-          "acknowledgements"
+          "acknowledgements",
+          "people"
         ],
         "title": "CampaignDetail",
+        "type": "object"
+      },
+      "CampaignForKey": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "material_url": {
+            "title": "Material Url",
+            "type": "string"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "material_url",
+          "closes_on",
+          "created_at",
+          "closed_at",
+          "acknowledged"
+        ],
+        "title": "CampaignForKey",
         "type": "object"
       },
       "CampaignIn": {
@@ -4587,8 +4885,8 @@
         },
         "required": [
           "title",
-          "material_url",
-          "closes_on"
+          "closes_on",
+          "material_url"
         ],
         "title": "CampaignIn",
         "type": "object"
@@ -4598,6 +4896,11 @@
           "acknowledged": {
             "title": "Acknowledged",
             "type": "integer"
+          },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
           },
           "closed_at": {
             "anyOf": [
@@ -4616,10 +4919,40 @@
             "title": "Closes On",
             "type": "string"
           },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -4627,12 +4960,61 @@
             "type": "string"
           },
           "material_url": {
-            "title": "Material Url",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Url"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
           },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
           }
         },
         "required": [
@@ -8149,6 +8531,11 @@
             "title": "Acknowledged",
             "type": "integer"
           },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
+          },
           "closed_at": {
             "anyOf": [
               {
@@ -8166,10 +8553,183 @@
             "title": "Closes On",
             "type": "string"
           },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "material_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Url"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "material_url",
+          "closes_on",
+          "created_at",
+          "closed_at",
+          "acknowledged",
+          "link"
+        ],
+        "title": "CreatedCampaign",
+        "type": "object"
+      },
+      "CreatedCampaignForKey": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -8184,9 +8744,51 @@
             "title": "Material Url",
             "type": "string"
           },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
           }
         },
         "required": [
@@ -8199,7 +8801,7 @@
           "acknowledged",
           "link"
         ],
-        "title": "CreatedCampaign",
+        "title": "CreatedCampaignForKey",
         "type": "object"
       },
       "CreatedEvidenceRequest": {
@@ -9881,7 +10483,8 @@
               "evidence_answer",
               "evidence_unanswered",
               "supplier_followup",
-              "client_questionnaire"
+              "client_questionnaire",
+              "employee_report"
             ],
             "title": "Kind",
             "type": "string"
@@ -9974,6 +10577,194 @@
           "due_on"
         ],
         "title": "EarlierDecision",
+        "type": "object"
+      },
+      "EmployeeReportIn": {
+        "properties": {
+          "contact": {
+            "default": "",
+            "maxLength": 320,
+            "title": "Contact",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "noticed_at": {
+            "format": "date-time",
+            "title": "Noticed At",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          },
+          "what": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "what",
+          "noticed_at"
+        ],
+        "title": "EmployeeReportIn",
+        "type": "object"
+      },
+      "EmployeeReportLinkIn": {
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "EmployeeReportLinkIn",
+        "type": "object"
+      },
+      "EmployeeReportLinkOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "url",
+          "available"
+        ],
+        "title": "EmployeeReportLinkOut",
+        "type": "object"
+      },
+      "EmployeeReportOut": {
+        "properties": {
+          "contact": {
+            "title": "Contact",
+            "type": "string"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportDecisionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "noticed_at": {
+            "format": "date-time",
+            "title": "Noticed At",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "what",
+          "noticed_at",
+          "received_at",
+          "name",
+          "contact",
+          "decision"
+        ],
+        "title": "EmployeeReportOut",
+        "type": "object"
+      },
+      "EmployeeReportPage": {
+        "properties": {
+          "lang": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "organization": {
+            "title": "Organization",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang",
+          "organization"
+        ],
+        "title": "EmployeeReportPage",
+        "type": "object"
+      },
+      "EmployeeReportReceived": {
+        "properties": {
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "received_at"
+        ],
+        "title": "EmployeeReportReceived",
+        "type": "object"
+      },
+      "EmployeeReportsOut": {
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/EmployeeReportLinkOut"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeReportOut"
+            },
+            "title": "Reports",
+            "type": "array"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "link",
+          "waiting",
+          "reports"
+        ],
+        "title": "EmployeeReportsOut",
         "type": "object"
       },
       "EntryKind": {
@@ -12593,6 +13384,34 @@
         "title": "GroupTitle",
         "type": "object"
       },
+      "GuideExample": {
+        "additionalProperties": false,
+        "properties": {
+          "lesson": {
+            "minLength": 1,
+            "title": "Lesson",
+            "type": "string"
+          },
+          "story": {
+            "minLength": 1,
+            "title": "Story",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "story",
+          "lesson"
+        ],
+        "title": "GuideExample",
+        "type": "object"
+      },
       "GuideNoteOut": {
         "properties": {
           "en": {
@@ -12613,6 +13432,66 @@
           "ref"
         ],
         "title": "GuideNoteOut",
+        "type": "object"
+      },
+      "GuideOut": {
+        "properties": {
+          "example": {
+            "$ref": "#/components/schemas/GuideExample"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "summary",
+          "minutes",
+          "reviewed_by",
+          "points",
+          "example",
+          "questions"
+        ],
+        "title": "GuideOut",
         "type": "object"
       },
       "GuideRef": {
@@ -14707,6 +15586,7 @@
           "scan_problem",
           "work_assigned",
           "auditor_question",
+          "employee_report",
           "law_change",
           "due_digest",
           "weekly_summary",
@@ -18885,6 +19765,243 @@
         "title": "PendingProposal",
         "type": "object"
       },
+      "PeopleAdded": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "updated"
+        ],
+        "title": "PeopleAdded",
+        "type": "object"
+      },
+      "PeopleIn": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonIn"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "title": "PeopleIn",
+        "type": "object"
+      },
+      "PeopleOut": {
+        "properties": {
+          "by_email": {
+            "title": "By Email",
+            "type": "boolean"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people",
+          "limit",
+          "by_email"
+        ],
+        "title": "PeopleOut",
+        "type": "object"
+      },
+      "PersonIn": {
+        "properties": {
+          "email": {
+            "maxLength": 320,
+            "pattern": "^\\s*[!-?A-~]+@[!-?A-~]+\\.[!-?A-~]+\\s*$",
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "team": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "email"
+        ],
+        "title": "PersonIn",
+        "type": "object"
+      },
+      "PersonOut": {
+        "properties": {
+          "added_at": {
+            "format": "date-time",
+            "title": "Added At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "email",
+          "team",
+          "added_at",
+          "pending"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "PersonState": {
+        "description": "One of the people a training is addressed to.",
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "left": {
+            "title": "Left",
+            "type": "boolean"
+          },
+          "mailed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailed At"
+          },
+          "mails": {
+            "title": "Mails",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "boolean"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "typed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed At"
+          }
+        },
+        "required": [
+          "full_name",
+          "email",
+          "team",
+          "completed_at",
+          "typed_at",
+          "missing",
+          "left",
+          "mails",
+          "mailed_at",
+          "attempts",
+          "correct",
+          "total"
+        ],
+        "title": "PersonState",
+        "type": "object"
+      },
       "PickReason": {
         "enum": [
           "group",
@@ -19702,6 +20819,30 @@
           "retired"
         ],
         "title": "PolicyOut",
+        "type": "object"
+      },
+      "PolicyRef": {
+        "properties": {
+          "policy_id": {
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_id",
+          "title",
+          "version"
+        ],
+        "title": "PolicyRef",
         "type": "object"
       },
       "PolicyTemplateOut": {
@@ -21010,12 +22151,66 @@
             "title": "Closes On",
             "type": "string"
           },
+          "completed": {
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingGuideText"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
           "lang": {
             "$ref": "#/components/schemas/Language"
           },
           "material_url": {
-            "title": "Material Url",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Url"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "organization": {
+            "title": "Organization",
             "type": "string"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingLinkPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingPolicyText"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "report_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Token"
           },
           "title": {
             "title": "Title",
@@ -21024,9 +22219,16 @@
         },
         "required": [
           "lang",
+          "organization",
           "title",
           "material_url",
-          "closes_on"
+          "closes_on",
+          "minutes",
+          "guides",
+          "policies",
+          "person",
+          "completed",
+          "report_token"
         ],
         "title": "PublicCampaign",
         "type": "object"
@@ -22999,6 +24201,7 @@
           "check_fails",
           "accounts_to_remove",
           "training_reach",
+          "training_missing",
           "policy_unapproved",
           "policy_review_due",
           "supplier_unreviewed",
@@ -23182,6 +24385,14 @@
           }
         ]
       },
+      "Remind": {
+        "enum": [
+          "never",
+          "weekly",
+          "monthly"
+        ],
+        "type": "string"
+      },
       "Report": {
         "properties": {
           "actions": {
@@ -23305,6 +24516,65 @@
           "work_overdue"
         ],
         "title": "Report",
+        "type": "object"
+      },
+      "ReportDecisionOut": {
+        "properties": {
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_id",
+          "note",
+          "decided_by",
+          "decided_at"
+        ],
+        "title": "ReportDecisionOut",
+        "type": "object"
+      },
+      "ReportDismissalIn": {
+        "properties": {
+          "note": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "ReportDismissalIn",
         "type": "object"
       },
       "ReportOffer": {
@@ -29466,6 +30736,189 @@
         "title": "TopicRecords",
         "type": "object"
       },
+      "TrainingGuideText": {
+        "properties": {
+          "example": {
+            "$ref": "#/components/schemas/GuideExample"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "summary",
+          "points",
+          "example",
+          "questions"
+        ],
+        "title": "TrainingGuideText",
+        "type": "object"
+      },
+      "TrainingIn": {
+        "description": "What a person starts in the app: any mix of guides, policies and their own material.",
+        "properties": {
+          "audience": {
+            "default": "link",
+            "enum": [
+              "link",
+              "everyone",
+              "teams"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Guides",
+            "type": "array"
+          },
+          "material_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Url"
+          },
+          "policy_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Policy Ids",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Teams",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "closes_on"
+        ],
+        "title": "TrainingIn",
+        "type": "object"
+      },
+      "TrainingLinkPerson": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "email"
+        ],
+        "title": "TrainingLinkPerson",
+        "type": "object"
+      },
+      "TrainingPolicyText": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "version",
+          "body"
+        ],
+        "title": "TrainingPolicyText",
+        "type": "object"
+      },
+      "TrainingQuestion": {
+        "properties": {
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "options"
+        ],
+        "title": "TrainingQuestion",
+        "type": "object"
+      },
       "Transposition": {
         "additionalProperties": false,
         "description": "National measures notified for a directive, for exactly the 27 Member States, from one\npull of the Publications Office (transposition spec, issue 437). Context, never requirements; a\ncandidate until the owner signs it: the reviewer's name and the date, both or neither.",
@@ -31072,6 +32525,88 @@
           "api-keys"
         ],
         "x-grulla-scope": "compliance:read"
+      }
+    },
+    "/api/v1/employee-reports": {
+      "post": {
+        "operationId": "send_employee_report_api_v1_employee_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeReportReceived"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Employee Report",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/employee-reports/link": {
+      "post": {
+        "operationId": "read_report_link_api_v1_employee_reports_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeReportLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeReportPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Report Link",
+        "tags": [
+          "compliance"
+        ]
       }
     },
     "/api/v1/evidence-request/answer": {
@@ -37238,6 +38773,276 @@
           }
         ],
         "summary": "Read",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/employee-reports": {
+      "get": {
+        "operationId": "list_employee_reports_api_v1_orgs__org_id__employee_reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeReportsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Employee Reports",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/employee-reports/link": {
+      "delete": {
+        "operationId": "close_employee_report_link_api_v1_orgs__org_id__employee_reports_link_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Employee Report Link",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "description": "The first one, or a new one in place of it: the earlier one stops working at once.",
+        "operationId": "open_employee_report_link_api_v1_orgs__org_id__employee_reports_link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeReportLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Employee Report Link",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/employee-reports/{report_id}/dismissal": {
+      "post": {
+        "operationId": "dismiss_report_api_v1_orgs__org_id__employee_reports__report_id__dismissal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDismissalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Report",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/employee-reports/{report_id}/incident": {
+      "post": {
+        "operationId": "report_is_incident_api_v1_orgs__org_id__employee_reports__report_id__incident_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Is Incident",
         "tags": [
           "compliance"
         ]
@@ -50580,7 +52385,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CampaignIn"
+                "$ref": "#/components/schemas/TrainingIn"
               }
             }
           },
@@ -50730,6 +52535,216 @@
           }
         ],
         "summary": "Close Campaign",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/training-guides": {
+      "get": {
+        "description": "Grulla's guides, in the language the organization's employees read.",
+        "operationId": "list_training_guides_api_v1_orgs__org_id__training_guides_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuideOut"
+                  },
+                  "title": "Response List Training Guides Api V1 Orgs  Org Id  Training Guides Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Training Guides",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/training-people": {
+      "get": {
+        "operationId": "list_training_people_api_v1_orgs__org_id__training_people_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Training People",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "description": "Adds, or updates by email. Whoever joins gets the open trainings that are for them.",
+        "operationId": "add_training_people_api_v1_orgs__org_id__training_people_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeopleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Training People",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/training-people/{person_id}": {
+      "delete": {
+        "description": "They left: no more emails, and their links stop working.",
+        "operationId": "remove_training_person_api_v1_orgs__org_id__training_people__person_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Training Person",
         "tags": [
           "compliance"
         ]
@@ -51961,7 +53976,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/CampaignOut"
+                    "$ref": "#/components/schemas/CampaignForKey"
                   },
                   "title": "Response List Campaigns Api V1 Training Campaigns Get",
                   "type": "array"
@@ -51994,7 +54009,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreatedCampaign"
+                  "$ref": "#/components/schemas/CreatedCampaignForKey"
                 }
               }
             },
