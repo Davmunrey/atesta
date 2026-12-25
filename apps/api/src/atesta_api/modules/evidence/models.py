@@ -1,12 +1,13 @@
 """Evidence tables (control-model spec, NFR-05, ADR-005). Append-only for atesta_app."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     CHAR,
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     PrimaryKeyConstraint,
@@ -166,5 +167,75 @@ class ApiIngestion(TenantMixin, Base):
     source: Mapped[str] = mapped_column(Text)
     external_id: Mapped[str | None] = mapped_column(Text)
     received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class EvidenceRequest(TenantMixin, Base):
+    """One piece of evidence asked for through a secret link (evidence-requests spec). The API
+    keeps only the token's SHA-256; it is indexed, not unique, because tenant unique keys lead with
+    organization_id. Updated to replace its link, and once to close it."""
+
+    __tablename__ = "evidence_requests"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "evidence_id"],
+            ["evidence.organization_id", "evidence.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(detail) <= 2000", name="detail_length"),
+        CheckConstraint("token_sha256 ~ '^[0-9a-f]{64}$'", name="token_format"),
+        CheckConstraint("outcome IN ('accepted', 'discarded')", name="outcome"),
+        CheckConstraint("num_nulls(outcome, closed_at, closed_by) IN (0, 3)", name="closed"),
+        CheckConstraint(
+            "(outcome IS NOT DISTINCT FROM 'accepted') = (evidence_id IS NOT NULL)",
+            name="accepted_as_evidence",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    control_key: Mapped[str] = mapped_column(Text)  # validated through compliance.api
+    title: Mapped[str] = mapped_column(Text)
+    detail: Mapped[str] = mapped_column(Text, server_default="")
+    expires_on: Mapped[date] = mapped_column(Date)
+    token_sha256: Mapped[str] = mapped_column(CHAR(64), index=True)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    outcome: Mapped[str | None] = mapped_column(Text)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_by: Mapped[uuid.UUID | None]
+    evidence_id: Mapped[uuid.UUID | None]
+
+
+class EvidenceRequestAnswer(TenantMixin, Base):
+    """What someone without an account answered, once. Append-only, and not evidence by itself."""
+
+    __tablename__ = "evidence_request_answers"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "request_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "request_id"],
+            ["evidence_requests.organization_id", "evidence_requests.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(full_name)) BETWEEN 1 AND 200", name="name_length"),
+        CheckConstraint("length(email) BETWEEN 3 AND 320", name="email_length"),
+        CheckConstraint("length(btrim(statement)) BETWEEN 1 AND 4000", name="statement_length"),
+        CheckConstraint(
+            "left(reference_url, 8) = 'https://' AND length(reference_url) <= 2000",
+            name="reference_https",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    request_id: Mapped[uuid.UUID]
+    full_name: Mapped[str] = mapped_column(Text)
+    email: Mapped[str] = mapped_column(Text)
+    statement: Mapped[str] = mapped_column(Text)
+    reference_url: Mapped[str | None] = mapped_column(Text)
+    answered_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

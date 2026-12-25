@@ -454,3 +454,32 @@ Status: accepted, in two answers on cards of 2026-12-25.
 - **Append-only:** `atesta_app` may only read them, `atesta_operator` may read and add, through column grants, and the moment of
   each row is the database's. The startup guard refuses a customer service that could write them.
 - **`GET /api/v1/status` needs no session** and returns the same to everybody.
+
+## Amendment 18 (accepted by the owner 2026-12-25, evidence-requests and trust-page specs, issues 654 and 737)
+
+Status: accepted. On 2026-12-25 the owner was asked on a card "¿Aceptas que alguien sin cuenta entre por estos dos
+enlaces?" and chose "Aceptar los dos": "Un tercero responde una petición de evidencia (texto y un enlace, sin archivos), y
+cada cliente puede publicar lo que elija." The card's reason said: "Cada enlace abre solo lo suyo. Nada es público hasta que
+un administrador lo publica, y puede retirarlo."
+
+**Evidence asked for through a link (#654)**
+
+- **New named read policy:** `evidence_requests` gets `evidence_request_token_read`, `FOR SELECT` on
+  `token_sha256 = app_setting_text('app.evidence_request_token_sha256')`. It works like
+  `assessment_token_read` (amendment 15): someone with a secret link reads that one row, and only to
+  learn its organization.
+- **New reason to enter an organization's context:** `evidence_request_link`. Under it the API reads
+  the request and the organization's name, and inserts one answer and its audit event.
+- **The answer is append-only** for `atesta_app`, and is not evidence until a member accepts it.
+
+**A page the organization publishes (#737)**
+
+- **New named read policy:** `trust_pages` gets `trust_page_read`, `FOR SELECT` on
+  `published AND address = app_setting_text('app.trust_address')`. Whoever has the address reads that
+  one row, and only while it is published.
+- **New reason to enter an organization's context:** `trust_page`, after a published page was read
+  through that policy. Under it the API only reads: the organization's name and standing, and whether
+  the records still support what an admin picked. It answers with what was picked, never with the rest.
+- **The address is stored as it is.** It is made to be shared, and an admin copies it again. It has
+  128 random bits, so that nobody finds out who uses Grulla by trying addresses.
+- **What becomes public is the admin's choice,** item by item. No default publishes anything.

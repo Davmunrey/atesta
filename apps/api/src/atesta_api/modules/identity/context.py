@@ -19,6 +19,8 @@ class ContextReason(StrEnum):
     JOB = "job"
     TRAINING_LINK = "training_link"  # ADR-012 amendment 4: a valid training link, no account
     ASSESSMENT_LINK = "assessment_link"  # ADR-012 amendment 15: a supplier's valid link
+    EVIDENCE_REQUEST_LINK = "evidence_request_link"  # ADR-012 amendment 18: a valid link
+    TRUST_PAGE = "trust_page"  # ADR-012 amendment 18: a page its organization published
     API_TOKEN = "api_token"  # noqa: S105 - a context reason, not a secret (ADR-012 amendment 5)
     UNSUBSCRIBE_LINK = "unsubscribe_link"  # ADR-012 amendment 7: one-click unsubscribe, no session
     CHAT_ACTION = "chat_action"  # ADR-012 amendment 14: a signed Slack or Teams request
@@ -42,6 +44,18 @@ def enter_assessment_link_context(session: Session, token_sha256: str) -> None:
     """Read one supplier assessment by its token's SHA-256 (policy assessment_token_read), before
     the organization is known. Writes still need enter_org_context(ASSESSMENT_LINK)."""
     set_tenant_context(session, TenantContext(assessment_token_sha256=token_sha256))
+
+
+def enter_evidence_request_context(session: Session, token_sha256: str) -> None:
+    """Read one evidence request by its token's SHA-256 (policy evidence_request_token_read),
+    before the organization is known. Writes still need enter_org_context(EVIDENCE_REQUEST_LINK)."""
+    set_tenant_context(session, TenantContext(evidence_request_token_sha256=token_sha256))
+
+
+def enter_trust_address_context(session: Session, address: str) -> None:
+    """Read one published trust page by its address (policy trust_page_read), before the
+    organization is known. The rest is read after enter_org_context(TRUST_PAGE)."""
+    set_tenant_context(session, TenantContext(trust_address=address))
 
 
 def enter_api_token_context(session: Session, token_sha256: str) -> None:

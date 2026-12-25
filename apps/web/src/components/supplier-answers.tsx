@@ -4,6 +4,7 @@ import { useFormatter, useMessages, useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useEffect, useId, useState } from "react";
 import { ANSWERS, type AnswerValue, type PublicAssessment, useAssessmentLink, useSubmitAnswers } from "@/lib/api/supplier-assessments";
 import { ASSESSMENT_KEY, DRAFT_KEY } from "@/lib/supplier-link";
+import { captureLinkToken, tab } from "@/lib/tab-link";
 import { ApiError, messageKey } from "@atesta/ui/api-error";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
@@ -11,28 +12,6 @@ import { LinkProblem } from "./public-header";
 
 type Answer = { value: AnswerValue | null; comment: string; document_url: string };
 type Draft = { token: string; full_name: string; email: string; answers: Answer[] };
-
-/** This tab's storage; without it (disabled, full) the page still works, it only forgets on reload. */
-const tab = {
-  read(key: string): string | null {
-    try { return window.sessionStorage.getItem(key); } catch { return null; }
-  },
-  write(key: string, value: string | null) {
-    try {
-      if (value === null) window.sessionStorage.removeItem(key); else window.sessionStorage.setItem(key, value);
-    } catch { /* see above */ }
-  },
-};
-
-/** The token arrives in the fragment (never sent to a server), leaves the address bar at once and
- * stays only in this tab, like the training link. */
-export function captureAssessmentToken(): string | null {
-  const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
-  if (!token) return tab.read(ASSESSMENT_KEY);
-  window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  tab.write(ASSESSMENT_KEY, token);
-  return token;
-}
 
 /** What this tab had typed for this same link and the same number of questions. */
 function savedDraft(token: string, questions: number): Draft {
@@ -52,7 +31,7 @@ export function SupplierAnswers() {
   const [sent, setSent] = useState(false);
   // Browser-only state (the fragment), read once after hydration.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setToken(captureAssessmentToken()), []);
+  useEffect(() => setToken(captureLinkToken(ASSESSMENT_KEY)), []);
   const link = useAssessmentLink(token ?? null);
   if (token === null) return <LinkProblem title={t("unavailable")}>{t("missing")}</LinkProblem>;
   if (token === undefined || link.isPending) return <p role="status">{t("loading")}</p>;

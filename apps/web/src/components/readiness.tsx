@@ -9,7 +9,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { MINUTE } from "@atesta/ui/deadline";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
@@ -69,7 +69,7 @@ export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" ||
 const mineKey = (i: MyWorkItem) => `mine:${i.framework_key}:${i.code}`;
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "evidence_answer", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
 
 /** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
 export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled?: boolean } = {}): Attention[] {
@@ -84,6 +84,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
     law_change: () => orgLawChanges(id),
     supplier_assessment: (d: string, item: string) => orgSupplierAssessment(id, item), supplier_evaluation: (d: string, item: string) => orgSupplierAssessment(id, item),
+    evidence_answer: () => orgEvidenceRequests(id), evidence_unanswered: () => orgEvidenceRequests(id),
     supplier_followup: (d: string) => `${orgSupplier(id, d)}#followups`,
     internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
     continuity_unapproved: (d: string) => orgContinuityService(id, d), continuity_review: (d: string) => orgContinuityService(id, d),
@@ -97,7 +98,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
   } as const;
   const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
-    supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks",
+    supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks", evidence_answer: "frameworks", evidence_unanswered: "frameworks",
     internal_audit: "audits", audit_finding: "audits", continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
     risk_review: "risks", register_risk_review: "risks", register_risk_unevaluated: "risks", objective: "governance", objective_check: "governance", meeting: "governance",
     privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients" } as const satisfies Record<keyof typeof hrefs, Area>;

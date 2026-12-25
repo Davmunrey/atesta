@@ -114,6 +114,9 @@ TENANT = frozenset(
         "chat_destinations",  # ADR-012 amendment 14
         "chat_deliveries",  # ADR-012 amendment 14
         "chat_acknowledgements",  # ADR-012 amendment 14
+        "evidence_requests",  # ADR-012 amendment 18
+        "evidence_request_answers",  # ADR-012 amendment 18
+        "trust_pages",  # ADR-012 amendment 18
         "support_threads",
         "support_messages",
         "subscriptions",  # billing: read-only for atesta_app, set by the operator
@@ -207,6 +210,7 @@ APPEND_ONLY = frozenset(
         "supplier_evaluations",
         "supplier_followups",
         "supplier_followup_updates",
+        "evidence_request_answers",
         "api_ingestions",
     }
 )

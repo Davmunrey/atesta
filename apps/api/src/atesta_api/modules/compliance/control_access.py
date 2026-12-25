@@ -47,3 +47,11 @@ def visible_controls(session: Session, keys: Collection[str]) -> set[str]:
 
 def control_is_visible(session: Session, key: str) -> bool:
     return key in visible_controls(session, [key])
+
+
+def control_titles(session: Session, keys: set[str]) -> dict[str, tuple[str, str]]:
+    """Spanish and English title of each control, for lists that name one."""
+    rows = session.execute(
+        select(Control.key, Control.title_es, Control.title_en).where(Control.key.in_(keys))
+    )
+    return {key: (es, en) for key, es, en in rows}

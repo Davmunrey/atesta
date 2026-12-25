@@ -117,11 +117,11 @@ it("keeps the folded group open on the page the person is on", async () => {
 it("folds nothing that has been used, nor anything when the answer fails", async () => {
   renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(15));
+  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(16));
   expect(screen.queryByText(/More records/)).toBeNull();
   cleanup();
   renderUse([503, {}]);
-  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(15);
+  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(16);
 });
 
 it("provides a skip link to the main content", async () => {

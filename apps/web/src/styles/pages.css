@@ -312,7 +312,22 @@
   .answer-options input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-link); }
   .supplier-answers :is(textarea, input:not([type="radio"])) { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-fg); caret-color: var(--color-link); }
   .supplier-answers textarea { resize: vertical; field-sizing: content; max-height: 24rem; }
+  .supplier-answers.evidence-answer textarea { min-height: 9rem; }
   .supplier-answers :user-invalid { border-color: var(--color-danger); }
+}
+
+/* The trust page (trust-page spec), in public and in the editor's preview. */
+@layer components {
+  .public-card:has(.trust-page) { width: min(100%, 48rem); }
+  .trust-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; overflow-wrap: anywhere; }
+  .trust-name { font-size: 1.25rem; font-weight: 600; }
+  .trust-section { display: grid; gap: 0.25rem; margin-top: 1rem; }
+  .trust-section > :is(h2, h4) { font-size: 1.125rem; font-weight: 600; }
+  .trust-section > ul { margin-top: 0.5rem; }
+  .trust-section li { display: grid; gap: 0.125rem; padding-block: 0.75rem; border-top: 1px solid var(--color-border-subtle); }
+  .trust-section strong { font-weight: 500; }
+  .trust-fact { color: var(--color-muted); font-size: 0.875rem; }
+  .trust-note { display: grid; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: 0.875rem; max-width: 70ch; }
 }
 
 /* Leaving (customer-experience spec): what to take, row by row, and the two ways out. */

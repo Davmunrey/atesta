@@ -157,6 +157,18 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/followups/{{followup_id}}/plan"),
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/followups/{{followup_id}}/reopen"),
     ("PUT", f"{ORG}/supplier-questionnaires/{{questionnaire_id}}"),
+    # evidence asked for through a link: a stranger's own words, for a person to judge (#654)
+    ("GET", f"{ORG}/evidence-requests"),
+    ("POST", f"{ORG}/controls/{{control_key}}/evidence-requests"),
+    ("POST", f"{ORG}/evidence-requests/{{request_id}}/accept"),
+    ("POST", f"{ORG}/evidence-requests/{{request_id}}/discard"),
+    ("POST", f"{ORG}/evidence-requests/{{request_id}}/link"),
+    # what the organization makes public: a person decides (#737)
+    ("GET", f"{ORG}/trust-page"),
+    ("PUT", f"{ORG}/trust-page"),
+    ("POST", f"{ORG}/trust-page/address"),
+    ("POST", f"{ORG}/trust-page/publish"),
+    ("POST", f"{ORG}/trust-page/withdraw"),
     # the plan (work-plan spec): people give work to people
     ("GET", f"{ORG}/plan"),
     ("GET", f"{ORG}/tasks"),
@@ -402,6 +414,10 @@ PUBLIC = {
     ("POST", "/api/v1/training/acknowledge"),
     ("POST", "/api/v1/supplier-assessment/answers"),
     ("POST", "/api/v1/supplier-assessment/link"),
+    # Evidence asked for through a link, and a published trust page (ADR-012 amendment 18).
+    ("POST", "/api/v1/evidence-request/answer"),
+    ("POST", "/api/v1/evidence-request/link"),
+    ("GET", "/api/v1/trust/{address}"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
     ("POST", "/api/v1/unsubscribe"),
     # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).

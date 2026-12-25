@@ -2,8 +2,8 @@
  * The six flows that must never break, through the real web, API and Postgres, with nothing
  * mocked: a new company reaches its first assessed measure; a measure is assessed and reaches the
  * dossier and the CSV; a record reaches what falls due, the report and the dossier; a verifiable
- * copy is checked by someone with no account, and a changed one is caught; another
- * organization reads nothing; a write from another origin is refused. Run it after stack.sh up.
+ * copy is checked by someone with no account, and a changed one is caught; somebody
+ * without an account answers a request for evidence; another organization reads nothing; a write from another origin is refused. Run it after stack.sh up.
  * Usage: node .claude/skills/verify/flows.mts
  */
 import assert from "node:assert/strict";
@@ -178,12 +178,46 @@ await flow("a new company starts", async () => {
   return `first measure assessed after ${actions} actions`;
 });
 
+/** Evidence asked for by link (evidence-requests spec): from a measure, to its answer, to its evidence. */
+await flow("an answer without an account becomes evidence", async () => {
+  const title = `Backup report ${crypto.randomUUID()}`;
+  const said = `<b>Restored</b> ${crypto.randomUUID()}`;
+  const requirements = (await (await owner.request.get(f)).json()).requirements as { code: string; controls: { key: string }[] }[];
+  const measure = requirements.find((r) => r.controls.length > 0)!;
+  const control = measure.controls[0]!.key;
+  await owner.goto(`${base}/app/framework?org=${org}&framework=${FRAMEWORK}&measure=${encodeURIComponent(measure.code)}`);
+  await owner.getByRole("button", { name: "Ask by link" }).click();
+  await owner.getByLabel("What you need").fill(title);
+  await owner.getByRole("button", { name: "Create link" }).click();
+  const link = await owner.getByLabel("Link to answer").inputValue();
+
+  const guest = await (await browser.newContext()).newPage();
+  guest.setDefaultTimeout(10_000);
+  await guest.goto(`${base}${new URL(link).pathname}${new URL(link).hash}`);
+  await guest.getByRole("heading", { level: 1, name: title }).waitFor();
+  await guest.getByLabel("Your answer").fill(said);
+  await guest.getByLabel("Full name").fill("Luz Vega");
+  await guest.getByLabel("Email").fill("luz@example.test");
+  await guest.getByRole("button", { name: "Send answer" }).click();
+  await guest.getByRole("heading", { level: 1, name: "Answer sent" }).waitFor();
+
+  const statements = async () => JSON.stringify(await (await owner.request.get(`${base}/api/v1/orgs/${org}/controls/${control}/evidence`)).json());
+  assert.ok(!(await statements()).includes(said), "it is evidence before anybody accepted it");
+  await owner.goto(`${base}/app/my-work?org=${org}`);
+  await owner.getByRole("link", { name: new RegExp(title) }).click();
+  await owner.getByText(said).waitFor();
+  await owner.getByRole("button", { name: `Record as evidence ${title}` }).click();
+  await owner.getByText(/is now evidence of the control/).waitFor();
+  assert.ok((await statements()).includes(said), "it is not evidence after accepting it");
+  return `asked from ${measure.code}, answered without an account, in My work, and evidence once accepted`;
+});
+
 await flow("another organization reads nothing", async () => {
   const outsider = await signIn(`outsider-${crypto.randomUUID()}@example.test`);
   const created = await outsider.request.post(`${base}/api/v1/orgs`, { data: { name: "Another organization" }, headers: { Origin: base } });
   assert.equal(created.status(), 201);
   const o = `${base}/api/v1/orgs/${org}`;
-  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/assets`, `${o}/task-proposals`, `${o}/suppliers`, `${o}/supplier-questionnaires`, `${o}/authority-reports`, `${o}/internal-audits`, `${o}/audit-rehearsals`, `${o}/client-questionnaires`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/plan`, `${o}/tasks`, `${o}/support`, `${o}/report`, `${o}/export`, `${o}/export/files`, `${f}/register`, `${f}/dossier`, `${f}/dossier/copies`, `${f}/applicability.csv`];
+  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/assets`, `${o}/task-proposals`, `${o}/suppliers`, `${o}/supplier-questionnaires`, `${o}/authority-reports`, `${o}/internal-audits`, `${o}/audit-rehearsals`, `${o}/client-questionnaires`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/plan`, `${o}/tasks`, `${o}/evidence-requests`, `${o}/trust-page`, `${o}/support`, `${o}/report`, `${o}/export`, `${o}/export/files`, `${f}/register`, `${f}/dossier`, `${f}/dossier/copies`, `${f}/applicability.csv`];
   for (const path of paths) {
     // The owner's answer first: a path that fails for everyone would prove nothing.
     assert.equal((await owner.request.get(path)).status(), 200, `owner on ${path}`);

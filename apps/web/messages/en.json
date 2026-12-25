@@ -35,7 +35,8 @@
       "body": "Opening an invitation keeps its code in tab storage under the name <key>invitation</key>, so it can be recovered after sign-in. This is not a cookie. It remains for the tab session and is removed when you accept the invitation.",
       "supplier": "If you answer a questionnaire as a supplier, the link’s code, your answers, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answers, and everything is removed when you close the tab.",
       "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished.",
-      "measure": "What you type when you assess a measure and have not saved yet is kept in the tab under the name <key>drafts</key>, so that leaving the page does not lose it. It is removed when you save it, cancel, sign out or close the tab."
+      "measure": "What you type when you assess a measure and have not saved yet is kept in the tab under the name <key>drafts</key>, so that leaving the page does not lose it. It is removed when you save it, cancel, sign out or close the tab.",
+      "evidence": "If you answer a request for evidence, the link’s code, your answer, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answer, and everything goes when you close the tab."
     },
     "signin": {
       "title": "Sign-in page",
@@ -542,7 +543,12 @@
       "client_questionnaire_no_file": "This questionnaire did not come from an Excel file with a column for the answers. Download the table.",
       "client_questionnaire_status": "The questionnaire changed status in the meantime. Reload the page.",
       "client_questionnaire_sent_later": "The date sent cannot be in the future.",
-      "client_questionnaire_unanswered": "You cannot mark it as sent with no answers."
+      "client_questionnaire_unanswered": "You cannot mark it as sent with no answers.",
+      "trust_page_changed": "Someone else changed this page after you opened it, and nothing was saved. Copy what you typed and reload the page.",
+      "trust_page_unsaved": "Save the page first.",
+      "trust_page_choice_invalid": "Something you picked can no longer be shown. Reload the page and choose again.",
+      "trust_page_not_found": "This page is not available.",
+      "trust_page_needs_plan": "The page can be published once your organization has a plan."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -621,7 +627,17 @@
       "file_type_not_allowed": "That file type is not accepted. Upload a PDF, PNG, JPG, TXT, CSV, DOCX or XLSX.",
       "length_required": "The browser did not state the file's size. Try again.",
       "storage_unavailable": "Files cannot be stored or read right now. Nothing was recorded; try again in a few minutes.",
-      "submission_conflict": "This submission was already recorded with different data. Reload the evidence before continuing."
+      "submission_conflict": "This submission was already recorded with different data. Reload the evidence before continuing.",
+      "request_not_found": "This request does not exist, or you do not have access.",
+      "request_closed": "Somebody has already decided on this request. Reload the page to see where it stands.",
+      "request_already_answered": "This request has already been answered. Read the answer and decide.",
+      "request_unanswered": "Nobody has answered this request yet.",
+      "requests_full": "There are 200 open requests, the maximum. Decide on some or cancel them before asking for more.",
+      "request_link_invalid": "This link is not valid or was replaced by another. Ask whoever sent it for a new one.",
+      "request_answered": "This request has already been answered. If something needs correcting, write to whoever sent it.",
+      "request_link_closed": "This request no longer takes answers. Ask whoever sent it for a new link.",
+      "request_length_required": "The answer could not be read. Reload the page and try again.",
+      "request_too_large": "The answer is too large. Shorten it."
     },
     "scanning": {
       "already_queued": "A scan of this connection is already queued or running. Wait for it to finish.",
@@ -1095,7 +1111,8 @@
       "pending": "Grulla is scanning the file for malware. You can download it when the scan finishes, usually within a few minutes.",
       "blocked": "Nobody can download it. Find out where it came from and check the computer of whoever uploaded it; if the evidence is still needed, upload a clean copy. The file is not deleted: it stays blocked.",
       "failed": "It cannot be downloaded without a scan. If it is password-protected, upload a copy without a password."
-    }
+    },
+    "askByLink": "Ask by link"
   },
   "register": {
     "bulk": {
@@ -1523,7 +1540,16 @@
       "client_questionnaire_reopened": "Reopened a client's questionnaire",
       "client_questionnaire_dropped": "Discarded a client's questionnaire",
       "client_questionnaire_exported": "Filled in the file of a client's questionnaire",
-      "framework_copy_issued": "Issued a verifiable copy of a dossier"
+      "framework_copy_issued": "Issued a verifiable copy of a dossier",
+      "evidence_request_created": "Asked for evidence by link",
+      "evidence_request_link_replaced": "Replaced the link of an evidence request",
+      "evidence_request_answered": "Somebody answered an evidence request",
+      "evidence_request_accepted": "Recorded an answer as evidence",
+      "evidence_request_discarded": "Discarded or cancelled an evidence request",
+      "trust_page_saved": "Changed the trust page",
+      "trust_page_published": "Published the trust page",
+      "trust_page_withdrawn": "Withdrew the trust page",
+      "trust_page_address_changed": "Changed the address of the trust page"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1732,7 +1758,9 @@
         "objective_check": "Record the value of the objective “{title}”, due on {date}",
         "meeting": "Hold “{title}” on {date} and approve its minutes",
         "law_change": "Review the regulatory change “{title}”",
-        "client_questionnaire": "Answer the questionnaire “{title}” by {date}"
+        "client_questionnaire": "Answer the questionnaire “{title}” by {date}",
+        "evidence_answer": "Check the answer to “{title}” and decide whether it is evidence",
+        "evidence_unanswered": "Ask again for “{title}”: nobody answered by {date}"
       },
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}",
@@ -1897,7 +1925,8 @@
     "governance": "Governance",
     "rehearsals": "Rehearsal",
     "assets": "Assets",
-    "clientQuestionnaires": "Client questionnaires"
+    "clientQuestionnaires": "Client questionnaires",
+    "trust": "Trust page"
   },
   "routines": {
     "access": {
@@ -7015,5 +7044,156 @@
     "left": "This task has left your queue.",
     "nothingLeft": "Nothing else is waiting.",
     "home": "Go to Home"
+  },
+  "evidenceLink": {
+    "unavailable": "Request not available",
+    "loading": "Loading…",
+    "missing": "The link of the request is missing. Open it as it was sent to you.",
+    "from": "{organization} asks you for this evidence.",
+    "until": "You can answer until {date}.",
+    "form": "Answer the request",
+    "answer": "Your answer",
+    "answerHelp": "Say what was done, when and by whom. Do not write passwords or keys.",
+    "document": "Link to a document (https, optional)",
+    "documentHelp": "Files cannot be uploaded here. Share the document from your own storage with whoever asked you for it.",
+    "who": "Who is answering",
+    "name": "Full name",
+    "email": "Email",
+    "privacy": "{organization} receives your answer, your name and your email. It can be sent only once: check it first. What you type stays in this tab until you send it.",
+    "send": "Send answer",
+    "sentTitle": "Answer sent",
+    "sent": "Thank you. {organization} now has your answer. You can close this page."
+  },
+  "evidenceRequests": {
+    "title": "Evidence asked for by link",
+    "help": "Whoever has the proof answers from a link, without an account. An answer is evidence only once you record it. This list shows what is still open.",
+    "ask": "Ask for evidence by link",
+    "askHelp": "Grulla creates a link and you send it to whoever has the proof. They answer without an account and see only what you write here.",
+    "what": "What you need",
+    "detail": "Explanation (optional)",
+    "answerBy": "Answer date",
+    "createLink": "Create link",
+    "linkTitle": "Copy the link now",
+    "linkHelp": "It will not be shown again. It takes a single answer, until {date}. Anyone who has it can answer: send it only to that person.",
+    "linkLabel": "Link to answer",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "newLink": "New link",
+    "newLinkHelp": "If it was lost or they need more time. The earlier link stops working at once.",
+    "waiting": "Waiting until {date}",
+    "late": "No answer by {date}",
+    "toDecide": "Answer to check",
+    "forControl": "Control: {control}",
+    "answeredBy": "{name} ({email}), {date}. Grulla has not checked who they are.",
+    "document": "Document at {domain}",
+    "documentUnchecked": "Grulla has not checked this link.",
+    "accept": "Record as evidence",
+    "discard": "Discard answer",
+    "cancel": "Cancel request",
+    "discardHelp": "The answer leaves the list and nothing is recorded on the control. This cannot be undone.",
+    "cancelHelp": "The link stops working and cannot be reactivated.",
+    "discardConfirm": "Discard",
+    "cancelConfirm": "Cancel the request",
+    "keep": "Keep it",
+    "decided": {
+      "accept": "“{title}” is now evidence of the control. The review is decided separately.",
+      "discard": "Answer to “{title}” discarded.",
+      "cancel": "Request “{title}” cancelled."
+    },
+    "seeAll": "See everything asked for by link",
+    "empty": "Nothing is waiting.",
+    "emptyHelp": "Ask for evidence by link from the evidence of a measure.",
+    "openFrameworks": "Open the frameworks"
+  },
+  "trust": {
+    "title": "Trust page",
+    "help": "A public page about your security, to send to your clients. You pick what it shows, and Grulla takes away what your records stop supporting.",
+    "state": "Publication",
+    "published": "Published",
+    "private": "Not published",
+    "publishedHelp": "Anyone with this address can read the page. Search engines are asked not to list it.",
+    "privateHelp": "Only your team can see it. Check the preview before you publish it.",
+    "unsavedHelp": "Nothing is public. Pick what the page shows and save it to be able to publish it.",
+    "copy": "Copy address",
+    "publish": "Publish",
+    "withdraw": "Withdraw",
+    "address": "New address",
+    "saveFirst": "Save your changes first.",
+    "needsPlan": "During the trial you can prepare the page and see how it reads. You can publish it once your organization has a plan.",
+    "cancel": "Cancel",
+    "confirm": {
+      "publish": "Anyone with the address will be able to read what the preview shows. You can withdraw it at any time.",
+      "withdraw": "The address stops working at once. If you publish it again, the same address comes back.",
+      "address": "The current address stops working at once, also for those who already have it."
+    },
+    "confirmed": {
+      "publish": "Publish the page",
+      "withdraw": "Withdraw the page",
+      "address": "Change the address"
+    },
+    "content": "What it shows",
+    "contentHelp": "Nothing is picked for you, not even what you add later. Failures, scores, evidence and names of people never appear.",
+    "leftOut": "{count, plural, one {# thing you picked is not shown today. It returns by itself if your records support it again.} other {# things you picked are not shown today. They return by themselves if your records support them again.}}",
+    "reasons": {
+      "not_supported": "your records do not support it today",
+      "expired": "it has expired",
+      "retired": "it is no longer in force",
+      "not_followed": "you do not follow it or your plan does not include it"
+    },
+    "intro": "Introduction",
+    "introHelp": "How you look after your clients’ information. It is shown as plain text.",
+    "email": "Contact email",
+    "frameworks": {
+      "title": "Frameworks",
+      "help": "They are shown as frameworks you work with, not as certifications.",
+      "empty": "You do not follow any framework yet."
+    },
+    "policies": {
+      "title": "Approved policies",
+      "help": "Only their title and approval date are shown, never their text.",
+      "empty": "There are no approved policies yet."
+    },
+    "controls": {
+      "title": "Controls",
+      "help": "Those your records support today: an approved review in force, or every automatic check passing in scans of the last 30 days.",
+      "empty": "Your records do not support any control yet: review one or connect a source."
+    },
+    "certificates": {
+      "title": "Certificates",
+      "help": "Grulla does not check them. The page tells the reader to confirm them with the issuer.",
+      "one": "Certificate {number}",
+      "name": "Certificate",
+      "issuer": "Issued by",
+      "until": "Valid until",
+      "url": "Link to check it (https, optional)",
+      "add": "Add a certificate",
+      "remove": "Remove"
+    },
+    "save": "Save",
+    "saveLive": "Save and update the public page",
+    "preview": "Preview",
+    "previewHelp": "This is how others read it.",
+    "previewUnsaved": "This is the last version you saved. Save to see your changes."
+  },
+  "trustPage": {
+    "unavailable": "Page not available",
+    "missing": "The address is incomplete. Open it as it was sent to you.",
+    "notFound": "This page does not exist or is no longer published. Ask the organization for the current address.",
+    "loading": "Loading…",
+    "lead": "How this organization looks after information.",
+    "contact": "Security contact:",
+    "frameworks": "Frameworks it works with",
+    "frameworksHelp": "It uses them to manage its security. It does not mean it is certified.",
+    "certificates": "Certificates",
+    "certificatesHelp": "Stated by the organization. Confirm them with the issuer.",
+    "certificate": "{issuer} · valid until {date}",
+    "certificateLink": "Check at {domain}",
+    "policies": "Approved policies",
+    "policiesHelp": "Approved by its management and in force.",
+    "approved": "Approved on {date}",
+    "controls": "Controls in place",
+    "controlsHelp": "Shown only while the organization’s records in Grulla support them.",
+    "note": "{organization} wrote this page and chose what it shows. Grulla takes away what its records stop supporting. It is not a certification or an audit.",
+    "updated": "Last changed on {date}."
   }
 }

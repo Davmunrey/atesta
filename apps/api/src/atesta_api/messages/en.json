@@ -758,5 +758,8 @@
     "policy": "Approved policy: “{title}”, version {version}, {date}",
     "reviewed": "Last internal review: {date}",
     "checked": "Last automated check passed: {date}"
+  },
+  "evidence_request": {
+    "statement": "Answer from {name} ({email}), received on {date} through a link without an account. Accepted by {by}.\n\n{answer}"
   }
 }

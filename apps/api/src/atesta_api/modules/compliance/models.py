@@ -28,6 +28,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    false,
     func,
     text,
 )
@@ -2538,3 +2539,41 @@ class AuthorityReportVersion(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+TRUST_LISTS = {"frameworks": 20, "certificates": 20, "policies": 100, "controls": 200}
+
+
+class TrustPage(TenantMixin, Base):
+    """What an organization shows in public (trust-page spec): what an admin picked, one row per
+    organization. Whether each thing still holds is worked out on read. The address is public, so
+    it is stored as it is; it is indexed, not unique, as every tenant key leads with the
+    organization, and has 128 random bits."""
+
+    __tablename__ = "trust_pages"
+    __table_args__ = (
+        PrimaryKeyConstraint("organization_id"),
+        CheckConstraint("address ~ '^[A-Za-z0-9_-]{22}$'", name="address_format"),
+        CheckConstraint("length(intro) <= 2000", name="intro_length"),
+        CheckConstraint("length(contact_email) <= 320", name="contact_length"),
+        *(
+            CheckConstraint(
+                f"CASE WHEN jsonb_typeof({c}) = 'array' THEN jsonb_array_length({c}) <= {n}"
+                " ELSE false END",
+                name=f"{c}_count",
+            )
+            for c, n in TRUST_LISTS.items()
+        ),
+    )
+
+    address: Mapped[str] = mapped_column(Text, index=True)
+    published: Mapped[bool] = mapped_column(server_default=false())
+    intro: Mapped[str] = mapped_column(Text, server_default="")
+    contact_email: Mapped[str] = mapped_column(Text, server_default="")
+    frameworks: Mapped[list[str]] = mapped_column(JSONB)
+    certificates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    policies: Mapped[list[str]] = mapped_column(JSONB)
+    controls: Mapped[list[str]] = mapped_column(JSONB)
+    version: Mapped[int]
+    updated_by: Mapped[uuid.UUID]
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

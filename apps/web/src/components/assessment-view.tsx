@@ -14,6 +14,7 @@ import { AnswerDate, AssessmentLink, AssessmentStatus, useAssessmentDay } from "
 import { AddFollowup, FollowupList } from "./supplier-followups";
 import { RiskBadge, RiskExplanation } from "./supplier-risk";
 import { ReviewFields, reviewOf } from "./supplier-view";
+import { OutsideLink } from "./outside-link";
 
 type Corrections = Record<number, { value: AnswerValue; reason: string }>;
 type Response = NonNullable<SupplierAssessment["response"]>;
@@ -136,7 +137,7 @@ function Answer({ question: q, number, answer, correction, onCorrect, formId, as
     {answer.value ? <p><strong>{t("declared", { value: t(`values.${answer.value}`) })}</strong></p> : null}
     {/* The supplier's text is untrusted: shown as text, and its link with the domain in view. */}
     {answer.comment ? <p className="action-text">{answer.comment}</p> : null}
-    {answer.document_url ? <p className="text-sm wrap-anywhere"><a href={answer.document_url} className="text-link underline" rel="noopener noreferrer nofollow" target="_blank">{t("document", { domain: new URL(answer.document_url).hostname })}</a> <span className="text-muted">{t("documentUnchecked")}</span></p> : null}
+    {answer.document_url ? <p className="text-sm wrap-anywhere"><OutsideLink url={answer.document_url} label={(domain) => t("document", { domain })} /> <span className="text-muted">{t("documentUnchecked")}</span></p> : null}
     {correction && !onCorrect ? <p className="answer-correction">{t("accepted", { value: t(`values.${correction.value}`), reason: correction.reason })}</p> : null}
     {correction && onCorrect ? <div className="answer-correct">
       <span><label htmlFor={`${id}-value`}>{t("acceptedValue")}</label>

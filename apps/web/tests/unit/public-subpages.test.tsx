@@ -7,6 +7,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import NotFound from "@/app/not-found";
 import InvitePage from "@/app/(public)/invite/page";
 import SupplierQuestionnairePage from "@/app/(guest)/supplier-questionnaire/page";
+import EvidencePage from "@/app/(guest)/evidence/page";
+import TrustPage from "@/app/(guest)/trust/page";
 import GuestLayout from "@/app/(guest)/layout";
 import TrainingPage from "@/app/(public)/training/page";
 import UnsubscribePage from "@/app/(public)/unsubscribe/page";
@@ -17,7 +19,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/x", useSearchParams: ()
 vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", UnsubscribePage], ["/supplier-questionnaire", SupplierQuestionnairePage]])("%s shows its message in a centred card with the seal", (_, Page) => {
+it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", UnsubscribePage], ["/supplier-questionnaire", SupplierQuestionnairePage], ["/evidence", EvidencePage], ["/trust", TrustPage]])("%s shows its message in a centred card with the seal", (_, Page) => {
   renderWithProviders(<Page />);
   const card = document.querySelector("main#content .public-card");
   expect(card).toBeTruthy();

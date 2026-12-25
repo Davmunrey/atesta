@@ -19,6 +19,8 @@ SETTINGS = (
     "app.training_token_sha256",
     "app.assessment_token_sha256",
     "app.api_token_sha256",
+    "app.evidence_request_token_sha256",
+    "app.trust_address",
 )
 
 
@@ -361,6 +363,14 @@ INSERT INTO asset_reviews (id, organization_id, reviewer_name, reviewed_on, in_u
 INSERT INTO record_links (id, organization_id, from_kind, from_id, to_kind, to_id, recorded_by)
   VALUES (gen_random_uuid(), :o, 'continuity', gen_random_uuid(), 'supplier', gen_random_uuid(),
   :u);
+WITH r AS (INSERT INTO evidence_requests (id, organization_id, control_key, title, expires_on,
+  token_sha256, created_by) VALUES (gen_random_uuid(), :o, 'c', 't', current_date, :tok, :u)
+  RETURNING id)
+INSERT INTO evidence_request_answers (id, organization_id, request_id, full_name, email, statement)
+  SELECT gen_random_uuid(), :o, id, 'n', 'n@example.com', 's' FROM r;
+INSERT INTO trust_pages (organization_id, address, published, frameworks, certificates, policies,
+  controls, version, updated_by, updated_at)
+  VALUES (:o, left(:tok, 22), true, '[]', '[]', '[]', '[]', 1, :u, now());
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

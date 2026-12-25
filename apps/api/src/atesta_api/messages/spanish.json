@@ -315,5 +315,8 @@
     "policy": "Política aprobada: «{title}», versión {version}, {date}",
     "reviewed": "Última revisión interna: {date}",
     "checked": "Última comprobación automática superada: {date}"
+  },
+  "evidence_request": {
+    "statement": "Respuesta de {name} ({email}), recibida el {date} por un enlace sin cuenta. La acepta {by}.\n\n{answer}"
   }
 }

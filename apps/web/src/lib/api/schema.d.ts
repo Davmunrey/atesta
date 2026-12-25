@@ -258,6 +258,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/evidence-request/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Evidence Request
+         * @description Writes once; the answer is never shown again to whoever has the link.
+         */
+        post: operations["answer_evidence_request_api_v1_evidence_request_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evidence-request/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Evidence Request Link */
+        post: operations["read_evidence_request_link_api_v1_evidence_request_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/frameworks": {
         parameters: {
             query?: never;
@@ -1658,6 +1695,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/controls/{control_key}/evidence-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Evidence Request */
+        post: operations["create_evidence_request_api_v1_orgs__org_id__controls__control_key__evidence_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/controls/{control_key}/evidence/files": {
         parameters: {
             query?: never;
@@ -1710,6 +1764,87 @@ export interface paths {
          * @description Propose what a certificate, a contract or a policy says. Records nothing in a register.
          */
         post: operations["read_api_v1_orgs__org_id__document_readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/evidence-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Evidence Requests
+         * @description The open ones: answered first, the one that has waited longest before, then those nobody has
+         *     answered, soonest date first. An accepted answer is evidence and is read there.
+         */
+        get: operations["list_evidence_requests_api_v1_orgs__org_id__evidence_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/evidence-requests/{request_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Evidence Answer
+         * @description The answer becomes a statement on the control, signed by who accepts it.
+         */
+        post: operations["accept_evidence_answer_api_v1_orgs__org_id__evidence_requests__request_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/evidence-requests/{request_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discard Evidence Request
+         * @description Cancels a request nobody has answered, or leaves out an answer that does not serve.
+         */
+        post: operations["discard_evidence_request_api_v1_orgs__org_id__evidence_requests__request_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/evidence-requests/{request_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Evidence Request Link
+         * @description A new link with a new date; the earlier one stops working at once.
+         */
+        post: operations["replace_evidence_request_link_api_v1_orgs__org_id__evidence_requests__request_id__link_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4923,6 +5058,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/trust-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Trust Page */
+        get: operations["read_trust_page_api_v1_orgs__org_id__trust_page_get"];
+        /** Save Trust Page */
+        put: operations["save_trust_page_api_v1_orgs__org_id__trust_page_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/trust-page/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Trust Address
+         * @description The earlier address stops working at once.
+         */
+        post: operations["change_trust_address_api_v1_orgs__org_id__trust_page_address_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/trust-page/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Trust Page
+         * @description The version the person has seen, and no other.
+         */
+        post: operations["publish_trust_page_api_v1_orgs__org_id__trust_page_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/trust-page/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Trust Page */
+        post: operations["withdraw_trust_page_api_v1_orgs__org_id__trust_page_withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/webhooks": {
         parameters: {
             query?: never;
@@ -5266,6 +5476,23 @@ export interface paths {
         put?: never;
         /** Read Link */
         post: operations["read_link_api_v1_training_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trust/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Public Trust Page */
+        get: operations["read_public_trust_page_api_v1_trust__address__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8020,6 +8247,15 @@ export interface components {
             /** Tolerated Minutes */
             tolerated_minutes: number;
         };
+        /** ControlChoice */
+        ControlChoice: {
+            /** Key */
+            key: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
         /** ControlDetail */
         ControlDetail: {
             /** Checks */
@@ -8251,6 +8487,42 @@ export interface components {
             link: string;
             /** Material Url */
             material_url: string;
+            /** Title */
+            title: string;
+        };
+        /** CreatedEvidenceRequest */
+        CreatedEvidenceRequest: {
+            answer: components["schemas"]["EvidenceAnswerOut"] | null;
+            /** Control Key */
+            control_key: string;
+            /** Control Title En */
+            control_title_en: string;
+            /** Control Title Es */
+            control_title_es: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link */
+            link: string;
             /** Title */
             title: string;
         };
@@ -8749,7 +9021,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup" | "client_questionnaire";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -8861,6 +9133,46 @@ export interface components {
         };
         /** @enum {string} */
         EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem";
+        /** EvidenceAnswerIn */
+        EvidenceAnswerIn: {
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Reference Url */
+            reference_url?: string | null;
+            /** Statement */
+            statement: string;
+            /** Token */
+            token: string;
+        };
+        /**
+         * EvidenceAnswerOut
+         * @description What the person wrote, as text: nobody has checked it.
+         */
+        EvidenceAnswerOut: {
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Reference Url */
+            reference_url: string | null;
+            /** Statement */
+            statement: string;
+        };
+        /** EvidenceDiscardIn */
+        EvidenceDiscardIn: {
+            /**
+             * Answered
+             * @description Whether the person has seen an answer and discards it
+             */
+            answered: boolean;
+        };
         /**
          * EvidenceItem
          * @description A written statement, or an uploaded document with its file name and hash.
@@ -8885,6 +9197,14 @@ export interface components {
             statement: string | null;
             /** Title */
             title: string;
+        };
+        /** EvidenceLinkDateIn */
+        EvidenceLinkDateIn: {
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
         };
         /** EvidenceList */
         EvidenceList: {
@@ -8931,6 +9251,60 @@ export interface components {
             items: components["schemas"]["EvidenceOut"][];
             /** Total */
             total: number;
+        };
+        /** EvidenceRequestIn */
+        EvidenceRequestIn: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /** Title */
+            title: string;
+        };
+        /** EvidenceRequestLinkIn */
+        EvidenceRequestLinkIn: {
+            /** Token */
+            token: string;
+        };
+        /** EvidenceRequestOut */
+        EvidenceRequestOut: {
+            answer: components["schemas"]["EvidenceAnswerOut"] | null;
+            /** Control Key */
+            control_key: string;
+            /** Control Title En */
+            control_title_en: string;
+            /** Control Title Es */
+            control_title_es: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
         };
         /** ExceedingRisk */
         ExceedingRisk: {
@@ -9326,6 +9700,13 @@ export interface components {
             title_en: string;
             /** Title Es */
             title_es: string;
+        };
+        /** FrameworkChoice */
+        FrameworkChoice: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
         };
         /** FrameworkDetail */
         FrameworkDetail: {
@@ -11850,6 +12231,21 @@ export interface components {
         };
         /** @enum {string} */
         Platform: "slack" | "teams";
+        /** PolicyChoice */
+        PolicyChoice: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
         /** PolicyDetail */
         PolicyDetail: {
             /** Approvals */
@@ -12435,6 +12831,37 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PublicControl */
+        PublicControl: {
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /** PublicEvidenceRequest */
+        PublicEvidenceRequest: {
+            /** Detail */
+            detail: string;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Title */
+            title: string;
+        };
+        /** PublicPolicy */
+        PublicPolicy: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /** Title */
+            title: string;
+        };
         /**
          * PublicQuestion
          * @description No weight: a supplier is not told which answers cost more.
@@ -12451,6 +12878,31 @@ export interface components {
             text: string;
             /** Topic */
             topic: string;
+        };
+        /**
+         * PublicTrustPage
+         * @description What anybody with the address reads.
+         */
+        PublicTrustPage: {
+            /** Certificates */
+            certificates: components["schemas"]["TrustCertificate"][];
+            /** Contact Email */
+            contact_email: string;
+            /** Controls */
+            controls: components["schemas"]["PublicControl"][];
+            /** Frameworks */
+            frameworks: string[];
+            /** Intro */
+            intro: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Policies */
+            policies: components["schemas"]["PublicPolicy"][];
+            /**
+             * Updated On
+             * Format: date-time
+             */
+            updated_on: string;
         };
         /**
          * Question
@@ -14204,6 +14656,11 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** SeenVersion */
+        SeenVersion: {
+            /** Version */
+            version: number;
+        };
         /** SelectionRule */
         SelectionRule: {
             /** Level */
@@ -15407,6 +15864,106 @@ export interface components {
             /** Near */
             near: boolean;
         };
+        /** TrustCertificate */
+        TrustCertificate: {
+            /** Issuer */
+            issuer: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url?: string | null;
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+        };
+        /** @enum {string} */
+        TrustItemKind: "framework" | "certificate" | "policy" | "control";
+        /**
+         * TrustLeftOut
+         * @description Something picked that the page does not show today, and why.
+         */
+        TrustLeftOut: {
+            /** Key */
+            key: string;
+            kind: components["schemas"]["TrustItemKind"];
+            reason: components["schemas"]["TrustLeftOutReason"];
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /** @enum {string} */
+        TrustLeftOutReason: "not_supported" | "expired" | "retired" | "not_followed";
+        /** TrustPageIn */
+        TrustPageIn: {
+            /** Certificates */
+            certificates?: components["schemas"]["TrustCertificate"][];
+            /**
+             * Contact Email
+             * @default
+             */
+            contact_email: string;
+            /** Controls */
+            controls?: string[];
+            /** Frameworks */
+            frameworks?: string[];
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Policies */
+            policies?: string[];
+            /** Version */
+            version: number;
+        };
+        /** TrustPageOut */
+        TrustPageOut: {
+            /** Address */
+            address: string | null;
+            /** Can Publish */
+            can_publish: boolean;
+            /** Controls */
+            controls: components["schemas"]["ControlChoice"][];
+            /** Frameworks */
+            frameworks: components["schemas"]["FrameworkChoice"][];
+            /** Left Out */
+            left_out: components["schemas"]["TrustLeftOut"][];
+            picked: components["schemas"]["TrustPicked"];
+            /** Policies */
+            policies: components["schemas"]["PolicyChoice"][];
+            preview: components["schemas"]["PublicTrustPage"];
+            /** Published */
+            published: boolean;
+            /** Version */
+            version: number;
+        };
+        /**
+         * TrustPicked
+         * @description What the admin wrote and picked, whether or not it holds today.
+         */
+        TrustPicked: {
+            /** Certificates */
+            certificates?: components["schemas"]["TrustCertificate"][];
+            /**
+             * Contact Email
+             * @default
+             */
+            contact_email: string;
+            /** Controls */
+            controls?: string[];
+            /** Frameworks */
+            frameworks?: string[];
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Policies */
+            policies?: string[];
+        };
         /** UnfollowedFramework */
         UnfollowedFramework: {
             /** Key */
@@ -15964,6 +16521,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DueItem"][];
+                };
+            };
+        };
+    };
+    answer_evidence_request_api_v1_evidence_request_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_evidence_request_link_api_v1_evidence_request_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceRequestLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicEvidenceRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -19066,6 +19687,42 @@ export interface operations {
             };
         };
     };
+    create_evidence_request_api_v1_orgs__org_id__controls__control_key__evidence_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                control_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedEvidenceRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_file_api_v1_orgs__org_id__controls__control_key__evidence_files_post: {
         parameters: {
             query?: never;
@@ -19203,6 +19860,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentReadingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_evidence_requests_api_v1_orgs__org_id__evidence_requests_get: {
+        parameters: {
+            query?: {
+                control_key?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_evidence_answer_api_v1_orgs__org_id__evidence_requests__request_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_evidence_request_api_v1_orgs__org_id__evidence_requests__request_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceDiscardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_evidence_request_link_api_v1_orgs__org_id__evidence_requests__request_id__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceLinkDateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedEvidenceRequest"];
                 };
             };
             /** @description Validation Error */
@@ -26421,6 +27211,169 @@ export interface operations {
             };
         };
     };
+    read_trust_page_api_v1_orgs__org_id__trust_page_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_trust_page_api_v1_orgs__org_id__trust_page_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrustPageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_trust_address_api_v1_orgs__org_id__trust_page_address_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_trust_page_api_v1_orgs__org_id__trust_page_publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenVersion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_trust_page_api_v1_orgs__org_id__trust_page_withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_webhooks_api_v1_orgs__org_id__webhooks_get: {
         parameters: {
             query?: never;
@@ -27036,6 +27989,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicCampaign"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_public_trust_page_api_v1_trust__address__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTrustPage"];
                 };
             };
             /** @description Validation Error */
