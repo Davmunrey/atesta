@@ -107,8 +107,8 @@ it("/ayuda keeps the anchors the console links to, and every topic answers", () 
     expect(document.getElementById(id)!.querySelectorAll("details")).toHaveLength(questions.length);
     expect(Object.keys(es.ayuda.topics[id]).filter((k) => k !== "title")).toEqual([...questions]);
   }
-  // Deleting uploaded files on closure is not built: the page may not claim it.
-  expect(document.getElementById("salir")!.textContent).not.toMatch(/archivos.*(se borran|borrad)/);
+  // The help names the button of the console as it is written there (#705).
+  expect(document.getElementById("salir")!.textContent).toContain(es.settings.exportFiles);
 });
 
 

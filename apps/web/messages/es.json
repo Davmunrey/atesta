@@ -6122,11 +6122,11 @@
         },
         "q2": {
           "q": "¿Cómo cierro la organización?",
-          "a": "En Ajustes, escribiendo su nombre exacto. Durante 30 días todo sigue funcionando y puedes cancelar el cierre. Después se borran sus registros."
+          "a": "En Ajustes, escribiendo su nombre exacto. Durante 30 días todo sigue funcionando y puedes cancelar el cierre. Después se borran sus datos y sus archivos."
         },
         "q3": {
           "q": "¿Y los archivos que subí?",
-          "a": "Pregúntanos por ellos antes de cerrar y te decimos cómo se tratan."
+          "a": "La persona propietaria los descarga en un ZIP desde Ajustes, con «Descargar los archivos». Si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué."
         }
       }
     },

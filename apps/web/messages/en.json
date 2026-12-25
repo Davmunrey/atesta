@@ -6122,11 +6122,11 @@
         },
         "q2": {
           "q": "How do I close the organization?",
-          "a": "In Settings, by typing its exact name. For 30 days everything keeps working and you can cancel. Then its records are deleted."
+          "a": "In Settings, by typing its exact name. For 30 days everything keeps working and you can cancel. Then its data and files are deleted."
         },
         "q3": {
           "q": "And the files I uploaded?",
-          "a": "Ask us about them before closing and we will tell you how they are handled."
+          "a": "The owner downloads them in a ZIP from Settings, with “Download the files”. If one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why."
         }
       }
     },
