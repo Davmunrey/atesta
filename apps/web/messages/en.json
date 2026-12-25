@@ -4648,7 +4648,8 @@
       "account_not_readable": "The service does not say which account the key belongs to. Grulla uses the one you typed.",
       "directory_roles_not_readable": "Grulla refuses an application with Entra administrator roles when Microsoft names them. When it does not, Grulla cannot see them: do not give it any.",
       "resource_policies_not_readable": "AWS lets a resource, such as a bucket or a role, give this user permissions of its own. Grulla checks the user's permissions, not each resource's. Do not give it any that way.",
-      "resource_roles_not_readable": "Google Cloud lets a single resource, such as a bucket or a server, give this account permissions of its own. Grulla checks the project, not each resource. Do not give it any that way."
+      "resource_roles_not_readable": "Google Cloud lets a single resource, such as a bucket or a server, give this account permissions of its own. Grulla checks the project, not each resource. Do not give it any that way.",
+      "vault_policies_not_readable": "An Azure key vault can give this application permissions through access policies of its own. Grulla checks the subscriptions' roles, not each vault. Do not add it to any."
     },
     "keyMissing": "Missing from the key",
     "keyExtra": "Extra in the key",

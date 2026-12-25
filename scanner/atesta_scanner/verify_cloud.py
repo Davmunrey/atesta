@@ -49,21 +49,28 @@ _ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 # whoever gave it the role: the project, its folder, the organization or a group.
 GOOGLE_WRITES = (
     "bigquery.tables.updateData",
+    "cloudbuild.builds.create",
     "cloudfunctions.functions.update",
     "cloudkms.cryptoKeys.setIamPolicy",
     "cloudsql.instances.update",
+    "compute.disks.delete",
     "compute.firewalls.create",
     "compute.instances.create",
     "compute.instances.setMetadata",
     "container.clusters.update",
+    "datastore.entities.delete",
     "dns.changes.create",
     "iam.roles.create",
     "iam.serviceAccountKeys.create",
     "iam.serviceAccounts.actAs",
     "iam.serviceAccounts.create",
     "iam.serviceAccounts.getAccessToken",
+    "iam.serviceAccounts.implicitDelegation",
+    "iam.serviceAccounts.signBlob",
+    "iam.serviceAccounts.signJwt",
     "logging.sinks.delete",
     "monitoring.alertPolicies.delete",
+    "pubsub.topics.delete",
     "resourcemanager.projects.delete",
     "resourcemanager.projects.setIamPolicy",
     "resourcemanager.projects.update",
@@ -197,8 +204,8 @@ def _guarded(read: Callable[[], dict[str, Any]], required: Sequence[str]) -> dic
         return refused("revoked")
     except RestDeniedError:
         return report("incomplete", missing=sorted(required))
-    except (RestTransientError, KeyError, TypeError):
-        return refused("transient")
+    except (RestTransientError, LookupError, TypeError, ValueError, AttributeError):
+        return refused("transient")  # an answer of another shape says nothing about the key
 
 
 def _b64(data: bytes) -> str:

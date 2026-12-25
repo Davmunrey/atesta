@@ -401,3 +401,8 @@ def test_a_key_travels_in_a_header_so_it_is_ascii_and_an_account_may_not_be() ->
     assert check_credential(of, {"token": "ab\u2013c"}) == ["token"]
     name = Field("project", "Project")
     assert check_values([name], {"project": "Producci\u00f3n"}) == []
+
+
+def test_a_name_the_database_cannot_hold_is_cleaned() -> None:
+    row = {"id": "a\ud800b\x00c", "active": True, "mfa": True}
+    assert users(row) == [("a?bc", "pass")]

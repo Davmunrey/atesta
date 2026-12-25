@@ -51,7 +51,10 @@ def _tenant(definition: Definition, rest: Rest, account: Mapping[str, str]) -> s
     value = read_field(body, definition.pin_field)
     if isinstance(value, bool) or not isinstance(value, str | int) or value == "":
         return None
-    return str(value)
+    text = str(value)
+    # The database holds neither, and a cleaned identifier could name another account.
+    whole = "\x00" not in text and text.encode(errors="ignore").decode() == text
+    return text if whole else None
 
 
 def _asked(definition: Definition) -> bool:

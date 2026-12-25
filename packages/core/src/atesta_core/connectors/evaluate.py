@@ -121,8 +121,9 @@ def _label(row: object, path: str, fallback: str) -> str:
     value = read_field(row, path) if path else None
     if isinstance(value, bool) or not isinstance(value, str | int):
         return fallback
-    # PostgreSQL text holds no NUL, and one name must not fill a page.
-    return str(value).replace("\x00", "")[:300] or fallback
+    # PostgreSQL text holds no NUL and no half of a pair, and one name must not fill a page.
+    clean = str(value).encode(errors="replace").decode().replace("\x00", "")
+    return clean[:300] or fallback
 
 
 def evaluate(
