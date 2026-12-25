@@ -141,15 +141,28 @@ The owner keeps it beside the state passphrase, in both places, before the first
 
 ## 7. Put a version in service
 
-`app` first, because it migrates the database:
+`app` first, because it migrates the database and loads the framework catalog:
 
 ```bash
 sudo /opt/atesta/deploy.sh /root/images.env
 ```
 
-It downloads, migrates, starts, and asks four questions through the web. If the new version does not
-answer, the one before comes back and the command fails; the database keeps the new schema, so a
-migration must also work with the version before it. To go back by hand: `deploy.sh --back`. On `jobs` a scan under way is waited for, up to two hours.
+It downloads, migrates, loads the catalog, starts, and asks four questions through the web. If the
+new version does not answer, the one before comes back and the command fails; the database keeps the
+new schema and the new catalog, so both must also work with the version before. To go back by hand: `deploy.sh --back`. On `jobs` a scan under way is waited for, up to two hours.
+
+The load prints one line per framework: added, changed, retired or unchanged. It never releases one,
+and it stops the deployment, with nothing changed in the catalog, if the new version would alter a
+framework that is already released. To see what a load would do without writing it:
+
+```bash
+cd /opt/atesta && sudo docker compose --env-file /root/images.env run --rm catalog \
+  python -m atesta_api.ops.catalog
+```
+
+**A framework in `draft` is loaded but no customer sees it.** Only a released one is listed and
+scored, and the owner releases it after a qualified person signs its mappings (control-model-schema
+spec).
 
 Before the first customer, sign in, upload a file, see it checked, and download it.
 

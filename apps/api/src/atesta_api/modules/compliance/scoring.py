@@ -13,7 +13,7 @@ from atesta_core.dates import local_day
 from atesta_core.frameworks import Mapping as CoreMapping
 from atesta_core.frameworks import framework_results, group_scores
 from atesta_core.scoring import ControlResult, Status, score
-from sqlalchemy import ColumnElement, and_, or_, select, text
+from sqlalchemy import ColumnElement, and_, func, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session, aliased
 
@@ -63,6 +63,36 @@ def _assessable() -> ColumnElement[bool]:
             Framework.attributes.contains({"assessment_enabled": True}),
         ),
     )
+
+
+def control_shown() -> ColumnElement[bool]:
+    """The control is reached from a framework that a customer may see. A hosted database also holds
+    the drafts (#799), and a control that only they use is not a customer's concern yet."""
+    mapped = (
+        select(MappingRow.control_key)
+        .join(Framework, Framework.key == MappingRow.framework_key)
+        .join(
+            Requirement,
+            and_(
+                Requirement.framework_key == MappingRow.framework_key,
+                Requirement.code == MappingRow.requirement_code,
+            ),
+        )
+        .where(
+            MappingRow.control_key == Control.key,
+            MappingRow.retired_at.is_(None),
+            Requirement.retired_at.is_(None),
+            _scoreable(),
+        )
+        .correlate(Control)
+    )
+    listed = func.jsonb_build_object("preparation_controls", func.jsonb_build_array(Control.key))
+    prepared = (
+        select(Framework.key)
+        .where(_scoreable(), Framework.attributes.contains(listed))
+        .correlate(Control)
+    )
+    return or_(mapped.exists(), prepared.exists())
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,7 +226,7 @@ def scoreable_framework_keys(session: Session) -> list[str]:
 
 
 def active_control_checks(session: Session) -> dict[str, list[tuple[str, str]]]:
-    """Automated controls and their checks (engine, check_id), active catalog rows only."""
+    """Automated controls that a customer may see, and their checks (engine, check_id)."""
     rows = session.execute(
         select(ControlCheck.control_key, ControlCheck.engine, ControlCheck.check_id)
         .join(Control, Control.key == ControlCheck.control_key)
@@ -209,6 +239,7 @@ def active_control_checks(session: Session) -> dict[str, list[tuple[str, str]]]:
             Control.retired_at.is_(None),
             Control.manual.is_(False),
             Check.retired_at.is_(None),
+            control_shown(),
         )
         .order_by(ControlCheck.control_key, ControlCheck.engine, ControlCheck.check_id)
     )

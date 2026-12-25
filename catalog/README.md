@@ -68,7 +68,9 @@ Run `uv run python -m apps.api.devtools.preview_catalog` to validate all reposit
 The optional `--import` writes immutable drafts only to a loopback `atesta_dev` database,
 using `ATESTA_MIGRATION_DATABASE_URL` and an explicit development `ATESTA_ENV`. Exact reimports
 are no-ops; changed existing rows fail transactionally and require an explicit migration.
-This command does not publish reviewed/released packs or update production.
+This command does not publish reviewed/released packs or update production. A hosted database is
+loaded by `python -m atesta_api.ops.catalog --load` after each version's migrations (deployment
+runbooks); it never releases a pack either.
 Configure the optional owner-capable URL separately from the application login; the commented
 example in `apps/api/.env.example` documents its shape. Validation without `--import` needs no
 database credentials. `uv run --env-file apps/api/.env python -m apps.api.devtools.preview_catalog --import`

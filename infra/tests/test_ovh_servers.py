@@ -39,7 +39,7 @@ def test_every_container_is_locked_down(role: str, name: str, service: dict[str,
     assert service["security_opt"] == ["no-new-privileges:true"]
     assert not service.keys() & {"privileged", "pid", "network_mode", "devices", "user"}
     assert service["restart"] == ("no" if "once" in service.get("profiles", []) else "always")
-    image = "API" if name in ("migrate", "erasure") else name.upper()
+    image = "API" if name in ("migrate", "catalog", "erasure") else name.upper()
     assert service["image"] == f"${{ATESTA_{image}_IMAGE:?}}"  # from the digest-pinned file
 
 
@@ -77,7 +77,7 @@ def test_each_process_has_its_own_database_login_and_storage_key() -> None:
     assert files("app", "web") == files("jobs", "egress") == set()
     assert files("app", "api") == {"database-app.env", "api.env"}
     assert files("app", "operator") == {"database-operator.env", "operator.env"}
-    assert files("app", "migrate") == {"database-owner.env"}
+    assert files("app", "migrate") == files("app", "catalog") == {"database-owner.env"}
     assert files("app", "erasure") == {"database-owner.env", "erasure.env"}
     assert files("jobs", "worker") == {"database-app.env", "worker.env"}
 

@@ -2,8 +2,8 @@
 # Puts a version in service on this server (docs/runbooks/deploy-ovh.md):
 #   sudo /opt/atesta/deploy.sh <images.env>
 #   sudo /opt/atesta/deploy.sh --back        the version before, without touching the database
-# The file names every image by digest. On `app` the database is migrated first: a migration that
-# fails leaves the running version alone. If the new version does not answer, the one before returns.
+# The file names every image by digest. On `app` the database is migrated and the framework catalog
+# loaded first: if either fails, the running version is left alone. If the new version does not answer, the one before returns.
 set -euo pipefail
 CURRENT=/etc/atesta/images.env
 MIGRATE=yes
@@ -41,6 +41,7 @@ answers() { # every container up, and on `app` the API and the portal answer thr
 docker compose --env-file "$NEW" --profile once pull -q
 if [ -n "$MIGRATE" ] && docker compose --env-file "$NEW" config --services | grep -q '^api$'; then
   docker compose --env-file "$NEW" run --rm migrate
+  docker compose --env-file "$NEW" run --rm catalog
 fi
 if services "$NEW" && answers "$NEW"; then
   [ ! -f "$CURRENT" ] || cp -p "$CURRENT" "$CURRENT.before"

@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog import read_catalog
+from atesta_api.modules.compliance.catalog_load import load_catalog
 from atesta_api.modules.compliance.catalog_preview import import_preview
 from atesta_api.modules.compliance.control_access import control_is_visible, control_titles
 from atesta_api.modules.compliance.copy_keys import CopyKeys, configure_copies
@@ -241,6 +242,7 @@ __all__ = [
     "weekly_compliance",
     "import_preview",
     "install_compliance",
+    "load_catalog",
     "load_catalog_fixture",
     "read_catalog",
     "reviewed_control_results",

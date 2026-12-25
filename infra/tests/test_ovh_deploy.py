@@ -83,6 +83,7 @@ def test_going_back_by_hand_returns_to_the_version_before_and_migrates_nothing(
     assert back.returncode == 0, back.stderr
     assert server.current() == images(GOOD)
     assert (server.etc / "images.env.before").read_text() == images(BAD)
+    assert server.log.read_text().count("run --rm catalog") == 2
     assert server.log.read_text().count("run --rm migrate") == 2  # it does not know the new schema
 
 

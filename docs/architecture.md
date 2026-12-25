@@ -78,8 +78,8 @@ flowchart LR
 
 Evidence attaches to common controls, and frameworks map their requirements to those controls
 (ADR-011). So one scan and one document serve every framework, and a new framework is a folder in
-`catalog/frameworks/`, not code. Packs are loaded into the database by the migration role; the
-application can only read them.
+`catalog/frameworks/`, not code. Packs are loaded into the database by the migration role, with
+`atesta_api.ops.catalog`; the application can only read them.
 
 A status comes from a deterministic check or from a person (ADR-005). A control marked `manual`
 never passes because of a scan.
