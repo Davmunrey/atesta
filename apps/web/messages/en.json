@@ -2593,7 +2593,7 @@
       "copy": "Copy the script",
       "copied": "Script copied",
       "formats": {
-        "powershell": "Windows: scheduled task (PowerShell)",
+        "powershell": "Windows (PowerShell)",
         "bash": "Linux or macOS: cron (bash)",
         "github": "GitHub Actions: workflow step"
       },

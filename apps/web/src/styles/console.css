@@ -343,6 +343,7 @@
 .dossier-line { display: block; border-bottom: 1px solid currentColor; }
 .dossier-list { display: grid; gap: 0.5rem; padding-left: 1.25rem; list-style: disc; overflow-wrap: anywhere; }
 /* One row per measure: code and name, how much evidence, and the way in. */
+@media screen { .dossier-list { max-width: 72ch; } }
 .dossier-requirement { border-top: 1px solid var(--color-border-subtle, currentColor); break-inside: avoid; }
 .dossier-requirement[open] { padding-bottom: 1rem; }
 .dossier-requirement > :not(summary) { margin-top: 0.5rem; }
