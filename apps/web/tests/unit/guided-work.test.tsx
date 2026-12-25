@@ -26,7 +26,7 @@ const render = (props: Partial<Parameters<typeof FrameworkDetailView>[0]> = {}) 
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" {...props} />);
 async function start(code: string) {
   await waitFor(() => expect(row(code)).toBeTruthy());
-  row(code).open = true;
+  fireEvent.click(row(code).querySelector("summary")!);
   fireEvent.click(within(row(code)).getByRole("button", { name: "Assess this measure" }));
   const level = within(row(code)).getByLabelText("Implementation") as HTMLSelectElement;
   expect(level.checkValidity()).toBe(false); // nobody has chosen a level yet
@@ -149,4 +149,25 @@ it("shows a measure's evidence and its actions once it is open, without the tech
   expect(evidence.closest("details")).toBe(row("R1"));
   fireEvent.click(within(evidence).getByRole("button", { name: "Record evidence" }));
   expect(within(evidence).getByLabelText("Evidence name")).toBeTruthy();
+});
+
+it("draws a measure's body the first time it opens, and keeps it afterwards", async () => {
+  stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, open] }); render();
+  await waitFor(() => expect(row("R1")).toBeTruthy());
+  const body = (code: string) => row(code).querySelector(".requirement-body")!.childElementCount;
+  expect([body("R1"), body("R2")]).toEqual([0, 0]);
+  await start("R1");
+  expect(body("R2")).toBe(0);
+  fireEvent.click(row("R1").querySelector("summary")!);
+  expect(row("R1").open).toBe(false);
+  expect((within(row("R1")).getByLabelText("Implementation") as HTMLSelectElement).value).toBe("implemented");
+});
+
+it("has a measure that a link names drawn before scrolling to it", async () => {
+  window.location.hash = "#req-R3";
+  const drawn: number[] = [];
+  Element.prototype.scrollIntoView = vi.fn(function (this: Element) { drawn.push(this.querySelector(".requirement-body")!.childElementCount); });
+  stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, open] }); render();
+  await waitFor(() => expect(row("R3")?.open).toBe(true));
+  expect(drawn[0]).toBeGreaterThan(0);
 });

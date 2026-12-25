@@ -5,7 +5,7 @@ import { FrameworkDetailView } from "@/components/framework-detail";
 import { IncidentView } from "@/components/incident-view";
 import { IncidentsView } from "@/components/incidents-view";
 import { framework } from "../fixtures/framework";
-import { renderWithProviders, stubApi } from "./render";
+import { openMeasures, renderWithProviders, stubApi } from "./render";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const org = "/api/v1/orgs/primary";
@@ -50,6 +50,7 @@ it("asks for the category before it shows an index", async () => {
 it("records the level a person chooses, and none when the measure does not apply", async () => {
   const requests = framed(report);
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
+  await openMeasures();
   fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
   const level = screen.getByLabelText("Maturity level") as HTMLSelectElement;
   expect(level.value).toBe(""); // Grulla proposes none
@@ -59,6 +60,7 @@ it("records the level a person chooses, and none when the measure does not apply
   cleanup();
   const again = framed(report);
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
+  await openMeasures();
   fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
   const form = screen.getByLabelText("Maturity level").closest("form")!;
   fireEvent.change(screen.getByLabelText("Maturity level"), { target: { value: "L1" } });
@@ -70,6 +72,7 @@ it("records the level a person chooses, and none when the measure does not apply
 it("shows no maturity for a framework without a scale", async () => {
   framed(report, { maturity_scale: null });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
+  await openMeasures();
   fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
   expect(screen.queryByLabelText("Maturity level")).toBeNull();
   expect(screen.queryByText("Maturity for the yearly report")).toBeNull();

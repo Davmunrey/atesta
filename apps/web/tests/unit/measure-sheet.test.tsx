@@ -10,7 +10,7 @@ import type { Register } from "@/lib/api/register-hooks";
 import { loadEnsStory } from "@/lib/catalog/ens-story";
 import type { Role } from "@/lib/permissions";
 import { framework, requirementGuidance } from "../fixtures/framework";
-import { renderWithProviders, stubApi } from "./render";
+import { openMeasures, renderWithProviders, stubApi } from "./render";
 
 // One measure view (console-unification spec, part 4, issue 426): the console and public pages
 // render a measure through the same component.
@@ -34,6 +34,7 @@ const register = (assessment: typeof assessed | null): Register => ({
 const consoleRow = async (role: Role = "admin", assessment: typeof assessed | null = null) => {
   stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, register(assessment)], "GET /api/v1/orgs/primary/members": [200, []] });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role={role} userId="u-other" />);
+  await openMeasures();
   return vi.waitFor(() => {
     const row = document.querySelector<HTMLDetailsElement>("details.requirement-row");
     if (!row) throw new Error("no measure row yet");

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { FrameworkDetailView } from "@/components/framework-detail";
 import type { Crosswalk, Register } from "@/lib/api/register-hooks";
 import { framework } from "../fixtures/framework";
-import { renderWithProviders, stubApi } from "./render";
+import { openMeasures, renderWithProviders, stubApi } from "./render";
 
 const base = "/api/v1/orgs/primary/frameworks/synthetic_alpha";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -49,6 +49,7 @@ it("filters the measures by what the other framework prepares, and back", async 
 
 it("shows each reference with the organization's own record and the citation", async () => {
   render([crosswalk]);
+  await openMeasures();
   const r1 = within((await screen.findAllByText("Marco Beta: Analogous"))[0]!.closest("details")!);
   const references = r1.getAllByRole("listitem", { hidden: true }).map((li) => li.textContent);
   expect(references).toEqual(["B.1 Access · mainImplemented", "B.2 LogsNot recorded"]);
@@ -68,6 +69,7 @@ it("shows identifiers only when the plan closes the other framework", async () =
 it("reads in English and disappears without a crosswalk", async () => {
   render([crosswalk]);
   expect(await screen.findByRole("button", { name: "No counterpart 2" })).toBeTruthy();
+  await openMeasures();
   expect(screen.getByText("Synthetic note.")).toBeTruthy();
   cleanup();
   render([]);

@@ -101,7 +101,7 @@ it("cites the profile and its criteria in a proposal that comes from a profile",
   stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, { ...register, profiles: [profile], items }] }); render();
   await screen.findByRole("heading", { name: "Your organization's self-assessment" });
   const row = Array.from(document.querySelectorAll("details.requirement-row")).find((r) => r.querySelector(".requirement-code")?.textContent === "R1") as HTMLDetailsElement;
-  row.open = true;
+  fireEvent.click(row.querySelector("summary")!);
   const text = Array.from(row.querySelectorAll("p")).map((p) => p.textContent ?? "").find((t) => t.startsWith("Proposed from the adopted profile"));
   expect(text).toContain("Not applicable (n.a.; Guía sintética (November 2026), section 4, p. 8)");
   expect(text).toContain("The guide gives specific criteria for this measure: Guía sintética (November 2026), section 5.8, p. 13.");
@@ -139,7 +139,7 @@ it("requires a justification when the decision differs from the proposal", async
   const requests = stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register], [`POST ${base}/register/R1`]: [201, register.items[3]!.assessment] }); render();
   await screen.findByRole("heading", { name: "Your organization's self-assessment" });
   const row = Array.from(document.querySelectorAll("details.requirement-row")).find((r) => r.querySelector(".requirement-code")?.textContent === "R1") as HTMLDetailsElement;
-  row.open = true;
+  fireEvent.click(row.querySelector("summary")!);
   fireEvent.click(within(row).getByRole("button", { name: "Assess this measure" }));
   fireEvent.click(within(row).getByRole("radio", { name: "Not applicable" }));
   const justification = within(row).getByLabelText("Justification (required)") as HTMLTextAreaElement;
