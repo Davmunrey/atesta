@@ -505,8 +505,12 @@ def test_the_link_policy_reads_one_row_and_writes_nothing(
     enter_assessment_link_context(db_rollback, token_hash(token))
     rows = db_rollback.execute(text("SELECT id::text FROM supplier_assessments")).scalars().all()
     assert rows == [assessment]
-    for table in ("suppliers", "supplier_responses", "supplier_questionnaire_versions"):
-        assert db_rollback.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 0  # noqa: S608 - fixed names
+    for hidden in (
+        "SELECT count(*) FROM suppliers",
+        "SELECT count(*) FROM supplier_responses",
+        "SELECT count(*) FROM supplier_questionnaire_versions",
+    ):
+        assert db_rollback.execute(text(hidden)).scalar_one() == 0
     changed = db_rollback.execute(
         text("UPDATE supplier_assessments SET answer_by = current_date RETURNING id")
     ).all()
