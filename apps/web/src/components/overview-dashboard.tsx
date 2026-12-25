@@ -16,6 +16,7 @@ import { RecordsGlance } from "./records-glance";
 import { MyStart } from "./my-start";
 import { AttentionList, AuditorStart, started, useAttention } from "./readiness";
 import { TrialEnd } from "./trial-end";
+import { START_LATER_KEY } from "@/lib/storage-keys";
 
 const onHash = (changed: () => void) => { window.addEventListener("hashchange", changed); return () => window.removeEventListener("hashchange", changed); };
 const useHash = () => useSyncExternalStore(onHash, () => window.location.hash, () => "");
@@ -26,7 +27,7 @@ function leaveStart() {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
-const LATER = (orgId: string) => `atesta_start_later:${orgId}`;
+const LATER = (orgId: string) => START_LATER_KEY + orgId;
 /** "Decide later" holds in this browser, so the questions do not return on every visit. */
 function saidLater(orgId: string): boolean {
   try { return window.localStorage.getItem(LATER(orgId)) === "1"; } catch { return false; }

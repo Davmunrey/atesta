@@ -8,8 +8,8 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { InLanguage } from "./outgoing";
 import { LinkProblem } from "./public-header";
 import { Icon } from "@atesta/ui/icons";
+import { TRAINING_KEY } from "@/lib/storage-keys";
 
-export const TRAINING_KEY = "atesta_training:v1";
 
 function tabStorage(): Storage | null {
   try {

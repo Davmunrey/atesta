@@ -11,13 +11,14 @@ import { type Membership, orgAccessReviews, orgDossier, orgFramework, orgIntegra
 import { canReviewControls } from "@/lib/permissions";
 import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
+import { STEPS_HIDDEN_KEY } from "@/lib/storage-keys";
 
 export const FIRST_ASSESSMENTS = 10;
 /** From this many steps done, the checklist folds to one line (console-unification spec). */
 export const FOLD_FROM = 5;
 /** Work for a technical person that a small organization may never need. */
 const OPTIONAL = new Set<string>(["tool"]);
-const KEY = (orgId: string) => `atesta_getting_started_hidden:${orgId}`;
+const KEY = (orgId: string) => STEPS_HIDDEN_KEY + orgId;
 
 function storage(): Storage | null {
   try {

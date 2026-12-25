@@ -8,6 +8,7 @@ import { Announcer } from "./announcer";
 import { BrandMark } from "./brand-mark";
 import { focusIsLost } from "./focus";
 import { Icon, type IconName } from "./icons";
+import { NAV_KEY } from "./storage-keys";
 
 export type NavItem = { key: string; label: string; href: string; icon: IconName };
 /** `group` empty: entries with no heading. `folded`: behind a disclosure that says how many it holds. */
@@ -28,9 +29,9 @@ const DESKTOP = "(min-width: 64rem)";
 // The collapsed rail is a remembered preference; media and storage are read as external stores.
 const listeners = new Set<() => void>();
 const subscribeNav = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-const readCollapsed = () => localStorage.getItem("atesta_nav") === "collapsed";
+const readCollapsed = () => localStorage.getItem(NAV_KEY) === "collapsed";
 function setCollapsed(value: boolean) {
-  localStorage.setItem("atesta_nav", value ? "collapsed" : "expanded");
+  localStorage.setItem(NAV_KEY, value ? "collapsed" : "expanded");
   for (const l of listeners) l();
 }
 // Without matchMedia (old engines, tests) the shell behaves as on a desktop.

@@ -28,7 +28,8 @@
       "auth": "Protects the sign-in process. It is created when sign-in starts and removed when it completes successfully.",
       "access": "Identifies your session when you access your organization. It is created at sign-in and updated when access is renewed.",
       "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in.",
-      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
+      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out.",
+      "m365": "Protects the connection to Microsoft 365 while an administrator grants it on Microsoft's page. It is created when they start and removed when they come back."
     },
     "storage": {
       "title": "Invitations, links and drafts",
@@ -36,7 +37,15 @@
       "supplier": "If you answer a questionnaire as a supplier, the link’s code, your answers, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answers, and everything is removed when you close the tab.",
       "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished.",
       "measure": "What you type when you assess a measure and have not saved yet is kept in the tab under the name <key>drafts</key>, so that leaving the page does not lose it. It is removed when you save it, cancel, sign out or close the tab.",
-      "evidence": "If you answer a request for evidence, the link’s code, your answer, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answer, and everything goes when you close the tab."
+      "evidence": "If you answer a request for evidence, the link’s code, your answer, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answer, and everything goes when you close the tab.",
+      "mail": "A link in an email to confirm a training (<training>training</training>) or to stop a kind of email (<unsubscribe>unsubscribe</unsubscribe>) keeps its code in the tab in the same way, until you close it.",
+      "browser": "The app also keeps these small choices in the browser. They hold no personal data and stay until you delete the site's data. A name that ends in a colon is followed by the organization's identifier.",
+      "keep": {
+        "menu": "whether the menu is folded.",
+        "start": "that you left the first questions for later.",
+        "steps": "that you hid the first steps.",
+        "support": "which answers from the Atesta team you have already read."
+      }
     },
     "signin": {
       "title": "Sign-in page",

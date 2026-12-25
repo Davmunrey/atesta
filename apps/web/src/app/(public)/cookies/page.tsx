@@ -5,7 +5,9 @@ import { CHAT_LINK_KEY, CHAT_ORG_KEY } from "@/lib/chat-return";
 import { INVITE_KEY } from "@/lib/invite";
 import { DRAFTS_KEY } from "@/lib/measure-draft";
 import { EVIDENCE_DRAFT_KEY, EVIDENCE_LINK_KEY } from "@/lib/evidence-link";
+import { START_LATER_KEY, STEPS_HIDDEN_KEY, SUPPORT_READ_KEY, TRAINING_KEY, UNSUBSCRIBE_KEY } from "@/lib/storage-keys";
 import { ASSESSMENT_KEY, DRAFT_KEY } from "@/lib/supplier-link";
+import { NAV_KEY } from "@atesta/ui/storage-keys";
 
 // Browser tests compare these documented lifetimes with the real API's cookies.
 const COOKIES = [
@@ -13,6 +15,14 @@ const COOKIES = [
   { key: "access", name: "atesta_at", seconds: 43200 },
   { key: "refresh", name: "atesta_rt", seconds: 43200 },
   { key: "signedOut", name: "atesta_out", seconds: 43200 },
+  { key: "m365", name: "atesta_m365", seconds: 600 },
+] as const;
+// Kept in the browser until its data is deleted. Those with a colon end in the organization's id.
+const BROWSER = [
+  { key: "menu", name: NAV_KEY },
+  { key: "start", name: START_LATER_KEY },
+  { key: "steps", name: STEPS_HIDDEN_KEY },
+  { key: "support", name: SUPPORT_READ_KEY },
 ] as const;
 const SECTIONS = ["inventory", "storage", "signin", "choices"] as const;
 
@@ -60,6 +70,9 @@ export default function CookiesPage() {
               <p>{t.rich("storage.supplier", { key: () => <code className="font-mono text-sm">{ASSESSMENT_KEY}</code>, draft: () => <code className="font-mono text-sm">{DRAFT_KEY}</code> })}</p>
               <p>{t.rich("storage.evidence", { key: () => <code className="font-mono text-sm">{EVIDENCE_LINK_KEY}</code>, draft: () => <code className="font-mono text-sm">{EVIDENCE_DRAFT_KEY}</code> })}</p>
               <p>{t.rich("storage.measure", { key: () => <code className="font-mono text-sm">{DRAFTS_KEY}</code> })}</p>
+              <p>{t.rich("storage.mail", { training: () => <code className="font-mono text-sm">{TRAINING_KEY}</code>, unsubscribe: () => <code className="font-mono text-sm">{UNSUBSCRIBE_KEY}</code> })}</p>
+              <p>{t("storage.browser")}</p>
+              <ul className="list-disc ps-5">{BROWSER.map(({ key, name }) => <li key={key}><code className="font-mono text-sm">{name}</code>: {t(`storage.keep.${key}`)}</li>)}</ul>
             </section>
             <section id="signin" aria-labelledby="signin-title">
               <h2 id="signin-title">{t("signin.title")}</h2>
