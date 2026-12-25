@@ -11,7 +11,12 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.access import check_end_date, end_date, end_of
 from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
-from atesta_api.modules.identity.deps import Member, error, require_role
+from atesta_api.modules.identity.deps import (
+    Member,
+    error,
+    require_member_in_dialogue,
+    require_role,
+)
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
@@ -137,15 +142,15 @@ def change_role(
     )
 
 
-@router.delete("/{user_id}", status_code=204)
-def remove_member(
-    user_id: uuid.UUID,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
-    session: DbSession,
-) -> Response:
+def detach_member(session: Session, member: Member, user_id: uuid.UUID) -> None:
+    """End a membership: anyone their own, an administrator that of a member or an auditor, an
+    owner anyone's. The last owner's never ends (compliance calls it through api.py)."""
     org_id = member.organization_id
+    leaving = user_id == member.user_id
+    if not leaving and member.role not in (Role.OWNER, Role.ADMIN):
+        raise error(403, "identity.forbidden")
     target, owners = _lock_target(session, org_id, user_id)
-    if target not in (Role.MEMBER, Role.AUDITOR) and member.role != Role.OWNER:
+    if not leaving and target not in (Role.MEMBER, Role.AUDITOR) and member.role != Role.OWNER:
         raise error(403, "identity.forbidden")
     if target == Role.OWNER and owners <= {user_id}:
         raise error(409, "identity.last_owner")
@@ -157,10 +162,21 @@ def remove_member(
     record(
         session,
         organization_id=org_id,
-        action="membership.removed",
+        action="membership.left" if leaving else "membership.removed",
         target_type="user",
         target_id=str(user_id),
         actor_user_id=member.user_id,
         metadata={"role": target},
     )
+
+
+@router.delete("/{user_id}", status_code=204)
+def remove_member(
+    user_id: uuid.UUID,
+    member: Annotated[Member, Depends(require_member_in_dialogue)],
+    session: DbSession,
+) -> Response:
+    """Their open work is left without an owner; `/departure` hands it over first. An auditor
+    may leave too: ending their own access is the one other thing they write (issue 715)."""
+    detach_member(session, member, user_id)
     return Response(status_code=204)

@@ -78,7 +78,7 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
     {lead ? <PhoneFigure r={lead} orgId={orgId} /> : null}
     <div className="home-grid">
       <div className="home-main">
-        {org && !isContributor(org.role) ? <AuditorStart readiness={readiness} orgId={orgId} />
+        {org && !isContributor(org.role) ? <AuditorStart readiness={readiness} org={org} />
           : underway || tasks.length > 0 || !admin ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
         {org ? <GettingStarted org={org} readiness={readiness} fallback={first} /> : first}
       </div>

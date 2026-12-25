@@ -2542,12 +2542,54 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove Member */
+        /**
+         * Remove Member
+         * @description Their open work is left without an owner; `/departure` hands it over first. An auditor
+         *     may leave too: ending their own access is the one other thing they write (issue 715).
+         */
         delete: operations["remove_member_api_v1_orgs__org_id__members__user_id__delete"];
         options?: never;
         head?: never;
         /** Change Role */
         patch: operations["change_role_api_v1_orgs__org_id__members__user_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/members/{user_id}/departure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Departure
+         * @description Hand over and remove, or neither: the removal comes last, since only the work of a member
+         *     counts as somebody's, and a removal that is refused undoes the rest.
+         */
+        post: operations["record_departure_api_v1_orgs__org_id__members__user_id__departure_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/members/{user_id}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Member Work */
+        get: operations["read_member_work_api_v1_orgs__org_id__members__user_id__work_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/my-work": {
@@ -7561,6 +7603,19 @@ export interface components {
              */
             status: "pending" | "delivered" | "failed" | "cancelled";
         };
+        /**
+         * DepartureIn
+         * @description Who takes each kind; a kind that is not named, or is null, is left without an owner.
+         */
+        DepartureIn: {
+            /**
+             * Hand To
+             * @default {}
+             */
+            hand_to: {
+                [key: string]: string | null;
+            };
+        };
         /** @enum {string} */
         Direction: "at_least" | "at_most";
         /** @enum {string} */
@@ -9795,6 +9850,24 @@ export interface components {
              * @enum {string}
              */
             status: "notified" | "none_notified";
+        };
+        /**
+         * MemberWork
+         * @description How many pieces of each kind are in the person's name.
+         */
+        MemberWork: {
+            /** Followups */
+            followups: number;
+            /** Measures */
+            measures: number;
+            /** Objectives */
+            objectives: number;
+            /** Records */
+            records: number;
+            /** Risks */
+            risks: number;
+            /** Tasks */
+            tasks: number;
         };
         /** MembershipOut */
         MembershipOut: {
@@ -19442,6 +19515,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_departure_api_v1_orgs__org_id__members__user_id__departure_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartureIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_member_work_api_v1_orgs__org_id__members__user_id__work_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberWork"];
                 };
             };
             /** @description Validation Error */

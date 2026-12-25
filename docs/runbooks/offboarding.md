@@ -9,6 +9,12 @@
 - **Legal basis:** as processor, Atesta deletes or returns all personal data at the end of the
   service, at the controller's choice (GDPR art. 28(3)(g)).
 
+## A person leaves, the organization stays
+
+An administrator removes them in *Miembros → Quitar*. The panel counts the open work in their name and asks who takes each
+kind, or nobody. Anyone can also leave on their own from the same page, and an external auditor from their home. What they
+recorded keeps their name. The last owner cannot leave: make somebody else an owner first, or close the organization.
+
 ## Steps
 
 1. **Written request.** Record the customer's request in the support ticket: who asked, their

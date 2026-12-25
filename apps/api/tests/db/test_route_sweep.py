@@ -83,6 +83,9 @@ OPEN_TO_KEYS = {
 # No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
 # screen of the app with no data of its own.
 PERSON_ONLY = {
+    # who works here and what each has in their name (#715)
+    ("GET", f"{ORG}/members/{{user_id}}/work"),
+    ("POST", f"{ORG}/members/{{user_id}}/departure"),
     # deciding
     ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}/assignment"),

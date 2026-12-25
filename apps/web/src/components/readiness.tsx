@@ -14,6 +14,7 @@ import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
 import { waitingForMe } from "./audit-questions";
+import { LeaveOrganization } from "./departure-panel";
 import { isoToday } from "@/lib/today";
 
 export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export"; count: number };
@@ -220,13 +221,15 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
 }
 
 /** An auditor's first region: they only read, so it leads to what there is to read (home-roles spec). */
-export function AuditorStart({ readiness, orgId }: { readiness: Readiness[]; orgId: string }) {
+export function AuditorStart({ readiness, org }: { readiness: Readiness[]; org: Membership }) {
   const t = useTranslations("cockpit.auditor");
+  const me = useMyId();
   const underway = readiness.filter(started);
   return <Panel title={t("title")} description={t("help")}>
     {underway.length === 0 ? <p className="text-muted">{t("empty")}</p>
       : <ul className="framework-lines">{underway.map((r) => <li key={r.key}>
-        <Link href={orgDossier(orgId, r.key)}>{t("dossier", { framework: r.name })}</Link></li>)}</ul>}
+        <Link href={orgDossier(org.organization_id, r.key)}>{t("dossier", { framework: r.name })}</Link></li>)}</ul>}
+    {me ? <p><LeaveOrganization org={org} userId={me} /></p> : null}
   </Panel>;
 }
 

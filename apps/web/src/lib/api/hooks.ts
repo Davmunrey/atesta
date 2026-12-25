@@ -105,6 +105,27 @@ export function useRemoveMember(orgId: string) {
   );
 }
 
+export type WorkKind = keyof components["schemas"]["MemberWork"];
+
+/** What a person has in their name, by kind, before they leave (issue 715). */
+export function useMemberWork(orgId: string, userId: string) {
+  return useQuery({
+    queryKey: ["member-work", orgId, userId],
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/members/{user_id}/work", { params: { path: { org_id: orgId, user_id: userId } } })),
+    gcTime: 0, // work given a moment ago must be counted
+  });
+}
+
+/** Hand over and remove, in one step. Every list that names an owner changes. */
+export function useDeparture(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, handTo }: { userId: string; handTo: Partial<Record<WorkKind, string | null>> }) =>
+      expectOk(api.POST("/api/v1/orgs/{org_id}/members/{user_id}/departure", { params: { path: { org_id: orgId, user_id: userId } }, body: { hand_to: handTo } })),
+    onSuccess: () => client.invalidateQueries(),
+  });
+}
+
 export function useInvitations(orgId: string) {
   return useQuery({
     queryKey: invitations(orgId),

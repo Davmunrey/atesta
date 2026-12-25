@@ -116,6 +116,7 @@ from atesta_api.modules.identity.for_operator import (
     suspend,
 )
 from atesta_api.modules.identity.invitations import QueryFreeRoute, normalize_email, token_hash
+from atesta_api.modules.identity.members import detach_member
 from atesta_api.modules.identity.models import Role
 from atesta_api.modules.identity.org_profile import (
     OrganizationProfile,
@@ -297,6 +298,7 @@ __all__ = [
     "require_scope",
     "install_identity",
     "can_contribute",
+    "detach_member",
     "contributors",
     "current_emails",
     "is_member",

@@ -718,12 +718,34 @@
     "with": "{method, select, microsoft {con Microsoft} other {con Google}}",
     "roleOf": "Rol de {email}",
     "remove": "Quitar",
-    "confirmRemove": "¿Quitar a {email} de la organización?",
     "confirm": "Confirmar",
     "cancel": "Cancelar",
     "accessUntil": "Acceso de {email} hasta",
     "accessOn": "Hasta el {date}",
     "apply": "Aplicar"
+  },
+  "departure": {
+    "title": "Quitar a {name}",
+    "holds": "Tiene trabajo abierto a su nombre. Elige quién se queda con cada parte.",
+    "nothing": "No tiene trabajo abierto a su nombre.",
+    "nobody": "Nadie, queda sin responsable",
+    "kept": "Lo que ya registró se conserva, con su nombre y su fecha.",
+    "remove": "Quitar de la organización",
+    "cancel": "Cancelar",
+    "leave": "Salir de la organización",
+    "leaveTitle": "Salir de {org}",
+    "leaveMember": "Dejarás de ver esta organización. Tu trabajo abierto queda sin responsable, para que un administrador lo reparta.",
+    "leaveAdmin": "Dejarás de ver esta organización. Tu trabajo abierto queda sin responsable: si quieres elegir quién lo recibe, repártelo antes en el Plan.",
+    "leaveAuditor": "Dejarás de ver esta organización. Para volver necesitarás otra invitación.",
+    "kinds": {
+      "measures": "{count, plural, one {# medida} other {# medidas}}",
+      "tasks": "{count, plural, one {# tarea} other {# tareas}}",
+      "records": "{count, plural, one {# registro a su cargo} other {# registros a su cargo}}",
+      "risks": "{count, plural, one {# riesgo} other {# riesgos}}",
+      "objectives": "{count, plural, one {# objetivo} other {# objetivos}}",
+      "followups": "{count, plural, one {# seguimiento de proveedor} other {# seguimientos de proveedores}}"
+    },
+    "keptMine": "Lo que ya registraste se conserva, con tu nombre y su fecha."
   },
   "invitations": {
     "email": "Correo electrónico",
@@ -1254,6 +1276,7 @@
       "invitation_revoked": "Revocó una invitación",
       "membership_role_changed": "Cambió un rol",
       "membership_removed": "Quitó a un miembro",
+      "membership_left": "Salió de la organización",
       "framework_scope_recorded": "Definió el alcance",
       "requirement_assessed": "Evaluó una medida",
       "framework_goal_set": "Fijó el seguimiento o la fecha de auditoría de un marco",

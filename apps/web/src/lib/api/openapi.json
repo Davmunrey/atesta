@@ -7705,6 +7705,39 @@
         "title": "DeliveryOut",
         "type": "object"
       },
+      "DepartureIn": {
+        "description": "Who takes each kind; a kind that is not named, or is null, is left without an owner.",
+        "properties": {
+          "hand_to": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "propertyNames": {
+              "enum": [
+                "measures",
+                "tasks",
+                "records",
+                "risks",
+                "objectives",
+                "followups"
+              ]
+            },
+            "title": "Hand To",
+            "type": "object"
+          }
+        },
+        "title": "DepartureIn",
+        "type": "object"
+      },
       "Direction": {
         "enum": [
           "at_least",
@@ -14064,6 +14097,45 @@
           "measures"
         ],
         "title": "MemberStateStatus",
+        "type": "object"
+      },
+      "MemberWork": {
+        "description": "How many pieces of each kind are in the person's name.",
+        "properties": {
+          "followups": {
+            "title": "Followups",
+            "type": "integer"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "objectives": {
+            "title": "Objectives",
+            "type": "integer"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "risks": {
+            "title": "Risks",
+            "type": "integer"
+          },
+          "tasks": {
+            "title": "Tasks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "measures",
+          "tasks",
+          "records",
+          "risks",
+          "objectives",
+          "followups"
+        ],
+        "title": "MemberWork",
         "type": "object"
       },
       "MembershipOut": {
@@ -35556,6 +35628,7 @@
     },
     "/api/v1/orgs/{org_id}/members/{user_id}": {
       "delete": {
+        "description": "Their open work is left without an owner; `/departure` hands it over first. An auditor\nmay leave too: ending their own access is the one other thing they write (issue 715).",
         "operationId": "remove_member_api_v1_orgs__org_id__members__user_id__delete",
         "parameters": [
           {
@@ -35668,6 +35741,126 @@
         "summary": "Change Role",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{user_id}/departure": {
+      "post": {
+        "description": "Hand over and remove, or neither: the removal comes last, since only the work of a member\ncounts as somebody's, and a removal that is refused undoes the rest.",
+        "operationId": "record_departure_api_v1_orgs__org_id__members__user_id__departure_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartureIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Departure",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{user_id}/work": {
+      "get": {
+        "operationId": "read_member_work_api_v1_orgs__org_id__members__user_id__work_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberWork"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Member Work",
+        "tags": [
+          "compliance"
         ]
       }
     },

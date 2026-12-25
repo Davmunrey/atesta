@@ -649,6 +649,15 @@ def risk_dues(session: Session, org: uuid.UUID) -> list[RiskDue]:
     ]
 
 
+def owned_risks(session: Session, org: uuid.UUID, user_id: uuid.UUID) -> list[uuid.UUID]:
+    """The open risks in a person's name."""
+    return [
+        r.risk.id
+        for r in _rows(session, org)
+        if r.versions[0].status == "open" and r.versions[0].owner_user_id == user_id
+    ]
+
+
 def risk_summary(session: Session, org: uuid.UUID, on: date | None = None) -> RiskSummaryOut:
     """The open risks at the end of a day, for management. A later date reads as today."""
     today = local_today()
@@ -880,6 +889,16 @@ def update_risk(
     _add_version(session, member, risk_id, body)
     _audit(session, member, "risk", risk_id, "updated", category=body.category)
     return _detail(session, org, risk_id)
+
+
+def hand_over_risk(
+    session: Session, member: Member, risk_id: uuid.UUID, owner: uuid.UUID | None
+) -> None:
+    """The same risk with another owner, as a new version (handover)."""
+    now = _open_row(session, member.organization_id, risk_id).versions[0]
+    kept = RiskFields.model_validate(now, from_attributes=True)
+    _add_version(session, member, risk_id, kept.model_copy(update={"owner_user_id": owner}))
+    _audit(session, member, "risk", risk_id, "updated", category=now.category)
 
 
 @router.post("/risks/{risk_id}/evaluations", status_code=201)

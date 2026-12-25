@@ -91,7 +91,9 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   await expect(ownerPage.getByLabel(`Rol de ${guest}`)).toHaveValue("admin");
   const row = ownerPage.locator("tr", { hasText: guest });
   await row.getByRole("button", { name: "Quitar" }).click();
-  await row.getByRole("button", { name: "Confirmar" }).click();
+  await expect(ownerPage.getByText("No tiene trabajo abierto a su nombre.")).toBeVisible();
+  await expectAccessible(ownerPage, "removing a member");
+  await ownerPage.getByRole("button", { name: "Quitar de la organización" }).click();
   await expect(row).toHaveCount(0);
 
   await guestPage.reload();

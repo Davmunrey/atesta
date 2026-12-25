@@ -718,12 +718,34 @@
     "with": "{method, select, microsoft {with Microsoft} other {with Google}}",
     "roleOf": "Role of {email}",
     "remove": "Remove",
-    "confirmRemove": "Remove {email} from the organization?",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "accessUntil": "Access of {email} until",
     "accessOn": "Until {date}",
     "apply": "Apply"
+  },
+  "departure": {
+    "title": "Remove {name}",
+    "holds": "They have open work in their name. Choose who takes each part.",
+    "nothing": "They have no open work in their name.",
+    "nobody": "Nobody, it is left without an owner",
+    "kept": "What they already recorded is kept, with their name and its date.",
+    "remove": "Remove from the organization",
+    "cancel": "Cancel",
+    "leave": "Leave the organization",
+    "leaveTitle": "Leave {org}",
+    "leaveMember": "You will no longer see this organization. Your open work is left without an owner, for an administrator to hand out.",
+    "leaveAdmin": "You will no longer see this organization. Your open work is left without an owner: to choose who gets it, hand it out in the Plan first.",
+    "leaveAuditor": "You will no longer see this organization. To come back you will need another invitation.",
+    "kinds": {
+      "measures": "{count, plural, one {# measure} other {# measures}}",
+      "tasks": "{count, plural, one {# task} other {# tasks}}",
+      "records": "{count, plural, one {# record in their charge} other {# records in their charge}}",
+      "risks": "{count, plural, one {# risk} other {# risks}}",
+      "objectives": "{count, plural, one {# objective} other {# objectives}}",
+      "followups": "{count, plural, one {# supplier follow-up} other {# supplier follow-ups}}"
+    },
+    "keptMine": "What you already recorded is kept, with your name and its date."
   },
   "invitations": {
     "email": "Email",
@@ -1254,6 +1276,7 @@
       "invitation_revoked": "Revoked an invitation",
       "membership_role_changed": "Changed a role",
       "membership_removed": "Removed a member",
+      "membership_left": "Left the organization",
       "framework_scope_recorded": "Defined the scope",
       "requirement_assessed": "Assessed a measure",
       "framework_goal_set": "Set whether a framework is followed or its audit date",
