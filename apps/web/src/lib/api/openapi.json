@@ -10215,6 +10215,11 @@
             "title": "Justification",
             "type": "string"
           },
+          "one_person": {
+            "default": false,
+            "title": "One Person",
+            "type": "boolean"
+          },
           "source": {
             "anyOf": [
               {
@@ -10399,6 +10404,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AssessmentReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_overlap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOverlap"
               },
               {
                 "type": "null"
@@ -25787,6 +25802,24 @@
           "evidence"
         ],
         "title": "ReviewOut",
+        "type": "object"
+      },
+      "ReviewOverlap": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "by_reviewer": {
+            "title": "By Reviewer",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessed",
+          "by_reviewer"
+        ],
+        "title": "ReviewOverlap",
         "type": "object"
       },
       "ReviewStatus": {

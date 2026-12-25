@@ -81,6 +81,8 @@ export function useDossierText() {
     more: (c: Control) => c.evidence_total > c.evidence.length ? t("moreEvidence", { shown: c.evidence.length, total: c.evidence_total }) : null,
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
+    /** Whether whoever recorded the security officer's review was reading their own work (issue 813). */
+    overlap: ({ review_overlap: o }: Dossier["summary"]) => o && o.by_reviewer > 0 ? t("reviewOverlap", { own: o.by_reviewer, assessed: o.assessed }) : null,
     /** Every kind of record, in the page's order, with its entries, as they stood when the dossier was generated. */
     records: ({ policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risks, risk_analyses, processing_activities, privacy_requests, objectives, meetings }: Routines, generated_at: string): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
       { heading: t("policies"), none: t("none"), entries: policies.map((p) => ({ id: p.id, entry: [p.title,
@@ -131,8 +133,11 @@ export const unevidenced = (r: Requirement) => r.decision === "applies" && r.imp
 export const contradicted = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented"
   && r.controls.some((c) => c.manual && c.review !== null && !c.review.expired && c.review.status === "fail");
 
+/** Implemented, with nobody but its author behind it: assessed, reviewed and proved by one person (issue 813). */
+export const alone = (r: Requirement) => r.one_person === true;
+
 /** What an auditor would ask about first, in order; only the kinds that have a measure. */
-export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced]] as const)
+export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced], ["onePerson", alone]] as const)
   .map(([kind, test]) => ({ kind, requirements: requirements.filter(test) })).filter((d) => d.requirements.length > 0);
 
 export type EvidenceGroup = { id: string; prefix: string; title: string; lang?: "es"; requirements: Requirement[] };
@@ -179,7 +184,7 @@ export function useDossierDocument() {
     });
     const evidenceColumns = [f("control"), f("controlState"), f("date"), f("source"), f("recordedBy"), f("title"), f("text"), f("link")];
     const rows = new Map(d.applicability.map((r) => [r.code, r]));
-    const reviewText = review ? [t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") }), review.conclusions].filter(Boolean).join("\n") : t("noReview");
+    const reviewText = review ? [t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") }), text.overlap(d.summary), review.conclusions].filter(Boolean).join("\n") : t("noReview");
     const pending = text.pending(routines);
     const list = (items: Item[], none: string): Block => items.length > 0 ? { kind: "list", items } : { kind: "text", text: none };
 

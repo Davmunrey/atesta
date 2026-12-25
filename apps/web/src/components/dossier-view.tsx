@@ -136,9 +136,10 @@ function Summary({ d }: { d: Dossier }) {
   const text = useDossierText();
   const { review, corrective_actions, routines } = d.summary;
   const pending = text.pending(routines);
+  const overlap = text.overlap(d.summary);
   return <Counts d={d}>
     <h3>{t("review")}</h3>
-    {review ? <p>{t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") })}<span className="block">{review.conclusions}</span></p>
+    {review ? <p>{t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") })}<span className="block">{review.conclusions}</span>{overlap ? <span className="block">{overlap}</span> : null}</p>
       : <p className="text-muted">{t("noReview")}</p>}
     {corrective_actions.length > 0 ? <>
       <h3>{t("correctiveActions")}</h3>

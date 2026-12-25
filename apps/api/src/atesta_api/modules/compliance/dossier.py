@@ -26,6 +26,7 @@ from atesta_api.modules.compliance.incidents import (
     list_incidents,
     open_incidents,
 )
+from atesta_api.modules.compliance.measure_records import MeasureRecords
 from atesta_api.modules.compliance.meetings import MeetingSummary, meetings
 from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
@@ -59,7 +60,13 @@ from atesta_api.modules.compliance.routines import (
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import SupplierSummary, list_suppliers
 from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
-from atesta_api.modules.evidence.api import EvidenceView, ScanStatus, evidence_by_control
+from atesta_api.modules.evidence.api import (
+    EvidenceView,
+    ScanStatus,
+    evidence_by_control,
+    pieces_by_control,
+    pieces_by_id,
+)
 from atesta_api.modules.identity.api import Author, Member, Role, authors, require_member
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
@@ -100,9 +107,16 @@ class RoutineState(BaseModel):
     supplier_followups_due: int
 
 
+class ReviewOverlap(BaseModel):
+    assessed: int
+    by_reviewer: int
+
+
 class DossierSummary(BaseModel):
     counts: FrameworkReadiness | None  # None when the framework has no requirements
     review: AssessmentReviewOut | None
+    # The measures assessed, and how many of them by whoever recorded the review.
+    review_overlap: ReviewOverlap | None = None
     corrective_actions: list[CorrectiveActionOut]
     routines: RoutineState
 
@@ -154,6 +168,8 @@ class DossierRequirement(BaseModel):
     assessed_at: datetime | None = None
     controls: list[DossierControl]
     has_evidence: bool  # on one of its controls, or cited by the assessment
+    # Implemented, and one person assessed it, reviewed its controls and wrote all its evidence.
+    one_person: bool = False
     expected_evidence: ExpectedEvidence | None  # the pack's candidate checklist, cited
 
 
@@ -223,6 +239,22 @@ def dossier_requirements(
     rows = {row.code: row for row in statement}
     declared = _assessments(session, organization_id, framework_key)
     evidenced = evidenced_codes(session, organization_id, framework_key, declared)
+    records = MeasureRecords(
+        assessments=declared,
+        planned=set(),
+        measures={r.code: r for r in requirements},
+        by_control=pieces_by_control(session, organization_id, keys),
+        cited=pieces_by_id(
+            session,
+            organization_id,
+            {
+                i
+                for r in requirements
+                if r.code in declared
+                for i in declared[r.code].evidence_statement_ids
+            },
+        ),
+    )
     people = authors(
         session,
         organization_id,
@@ -260,6 +292,7 @@ def dossier_requirements(
                 for found in (evidence.get(c.key),)
             ],
             has_evidence=r.code in evidenced,
+            one_person=records.one_person(r.code),
             expected_evidence=r.guidance.expected_evidence if r.guidance else None,
         )
         for r in requirements
@@ -281,6 +314,15 @@ def dossier(
         actor_user_id=member.user_id,
     )
     return found
+
+
+def _overlap(
+    session: Session, org: uuid.UUID, framework_key: str, review: AssessmentReviewOut | None
+) -> ReviewOverlap | None:
+    if review is None:
+        return None
+    by = [a.recorded_by for a in _assessments(session, org, framework_key).values()]
+    return ReviewOverlap(assessed=len(by), by_reviewer=by.count(review.recorded_by))
 
 
 def build_dossier(framework_key: str, member: Member, session: Session) -> Dossier:
@@ -322,6 +364,7 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         statement.rows,
     )
     since = datetime.now(UTC) - RECENT
+    review = _review(session, org, framework_key)
     return Dossier(
         framework_key=detail.key,
         framework_name=detail.name,
@@ -332,7 +375,8 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         signer=statement.signer,
         summary=DossierSummary(
             counts=counts,
-            review=_review(session, org, framework_key),
+            review=review,
+            review_overlap=_overlap(session, org, framework_key, review),
             corrective_actions=corrective_actions(session, org, Parent(framework_key)),
             routines=RoutineState(
                 policies_due=due["policy_review"],

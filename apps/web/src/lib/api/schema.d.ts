@@ -9762,6 +9762,11 @@ export interface components {
             implementation: string | null;
             /** Justification */
             justification: string;
+            /**
+             * One Person
+             * @default false
+             */
+            one_person: boolean;
             /** Source */
             source: string | null;
             /** Title En */
@@ -9804,6 +9809,7 @@ export interface components {
             corrective_actions: components["schemas"]["CorrectiveActionOut"][];
             counts: components["schemas"]["FrameworkReadiness"] | null;
             review: components["schemas"]["AssessmentReviewOut"] | null;
+            review_overlap?: components["schemas"]["ReviewOverlap"] | null;
             routines: components["schemas"]["RoutineState"];
         };
         /** @enum {string} */
@@ -15200,6 +15206,13 @@ export interface components {
              * Format: date
              */
             valid_until: string;
+        };
+        /** ReviewOverlap */
+        ReviewOverlap: {
+            /** Assessed */
+            assessed: number;
+            /** By Reviewer */
+            by_reviewer: number;
         };
         /** @enum {string} */
         ReviewStatus: "pass" | "fail";

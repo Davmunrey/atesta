@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DossierView } from "@/components/dossier-view";
 import { downloaded, renderWithProviders, stubApi } from "./render";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
 const auditor = { organization_id: "primary", organization_name: "Synthetic Team", role: "auditor" as const, access_expires_on: "2027-01-01", closure_erase_after: null };
 const url = "/api/v1/orgs/primary/frameworks/ens/dossier";
 const dossier = {
@@ -279,4 +279,17 @@ it("says who assessed, reviewed and added each piece, and when each check was ma
   for (const line of lines) expect(evidence.textContent).toContain(line);
   const file = (await downloaded("md")).text;
   for (const line of lines) expect(file).toContain(line);
+});
+
+it("says when one person assessed, reviewed and proved a measure, and recorded the review of it all (issue 813)", async () => {
+  const [first] = dossier.requirements;
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, summary: { ...dossier.summary, review_overlap: { assessed: 10, by_reviewer: 7 } }, requirements: [{ ...first!, one_person: true }, { ...first!, code: "op.acc.7", one_person: false }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  const overlap = "Whoever recorded this review also assessed 7 of the 10 measures assessed.";
+  expect(within(evidence).getByText(/that one person assessed, reviewed and proved:/).parentElement!.textContent).toBe("1 implemented measure that one person assessed, reviewed and proved: op.acc.6");
+  expect(screen.getByRole("region", { name: "Management summary" }).textContent).toContain(overlap);
+  const { text } = await downloaded("md");
+  expect(text).toContain(overlap);
+  expect(text).toContain("1 implemented measure that one person assessed, reviewed and proved: op.acc.6");
 });

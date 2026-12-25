@@ -66,6 +66,7 @@ class MeasureRecords:
         authors = {p.author for p in self.pieces(code)}
         return bool(
             assessment
+            and assessment.applicability == "applies"
             and assessment.implementation == "implemented"
             and reviewers == authors == {assessment.recorded_by}
         )

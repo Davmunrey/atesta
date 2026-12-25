@@ -206,10 +206,27 @@ def test_expected_evidence_reaches_the_register_and_the_dossier(
     assert by_code["m.cat"]["expected_evidence"] is None
 
 
+def _reviewed(client: TestClient, org: str, control: str, sub: str) -> None:
+    """A review that passes the control on its newest evidence."""
+    url = f"/api/v1/orgs/{org}/controls/{control}"
+    evidence = client.get(url + "/evidence", headers=auth(sub)).json()
+    response = client.post(
+        url + "/reviews",
+        json={
+            "status": "pass",
+            "rationale": "Read.",
+            "valid_until": (local_today() + timedelta(days=30)).isoformat(),
+            "evidence_ids": [evidence["items"][0]["id"]],
+        },
+        headers=auth(sub),
+    )
+    assert response.status_code == 201, response.text
+
+
 def test_the_dossier_names_who_recorded_each_thing_and_a_tool_names_nobody(
     client: TestClient, superuser: Engine, mapped: tuple[str, str]
 ) -> None:
-    """Issue #812: an auditor reads who assessed, reviewed and proved; someone who left has no name."""
+    """Issue #812: an auditor reads who assessed, reviewed and proved."""
     framework, control = mapped
     org, subs = org_with(client, superuser)
     admin = _add(superuser, client, org, "admin", None)
@@ -218,20 +235,7 @@ def test_the_dossier_names_who_recorded_each_thing_and_a_tool_names_nobody(
         base(org, framework) + "/register/m.cat", json=assessment(), headers=auth(subs["owner"])
     )
     _statement(client, org, control, admin, "Security policy")
-    cited = client.get(
-        f"/api/v1/orgs/{org}/controls/{control}/evidence", headers=auth(admin)
-    ).json()
-    reviewed = client.post(
-        f"/api/v1/orgs/{org}/controls/{control}/reviews",
-        json={
-            "status": "pass",
-            "rationale": "Read.",
-            "valid_until": (local_today() + timedelta(days=30)).isoformat(),
-            "evidence_ids": [(cited["items"] if isinstance(cited, dict) else cited)[0]["id"]],
-        },
-        headers=auth(admin),
-    )
-    assert reviewed.status_code == 201, reviewed.text
+    _reviewed(client, org, control, admin)
     with superuser.begin() as conn:
         conn.execute(
             text(
@@ -257,3 +261,36 @@ def test_the_dossier_names_who_recorded_each_thing_and_a_tool_names_nobody(
             {"o": org},
         )
     assert _control(client, org, framework, subs["owner"])["evidence"][0]["recorded_by"] is None
+
+
+def test_the_dossier_says_when_one_person_did_it_all(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    """Issue #813: a fact for the auditor, and it goes away once somebody else reviews."""
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    owner, admin = subs["owner"], _add(superuser, client, org, "admin", None)
+
+    def seen() -> tuple[list[str], Any]:
+        body = client.get(base(org, framework) + "/dossier", headers=auth(owner)).json()
+        codes = [r["code"] for r in body["requirements"] if r["one_person"]]
+        return codes, body["summary"]["review_overlap"]
+
+    client.post(base(org, framework) + "/register/m.cat", json=assessment(), headers=auth(owner))
+    _statement(client, org, control, owner, "Security policy")
+    assert seen() == ([], None)
+    _reviewed(client, org, control, owner)
+    review = client.post(
+        base(org, framework) + "/assessment-reviews",
+        json={
+            "reviewer_name": "Ana Pérez",
+            "reviewer_role": "Security lead",
+            "reviewed_on": local_today().isoformat(),
+            "conclusions": "Good.",
+        },
+        headers=auth(owner),
+    )
+    assert review.status_code == 201, review.text
+    assert seen() == (["m.cat"], {"assessed": 1, "by_reviewer": 1})
+    _reviewed(client, org, control, admin)
+    assert seen() == ([], {"assessed": 1, "by_reviewer": 1})

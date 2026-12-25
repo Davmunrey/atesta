@@ -1,6 +1,6 @@
 # Spec: auditor dossier
 
-- Issues: #185, #668 (results, documents and blocked files), #812 (who and when), #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
+- Issues: #185, #668 (results, documents and blocked files), #812 (who and when), #813 (one person), #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 
 ## Problem
@@ -23,7 +23,8 @@ the pieces on separate pages, and assembling them by hand takes days.
   - measures to assess, which leave out the ones the scope excludes until a person confirms them (issue #621),
     as the monthly report does; assessed, implemented, partial, not implemented and not applicable;
   - overdue measures;
-  - the latest security officer review (date, reviewer, conclusions);
+  - the latest security officer review (date, reviewer, conclusions), and how many of the measures assessed
+    were assessed by whoever recorded it (issue #813). A fact for the reader, never a verdict;
   - the state of the routines: policies to review, open access reviews past their date, trainings
     to close, and open incidents with missed reporting deadlines.
 
@@ -47,7 +48,8 @@ the pieces on separate pages, and assembling them by hand takes days.
   Requirement text stays official; nothing is paraphrased. On screen each measure is one closed row with
   how many pieces it has and the date of the latest; a link to a measure opens its row, and one button opens
   all. Above the rows, the measures recorded as implemented whose review in force says otherwise (issue #672),
-  and the implemented measures without evidence, as the home counts them (home-roles spec). Paper and the downloads hold everything.
+  the implemented measures without evidence, as the home counts them (home-roles spec), and the ones that one
+  person assessed, reviewed and proved, by the rule of the audit rehearsal's `one_person` question (issue #813). Paper and the downloads hold everything.
 - [ ] **Expected evidence:** when the pack gives a requirement an `expected_evidence` checklist
   (requirement-register spec, issue #226), the requirement shows it in a disclosure with each
   item's guide reference and the candidate note. The printed dossier shows it open.

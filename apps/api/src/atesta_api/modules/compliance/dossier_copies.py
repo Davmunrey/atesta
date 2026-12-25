@@ -161,6 +161,7 @@ SHOWN: dict[Contents, dict[str, Any]] = {
         **_IDENTITY,
         "summary": _of(
             "routines",
+            "review_overlap",
             counts=_COUNTS,
             review=_of("reviewer_name", "reviewer_role", "reviewed_on", "conclusions"),
             corrective_actions=_each(
@@ -178,6 +179,7 @@ SHOWN: dict[Contents, dict[str, Any]] = {
             "assessed_by",
             "assessed_at",
             "has_evidence",
+            "one_person",
             "expected_evidence",
             controls={"__all__": _CONTROL},
         ),
