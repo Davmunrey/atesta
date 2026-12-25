@@ -100,7 +100,7 @@ it("opens a corrective action after the conclusion, in the audit's own framework
   fireEvent.change(screen.getByLabelText("Fecha límite"), { target: { value: "2027-02-01" } });
   fireEvent.click(screen.getByRole("button", { name: "Abrir acción correctora" }));
   await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
-  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ framework_key: "alpha", requirement_code: "op.acc.1", owner_user_id: null, due_on: "2027-02-01" });
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ framework_key: "alpha", requirement_code: "op.acc.1", owner_user_id: null, starts_on: null, due_on: "2027-02-01" });
 });
 
 it("concludes an audit, in English too", async () => {

@@ -1362,7 +1362,8 @@ export interface paths {
         put?: never;
         /**
          * Record Assignments
-         * @description Many requirements to one owner and due date, in one step (guided-work spec).
+         * @description Many requirements to one owner and due date, in one step (guided-work spec); whoever has
+         *     them hands them on (work-plan spec).
          */
         post: operations["record_assignments_api_v1_orgs__org_id__frameworks__framework_key__assignments_post"];
         delete?: never;
@@ -1818,7 +1819,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record Assignment */
+        /**
+         * Record Assignment
+         * @description An admin assigns any measure; whoever has one hands it on, with its date (work-plan spec).
+         */
         post: operations["record_assignment_api_v1_orgs__org_id__frameworks__framework_key__register__requirement_code__assignment_post"];
         delete?: never;
         options?: never;
@@ -2578,6 +2582,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Plan */
+        get: operations["read_plan_api_v1_orgs__org_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/policies": {
         parameters: {
             query?: never;
@@ -2964,6 +2985,26 @@ export interface paths {
         get: operations["readiness_api_v1_orgs__org_id__readiness_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/record-owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Record Owner
+         * @description An admin puts anyone who contributes in charge; whoever is in charge hands it on.
+         */
+        post: operations["set_record_owner_api_v1_orgs__org_id__record_owners_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3918,6 +3959,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tasks
+         * @description Open ones first, soonest first; then the closed ones, latest first.
+         */
+        get: operations["list_tasks_api_v1_orgs__org_id__tasks_get"];
+        put?: never;
+        /** Create Task */
+        post: operations["create_task_api_v1_orgs__org_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Task */
+        get: operations["read_task_api_v1_orgs__org_id__tasks__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/tasks/{task_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Task */
+        post: operations["close_task_api_v1_orgs__org_id__tasks__task_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/tasks/{task_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Task */
+        post: operations["plan_task_api_v1_orgs__org_id__tasks__task_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/tasks/{task_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Task */
+        post: operations["reopen_task_api_v1_orgs__org_id__tasks__task_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/training-campaigns": {
         parameters: {
             query?: never;
@@ -4639,6 +4769,20 @@ export interface components {
             /** Full Name */
             full_name: string;
         };
+        /** ActionChangeIn */
+        ActionChangeIn: {
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+        };
         /** ActionCloseIn */
         ActionCloseIn: {
             /** Note */
@@ -4671,6 +4815,8 @@ export interface components {
             owner_user_id?: string | null;
             /** Requirement Code */
             requirement_code?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
             /** Title */
             title: string;
         };
@@ -4678,13 +4824,6 @@ export interface components {
         ActionNoteIn: {
             /** Note */
             note: string;
-        };
-        /** ActionPlanIn */
-        ActionPlanIn: {
-            /** Due On */
-            due_on?: string | null;
-            /** Owner User Id */
-            owner_user_id?: string | null;
         };
         /** @enum {string} */
         ActionStatus: "open" | "done" | "dropped";
@@ -4706,6 +4845,8 @@ export interface components {
              * Format: uuid
              */
             recorded_by: string;
+            /** Starts On */
+            starts_on?: string | null;
             status: components["schemas"]["ActionStatus"];
         };
         /** Activity */
@@ -5498,6 +5639,8 @@ export interface components {
              * Format: date-time
              */
             assigned_at: string;
+            /** Assigned By */
+            assigned_by?: string | null;
             /** Due On */
             due_on: string | null;
             /** Owner User Id */
@@ -5594,6 +5737,8 @@ export interface components {
             owner_user_id?: string | null;
             /** Requirement Code */
             requirement_code?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
         };
         /** AuditFindingIn */
         AuditFindingIn: {
@@ -6860,6 +7005,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
             /** Detail */
             detail: string;
             /** Due On */
@@ -6875,6 +7025,8 @@ export interface components {
             owner_user_id: string | null;
             /** Requirement Code */
             requirement_code: string | null;
+            /** Starts On */
+            starts_on: string | null;
             status: components["schemas"]["ActionStatus"];
             /** Title */
             title: string;
@@ -7155,6 +7307,8 @@ export interface components {
             owner_user_id?: string | null;
             /** Requirement Code */
             requirement_code?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -7426,6 +7580,8 @@ export interface components {
             kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup";
             /** Overdue */
             overdue: boolean;
+            /** Owner User Id */
+            owner_user_id?: string | null;
             /** Requirement Code */
             requirement_code?: string | null;
             /** Title */
@@ -8854,7 +9010,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "auditor_question" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
+        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "work_assigned" | "auditor_question" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
         /**
          * LastVerification
          * @description What the last verification found missing or extra, and what it cannot read.
@@ -9557,6 +9713,18 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** Milestone */
+        Milestone: {
+            /**
+             * Audit On
+             * Format: date
+             */
+            audit_on: string;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+        };
         Minutes: number;
         /** @enum {string} */
         Missing: "special_basis" | "safeguard" | "retention" | "security" | "processor_contract" | "screening" | "impact_decision";
@@ -9695,6 +9863,22 @@ export interface components {
             incident_id?: string | null;
             /** Report */
             report: string;
+        };
+        /** NewTaskIn */
+        NewTaskIn: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Title */
+            title: string;
         };
         /** ObjectiveChangeIn */
         ObjectiveChangeIn: {
@@ -10030,6 +10214,26 @@ export interface components {
             /** Scans */
             scans: components["schemas"]["ScanSummary"][];
         };
+        /** OwnedIn */
+        OwnedIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "risk" | "objective" | "followup";
+        };
+        /** OwnerAndDateIn */
+        OwnerAndDateIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+        };
         /** PackContext */
         PackContext: {
             /** Applicability En */
@@ -10156,6 +10360,74 @@ export interface components {
             token_name: string;
             /** Token Prefix */
             token_prefix: string;
+        };
+        /** Plan */
+        Plan: {
+            /** Items */
+            items: components["schemas"]["PlanItem"][];
+            /** Milestones */
+            milestones: components["schemas"]["Milestone"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /** PlanItem */
+        PlanItem: {
+            /** Action Id */
+            action_id?: string | null;
+            clock?: components["schemas"]["ClockLabel"] | null;
+            /** Code */
+            code?: string | null;
+            /** Due At */
+            due_at?: string | null;
+            /** Due On */
+            due_on: string | null;
+            /** Framework Key */
+            framework_key?: string | null;
+            /** Framework Name */
+            framework_name?: string | null;
+            /** Given By */
+            given_by?: string | null;
+            /** Kind */
+            kind: string;
+            /** May */
+            may: ("set" | "hand_on") | null;
+            /**
+             * Overdue
+             * @default false
+             */
+            overdue: boolean;
+            owned_in?: components["schemas"]["OwnedIn"] | null;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            record?: components["schemas"]["PlanRecord"] | null;
+            /** Risk Id */
+            risk_id?: string | null;
+            /** Risk Title */
+            risk_title?: string | null;
+            /** Since */
+            since?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Title En */
+            title_en?: string | null;
+            /** Title Es */
+            title_es: string;
+        };
+        /** PlanRecord */
+        PlanRecord: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity";
         };
         /** @enum {string} */
         Platform: "slack" | "teams";
@@ -11006,6 +11278,21 @@ export interface components {
             reason_es: string;
             /** Source */
             source: string;
+        };
+        /** RecordOwnerIn */
+        RecordOwnerIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity";
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
         };
         /** RecordUse */
         RecordUse: {
@@ -12758,6 +13045,50 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /**
+         * TaskDetail
+         * @description A task or an action, with what it belongs to: the plan opens any of them.
+         */
+        TaskDetail: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Detail */
+            detail: string;
+            /** Due On */
+            due_on: string | null;
+            /** Framework Key */
+            framework_key: string | null;
+            /** Framework Name */
+            framework_name: string | null;
+            /** History */
+            history: components["schemas"]["ActionUpdateOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Requirement Code */
+            requirement_code: string | null;
+            /** Risk Id */
+            risk_id: string | null;
+            /** Risk Title */
+            risk_title: string | null;
+            /** Starts On */
+            starts_on: string | null;
+            status: components["schemas"]["ActionStatus"];
+            /** Title */
+            title: string;
+        };
         /** TaskIn */
         TaskIn: {
             /**
@@ -12769,6 +13100,8 @@ export interface components {
             due_on?: string | null;
             /** Owner User Id */
             owner_user_id?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
             /** Title */
             title: string;
         };
@@ -16231,7 +16564,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionPlanIn"];
+                "application/json": components["schemas"]["ActionChangeIn"];
             };
         };
         responses: {
@@ -18897,6 +19230,37 @@ export interface operations {
             };
         };
     };
+    read_plan_api_v1_orgs__org_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_policies_api_v1_orgs__org_id__policies_get: {
         parameters: {
             query?: never;
@@ -19740,6 +20104,41 @@ export interface operations {
             };
         };
     };
+    set_record_owner_api_v1_orgs__org_id__record_owners_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordOwnerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordOwnerIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     record_use_api_v1_orgs__org_id__record_use_get: {
         parameters: {
             query?: never;
@@ -20523,7 +20922,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionPlanIn"];
+                "application/json": components["schemas"]["ActionChangeIn"];
             };
         };
         responses: {
@@ -21766,7 +22165,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionPlanIn"];
+                "application/json": components["schemas"]["OwnerAndDateIn"];
             };
         };
         responses: {
@@ -21918,6 +22317,212 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_api_v1_orgs__org_id__tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_task_api_v1_orgs__org_id__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewTaskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_task_api_v1_orgs__org_id__tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_task_api_v1_orgs__org_id__tasks__task_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_task_api_v1_orgs__org_id__tasks__task_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_task_api_v1_orgs__org_id__tasks__task_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
                 };
             };
             /** @description Validation Error */

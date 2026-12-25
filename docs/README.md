@@ -56,6 +56,7 @@ Start with the question you have.
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [assistant](specs/assistant.md)
+- [audit-rehearsal](specs/audit-rehearsal.md)
 - [auditor-dossier](specs/auditor-dossier.md)
 - [auditor-questions](specs/auditor-questions.md)
 - [billing-entitlements](specs/billing-entitlements.md)
@@ -136,6 +137,7 @@ Start with the question you have.
 - [volume-performance](specs/volume-performance.md)
 - [web-connections](specs/web-connections.md)
 - [web-shell](specs/web-shell.md)
+- [work-plan](specs/work-plan.md)
 - [workspace-ux](specs/workspace-ux.md)
 - [written-policies](specs/written-policies.md)
 

@@ -11,12 +11,13 @@ and a small organization would see records that nothing asks it to keep.
 
 ## The menu
 
-Two loose entries and five sections. A piece adds one entry at most, in the section below.
+Three loose entries and five sections. A piece adds one entry at most, in the section below.
 
 | Section | Entry | Common control of its records | State |
 |---|---|---|---|
 | (none) | Resumen | | built |
 | (none) | Mi trabajo | | built |
+| (none) | Plan (not for auditors, `work-plan.md`) | | built |
 | Cumplimiento | Marcos (regulatory changes inside) | | built |
 | Cumplimiento | Políticas | `ctl.security_governance` | built |
 | Cumplimiento | Gobierno | `ctl.security_governance` | built |

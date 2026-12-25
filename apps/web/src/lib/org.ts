@@ -108,6 +108,10 @@ export const orgReport = (orgId: string): string => `/app/report?org=${encodeURI
 
 export const orgMyWork = (orgId: string): string => `/app/my-work?org=${encodeURIComponent(orgId)}`;
 
+/** The plan, or one task open on it (work-plan spec). */
+export const orgPlan = (orgId: string, task?: string): string =>
+  `/app/plan?org=${encodeURIComponent(orgId)}${task ? `&task=${encodeURIComponent(task)}` : ""}`;
+
 export const orgAuditQuestions = (orgId: string): string => `/app/audit-questions?org=${encodeURIComponent(orgId)}`;
 
 export const orgActivity = (orgId: string): string => `/app/activity?org=${encodeURIComponent(orgId)}`;

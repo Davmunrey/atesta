@@ -150,7 +150,7 @@ it("records decisions, turns one into work and approves the minutes", async () =
   fireEvent.click(await screen.findByRole("button", { name: "Abrir acción correctora «Comprar copias»" }));
   type(await screen.findByLabelText("Marco donde se corrige").then(() => "Marco donde se corrige"), "alpha"); type("Fecha límite", "2027-02-01");
   fireEvent.click(screen.getByRole("button", { name: "Abrir acción correctora" }));
-  expect(await (await posted(requests)).json()).toEqual({ framework_key: "alpha", requirement_code: null, owner_user_id: null, due_on: "2027-02-01" });
+  expect(await (await posted(requests)).json()).toEqual({ framework_key: "alpha", requirement_code: null, owner_user_id: null, starts_on: null, due_on: "2027-02-01" });
   type("Quién la aprueba", "Marta Ejemplo");
   fireEvent.click(screen.getByRole("button", { name: "Aprobar el acta" }));
   await waitFor(() => expect(requests.some((r) => r.url.endsWith("/approve"))).toBe(true));
