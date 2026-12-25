@@ -20,7 +20,9 @@ from atesta_api.platform.headers import RESPONSE_HEADERS
 _HTTP_DETAILS = {
     404: {"code": "request.not_found"},
     405: {"code": "request.method_not_allowed"},
+    408: {"code": "request.too_slow"},
     413: {"code": "request.too_large"},
+    429: {"code": "request.too_many"},
 }
 _OTHER_HTTP_DETAIL = {"code": "request.error"}
 

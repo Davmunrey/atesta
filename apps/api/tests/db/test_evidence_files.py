@@ -454,14 +454,14 @@ def test_concurrent_uploads_of_one_submission_write_one_record(
 ) -> None:
     org, subs = org_with(client, superuser)
     submission = str(uuid.uuid4())
-    variants = [PDF, PDF, PDF + b"a", PDF + b"b"]
+    variants = [PDF, PDF, PDF + b"a"]  # as many as one person may send at once
 
     def send(data: bytes) -> int:
         return upload(
             client, org, workspace, subs["owner"], submission_id=submission, data=data
         ).status_code
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=len(variants)) as pool:
         statuses = sorted(pool.map(send, variants))
     assert statuses.count(201) == 1
     assert set(statuses) <= {200, 201, 409}

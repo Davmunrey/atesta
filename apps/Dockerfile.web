@@ -2,7 +2,12 @@
 #   pnpm --dir apps/web build && pnpm --dir apps/operator-web build
 #   docker build -f apps/Dockerfile.web -t atesta-web .
 # Caddy is Apache-2.0 (rule 4). It gets and renews its own certificates, kept in /data.
+# The limit on requests per address is a module that is not in Caddy's own image (Apache-2.0). Go
+# checks its version against the public checksum database.
+FROM caddy:2.11.9-builder@sha256:409a9e515de42fb07fda78ac23b0c37f75d6a039858c399cad3de5c1c97eeeeb AS server
+RUN xcaddy build v2.11.9 --with github.com/mholt/caddy-ratelimit@v0.1.0
 FROM caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+COPY --from=server /usr/bin/caddy /usr/bin/caddy
 COPY apps/web/out /srv/web
 COPY apps/operator-web/out /srv/operator-web
 COPY apps/web/csp-policy.json /tmp/WEB_POLICY

@@ -42,7 +42,7 @@ from atesta_api.modules.evidence.store import (
 from atesta_api.modules.identity.api import Member, require_member, without_connection
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.limits import reads_up_to
+from atesta_api.platform.limits import REFUSED, reads_up_to
 
 MAX_FILE_BYTES = 25 * 1024 * 1024
 FORM_OVERHEAD_BYTES = 64 * 1024  # boundaries, part headers, title and submission id
@@ -302,7 +302,9 @@ async def upload_file(
     async with without_connection(request):
         try:
             form = await request.form(max_files=1, max_fields=2)
-        except StarletteHTTPException:
+        except StarletteHTTPException as refused:
+            if refused.status_code in REFUSED:
+                raise
             raise _invalid("body") from None
     try:
         title = form.get("title")

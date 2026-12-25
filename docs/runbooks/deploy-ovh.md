@@ -61,7 +61,8 @@ tofu apply identity.plan
 
 - `server_addresses` is the `addresses` output of `infra/ovh`: each key works from those addresses only.
 - Publish the `dns_records` output, and point both hosts at `app`. Caddy gets the certificates once the
-  names resolve.
+  names resolve. Publish no `AAAA` record and put no proxy in front: the limits count IPv4 addresses
+  as Caddy sees them. Either one needs the limits changed first.
 - Two emails arrive asking to confirm the alarms' address. Until both are confirmed nobody is told.
 - Ask AWS to take SES out of its sandbox in both regions, eu-west-3 and eu-south-2.
 

@@ -152,6 +152,7 @@ def _run(settings: Settings, request: Request, mode: str, folder: Path) -> int:
         return CREDENTIAL_UNAVAILABLE
     name, argv = command(settings, request, mode, folder)
     try:
+        # nosemgrep: subprocess-injection
         return subprocess.run(  # noqa: S603 - fixed argv, no shell, checked ids
             argv,
             input=secret,
@@ -161,6 +162,7 @@ def _run(settings: Settings, request: Request, mode: str, folder: Path) -> int:
             check=False,
         ).returncode
     except subprocess.TimeoutExpired:  # the client died with the timeout, the container did not
+        # nosemgrep: subprocess-injection
         subprocess.run(  # noqa: S603 - fixed argv, no shell
             [settings.docker, "kill", name],
             stdout=subprocess.DEVNULL,

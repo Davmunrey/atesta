@@ -57,7 +57,7 @@ export function TrainingConfirm() {
   if (link.isError) {
     // A refused link (4xx) is the link's problem, not a form error: a malformed token reads as invalid.
     const error = link.error;
-    if (!(error instanceof ApiError) || error.status >= 500) return <ErrorMessage error={error} />;
+    if (!(error instanceof ApiError) || error.status >= 500 || error.status === 429) return <ErrorMessage error={error} />;
     return <LinkProblem title={t("unavailable")}>{errors(messageKey(error.status === 422 ? "compliance.training_link_invalid" : error.code, messages))}</LinkProblem>;
   }
   const language = link.data.lang;

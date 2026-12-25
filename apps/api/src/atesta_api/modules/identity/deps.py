@@ -1,5 +1,7 @@
 """Request authentication and membership checks (identity-auth spec, Request flow)."""
 
+import base64
+import json
 import uuid
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
@@ -43,6 +45,7 @@ from atesta_api.modules.identity.context import (
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.modules.identity.standing import enforce
 from atesta_api.platform.db import DbSession, read_only_transaction
+from atesta_api.platform.limits import sender_address
 from atesta_api.platform.tenancy import Organization
 
 _bearer = HTTPBearer(auto_error=False)
@@ -112,6 +115,21 @@ def _browser_session(request: Request) -> BrowserSession:
         return open_session(request, request.app.state.session_crypto)
     except InvalidTokenError:
         raise SessionEndedError from None
+
+
+def request_sender(request: Request) -> str:
+    """Whose request this is, for a limit that is counted before anyone is authenticated. The
+    session cookie is sealed by us, so what it says of the person is true even once it has expired;
+    a new sign-in is still the same person. An API key counts by its address: nobody has checked it
+    yet, and each invented one would open a count of its own."""
+    try:
+        browser = _browser_session(request)
+        if browser.subject is not None:
+            return browser.subject
+        claims = browser.token.split(".")[1]
+        return str(json.loads(base64.urlsafe_b64decode(claims + "=" * (-len(claims) % 4)))["sub"])
+    except (SessionEndedError, ValueError, KeyError, IndexError, TypeError):
+        return sender_address(request)
 
 
 CLOCKS_APART = timedelta(minutes=5)  # at most, between this process and the database

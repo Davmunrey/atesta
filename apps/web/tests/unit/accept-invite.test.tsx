@@ -87,6 +87,17 @@ it("a wrong account keeps the token so another sign-in can use it", async () => 
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
 });
 
+it("too many requests keep the token: the same button works a few seconds later", async () => {
+  stubApi({
+    "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],
+    "POST /api/v1/invitations/accept": [429, { detail: { code: "request.too_many" } }],
+  });
+  renderWithProviders(<AcceptInvite />);
+  fireEvent.click(await screen.findByRole("button", { name: "Accept invitation" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Wait a few seconds/);
+  expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
+});
+
 it("a dead invitation is forgotten", async () => {
   stubApi({
     "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],

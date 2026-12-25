@@ -408,7 +408,9 @@
       "invalid": "Check your input: one of the fields is not valid.",
       "method_not_allowed": "This action is not available. Reload the page.",
       "not_found": "We could not find that page or resource.",
-      "too_large": "That is more than we can receive at once. Send less text or a smaller file."
+      "too_large": "That is more than we can receive at once. Send less text or a smaller file.",
+      "too_many": "Too many requests at once. Wait a few seconds and try again.",
+      "too_slow": "It took too long to arrive. Check your connection and try again."
     },
     "server": {
       "error": "Something went wrong on our side. Try again, and tell the team channel if it keeps happening."

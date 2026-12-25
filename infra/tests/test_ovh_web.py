@@ -6,6 +6,8 @@ Docker; skipped without it."""
 import gzip
 import http.client
 import json
+import os
+import random
 import re
 import shutil
 import socket
@@ -24,7 +26,7 @@ CADDYFILE = (WEB / "Caddyfile").read_text()
 DOCKERFILE = (ROOT / "apps" / "Dockerfile.web").read_text()
 CLOUDFRONT = (ROOT / "infra" / "modules" / "web" / "main.tf").read_text()
 PLATFORM = (ROOT / "infra" / "modules" / "platform" / "main.tf").read_text()
-IMAGE = re.findall(r"^FROM (\S+)", DOCKERFILE, re.M)[0]
+IMAGES = re.findall(r"^FROM (\S+)", DOCKERFILE, re.M)
 WEB_CSP = "default-src 'self'; script-src 'self'"
 ADMIN_CSP = "default-src 'self'; script-src 'self' 'sha256-portal'"
 
@@ -35,6 +37,13 @@ class Service(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def _answer(self) -> None:
+        if "/hangs-up" in self.path:  # as a service that stops in the middle of an answer
+            self.send_response(200)
+            self.send_header("Content-Length", "100")
+            self.end_headers()
+            self.wfile.write(b"half")
+            self.close_connection = True
+            return
         length = int(self.headers.get("Content-Length", 0))
         body = json.dumps(
             {
@@ -43,6 +52,7 @@ class Service(BaseHTTPRequestHandler):
                 "path": self.path,
                 "host": self.headers["Host"],
                 "cookie": self.headers["Cookie"],
+                "forwarded": self.headers["X-Forwarded-For"],
                 "length": len(self.rfile.read(length)),
             }
         ).encode()
@@ -61,9 +71,12 @@ class Service(BaseHTTPRequestHandler):
 
 
 def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
+    """Below the ports that the system lends to connections: none takes it before Caddy does."""
+    for port in random.sample(range(20000, 32000), 50):
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", port)) != 0:
+                return port
+    raise RuntimeError("no free port")
 
 
 class Web:
@@ -77,9 +90,12 @@ class Web:
         host: str = "app.test",
         method: str = "GET",
         body: bytes | None = None,
+        sender: str = "127.0.0.1",
         **headers: str,
     ) -> tuple[http.client.HTTPResponse, bytes]:
-        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        connection = http.client.HTTPConnection(
+            "127.0.0.1", self.port, timeout=10, source_address=(sender, 0)
+        )
         connection.request(method, path, body, {"Host": f"{host}:{self.port}", **headers})
         answer = connection.getresponse()
         return answer, answer.read()
@@ -103,6 +119,12 @@ def web(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Web]:
     )
     if not ready or ready.returncode != 0:
         pytest.skip("Docker is not running")
+    # Caddy with the module that counts requests. A machine that builds it elsewhere names it here.
+    image = os.environ.get("ATESTA_WEB_SERVER_IMAGE", "")
+    if not image:
+        build = ["docker", "build", "-q", "--target", "server", "-f", "apps/Dockerfile.web", "."]
+        built = subprocess.run(build, cwd=ROOT, capture_output=True, text=True, check=True)  # noqa: S603
+        image = built.stdout.strip()
     root = tmp_path_factory.mktemp("web")
     for folder, files in {
         "web": {
@@ -152,7 +174,8 @@ def web(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Web]:
         "-v",
         f"{root}/Caddyfile:/etc/caddy/Caddyfile:ro",
     ]
-    run += [IMAGE, *json.loads(start)]
+    run += [image, *json.loads(start)]
+    # nosemgrep: dangerous-subprocess-use-tainted-env-args
     subprocess.run(run, check=True, capture_output=True)  # noqa: S603
     try:
         for _ in range(100):
@@ -265,8 +288,23 @@ def test_the_log_keeps_no_query_and_no_session(web: Web) -> None:
         assert secret not in logs
 
 
+def test_an_answer_cut_short_leaves_no_query_and_no_session_either(web: Web) -> None:
+    """The proxy's own error line names the whole request, and it is not an access line."""
+    secrets = {"Cookie": "s=nor-the-session", "Referer": "https://x.test/?t=nor-the-page-before"}
+    with pytest.raises(http.client.IncompleteRead):
+        web.ask("/auth/hangs-up?code=not-the-code", **secrets)
+    time.sleep(0.3)
+    logs = web.logs()
+    assert '"logger":"http.handlers.reverse_proxy"' in logs
+    for secret in ("not-the-code", "nor-the-session", "nor-the-page-before"):
+        assert secret not in logs
+
+
 def test_the_image_is_pinned_and_a_build_without_a_policy_stops() -> None:
-    assert re.fullmatch(r"caddy:[\d.]+@sha256:[0-9a-f]{64}", IMAGE)
+    builder, runtime = IMAGES
+    version = re.fullmatch(r"caddy:([\d.]+)@sha256:[0-9a-f]{64}", runtime)
+    assert version and builder.startswith(f"caddy:{version[1]}-builder@sha256:")
+    assert re.search(rf"xcaddy build v{version[1]} --with \S+@v[\d.]+$", DOCKERFILE, re.M)
     assert CADDYFILE.count('"WEB_POLICY"') == CADDYFILE.count('"OPERATOR_POLICY"') == 1
     assert 'test -n "$policy"' in DOCKERFILE
 
@@ -279,3 +317,29 @@ def test_a_console_opened_before_a_deployment_still_finds_its_files(web: Web) ->
             "public, max-age=31536000, immutable",
         )
     assert web.ask("/_next/static/never.js")[0].status == 404
+
+
+def test_one_address_can_only_ask_so_much_and_nobody_else_notices(web: Web) -> None:
+    [allowed, chat] = map(int, re.findall(r"events (\d+)", CADDYFILE))
+    # A made-up origin does not make it another address.
+    asked = [
+        web.ask("/api/v1/me", sender="127.0.0.2", **{"X-Forwarded-For": f"203.0.113.{n % 250}"})
+        for n in range(allowed + 5)
+    ]
+    assert [answer.status for answer, _ in asked] == [200] * allowed + [429] * 5
+    answer, body = asked[-1]
+    assert json.loads(body) == {"detail": {"code": "request.too_many"}}
+    assert answer.headers["Content-Type"] == "application/json"
+    assert 0 < int(answer.headers["Retry-After"]) <= 10
+    assert answer.headers["Content-Security-Policy"] == WEB_CSP
+    assert web.ask("/app", sender="127.0.0.2")[0].status == 200  # the pages have none
+    assert chat > allowed
+    assert web.ask("/api/v1/chat/slack/actions", sender="127.0.0.2")[0].status == 200
+    assert web.ask("/api/v1/me", host="admin.test", sender="127.0.0.2")[0].status == 200
+    assert web.ask("/api/v1/me")[0].status == 200
+
+
+def test_the_service_learns_the_address_that_really_asked(web: Web) -> None:
+    """The API counts the uploads of someone with no session by it (platform/limits.py)."""
+    seen = json.loads(web.ask("/api/v1/me", **{"X-Forwarded-For": "203.0.113.9"})[1])
+    assert seen["forwarded"] == "127.0.0.1"

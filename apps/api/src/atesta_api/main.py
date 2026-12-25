@@ -15,7 +15,12 @@ from atesta_api.modules.compliance.api import (
 )
 from atesta_api.modules.connections.api import install_connections, wire_connections
 from atesta_api.modules.evidence.api import install_evidence, wire_evidence
-from atesta_api.modules.identity.api import agent_access, install_identity, wire_identity
+from atesta_api.modules.identity.api import (
+    agent_access,
+    install_identity,
+    request_sender,
+    wire_identity,
+)
 from atesta_api.modules.notifications.api import (
     chat_config_from_env,
     configure_chat,
@@ -62,7 +67,7 @@ def create_app() -> FastAPI:
     install_log_redaction()  # uvicorn logs unhandled errors with exc_info (rule 2)
     created = FastAPI(title="Grulla API", version="0.0.0", lifespan=lifespan)
     install_error_handlers(created)
-    install_request_limit(created)
+    install_request_limit(created, request_sender)
     install_response_headers(created)
     install_identity(created)
     install_compliance(created)

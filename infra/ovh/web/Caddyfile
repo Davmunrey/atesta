@@ -4,8 +4,23 @@
 # that module.
 {
 	admin off
+	# No line keeps the query, which carries tokens and searches, nor the headers, which carry a
+	# session (rule 2). This is for what is not an access line, such as a service that does not answer.
+	log default {
+		output stderr
+		format filter {
+			request>uri regexp "\?.*" ""
+			request>headers delete
+		}
+	}
 	servers {
 		protocols h1 h2
+		# The API gives a body its own time, five minutes at most (platform/limits.py). This ends the
+		# connection of one that goes on after that.
+		timeouts {
+			read_header 10s
+			read_body 6m
+		}
 	}
 }
 
@@ -28,13 +43,37 @@
 # Arguments: folder, service, then the policy its build wrote (the Dockerfile puts it in the file).
 (site) {
 	import headers "{args[2]}" answers
-	# The query carries tokens and searches, and the headers a session: neither is kept (rule 2).
+	# The access line, with the same rule.
 	log {
 		output stdout
 		format filter {
 			request>uri regexp "\?.*" ""
 			request>headers delete
 			resp_headers delete
+		}
+	}
+
+	# How much one address may ask of the services, over a sliding ten seconds: behind one address
+	# there can be a whole office. What is over it never reaches a service. Slack and Teams send
+	# every customer's answers from a few addresses. The module keeps 24 bytes of memory per event
+	# for each address, so a low number is what lets it stand many addresses.
+	rate_limit {
+		zone {args[0]}-service {
+			match {
+				path /api/* /auth/*
+				not path /api/v1/chat/*
+			}
+			key {remote_host}
+			events 100
+			window 10s
+		}
+		zone {args[0]}-chat {
+			match {
+				path /api/v1/chat/*
+			}
+			key {remote_host}
+			events 1000
+			window 10s
 		}
 	}
 
@@ -82,6 +121,10 @@
 		@missing expression {err.status_code} == 404
 		rewrite @missing /404.html
 		file_server @missing
+		# In the API's own words, which the console explains.
+		@many expression {err.status_code} == 429
+		header @many Content-Type application/json
+		respond @many `{"detail":{"code":"request.too_many"}}` 429
 	}
 }
 

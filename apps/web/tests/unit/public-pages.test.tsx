@@ -44,3 +44,11 @@ it("heads a missing training link too", async () => {
   renderWithProviders(<TrainingConfirm />);
   expect(await screen.findByRole("heading", { level: 1, name: "Training unavailable" })).toBeTruthy();
 });
+
+it("does not blame a good training link when too many people open it at once", async () => {
+  window.history.replaceState(null, "", "/training#token=a-good-token");
+  stubApi({ "POST /api/v1/training/link": [429, { detail: { code: "request.too_many" } }] });
+  renderWithProviders(<TrainingConfirm />);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Wait a few seconds/);
+  expect(screen.queryByText("Training unavailable")).toBeNull();
+});
