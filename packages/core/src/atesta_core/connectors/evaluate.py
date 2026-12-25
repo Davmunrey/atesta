@@ -183,6 +183,8 @@ def check_read_only(definition: Definition, value: object) -> Report:
 
 def limits(definition: Definition) -> list[str]:
     """What a verification of this connector cannot show, as codes the console explains."""
+    if definition.scan is not None:
+        return list(definition.scan.limits)
     found = []
     if definition.read_only.proof == "key_type":
         found.append("credential_kind_not_readable")

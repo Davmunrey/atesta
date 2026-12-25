@@ -261,6 +261,7 @@ class ConnectorField(BaseModel):
     label_es: str
     label_en: str
     choices: list[str]
+    multiline: bool
 
 
 class ConnectorCheck(BaseModel):
@@ -325,7 +326,13 @@ def _definition(key: str) -> Definition:
 
 def _form(fields: tuple[DefinitionField, ...]) -> list[ConnectorField]:
     return [
-        ConnectorField(id=f.id, label_es=f.label_es, label_en=f.label_en, choices=list(f.choices))
+        ConnectorField(
+            id=f.id,
+            label_es=f.label_es,
+            label_en=f.label_en,
+            choices=list(f.choices),
+            multiline=f.multiline,
+        )
         for f in fields
     ]
 
@@ -355,7 +362,7 @@ def get_connector(
         credential=_form(definition.credential),
         reads=[
             ConnectorCheck(id=c.id, title_es=c.title_es, title_en=c.title_en)
-            for c in definition.checks
+            for c in definition.reads
         ],
         limits=limits(definition),
     )

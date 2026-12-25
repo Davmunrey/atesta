@@ -90,7 +90,9 @@ function KeyForm({ orgId, connector: c, replacing, onDone }: { orgId: string; co
       ? <select id={`${id}account.${f.id}`} name={`account.${f.id}`} defaultValue={replacing?.account[f.id] ?? f.choices[0]}>{f.choices.map((v) => <option key={v}>{v}</option>)}</select>
       : <input id={`${id}account.${f.id}`} name={`account.${f.id}`} required maxLength={200} defaultValue={replacing?.account[f.id]} autoComplete="off" autoCapitalize="none" spellCheck={false} />))}
     {c.credential.map((f) => field(`credential.${f.id}`, english ? f.label_en : f.label_es,
-      <input id={`${id}credential.${f.id}`} name={`credential.${f.id}`} type="password" required maxLength={4096} autoComplete="off" aria-describedby={`${id}kept`} />))}
+      f.multiline
+        ? <textarea id={`${id}credential.${f.id}`} name={`credential.${f.id}`} rows={6} required maxLength={4096} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby={`${id}kept`} />
+        : <input id={`${id}credential.${f.id}`} name={`credential.${f.id}`} type="password" required maxLength={4096} autoComplete="off" aria-describedby={`${id}kept`} />))}
     {replacing ? null : field("display_name", t("name"), <input id={`${id}display_name`} name="display_name" maxLength={100} placeholder={c.name} />)}
     <p id={`${id}kept`} className="routine-form-wide text-sm text-muted">{t("keyKept")}</p>
     <div className="form-actions"><button type="submit" className="button-primary" disabled={store.isPending}>{t(replacing ? "replaceKeyButton" : "connectKey")}</button></div>

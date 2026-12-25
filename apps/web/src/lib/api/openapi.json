@@ -6361,13 +6361,18 @@
           "label_es": {
             "title": "Label Es",
             "type": "string"
+          },
+          "multiline": {
+            "title": "Multiline",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "label_es",
           "label_en",
-          "choices"
+          "choices",
+          "multiline"
         ],
         "title": "ConnectorField",
         "type": "object"

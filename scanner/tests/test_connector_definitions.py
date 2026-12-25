@@ -17,7 +17,8 @@ from atesta_scanner.job import Job, JobError, load_job
 from atesta_scanner.run import CONNECTOR_FILE, VERIFICATION_FILE, DirectorySink, run_connector
 from connector_answers import ACCOUNTS, ANSWERS, NOW
 
-DEFINITIONS = read_definitions(Path(__file__).resolve().parents[2] / "catalog" / "connectors")
+SHIPPED = read_definitions(Path(__file__).resolve().parents[2] / "catalog" / "connectors")
+DEFINITIONS = {k: d for k, d in SHIPPED.items() if d.scan is None}  # test_clouds has the others
 SECRET = "s3cret-value"  # noqa: S105 - a fixture
 type Handler = Callable[[httpx.Request], httpx.Response]
 

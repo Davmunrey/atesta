@@ -4051,7 +4051,8 @@
     "notTested": "This connection follows {name}'s official documentation, but we have not tested it with a real account yet.",
     "limits": {
       "credential_kind_not_readable": "The service does not let anyone check what kind of key this is. Make sure you create it as read-only, as the steps say.",
-      "account_not_readable": "The service does not say which account the key belongs to. Grulla uses the one you typed."
+      "account_not_readable": "The service does not say which account the key belongs to. Grulla uses the one you typed.",
+      "resource_policies_not_readable": "AWS lets a resource, such as a bucket or a role, give this user permissions of its own. Grulla checks the user's permissions, not each resource's. Do not give it any that way."
     },
     "keyMissing": "Missing from the key",
     "keyExtra": "Extra in the key",

@@ -41,6 +41,8 @@ PAGINATION = ("none", "link", "cursor", "page", "offset")
 MODES = ("each", "none", "one", "count")
 TOKEN_ANSWER = "token"  # noqa: S105 - the name of an answer, not a secret
 PROOFS = ("scopes", "role", "key_type")
+CLOUDS = ("aws", "azure", "github")  # what Prowler reads for a definition with `scan`
+CLOUD_LIMITS = ("resource_policies_not_readable",)
 
 
 class DefinitionError(ValueError):
@@ -56,6 +58,7 @@ class Field:
     label_en: str
     pattern: str | None = None
     choices: tuple[str, ...] = ()
+    multiline: bool = False  # a private key: line breaks are part of it
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +144,20 @@ class ReadOnly:
 
 
 @dataclass(frozen=True, slots=True)
+class CloudScan:
+    """A product Prowler reads: its own calls are the pinned engine's, not this file's.
+
+    `atesta_scanner` holds one verifier per provider, which compares what the credential holds with
+    `read_only` before Prowler starts. The checks are the ones listed here and no other.
+    """
+
+    provider: str
+    environment: tuple[tuple[str, str], ...]  # variable and template: how the credential travels
+    arguments: tuple[str, ...]  # templates over the account; a secret is never an argument
+    limits: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Definition:
     key: str
     name: str
@@ -160,11 +177,25 @@ class Definition:
     pin_field: str  # a field of that answer, or without a request the account field typed
     requests: Mapping[str, Request]
     checks: tuple[Check, ...]
+    scan: CloudScan | None = None
     tested: date | None = None  # when it was run against a real account; None: never
 
     @property
     def check_ids(self) -> list[str]:
         return sorted(check.id for check in self.checks)
+
+    @property
+    def reads(self) -> list[Check]:
+        """What a person is told Atesta reads: one entry per sentence, however many checks."""
+        return list({check.title_en: check for check in reversed(self.checks)}.values())[::-1]
+
+    @property
+    def scan_limits(self) -> tuple[str, ...]:
+        return () if self.scan is None else self.scan.limits
+
+    def engine_id(self, check_id: str) -> str:
+        """The scan engine's own id of a check of this definition."""
+        return check_id.removeprefix(f"{self.key}_")
 
 
 def _take(
@@ -209,7 +240,9 @@ def _fields(data: object, where: str) -> tuple[Field, ...]:
         raise DefinitionError(f"{where} is not a list")
     fields = []
     for item in data:
-        row = _take(item, where, ("id", "label_es", "label_en"), ("pattern", "choices"))
+        row = _take(
+            item, where, ("id", "label_es", "label_en"), ("pattern", "choices", "multiline")
+        )
         name = _match(_NAME, row["id"], f"{where} id")
         pattern = row.get("pattern")
         if pattern is not None:
@@ -225,6 +258,7 @@ def _fields(data: object, where: str) -> tuple[Field, ...]:
                 _text(row["label_en"], f"{where}.{name} label"),
                 pattern,
                 choices,
+                row.get("multiline") is True,
             )
         )
     return tuple(fields)
@@ -509,18 +543,61 @@ def _read_only(data: object, requests: Mapping[str, Request], auth: Auth) -> Rea
     )
 
 
+_VARIABLE = re.compile(r"[A-Z][A-Z0-9_]{1,63}")
+
+
+def _cloud(
+    row: Mapping[str, Any], key: str, account: set[str], secrets: set[str]
+) -> tuple[CloudScan, ReadOnly, tuple[Check, ...]]:
+    scan = _take(
+        row["scan"], "scan", ("provider", "environment", "required"), ("arguments", "limits")
+    )
+    environment = scan["environment"]
+    if not isinstance(environment, dict) or not environment:
+        raise DefinitionError("scan environment is not an object with entries")
+    used: set[str] = set()
+    for variable, template in environment.items():
+        _match(_VARIABLE, variable, "scan environment")
+        used |= set(placeholders(_only(_text(template, variable), account | secrets, variable)))
+    if not secrets <= used:
+        raise DefinitionError("scan environment leaves out part of the credential")
+    arguments = _texts(scan["arguments"], "scan arguments") if "arguments" in scan else ()
+    for argument in arguments:
+        _only(argument, account, "scan arguments")
+    limits = tuple(_one_of(item, CLOUD_LIMITS, "scan limits") for item in scan.get("limits", []))
+    cloud = CloudScan(
+        _one_of(scan["provider"], CLOUDS, "scan provider"),
+        tuple(sorted(environment.items())),
+        arguments,
+        limits,
+    )
+    required = _texts(scan["required"], "scan required")
+    checks = []
+    for item in row["reads"] if isinstance(row["reads"], list) else []:
+        read = _take(item, "reads", ("control", "title_es", "title_en", "checks"))
+        for name in _texts(read["checks"], "reads checks"):
+            checks.append(
+                Check(
+                    _match(re.compile(key + r"(_[a-z0-9]+)+"), f"{key}_{name}", "check id"),
+                    _text(read["title_es"], "reads title"),
+                    _text(read["title_en"], "reads title"),
+                    "",  # the engine says how severe each finding is
+                    _match(_CONTROL, read["control"], "reads control"),
+                    *("", "", (), (), 0, None, "", "", ""),
+                )
+            )
+    return cloud, ReadOnly("cloud", None, "", "", "", required, ()), tuple(checks)
+
+
 def load_definition(data: object) -> Definition:
     """The definition in `data`, or DefinitionError naming what is wrong with it."""
-    row = _take(
-        data,
-        "definition",
-        (
-            *("key", "name", "category", "version", "sources", "setup_es", "setup_en"),
-            *("base_url", "account", "credential", "auth", "read_only", "pin"),
-            *("requests", "checks"),
-        ),
-        ("headers", "openapi", "tested"),
-    )
+    common = ("key", "name", "category", "version", "sources", "setup_es", "setup_en")
+    if isinstance(data, dict) and "scan" in data:
+        row = _take(
+            data, "definition", (*common, "account", "credential", "scan", "reads"), ("tested",)
+        )
+    else:
+        row = _own(data, common)
     key = _match(_KEY, row["key"], "key")
     account = _fields(row["account"], "account")
     credential = _fields(row["credential"], "credential")
@@ -534,23 +611,19 @@ def load_definition(data: object) -> Definition:
     if any(field.pattern is None and not field.choices for field in account):
         raise DefinitionError("every account field has a pattern or a list")
     secrets = {field.id for field in credential}
-    requests = _requests(row["requests"], set(names) - secrets, secrets)
-    headers = _headers(row.get("headers", {}), "headers")
-    for _, value in headers:
-        _only(value, set(names) - secrets, "headers")
-    pin = _take(row["pin"], "pin", (), ("request", "field", "account"))
-    if set(pin) not in ({"request", "field"}, {"account"}):
-        raise DefinitionError("pin is a request and its field, or an account field")
-    if "account" in pin and pin["account"] not in {field.id for field in account}:
-        raise DefinitionError("pin names an unknown account field")
-    if "request" in pin and (
-        pin["request"] not in requests or requests[pin["request"]].for_each is not None
-    ):
-        raise DefinitionError("pin names an unknown request")
-    auth = _auth(row["auth"], set(names))
-    checks = tuple(_check(item, key, requests) for item in row["checks"])
-    ids = [check.id for check in checks]
-    if not checks or len(set(ids)) != len(ids):
+    typed = set(names) - secrets
+    rest: dict[str, Any]
+    if "scan" in row:
+        scan, read_only, checks = _cloud(row, key, typed, secrets)
+        rest = {
+            **{"base_url": "", "headers": (), "auth": Auth("header"), "openapi": ()},
+            **{"read_only": read_only, "pin_request": None, "pin_field": "", "requests": {}},
+            **{"checks": checks, "scan": scan},
+        }
+    else:
+        rest = _described(row, key, account, typed, secrets)
+    ids = [check.id for check in rest["checks"]]
+    if not ids or len(set(ids)) != len(ids):
         raise DefinitionError("checks are missing or repeated")
     tested = row.get("tested")
     if tested is not None and type(tested) is not date:
@@ -564,21 +637,58 @@ def load_definition(data: object) -> Definition:
         category=_one_of(row["category"], CATEGORIES, "category"),
         version=_match(re.compile(key + r"-v[1-9][0-9]*"), row["version"], "version"),
         sources=sources,
-        openapi=_texts(row["openapi"], "openapi") if "openapi" in row else (),
         setup_es=_texts(row["setup_es"], "setup_es"),
         setup_en=_texts(row["setup_en"], "setup_en"),
-        base_url=_base_url(row["base_url"], account),
-        headers=headers,
         account=account,
         credential=credential,
-        auth=auth,
-        read_only=_read_only(row["read_only"], requests, auth),
-        pin_request=pin.get("request"),
-        pin_field=_match(_FIELD, pin.get("account", pin.get("field")), "pin field"),
-        requests=requests,
-        checks=checks,
         tested=tested,
+        **rest,
     )
+
+
+def _own(data: object, common: tuple[str, ...]) -> dict[str, Any]:
+    """The keys of a definition whose requests are written in it."""
+    return _take(
+        data,
+        "definition",
+        (
+            *common,
+            *("base_url", "account", "credential", "auth", "read_only", "pin"),
+            *("requests", "checks"),
+        ),
+        ("headers", "openapi", "tested"),
+    )
+
+
+def _described(
+    row: Mapping[str, Any], key: str, account: Sequence[Field], typed: set[str], secrets: set[str]
+) -> dict[str, Any]:
+    """The part of a definition that says what to ask and how to read the answers."""
+    requests = _requests(row["requests"], typed, secrets)
+    headers = _headers(row.get("headers", {}), "headers")
+    for _, value in headers:
+        _only(value, typed, "headers")
+    pin = _take(row["pin"], "pin", (), ("request", "field", "account"))
+    if set(pin) not in ({"request", "field"}, {"account"}):
+        raise DefinitionError("pin is a request and its field, or an account field")
+    if "account" in pin and pin["account"] not in typed:
+        raise DefinitionError("pin names an unknown account field")
+    if "request" in pin and (
+        pin["request"] not in requests or requests[pin["request"]].for_each is not None
+    ):
+        raise DefinitionError("pin names an unknown request")
+    auth = _auth(row["auth"], typed | secrets)
+    return {
+        "base_url": _base_url(row["base_url"], account),
+        "headers": headers,
+        "auth": auth,
+        "openapi": _texts(row["openapi"], "openapi") if "openapi" in row else (),
+        "read_only": _read_only(row["read_only"], requests, auth),
+        "pin_request": pin.get("request"),
+        "pin_field": _match(_FIELD, pin.get("account", pin.get("field")), "pin field"),
+        "requests": requests,
+        "checks": tuple(_check(item, key, requests) for item in row["checks"]),
+    }
 
 
 def index_definitions(files: Iterable[tuple[str, object]]) -> dict[str, Definition]:
@@ -600,7 +710,9 @@ def check_values(fields: Sequence[Field], values: Mapping[str, str]) -> list[str
         if (
             not value
             or len(value) > 4096
-            or not value.isprintable()
+            or not (
+                value.replace("\r\n", "").replace("\n", "") if field.multiline else value
+            ).isprintable()
             or (field.choices and value not in field.choices)
             or (field.pattern is not None and not re.fullmatch(field.pattern, value))
         ):

@@ -1,7 +1,7 @@
 # ADR-022: Connectors are data, and the API can write a credential it cannot read
 
 - Status: proposed (2026-12-25)
-- Issues: #740, #741. Spec: `docs/specs/connector-definitions.md`.
+- Issues: #740, #741, #746. Spec: `docs/specs/connector-definitions.md`.
 
 ## Context
 

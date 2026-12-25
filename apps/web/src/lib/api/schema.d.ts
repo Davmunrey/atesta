@@ -8058,6 +8058,8 @@ export interface components {
             label_en: string;
             /** Label Es */
             label_es: string;
+            /** Multiline */
+            multiline: boolean;
         };
         /** ConnectorList */
         ConnectorList: {

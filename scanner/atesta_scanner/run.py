@@ -35,12 +35,15 @@ from atesta_scanner.invocation import (
     GOOGLE_SCAN_KEY,
     GOOGLE_VERIFIER_KEY,
     child_env,
+    cloud_argv,
+    cloud_env,
     prowler_argv,
 )
 from atesta_scanner.job import Job
 from atesta_scanner.rest import Rest, RestRevokedError, RestTransientError
 from atesta_scanner.scrub import scrub
 from atesta_scanner.strip import OutputInvalidError, strip_metadata
+from atesta_scanner.verify_cloud import verify_cloud
 from atesta_scanner.verify_google import GoogleTarget, verify_google
 from atesta_scanner.verify_m365 import report, verify_m365
 
@@ -262,4 +265,67 @@ def run_connector(
             return ExitCode.PROWLER_FAILED
     sink.write(CONNECTOR_FILE, output)
     sink.write(MANIFEST_FILE, build_manifest({CONNECTOR_FILE: output}))
+    return ExitCode.DONE
+
+
+def _own_ids(raw: bytes, definition: Definition) -> bytes:
+    """Prowler's output with each check named as this definition names it. A finding of a check
+    that was not asked for is not output Atesta reads."""
+    data = json.loads(raw)
+    known = set(definition.check_ids)
+    for finding in data:
+        name = f"{definition.key}_{finding['metadata']['event_code']}"
+        if name not in known:
+            raise OutputInvalidError("a finding of a check that was not asked for")
+        finding["metadata"]["event_code"] = name
+    return json.dumps(data, separators=(",", ":")).encode()
+
+
+def run_cloud(
+    job: Job,
+    definition: Definition,
+    credential: Mapping[str, str],
+    sink: Sink,
+    work: Path,
+    executable: str = "prowler",
+    verifier: Callable[..., dict[str, Any]] = verify_cloud,
+) -> ExitCode:
+    """A cloud definition: verify what the credential holds, then Prowler with its checks only.
+
+    The outputs are a connector's, so the worker reads both alike, plus Prowler's scrubbed log.
+    """
+    if check_values(definition.credential, credential):
+        return ExitCode.CREDENTIAL_UNAVAILABLE
+    with httpx.Client(timeout=30.0) as client:
+        result = verifier(definition, job.account, credential, client)
+    sink.write(VERIFICATION_FILE, json.dumps(result, sort_keys=True).encode())
+    if result["verdict"] == "transient":
+        return ExitCode.VERIFICATION_TRANSIENT
+    if result["verdict"] != "ok":
+        return ExitCode.VERIFICATION_REFUSED
+    if job.tenant and result["tenant_id"] != job.tenant:
+        return ExitCode.DONE  # the worker refuses an `ok` from another account
+    (work / "out").mkdir(parents=True, exist_ok=True)
+    (work / "tmp").mkdir(exist_ok=True)
+    argv = cloud_argv(definition, job.account, str(work))
+    code = after_prowler(
+        _prowler([executable, *argv[1:]], cloud_env(definition, {**job.account, **credential}))
+    )
+    log_path = work / LOG_FILE
+    text = log_path.read_text(errors="replace") if log_path.exists() else ""
+    # A private key is several lines, which a log may break apart or escape.
+    lines = [line for value in credential.values() for line in value.splitlines()]
+    log = scrub(text, lines).encode()
+    sink.write(LOG_FILE, log)
+    if code is not ExitCode.DONE:
+        return code
+    try:
+        raw = (work / "out" / OCSF_FILE).read_bytes()
+        pin_tenant(parse_findings(raw), job.provider, result["tenant_id"])
+        output = _own_ids(strip_metadata(raw), definition)
+    except (OSError, OcsfError, TenantMismatchError, OutputInvalidError):
+        return ExitCode.OUTPUT_INVALID
+    sink.write(CONNECTOR_FILE, output)
+    raw_sha256 = {CONNECTOR_FILE: hashlib.sha256(raw).hexdigest()}
+    sink.write(MANIFEST_FILE, build_manifest({CONNECTOR_FILE: output, LOG_FILE: log}, raw_sha256))
     return ExitCode.DONE

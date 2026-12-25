@@ -2,7 +2,8 @@
 
 - Requirement ids: MF-02, FR-02 (docs/prd.md)
 - Status: draft
-- Issues: #740 (format, engine, first applications), #741 (connecting one from the console)
+- Issues: #740 (format, engine, first applications), #741 (connecting one from the console),
+  #746 (AWS, Azure and GitHub, read by Prowler)
 - Decision record: `docs/adr/0022-connector-definitions.md`
 
 ## Problem
@@ -39,6 +40,15 @@ Connecting one (#741):
 - [x] Results reach common controls, so every framework reads them.
 - [x] The database refuses a reference to another organization's credential.
 
+Clouds read by Prowler (#746):
+
+- [x] A definition names a cloud the pinned Prowler reads, how the credential reaches it, the checks
+      to run and the control each one feeds. Only those run, and each exists in the pinned version.
+- [x] Everything the credential holds is listed before Prowler starts. One permission that is not
+      expected refuses it, and what cannot be listed is never taken for an absence.
+- [x] A finding of another account, or of a check nobody asked for, rejects the whole output.
+- [x] No secret reaches the command line or the stored log.
+
 ## Out of scope
 
 - Any write to a customer's system (rule 1). A product whose credential can always write has no
@@ -63,6 +73,7 @@ Connecting one (#741):
 | `pin` | The account's own id, so a scan never lands on another account |
 | `requests` | Paths, their rows and their pages |
 | `checks` | Which rows count, what passes, the severity, the control and the resource |
+| `scan`, `reads` | Instead of `base_url`, `auth`, `read_only`, `pin`, `requests` and `checks`: a cloud read by Prowler (below) |
 | `tested` | The date it was run against a real account. Absent: never |
 
 ### Proof that a credential only reads
@@ -72,6 +83,25 @@ Connecting one (#741):
 | `scopes` | The vendor answers what the credential holds | Anything outside `required` and `allowed` is refused |
 | `role` | The vendor answers its role | Any role but the listed ones is refused |
 | `key_type` | The vendor sells a read-only kind but does not answer which one this is | It is accepted, and the connection says so: `credential_kind_not_readable` |
+
+### Clouds
+
+AWS, Azure and GitHub have thousands of calls and an engine that already makes them. Their
+definitions say `scan`: the Prowler provider, the environment variables that carry the credential,
+the arguments, and what the credential must hold. `reads` lists Prowler's checks under the control
+they feed, with one sentence for a person per group. A check is stored as `<key>_<Prowler id>`.
+
+`atesta_scanner.verify_cloud` has one reading per cloud:
+
+| Cloud | Credential | Accepted only when |
+|---|---|---|
+| AWS | An IAM user's access key | The user holds `SecurityAudit` and `ViewOnlyAccess`, both AWS's own, and no other policy, inline policy or group. The root user and roles are refused |
+| Azure | An application's secret | Its roles in every subscription it reaches, directly or through a group, are `Reader` and `Security Reader`, and it has no Entra application permission |
+| GitHub | The private key of the customer's own GitHub App | Every permission is `read`, in the app and in each installation |
+
+GitHub answers how a branch is protected only to an app that may read contents. That permission
+would also allow reading the code, and the steps say so. Prowler
+asks for `SECURITY.md` and `CODEOWNERS` in every repository and for no other file.
 
 ### The credential
 
@@ -97,6 +127,12 @@ check without an answer leaves it without a result.
 - **Nothing of this runs in AWS yet** (#743): the egress proxy and the roles do not admit it.
 - **No definition has been run against a real account.** They were written from the vendors'
   documentation and compared with their published descriptions. The console says so on each one.
+- For the clouds, the real Prowler was run with invented credentials: it accepts the command and
+  stops at the sign-in. What it finds in a real account is unproven.
+- AWS: a resource's own policy may give the user something its policies do not. The connection says
+  so (`resource_policies_not_readable`).
+- Azure: the list of assignments is asked for with `assignedTo()`. Whether it always includes a role
+  given above the subscription, in a management group, is a candidate until a real account shows it.
 - A `key_type` connector depends on the customer creating the right kind of key.
 - A list longer than the page limit ends the attempt instead of scoring half of it.
 
@@ -104,6 +140,8 @@ check without an answer leaves it without a result.
 
 - Unit: every definition loads, passes with a good answer, fails with a bad one, and stays not
   evaluated without the field; every refusal of the loader; retries, pages, redirects, hosts.
+- Clouds: each verifier against synthetic answers (botocore's own stubs for AWS), and a run with a
+  fake Prowler; `scanner/golden.sh` compares the expected lists with the built image.
 - Database: the reference checks, row security, the first verification and the ingest.
 - HTTP: roles, unknown application, malformed values, the credential absent from every answer.
 - Web: search, steps, form, limits and the not-tested notice, in both languages.

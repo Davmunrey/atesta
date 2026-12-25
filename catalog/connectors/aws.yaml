@@ -1,0 +1,110 @@
+key: aws
+name: Amazon Web Services
+category: cloud
+version: aws-v1
+sources:
+  - https://docs.aws.amazon.com/aws-managed-policy/latest/reference/SecurityAudit.html
+  - https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html
+  - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+setup_es:
+  - En la consola de AWS, abre IAM, Users y crea un usuario sin acceso a la consola.
+  - En Attach policies directly, marca solo SecurityAudit y ViewOnlyAccess. No lo metas en ningún grupo.
+  - En Security credentials, crea una clave de acceso y copia sus dos partes.
+setup_en:
+  - In the AWS console, open IAM, Users and create a user with no console access.
+  - Under Attach policies directly, tick only SecurityAudit and ViewOnlyAccess. Do not add it to any group.
+  - Under Security credentials, create an access key and copy its two parts.
+account: []
+credential:
+  - {id: access_key_id, label_es: Identificador de la clave de acceso, label_en: Access key ID, pattern: "AKIA[A-Z0-9]{16}"}
+  - {id: secret_access_key, label_es: Clave de acceso secreta, label_en: Secret access key}
+scan:
+  provider: aws
+  environment:
+    AWS_ACCESS_KEY_ID: "{access_key_id}"
+    AWS_SECRET_ACCESS_KEY: "{secret_access_key}"
+  required: [SecurityAudit, ViewOnlyAccess]
+  limits: [resource_policies_not_readable]
+reads:
+  - control: ctl.app_mfa
+    title_es: La cuenta raíz y quien entra en la consola usan un segundo factor
+    title_en: The root account and whoever enters the console use a second factor
+    checks: [iam_root_mfa_enabled, iam_user_mfa_enabled_console_access]
+  - control: ctl.app_admin_accounts
+    title_es: La cuenta raíz no tiene claves y ninguna política propia da acceso total
+    title_en: The root account has no keys and no policy of your own gives full access
+    checks:
+      - iam_no_root_access_key
+      - iam_aws_attached_policy_no_administrative_privileges
+      - iam_customer_attached_policy_no_administrative_privileges
+      - iam_inline_policy_no_administrative_privileges
+  - control: ctl.app_inactive_accounts
+    title_es: No quedan claves ni contraseñas sin usar
+    title_en: No unused keys or passwords remain
+    checks: [iam_user_accesskey_unused, iam_user_console_access_unused]
+  - control: ctl.app_sign_in_policy
+    title_es: Las contraseñas son largas, no se repiten y las claves se renuevan
+    title_en: Passwords are long and not reused, and keys are renewed
+    checks:
+      - iam_password_policy_minimum_length_14
+      - iam_password_policy_reuse_24
+      - iam_rotate_access_key_90_days
+  - control: ctl.app_activity_logging
+    title_es: La actividad queda registrada en todas las regiones y nadie de fuera lee el registro
+    title_en: Activity is logged in every region and nobody outside can read the log
+    checks:
+      - cloudtrail_multi_region_enabled
+      - cloudtrail_log_file_validation_enabled
+      - cloudtrail_logs_s3_bucket_is_not_publicly_accessible
+      - config_recorder_all_regions_enabled
+      - vpc_flow_logs_enabled
+  - control: ctl.infrastructure_protection
+    title_es: Los servidores y las bases de datos no están abiertos a internet
+    title_en: Servers and databases are not open to the internet
+    checks:
+      - ec2_securitygroup_allow_ingress_from_internet_to_all_ports
+      - ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22
+      - ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_3389
+      - ec2_securitygroup_default_restrict_traffic
+      - ec2_instance_imdsv2_enabled
+      - rds_instance_no_public_access
+      - rds_instance_deletion_protection
+  - control: ctl.infrastructure_protection
+    title_es: Los ficheros y las copias de disco no son públicos
+    title_en: Files and disk snapshots are not public
+    checks:
+      - s3_account_level_public_access_blocks
+      - s3_bucket_public_access
+      - ec2_ebs_public_snapshot
+      - rds_snapshots_public_access
+  - control: ctl.infrastructure_protection
+    title_es: Los discos, los ficheros y las bases de datos se guardan cifrados
+    title_en: Disks, files and databases are stored encrypted
+    checks:
+      - ec2_ebs_default_encryption
+      - ec2_ebs_volume_encryption
+      - s3_bucket_default_encryption
+      - rds_instance_storage_encrypted
+      - efs_encryption_at_rest_enabled
+      - kms_cmk_rotation_enabled
+  - control: ctl.infrastructure_protection
+    title_es: La detección de amenazas de AWS está activa
+    title_en: AWS threat detection is on
+    checks: [guardduty_is_enabled, guardduty_no_high_severity_findings, securityhub_enabled]
+  - control: ctl.infrastructure_backup
+    title_es: Las bases de datos y los ficheros tienen copias de seguridad
+    title_en: Databases and files have backups
+    checks:
+      - backup_plans_exist
+      - rds_instance_backup_enabled
+      - dynamodb_tables_pitr_enabled
+      - efs_have_backup_enabled
+  - control: ctl.app_encryption_in_transit
+    title_es: Las conexiones viajan cifradas
+    title_en: Connections travel encrypted
+    checks:
+      - elbv2_ssl_listeners
+      - elbv2_insecure_ssl_ciphers
+      - cloudfront_distributions_https_enabled
+      - s3_bucket_secure_transport_policy
+      - rds_instance_transport_encrypted

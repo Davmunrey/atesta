@@ -14,10 +14,10 @@ const sentry = {
   setup_es: ["Crea una integración interna.", "Copia el token."], setup_en: ["Create an internal integration.", "Copy the token."],
   documentation: "https://docs.sentry.io/api/permissions/",
   account: [
-    { id: "region", label_es: "Región de los datos", label_en: "Data region", choices: ["us", "de"] },
-    { id: "organization", label_es: "Identificador de la organización", label_en: "Organization slug", choices: [] },
+    { id: "region", label_es: "Región de los datos", label_en: "Data region", multiline: false, choices: ["us", "de"] },
+    { id: "organization", label_es: "Identificador de la organización", label_en: "Organization slug", multiline: false, choices: [] },
   ],
-  credential: [{ id: "token", label_es: "Token de la integración", label_en: "Integration token", choices: [] }],
+  credential: [{ id: "token", label_es: "Token de la integración", label_en: "Integration token", multiline: false, choices: [] }],
   reads: [{ id: "sentry_two_factor", title_es: "La organización exige el segundo factor", title_en: "The organization requires a second factor" }],
   limits: ["credential_kind_not_readable"],
 };
@@ -77,6 +77,22 @@ it("shows the steps, stores the key and asks for its verification", async () => 
   expect(await posts[0]!.clone().json()).toEqual({ account: { region: "de", organization: "contoso" }, credential: { token: KEY } });
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.body.innerHTML).not.toContain(KEY);
+});
+
+it("takes a private key of several lines as it is", async () => {
+  const requests = stubApi({
+    [`GET ${base}/connections`]: [200, []], [`GET ${base}/connectors`]: [200, list()],
+    [`GET ${base}/connectors/sentry`]: [200, { ...sentry, account: [], credential: [{ ...sentry.credential[0], multiline: true }] }],
+    [`POST ${base}/connectors/sentry/connections`]: [201, conn({})], [`POST ${base}/connections/k1/verify`]: [202, { id: "s1" }],
+  });
+  renderWithProviders(<ConnectionsView org={org()} />);
+  const panel = await open();
+  fireEvent.click(await within(panel).findByRole("button", { name: /Sentry/ }));
+  const key = await within(panel).findByLabelText("Token de la integración");
+  fireEvent.change(key, { target: { value: "BEGIN\nabc\nEND\n" } });
+  fireEvent.click(within(panel).getByRole("button", { name: "Conectar" }));
+  await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
+  expect((await requests.find((r) => r.method === "POST")!.clone().json()).credential).toEqual({ token: "BEGIN\nabc\nEND" });
 });
 
 it("keeps the form open with what was typed when the values are refused", async () => {

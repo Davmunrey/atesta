@@ -221,3 +221,59 @@ def test_the_fields_a_person_fills_are_checked_without_repeating_them() -> None:
         "zone",
     ]
     assert check_values(fields, {}) == ["org", "zone"]
+
+
+CLOUD: dict[str, Any] = {
+    **{name: GOOD[name] for name in ("key", "name", "category", "version", "sources")},
+    **{name: GOOD[name] for name in ("setup_es", "setup_en", "account")},
+    "credential": [{"id": "pem", "label_es": "Clave", "label_en": "Key", "multiline": True}],
+    "scan": {
+        "provider": "aws",
+        "environment": {"CLOUD_KEY": "{pem}"},
+        "arguments": ["--organization", "{org}"],
+        "required": ["ReadOnly"],
+        "limits": ["resource_policies_not_readable"],
+    },
+    "reads": [
+        {
+            "control": "ctl.app_mfa",
+            "title_es": "Segundo factor",
+            "title_en": "Second factor",
+            "checks": ["root_mfa", "user_mfa"],
+        }
+    ],
+}
+
+
+def test_a_cloud_says_which_checks_of_the_engine_run_and_what_a_person_is_told() -> None:
+    cloud = load_definition(CLOUD)
+    assert cloud.check_ids == ["acme_root_mfa", "acme_user_mfa"]
+    assert [cloud.engine_id(check) for check in cloud.check_ids] == ["root_mfa", "user_mfa"]
+    assert [read.title_en for read in cloud.reads] == ["Second factor"]
+    assert cloud.scan_limits == ("resource_policies_not_readable",)
+    assert load_definition(GOOD).scan_limits == ()
+
+
+@pytest.mark.parametrize(
+    ("part", "value"),
+    [
+        ("provider", "gcp"),
+        ("arguments", ["--key", "{pem}"]),  # a secret on a command line
+        ("environment", {"CLOUD_KEY": "{org}"}),  # the credential would be left out
+        ("environment", {"lower": "{pem}"}),
+        ("environment", {}),
+        ("limits", ["anything"]),
+        ("required", []),
+    ],
+)
+def test_what_a_cloud_may_not_say(part: str, value: Any) -> None:
+    with pytest.raises(DefinitionError):
+        load_definition({**CLOUD, "scan": {**CLOUD["scan"], part: value}})
+
+
+def test_only_a_multiline_field_takes_line_breaks_and_never_a_control_character() -> None:
+    (pem,) = load_definition(CLOUD).credential
+    assert check_values([pem], {"pem": "a\nb\r\nc\n"}) == []
+    assert check_values([pem], {"pem": "a\x00b"}) == ["pem"]
+    (org, *_) = load_definition(GOOD).account
+    assert check_values([org], {"org": "ac\nme"}) == ["org"]

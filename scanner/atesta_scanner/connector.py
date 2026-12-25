@@ -26,7 +26,7 @@ from atesta_scanner.rest import Rest, RestDeniedError
 PARENT = "_parent"  # the row a repeated request was made for, under this name in each of its rows
 
 
-def _report(verdict: str, **fields: Any) -> dict[str, Any]:
+def report(verdict: str, **fields: Any) -> dict[str, Any]:
     empty: dict[str, Any] = {
         "tenant_id": None,
         "granted": {},
@@ -38,7 +38,7 @@ def _report(verdict: str, **fields: Any) -> dict[str, Any]:
 
 
 def refused(verdict: str) -> dict[str, Any]:
-    return _report(verdict)
+    return report(verdict)
 
 
 def _tenant(definition: Definition, rest: Rest, account: Mapping[str, str]) -> str | None:
@@ -64,7 +64,7 @@ def verify(definition: Definition, rest: Rest, account: Mapping[str, str]) -> di
             value = headers.get(rule.header) if rule.header else read_field(body, rule.field)
         tenant = _tenant(definition, rest, account)
     except RestDeniedError:
-        return _report("incomplete", missing=["account_not_readable"])
+        return report("incomplete", missing=["account_not_readable"])
     result = check_read_only(definition, value)
     if rule.proof != "key_type":
         try:
@@ -72,8 +72,8 @@ def verify(definition: Definition, rest: Rest, account: Mapping[str, str]) -> di
         except UnansweredError:
             held = []
     if tenant is None and result.verdict == "ok":
-        return _report("incomplete", missing=["account_not_readable"])
-    return _report(
+        return report("incomplete", missing=["account_not_readable"])
+    return report(
         str(result.verdict),
         tenant_id=tenant,
         granted={rule.proof: sorted(held)[:200]},

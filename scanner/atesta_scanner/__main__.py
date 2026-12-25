@@ -30,6 +30,7 @@ from atesta_scanner.run import (
     DirectorySink,
     Sink,
     read_credential,
+    run_cloud,
     run_connector,
     run_scan,
     run_verification,
@@ -95,6 +96,9 @@ def main(argv: Sequence[str] | None = None, executable: str = "prowler") -> None
     definition = _definitions().get(job.provider)
     if credential is None:
         code = ExitCode.CREDENTIAL_UNAVAILABLE
+    elif definition is not None and definition.scan is not None:
+        work = Path(os.environ.get("ATESTA_SCAN_WORK", "/work"))
+        code = run_cloud(job, definition, credential, sink, work, executable)
     elif definition is not None:  # it verifies and reads in one run
         code = run_connector(job, definition, credential, sink)
     elif args == ["verify"]:

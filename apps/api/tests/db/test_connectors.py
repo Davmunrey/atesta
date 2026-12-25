@@ -5,6 +5,7 @@ that pins the account, and the ingest that reaches common controls.
 """
 
 import json
+import sys
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
@@ -23,9 +24,10 @@ from atesta_api.modules.scanning.api import (
     start_attempt,
 )
 from atesta_api.ops.erase import _erase_rows
+from atesta_scanner.connector import report as verdict
 from atesta_scanner.definitions import read_definitions
 from atesta_scanner.job import load_job
-from atesta_scanner.run import DirectorySink, run_connector
+from atesta_scanner.run import DirectorySink, run_cloud, run_connector
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
@@ -96,9 +98,21 @@ def attempt(
     assert job.credential_ref is not None
     file = keys / f"{job.credential_ref.removeprefix('local:')}.json"
     credential = json.loads(file.read_text())
-    vendor_client = httpx.Client(transport=httpx.MockTransport(handler))
     sink = DirectorySink(folder / "out")
-    code = run_connector(job, DEFINITIONS[job.provider], credential, sink, vendor_client)
+    if "prowler" in vendor:  # a cloud: a stand-in for the engine and an `ok` from its verifier
+        report = verdict("ok", tenant_id=vendor["tenant"])
+        code = run_cloud(
+            job,
+            DEFINITIONS[job.provider],
+            credential,
+            sink,
+            folder / "work",
+            vendor["prowler"],
+            lambda *_: report,
+        )
+    else:
+        vendor_client = httpx.Client(transport=httpx.MockTransport(handler))
+        code = run_connector(job, DEFINITIONS[job.provider], credential, sink, vendor_client)
     with Session(app_engine) as session, session.begin():
         enter_org_context(session, ids[0], ContextReason.JOB)
         outcome = finish_attempt(session, started.job, int(code), final=True, store=store)
@@ -169,6 +183,49 @@ def test_a_key_connects_verifies_and_reaches_the_results(
     ]
     page = client.get(f"/api/v1/orgs/{org}/scans", headers=auth(subs["adm"])).json()
     assert page["items"][0]["provider_name"] == "LaunchDarkly"
+
+
+def test_a_cloud_connects_with_a_key_of_several_lines_and_reaches_the_results(
+    client: TestClient, superuser: Engine, app_engine: Engine, keys: Path, tmp_path: Path
+) -> None:
+    org, subs = org_with(client, superuser, adm="admin")
+    pem = "-----BEGIN KEY-----\nabc\ndef\n-----END KEY-----"
+    made = client.post(
+        f"/api/v1/orgs/{org}/connectors/github/connections",
+        json={
+            "account": {"organization": "acme", "app_id": "42"},
+            "credential": {"private_key": pem},
+        },
+        headers=auth(subs["adm"]),
+    )
+    assert made.status_code == 201, made.text
+    finding = json.loads(
+        (REPO / "scanner/fixtures/synthetic/googleworkspace/scan.ocsf.json").read_bytes()
+    )[0]
+    finding["metadata"]["event_code"] = "organization_members_mfa_required"
+    finding["cloud"]["account"]["uid"] = "Acme"
+    (tmp_path / "found.json").write_text(json.dumps([finding]))
+    prowler = tmp_path / "prowler"
+    prowler.write_text(
+        f"#!{sys.executable}\nimport shutil, sys\n"
+        'out = sys.argv[sys.argv.index("-o") + 1]\n'
+        f'shutil.copy({str(tmp_path / "found.json")!r}, out + "/prowler.ocsf.json")\n'
+    )
+    prowler.chmod(0o755)
+    scan = verify(client, org, subs["adm"], made.json()["id"])
+    cloud = {"prowler": str(prowler), "tenant": "Acme"}
+    assert attempt(app_engine, org, scan, tmp_path / "scans", keys, **cloud) == "succeeded"
+    seen = shown(client, org, subs["adm"], made.json()["id"])
+    assert (seen["status"], seen["tenant_id"]) == ("active", "Acme")
+    with superuser.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT engine, check_id FROM scan_check_results"
+                " WHERE scan_id = :s AND status IN ('pass', 'fail')"
+            ),
+            {"s": scan},
+        ).all()
+    assert [tuple(row) for row in rows] == [("atesta", "github_organization_members_mfa_required")]
 
 
 def test_the_key_is_nowhere_but_in_the_store(
