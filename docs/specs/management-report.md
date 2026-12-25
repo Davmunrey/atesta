@@ -85,6 +85,14 @@ A director reads the first three lines. They were a signature block and a grid o
   written by a person, which could name one. It prints on one A4 page for an organization with up to
   three frameworks in progress.
 
+## Amendment 3: the first report of a new company (#702, 2026-12-25)
+
+- [ ] **Chosen and not started:** while no framework is in progress, the report names those the
+  organization chose (a goal with "followed", never one nobody set) and links to the one the home leads with. With nothing chosen it says so.
+- [ ] **No month before:** in the month the organization joined, "what got worse" says that there is
+  no earlier month to compare with, unless something did get worse.
+- [ ] **The picker** offers no month before the one it joined in. A month in the address still opens.
+
 ## Out of scope
 
 - Sending it to people without an account.

@@ -14899,6 +14899,24 @@
         "title": "NewTaskIn",
         "type": "object"
       },
+      "NotStarted": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "NotStarted",
+        "type": "object"
+      },
       "ObjectiveChangeIn": {
         "properties": {
           "check_months": {
@@ -19983,9 +20001,20 @@
             "title": "History",
             "type": "array"
           },
+          "joined_month": {
+            "title": "Joined Month",
+            "type": "string"
+          },
           "month": {
             "title": "Month",
             "type": "string"
+          },
+          "not_started": {
+            "items": {
+              "$ref": "#/components/schemas/NotStarted"
+            },
+            "title": "Not Started",
+            "type": "array"
           },
           "objectives": {
             "items": {
@@ -20032,6 +20061,7 @@
         },
         "required": [
           "month",
+          "joined_month",
           "starts",
           "ends",
           "generated_at",
@@ -20039,6 +20069,7 @@
           "history",
           "status_is_current",
           "frameworks",
+          "not_started",
           "actions",
           "register_risks",
           "risks",
