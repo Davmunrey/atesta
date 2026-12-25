@@ -6189,7 +6189,7 @@
         "title": "Personas y roles",
         "q1": {
           "q": "¿Cómo invito a alguien?",
-          "a": "Creas la invitación, copias el enlace y se lo envías tú por un canal de confianza. El enlace se muestra una sola vez y caduca en 7 días."
+          "a": "Creas la invitación con su correo y Atesta se la envía. También puedes copiar el enlace y mandárselo tú: se muestra una sola vez. Caduca en 7 días."
         },
         "q2": {
           "q": "¿Qué puede hacer cada rol?",
@@ -6198,6 +6198,10 @@
         "q3": {
           "q": "¿Cómo reparto el trabajo?",
           "a": "Cada medida y cada tarea tienen una persona responsable y una fecha. Cada cual ve lo suyo en Mi trabajo, y el Plan lo enseña todo."
+        },
+        "q4": {
+          "q": "¿Qué pasa con el trabajo de quien se va?",
+          "a": "Antes de quitar a alguien ves lo que lleva y eliges quién lo recibe. Lo que no repartas queda sin responsable, y así se ve en el Plan."
         }
       },
       "medidas": {
@@ -6249,11 +6253,11 @@
         "title": "Prueba de 14 días",
         "q1": {
           "q": "¿Qué incluye la prueba?",
-          "a": "Todo el acceso durante 14 días."
+          "a": "Todo el acceso durante 14 días. La persona propietaria puede añadir 7 más, una sola vez."
         },
         "q2": {
           "q": "¿Qué pasa cuando termina?",
-          "a": "Si no contratas, la organización queda en modo lectura: no se borra nada y puedes exportarlo todo, pero no añadir ni cambiar."
+          "a": "Te avisamos 3 días antes. Si no contratas, la organización queda en modo lectura: no se borra nada y puedes exportarlo todo, pero no añadir ni cambiar."
         }
       },
       "salir": {
@@ -6269,6 +6273,14 @@
         "q3": {
           "q": "¿Y los archivos que subí?",
           "a": "La persona propietaria los descarga en un ZIP desde Ajustes, con «Descargar los archivos». Si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué."
+        },
+        "q4": {
+          "q": "¿Puedo parar sin cerrar?",
+          "a": "Sí. La persona propietaria pone la organización en pausa en Ajustes: se conserva todo en modo lectura, sin escaneos ni avisos, hasta que la reanude."
+        },
+        "q5": {
+          "q": "¿Cómo sé que se ha borrado?",
+          "a": "Quien era propietario recibe un certificado por correo con las fechas y lo que se borró."
         }
       }
     },
@@ -6350,6 +6362,10 @@
     "cookies": {
       "title": "Cookies y almacenamiento · Atesta",
       "description": "Las cookies que usa Atesta, para qué sirven y cuánto duran."
+    },
+    "estado": {
+      "title": "Estado del servicio · Atesta",
+      "description": "Cómo funciona ahora cada parte de Atesta, las incidencias abiertas y las resueltas en los últimos 30 días."
     }
   },
   "trialEnd": {
@@ -6395,7 +6411,8 @@
       "investigating": "Investigándolo",
       "fixing": "Arreglándolo",
       "solved": "Resuelta"
-    }
+    },
+    "guide": "Guía de uso"
   },
   "news": {
     "title": "Novedades",

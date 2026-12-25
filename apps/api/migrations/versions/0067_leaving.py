@@ -6,16 +6,17 @@
   once everybody has been emailed, and at the latest 30 days after the erasure.
 - service_notices gains 'closure_cancelled_by_operator'.
 
-Revision ID: 0066
-Revises: 0065
+Revision ID: 0067
+Revises: 0066
 """
 
+import organizations_v1
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0066"
-down_revision = "0065"
+revision = "0067"
+down_revision = "0066"
 branch_labels = None
 depends_on = None
 
@@ -29,7 +30,7 @@ def upgrade() -> None:
     op.add_column(
         "organizations", sa.Column("paused_at", sa.DateTime(timezone=True), nullable=True)
     )
-    op.execute("GRANT UPDATE (paused_at) ON organizations TO atesta_app")
+    op.execute(organizations_v1.app_update("paused_at"))
 
     table = "erasure_certificates"
     op.create_table(

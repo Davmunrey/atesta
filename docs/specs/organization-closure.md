@@ -31,6 +31,8 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 - [ ] **Cancel:** `DELETE /api/v1/orgs/{org}/closure` cancels before the erase date.
 - [ ] **Audit:** both are audited (`organization.closure_requested`, `organization.closure_cancelled`).
 - [ ] **Visibility:** `/me` memberships carry `closure_erase_after`, so every member sees a banner with the date. Nothing else changes until erasure: the organization keeps working, so the export is still possible.
+- [ ] **Emails (#719):** owners are told when a closure starts or is cancelled, and 7 days and 1 day before the erasure. After it,
+  whoever were its owners get a certificate (customer-experience spec).
 
 **Erasure** (operator, never the app)
 - [ ] **Command:** `python -m apps.api.devtools.erase_org --org <id>` runs as `atesta_owner` through `ATESTA_MIGRATION_DATABASE_URL`.

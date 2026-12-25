@@ -6189,7 +6189,7 @@
         "title": "People and roles",
         "q1": {
           "q": "How do I invite someone?",
-          "a": "You create the invitation, copy the link and send it yourself over a channel you trust. The link is shown only once and expires in 7 days."
+          "a": "You create the invitation with their email and Atesta sends it. You can also copy the link and send it yourself: it is shown only once. It expires in 7 days."
         },
         "q2": {
           "q": "What can each role do?",
@@ -6198,6 +6198,10 @@
         "q3": {
           "q": "How do I share out the work?",
           "a": "Each measure and each task has a person responsible and a date. Everyone sees their own in My work, and the Plan shows it all."
+        },
+        "q4": {
+          "q": "What happens to the work of a person who leaves?",
+          "a": "Before removing someone you see what they carry and choose who receives it. What you do not hand over is left with nobody responsible, and the Plan shows it so."
         }
       },
       "medidas": {
@@ -6249,11 +6253,11 @@
         "title": "14-day trial",
         "q1": {
           "q": "What does the trial include?",
-          "a": "Full access for 14 days."
+          "a": "Full access for 14 days. The owner can add 7 more, once."
         },
         "q2": {
           "q": "What happens when it ends?",
-          "a": "If you do not subscribe, the organization becomes read only: nothing is deleted and you can export everything, but not add or change anything."
+          "a": "We tell you 3 days before. If you do not subscribe, the organization becomes read only: nothing is deleted and you can export everything, but not add or change anything."
         }
       },
       "salir": {
@@ -6269,6 +6273,14 @@
         "q3": {
           "q": "And the files I uploaded?",
           "a": "The owner downloads them in a ZIP from Settings, with “Download the files”. If one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why."
+        },
+        "q4": {
+          "q": "Can I stop without closing?",
+          "a": "Yes. The owner pauses the organization in Settings: everything is kept, read only, with no scans or notices, until they resume it."
+        },
+        "q5": {
+          "q": "How do I know it was deleted?",
+          "a": "Whoever was an owner gets a certificate by email with the dates and what was deleted."
         }
       }
     },
@@ -6350,6 +6362,10 @@
     "cookies": {
       "title": "Cookies and storage · Atesta",
       "description": "The cookies Atesta uses, what they are for and how long they last."
+    },
+    "estado": {
+      "title": "Service status · Atesta",
+      "description": "How each part of Atesta works now, the open incidents and those solved in the last 30 days."
     }
   },
   "trialEnd": {
@@ -6395,7 +6411,8 @@
       "investigating": "Investigating",
       "fixing": "Fixing",
       "solved": "Solved"
-    }
+    },
+    "guide": "User guide"
   },
   "news": {
     "title": "What is new",

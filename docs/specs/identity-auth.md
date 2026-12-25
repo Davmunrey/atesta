@@ -91,8 +91,7 @@ so it is bought (Cognito, Architecture tab "Build vs buy").
 
 ## Out of scope
 
-- Invitation email via SES: the inviting admin gets a copy-once link. SES comes with the
-  notifications spec.
+- Invitation email: added by the customer-experience spec (#716). The copy-once link stays.
 - SAML (FR-22, v2; Microsoft and Google are in `company-sign-in.md`), MSP console (FR-15, v2), read-only auditor role, passkeys.
 - Self-service MFA recovery. Support runbook: confirm the request through a channel other than
   the account email (another owner or admin of the org, or the contract contact), then call

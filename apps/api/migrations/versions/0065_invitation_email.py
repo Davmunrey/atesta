@@ -3,15 +3,15 @@
 The policy invited_person lets a signed-in person, outside any organization, read the open
 invitations sent to their verified email (ADR-012 amendment 17). Both sides fold ASCII case only.
 
-Revision ID: 0064
-Revises: 0063
+Revision ID: 0065
+Revises: 0064
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0064"
-down_revision = "0063"
+revision = "0065"
+down_revision = "0064"
 branch_labels = None
 depends_on = None
 

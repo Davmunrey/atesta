@@ -4,8 +4,8 @@ Two global tables about Atesta, never about a customer: which part has a problem
 what the team wrote about it in both languages. Append-only. atesta_app reads them for the public
 status page; atesta_operator reads and adds.
 
-Revision ID: 0068
-Revises: 0067
+Revision ID: 0069
+Revises: 0068
 """
 
 from typing import Any
@@ -15,8 +15,8 @@ import rls_v1
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0068"
-down_revision = "0067"
+revision = "0069"
+down_revision = "0068"
 branch_labels = None
 depends_on = None
 

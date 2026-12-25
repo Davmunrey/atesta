@@ -66,6 +66,7 @@
   .assistant-flow { width: 100%; padding: 0.625rem 0; border-block-start: 1px solid var(--color-border-subtle); background: transparent; color: var(--color-link); text-align: start; font-size: 0.9375rem; }
   .assistant-flow:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .assistant-flow-view { display: grid; gap: 1rem; }
+  .assistant-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
   .assistant-news { display: grid; gap: 0.75rem; }
   .assistant-news h4 { font-weight: 600; }
   .assistant-news ul { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; list-style: disc; }

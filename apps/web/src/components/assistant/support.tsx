@@ -40,7 +40,7 @@ export function TeamHelp({ orgId, view, setView }: { orgId: string; view: TeamVi
         <button type="button" className="assistant-flow" onClick={() => setView({ thread: x.id })}>
           <span className="support-first">{x.messages[0]!.body}</span> <Badge state={BADGE[x.status]}>{t(`status.${x.status}`)}</Badge></button></li>)}</ul> : null}
     </>}
-    <p><a href="/estado" className="text-link underline">{service("title")}</a></p>
+    <p className="assistant-links"><a href="/ayuda" className="text-link underline">{service("guide")}</a> <a href="/estado" className="text-link underline">{service("title")}</a></p>
   </section>;
 }
 
