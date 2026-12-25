@@ -35,6 +35,7 @@ from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
+from atesta_api.platform.limits import reads_up_to
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports",
@@ -436,6 +437,7 @@ def _filled(
         }
     },
 )
+@reads_up_to(MAX_BYTES)
 async def fill_workbook(
     framework_key: str,
     report_id: uuid.UUID,

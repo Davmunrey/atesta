@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance import risk
 from atesta_api.modules.compliance.imports import (
     IMPORT_BODY,
+    UPLOAD_BYTES,
     XLSX,
     Choice,
     ImportField,
@@ -38,6 +39,7 @@ from atesta_api.modules.compliance.risk_method import ScaleTerm, methods
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import message
+from atesta_api.platform.limits import reads_up_to
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import", tags=["compliance"]
@@ -294,6 +296,7 @@ def asset_template(
 
 
 @router.post("/preview", openapi_extra={"requestBody": IMPORT_BODY})
+@reads_up_to(UPLOAD_BYTES)
 async def preview_assets(
     analysis_id: uuid.UUID, request: Request, member: Contributor, session: DbSession
 ) -> ImportPreview:
@@ -301,6 +304,7 @@ async def preview_assets(
 
 
 @router.post("/apply", openapi_extra={"requestBody": IMPORT_BODY})
+@reads_up_to(UPLOAD_BYTES)
 async def apply_assets(
     analysis_id: uuid.UUID, request: Request, member: Contributor, session: DbSession
 ) -> ImportResult:

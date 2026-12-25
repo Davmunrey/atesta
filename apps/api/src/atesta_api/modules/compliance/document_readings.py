@@ -34,6 +34,7 @@ from atesta_api.modules.identity.api import (
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.documents import MAX_BYTES, Finding, read_document
+from atesta_api.platform.limits import reads_up_to
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/document-readings", tags=["compliance"])
 
@@ -174,6 +175,7 @@ _BODY = {
 
 
 @router.post("", openapi_extra={"requestBody": _BODY})
+@reads_up_to(MAX_BYTES + FORM_OVERHEAD_BYTES)
 async def read(
     request: Request,
     member: Annotated[Member, Depends(require_role(Role.MEMBER))],

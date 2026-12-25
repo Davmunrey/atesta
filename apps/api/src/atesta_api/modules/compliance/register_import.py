@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance import register
 from atesta_api.modules.compliance.imports import (
     IMPORT_BODY,
+    UPLOAD_BYTES,
     XLSX,
     Choice,
     ImportField,
@@ -33,6 +34,7 @@ from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import message
+from atesta_api.platform.limits import reads_up_to
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}/import",
@@ -219,6 +221,7 @@ def register_template(
 
 
 @router.post("/preview", openapi_extra={"requestBody": IMPORT_BODY})
+@reads_up_to(UPLOAD_BYTES)
 async def preview_register(
     framework_key: str, request: Request, member: Contributor, session: DbSession
 ) -> ImportPreview:
@@ -229,6 +232,7 @@ async def preview_register(
 
 
 @router.post("/apply", openapi_extra={"requestBody": IMPORT_BODY})
+@reads_up_to(UPLOAD_BYTES)
 async def apply_register(
     framework_key: str, request: Request, member: Contributor, session: DbSession
 ) -> ImportResult:

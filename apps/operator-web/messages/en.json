@@ -398,7 +398,8 @@
       "error": "The request could not be completed. Try again.",
       "invalid": "Check your input: one of the fields is not valid.",
       "method_not_allowed": "This action is not available. Reload the page.",
-      "not_found": "We could not find that page or resource."
+      "not_found": "We could not find that page or resource.",
+      "too_large": "That is more than we can receive at once. Send less text or a smaller file."
     },
     "server": {
       "error": "Something went wrong on our side. Try again, and tell the team channel if it keeps happening."

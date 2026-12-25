@@ -27,6 +27,7 @@ from atesta_api.platform import db
 from atesta_api.platform.errors import install_error_handlers
 from atesta_api.platform.guard import assert_safe_runtime_role
 from atesta_api.platform.headers import install_response_headers
+from atesta_api.platform.limits import install_request_limit
 from atesta_api.platform.logs import install_log_redaction
 
 
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
     install_log_redaction()  # uvicorn logs unhandled errors with exc_info (rule 2)
     created = FastAPI(title="Atesta API", version="0.0.0", lifespan=lifespan)
     install_error_handlers(created)
+    install_request_limit(created)
     install_response_headers(created)
     install_identity(created)
     install_compliance(created)
