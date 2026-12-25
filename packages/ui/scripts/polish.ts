@@ -4,7 +4,7 @@ import { type Page, expect } from "@playwright/test";
 /**
  * The polish bar shared by every Atesta web app's e2e specs (ui-polish spec; ADR-017): no axe violation of
  * any impact, nothing scrolls sideways (inside table regions too), no interface text under 13 px,
- * standalone targets 44 px on a phone.
+ * standalone targets 44 px on a phone, no text squeezed to a letter per line.
  */
 /** Waits until no animation or transition runs: a control fading in (180ms opacity) is not its final contrast. */
 export async function settled(page: Page) {
@@ -37,6 +37,11 @@ export async function expectPolished(page: Page, where: string) {
     const visible = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
     for (const el of document.querySelectorAll("body *")) {
       const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== "");
+      // A column left with no width prints its value one letter per line, and neither axe nor the scroll check sees it (#692). Its box can be 0 wide.
+      const box = el.getBoundingClientRect(), size = parseFloat(getComputedStyle(el).fontSize);
+      if (own && el.checkVisibility() && el.closest("svg") === null && box.width < size * 1.5 && box.height > size * 6) {
+        issues.push(`text squeezed to a letter per line: ${el.tagName.toLowerCase()} "${el.textContent!.trim().slice(0, 30)}"`);
+      }
       if (own && visible(el) && el.closest("svg") === null && parseFloat(getComputedStyle(el).fontSize) < 13) {
         issues.push(`text under 13px: ${el.tagName.toLowerCase()} "${el.textContent!.trim().slice(0, 30)}"`);
       }
