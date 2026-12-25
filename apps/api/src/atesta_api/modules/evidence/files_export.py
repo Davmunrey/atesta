@@ -1,0 +1,217 @@
+"""Every uploaded evidence file of an organization, in one ZIP (organization-closure spec, #705).
+
+Owners only: it is how a customer takes the files before they are erased. Each file passes the
+same checks as a single download. One that does not is left out, and `files.json`, the last entry,
+says why. The ZIP is built while it is sent, after the request's transaction has ended: a long
+download holds no database connection, and a slow one holds a file on disk, not in memory.
+"""
+
+import io
+import json
+import tempfile
+import uuid
+import zipfile
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from itertools import chain
+from typing import IO, Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
+from sqlalchemy import select
+
+from atesta_api.modules.evidence.files import (
+    TamperedFileError,
+    evidence_store,
+    read_verified,
+    record_integrity_failure,
+    record_refused_download,
+    refused_detail,
+)
+from atesta_api.modules.evidence.malware import PENDING
+from atesta_api.modules.evidence.models import Evidence, EvidenceFileScan
+from atesta_api.modules.evidence.store import (
+    EvidenceStore,
+    ObjectRefusedError,
+    StoreUnavailableError,
+)
+from atesta_api.modules.identity.api import (
+    ContextReason,
+    Member,
+    Role,
+    enter_org_context,
+    require_role,
+)
+from atesta_api.platform.audit import record
+from atesta_api.platform.db import DbSession, transaction
+
+FORMAT = "atesta-files-export/1"
+_CHUNK = 1024 * 1024
+router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["evidence"])
+
+
+@dataclass(frozen=True, slots=True)
+class _File:
+    id: uuid.UUID
+    title: str
+    created_at: datetime
+    key: str
+    size: int
+    sha256: str
+    version: str | None
+    left_out: str | None  # the code that a single download would answer
+
+    @property
+    def path(self) -> str:
+        return f"files/{self.id}/{self.key.rsplit('/', 1)[1]}"  # the key's name is ASCII and safe
+
+
+class _Sent(io.RawIOBase):
+    """Where the ZIP is written: it cannot seek, and hands over what it holds."""
+
+    def __init__(self) -> None:
+        self._held = bytearray()
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, data: object) -> int:
+        view = memoryview(data)  # type: ignore[arg-type]  # zipfile writes bytes
+        self._held += view
+        return view.nbytes
+
+    def take(self) -> bytes:
+        held = bytes(self._held)
+        self._held.clear()
+        return held
+
+
+def _verified(store: EvidenceStore, file: _File) -> IO[bytes]:
+    """The checked file, on disk: memory is free again before the client takes a byte."""
+    spooled = tempfile.TemporaryFile()  # noqa: SIM115 - the caller closes it
+    spooled.write(read_verified(store, file.key, file.size, file.sha256, file.version))
+    spooled.seek(0)
+    return spooled
+
+
+def _zip(
+    store: EvidenceStore, files: list[_File], org: uuid.UUID, user: uuid.UUID
+) -> Iterator[bytes]:
+    sent = _Sent()
+    listed: list[dict[str, object]] = []
+    included = refused = 0
+    with zipfile.ZipFile(sent, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in files:
+            left_out = file.left_out
+            if left_out is None:
+                try:
+                    stored = _verified(store, file)
+                except ObjectRefusedError:  # the others can still be taken
+                    refused += 1
+                    left_out = "evidence.storage_unavailable"
+                    with transaction() as session:
+                        enter_org_context(session, org, ContextReason.MEMBERSHIP)
+                        record_refused_download(session, org, file.id, user, "not_readable")
+                except TamperedFileError as error:
+                    left_out = "evidence.file_integrity_failed"
+                    with transaction() as session:
+                        enter_org_context(session, org, ContextReason.MEMBERSHIP)
+                        record_integrity_failure(session, org, file.id, user, error.reason)
+                else:
+                    included += 1
+                    stamp = file.created_at.astimezone(UTC).timetuple()[:6]
+                    info = zipfile.ZipInfo(file.path, date_time=stamp)
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    with stored, archive.open(info, "w") as entry:
+                        while piece := stored.read(_CHUNK):
+                            entry.write(piece)
+                            yield sent.take()
+            listed.append(
+                {
+                    "evidence_id": str(file.id),
+                    "title": file.title,
+                    "sha256": file.sha256,
+                    "size_bytes": file.size,
+                    "path": file.path if left_out is None else None,
+                    "left_out": left_out,
+                }
+            )
+            if included:
+                yield sent.take()
+        if refused and not included:  # nothing is sent yet: an outage, not a ZIP without files
+            raise StoreUnavailableError("every object refused")
+        contents = {
+            "format": FORMAT,
+            "exported_at": datetime.now(UTC).isoformat(),
+            "files": listed,
+        }
+        archive.writestr("files.json", json.dumps(contents, ensure_ascii=False, indent=1))
+    yield sent.take()
+
+
+@router.get("/export/files", response_class=StreamingResponse)
+def export_files(
+    request: Request,
+    member: Annotated[Member, Depends(require_role(Role.OWNER))],
+    session: DbSession,
+) -> StreamingResponse:
+    org = member.organization_id
+    store = evidence_store(request)
+    if store is None:
+        raise HTTPException(503, detail={"code": "evidence.storage_unavailable"})
+    rows = session.execute(
+        select(Evidence, EvidenceFileScan)
+        .outerjoin(
+            EvidenceFileScan,
+            (EvidenceFileScan.organization_id == Evidence.organization_id)
+            & (EvidenceFileScan.evidence_id == Evidence.id),
+        )
+        .where(
+            Evidence.organization_id == org,
+            Evidence.kind == "document",
+            Evidence.source_type == "upload",
+            Evidence.storage_key.is_not(None),
+        )
+        .order_by(Evidence.created_at, Evidence.id)
+    ).all()
+    files = []
+    for row, scan in rows:
+        refused = refused_detail(scan.status if scan else PENDING, store)
+        files.append(
+            _File(
+                id=row.id,
+                title=row.title,
+                created_at=row.created_at,
+                key=row.storage_key or "",
+                size=row.size_bytes or 0,
+                sha256=row.sha256 or "",
+                version=scan.object_version if scan else None,
+                left_out=refused["code"] if refused else None,
+            )
+        )
+    left_out = sum(1 for file in files if file.left_out)
+    record(
+        session,
+        organization_id=org,
+        action="organization.files_exported",
+        target_type="organization",
+        target_id=str(org),
+        actor_user_id=member.user_id,
+        # Asked for: a file that then cannot be delivered has an event of its own.
+        metadata={"files_requested": len(files) - left_out, "left_out": left_out},
+    )
+    parts = _zip(store, files, org, member.user_id)
+    try:  # an outage at the first file is an answer; a later one breaks the download
+        first = next(parts)
+    except StoreUnavailableError:
+        raise HTTPException(503, detail={"code": "evidence.storage_unavailable"}) from None
+    stamp = datetime.now(UTC).strftime("%Y%m%d")
+    return StreamingResponse(
+        chain([first], parts),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="atesta-files-{org}-{stamp}.zip"',
+            "Content-Security-Policy": "sandbox; default-src 'none'",
+        },
+    )

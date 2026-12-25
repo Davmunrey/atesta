@@ -19,6 +19,7 @@ it("links the export download", () => {
   stubApi({});
   renderWithProviders(<SettingsView org={org} />);
   expect(screen.getByRole("link", { name: "Descargar exportación" }).getAttribute("href")).toBe("/api/v1/orgs/primary/export");
+  expect(screen.getByRole("link", { name: "Descargar los archivos" }).getAttribute("href")).toBe("/api/v1/orgs/primary/export/files");
 });
 
 it("asks for the exact name before requesting closure", async () => {
@@ -26,7 +27,7 @@ it("asks for the exact name before requesting closure", async () => {
   renderWithProviders(<SettingsView org={org} />);
   fireEvent.click(screen.getByRole("button", { name: "Cerrar la organización" }));
   const panel = within(screen.getByRole("dialog", { name: "Cerrar la organización" }));
-  expect(panel.getByText(/sus datos se borran 30 días después/)).toBeTruthy();
+  expect(panel.getByText(/sus datos y archivos se borran 30 días después/)).toBeTruthy();
   const close = panel.getByRole("button", { name: "Cerrar la organización" }) as HTMLButtonElement;
   const input = screen.getByLabelText("Escribe «Synthetic Team» para confirmar");
   fireEvent.change(input, { target: { value: "synthetic team" } });
@@ -44,7 +45,7 @@ it("asks for the exact name before requesting closure", async () => {
 it("shows the erase date and lets the owner cancel", async () => {
   const requests = stubApi({ "DELETE /api/v1/orgs/primary/closure": [204, null] });
   renderWithProviders(<SettingsView org={{ ...org, closure_erase_after: "2026-12-23T10:00:00Z" }} />);
-  expect(screen.getByText("Cierre solicitado: los datos se borrarán el 23 de diciembre de 2026.").getAttribute("role")).toBe("status");
+  expect(screen.getByText("Cierre solicitado: los datos y archivos se borrarán el 23 de diciembre de 2026.").getAttribute("role")).toBe("status");
   fireEvent.click(screen.getByRole("button", { name: "Cancelar el cierre" }));
   await vi.waitFor(() => { if (!requests.some((q) => q.method === "DELETE")) throw new Error("no delete"); });
 });

@@ -323,6 +323,7 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/connections/{{connection_id}}/verify"),
     # whole copies and files
     ("GET", f"{ORG}/export"),
+    ("GET", f"{ORG}/export/files"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/incidents.xml"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/applicability.csv"),

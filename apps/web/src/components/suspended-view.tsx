@@ -29,6 +29,7 @@ export function SuspendedView({ org }: { org: Membership }) {
       <p className="text-muted">{t("ownerActions")}</p>
       <p className="flex flex-wrap gap-3">
         <a className="dashboard-button action-link" href={`/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export`} download>{t("export")}</a>
+        <a className="dashboard-button action-link" href={`/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export/files`} download>{t("exportFiles")}</a>
         <Link className="dashboard-button action-link" href={orgSettings(org.organization_id)}>{t("closure")}</Link>
       </p>
     </Panel>

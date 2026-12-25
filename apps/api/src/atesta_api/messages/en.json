@@ -196,7 +196,7 @@
       },
       "closure_started_by_operator": {
         "subject": "Atesta: the closure of {org} has started",
-        "body": "Atesta has started the closure of {org}. The data will be erased from {date}; until then you can export it in Settings. If you did not expect this closure, write to {email}."
+        "body": "Atesta has started the closure of {org}. The data and files will be erased from {date}; until then you can download them in Settings. If you did not expect this closure, write to {email}."
       }
     },
     "control_worsened": {

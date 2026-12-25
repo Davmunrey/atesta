@@ -317,21 +317,44 @@ async def upload_file(
     return result
 
 
-def _integrity_failure(session: Session, row: Evidence, member: Member, reason: str) -> Response:
-    """Returned, not raised: the audit event must commit with the refusal."""
+class TamperedFileError(Exception):
+    """The stored bytes are not the recorded ones. The reason holds no name (rule 2)."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+def read_verified(
+    store: EvidenceStore, key: str, size: int, sha256: str, version: str | None
+) -> bytes:
+    """The whole file, only if it is the one recorded (#263)."""
+    try:
+        data = store.read(key, size + 1, version)
+    except ObjectMissingError:
+        raise TamperedFileError("missing") from None
+    if len(data) != size:
+        raise TamperedFileError("size")
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise TamperedFileError("sha256")
+    return data
+
+
+def record_integrity_failure(
+    session: Session, org: uuid.UUID, evidence_id: uuid.UUID, user_id: uuid.UUID, reason: str
+) -> None:
     record(
         session,
-        organization_id=row.organization_id,
+        organization_id=org,
         action="evidence.file_integrity_failed",
         target_type="evidence",
-        target_id=str(row.id),
-        actor_user_id=member.user_id,
+        target_id=str(evidence_id),
+        actor_user_id=user_id,
         metadata={"reason": reason},
     )
-    return JSONResponse({"detail": {"code": "evidence.file_integrity_failed"}}, status_code=409)
 
 
-def _refused_detail(status: str, store: EvidenceStore) -> dict[str, str] | None:
+def refused_detail(status: str, store: EvidenceStore) -> dict[str, str] | None:
     """Fail closed: only a clean result, or the development store's not_scanned, is served."""
     if status == "no_threats_found" or (status == NOT_SCANNED and not store.scanned):
         return None
@@ -342,20 +365,18 @@ def _refused_detail(status: str, store: EvidenceStore) -> dict[str, str] | None:
     return {"code": "evidence.file_not_scanned"}
 
 
-def _download_refused(
-    session: Session, row: Evidence, member: Member, status: str, detail: dict[str, str]
-) -> Response:
-    """Returned, not raised: the audit event must commit with the refusal."""
+def record_refused_download(
+    session: Session, org: uuid.UUID, evidence_id: uuid.UUID, user_id: uuid.UUID, status: str
+) -> None:
     record(
         session,
-        organization_id=row.organization_id,
+        organization_id=org,
         action="evidence.file_download_refused",
         target_type="evidence",
-        target_id=str(row.id),
-        actor_user_id=member.user_id,
+        target_id=str(evidence_id),
+        actor_user_id=user_id,
         metadata={"scan_status": status},
     )
-    return JSONResponse({"detail": detail}, status_code=409)
 
 
 @router.get("/evidence/{evidence_id}/file", response_class=Response)
@@ -380,20 +401,20 @@ def download_file(
         raise _error(503, "evidence.storage_unavailable")
     scan = scan_of(session, row)
     status = scan.status if scan else PENDING
-    refused = _refused_detail(status, store)
+    refused = refused_detail(status, store)
     if refused is not None:  # decided before a byte is read from the store
-        return _download_refused(session, row, member, status, refused)
+        # Returned, not raised: the audit event must commit with the refusal.
+        record_refused_download(session, row.organization_id, row.id, member.user_id, status)
+        return JSONResponse({"detail": refused}, status_code=409)
     version = scan.object_version if scan else None  # the version that was scanned (D5)
     try:
-        data = store.read(row.storage_key, row.size_bytes + 1, version)
-    except ObjectMissingError:
-        return _integrity_failure(session, row, member, "missing")
+        data = read_verified(store, row.storage_key, row.size_bytes, row.sha256 or "", version)
+    except TamperedFileError as error:
+        # Returned, not raised: the audit event must commit with the refusal.
+        record_integrity_failure(session, row.organization_id, row.id, member.user_id, error.reason)
+        return JSONResponse({"detail": {"code": "evidence.file_integrity_failed"}}, status_code=409)
     except StoreUnavailableError:
         raise _error(503, "evidence.storage_unavailable") from None
-    if len(data) != row.size_bytes:
-        return _integrity_failure(session, row, member, "size")
-    if hashlib.sha256(data).hexdigest() != row.sha256:
-        return _integrity_failure(session, row, member, "sha256")
     record(
         session,
         organization_id=row.organization_id,

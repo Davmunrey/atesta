@@ -196,7 +196,7 @@
       },
       "closure_started_by_operator": {
         "subject": "Atesta: se ha iniciado el cierre de {org}",
-        "body": "Atesta ha iniciado el cierre de {org}. Los datos se borrarán a partir del {date}; hasta entonces puedes exportarlos en Ajustes. Si no esperabas este cierre, escribe a {email}."
+        "body": "Atesta ha iniciado el cierre de {org}. Los datos y los archivos se borrarán a partir del {date}; hasta entonces puedes descargarlos en Ajustes. Si no esperabas este cierre, escribe a {email}."
       }
     },
     "control_worsened": {
