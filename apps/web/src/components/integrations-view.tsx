@@ -12,7 +12,7 @@ import { Icon } from "@atesta/ui/icons";
 import { SidePanel } from "@atesta/ui/overlay";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { ChatChannels } from "./chat-panel";
-import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { CreateButton, CreatePanel, type CreateState, shownOnce, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { SecretOnce } from "./secret-once";
 import { WebhooksPanel } from "./webhooks-panel";
@@ -91,7 +91,7 @@ function CreateToken({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("integrations");
   const create = useCreateApiToken(orgId);
   const ids = { name: useId(), example: useId() };
-  const [token, setToken] = useState<string | null>(null);
+  const token = create.data?.token;
   const access = useAccess();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -99,19 +99,18 @@ function CreateToken({ orgId, panel }: { orgId: string; panel: CreateState }) {
     const chosen = access.read(form);
     if (!chosen) return;
     create.mutate({ name: String(new FormData(form).get("name") ?? ""), ...chosen },
-      { onSuccess: (created) => { form.reset(); access.clear(); setToken(created.token); } });
+      { onSuccess: () => { form.reset(); access.clear(); }, onSettled: panel.show });
   }
-  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")} hold={token !== null}>
-    <form onSubmit={submit} className="routine-form">
+  return <CreatePanel {...shownOnce(panel, create)} title={t("create")} description={token ? undefined : t("createHelp")}>
+    {token ? <SecretOnce key={token} value={token} title={t("tokenTitle")} help={t("tokenHelp")} label={t("tokenLabel")} copy={t("copy")} copied={t("copied")}>
+      <label htmlFor={ids.example} className="text-sm">{t("example")}</label>
+      <textarea id={ids.example} readOnly rows={5} className="code-example" value={curlExample(window.location.origin, token)} />
+    </SecretOnce> : <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.name}>{t("name")}</label><input id={ids.name} name="name" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <AccessFields access={access} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
-    </form>
-    {token ? <SecretOnce key={token} value={token} title={t("tokenTitle")} help={t("tokenHelp")} label={t("tokenLabel")} copy={t("copy")} copied={t("copied")}>
-      <label htmlFor={ids.example} className="text-sm">{t("example")}</label>
-      <textarea id={ids.example} readOnly rows={5} className="code-example" value={curlExample(window.location.origin, token)} />
-    </SecretOnce> : null}
+    </form>}
   </CreatePanel>;
 }
 

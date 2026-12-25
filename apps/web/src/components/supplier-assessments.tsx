@@ -10,7 +10,7 @@ import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
-import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { CreateButton, CreatePanel, type CreateState, shownOnce, useCreatePanel } from "./create-panel";
 import { LinkOnce } from "./link-once";
 import { RiskBadge } from "./supplier-risk";
 import { addDays, isoToday } from "@/lib/today";
@@ -78,14 +78,12 @@ function SendQuestionnaire({ panel, supplierId, orgId, usable }: { panel: Create
   const t = useTranslations("assessments");
   const id = useId();
   const create = useCreateAssessment(orgId, supplierId);
-  // Closed before the answer came, it opens again with it: a link nobody saw would be lost.
-  const close = () => { if (!create.isPending) create.reset(); panel.close(); };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     create.mutate({ questionnaire_id: String(data.get("questionnaire") ?? ""), answer_by: String(data.get("answer_by") ?? "") }, { onSettled: panel.show });
   }
-  return <CreatePanel panel={{ ...panel, close }} title={t("send")} hold={create.isPending || create.isSuccess}
+  return <CreatePanel {...shownOnce(panel, create)} title={t("send")}
     description={create.data ? undefined : <>{t("sendHelp")} <Link href={orgQuestionnaires(orgId)} className="text-link underline">{t("seeQuestionnaires")}</Link></>}>
     {create.data ? <AssessmentLink created={create.data} /> : <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-q`}>{t("questionnaire")}</label>

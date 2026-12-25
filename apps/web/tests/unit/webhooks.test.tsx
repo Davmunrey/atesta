@@ -52,6 +52,9 @@ it("adds an address with at least one notice and shows its secret once", async (
   expect(screen.getByDisplayValue("whsec_c2VjcmV0")).toBeTruthy(); // shown once: only its button takes it away
   fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
   expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Nuevo webhook" })); // and then another can be added
+  expect(screen.queryByDisplayValue("whsec_c2VjcmV0")).toBeNull();
+  expect(screen.getByRole("button", { name: "Añadir la dirección" })).toBeTruthy();
 });
 
 it("says why an address is paused and turns it back on", async () => {

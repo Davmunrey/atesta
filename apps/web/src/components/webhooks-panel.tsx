@@ -11,7 +11,7 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, Panel } from "@atesta/ui/page-frame";
-import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { CreateButton, CreatePanel, type CreateState, shownOnce, useCreatePanel } from "./create-panel";
 import { SecretOnce } from "./secret-once";
 
 const DELIVERY = { pending: "deliveryPending", delivered: "deliveryDelivered", failed: "deliveryFailed", cancelled: "deliveryCancelled" } as const;
@@ -125,9 +125,9 @@ function AddWebhook({ orgId, panel }: { orgId: string; panel: CreateState }) {
     const form = e.currentTarget;
     const data = new FormData(form);
     create.mutate({ description: String(data.get("description") ?? ""), url: String(data.get("url") ?? ""), events: EVERY.filter((event) => events.has(event)) },
-      { onSuccess: () => { form.reset(); choose(new Set()); }, onSettled: () => { sending.current = false; } });
+      { onSuccess: () => { form.reset(); choose(new Set()); }, onSettled: () => { sending.current = false; panel.show(); } });
   }
-  return <CreatePanel panel={panel} title={t("create")} description={create.data ? undefined : t("createHelp")} hold={Boolean(create.data)}>
+  return <CreatePanel {...shownOnce(panel, create)} title={t("create")} description={create.data ? undefined : t("createHelp")}>
     {create.data ? <Secret value={create.data.secret} /> : <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.description}>{t("name")}</label><input id={ids.description} name="description" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <span className="webhook-url"><label htmlFor={ids.url}>{t("url")}</label>

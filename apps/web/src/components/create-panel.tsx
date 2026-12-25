@@ -11,6 +11,16 @@ export function useCreatePanel(): CreateState {
   return { open, show: () => setOpen(true), close: () => setOpen(false) };
 }
 
+type Creating = { isPending: boolean; isSuccess: boolean; reset: () => void };
+
+/** For a form whose answer is shown once (a token, a secret, a link): what `CreatePanel` needs to keep it in view
+ *  until its own button closes it, and to forget it then. Closed before the answer came, it keeps the request: with
+ *  `onSettled: panel.show` it opens again, since a secret that nobody saw would be lost. */
+export function shownOnce(panel: CreateState, create: Creating): { panel: CreateState; hold: boolean } {
+  const close = () => { if (!create.isPending) create.reset(); panel.close(); };
+  return { panel: { ...panel, close }, hold: create.isPending || create.isSuccess };
+}
+
 /** The page's main action. A page with a second form gives that one `secondary`. */
 export function CreateButton({ panel, secondary = false, children }: { panel: CreateState; secondary?: boolean; children: ReactNode }) {
   return <button type="button" className={secondary ? "dashboard-button" : "button-primary"} aria-haspopup="dialog" onClick={panel.show}>{children}</button>;
