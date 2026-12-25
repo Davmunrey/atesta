@@ -55,6 +55,16 @@ it("explains the risk and shows the supplier's text and links as untrusted", asy
   expect(screen.queryByRole("button")).toBeNull(); // an auditor only reads
 });
 
+it("shows a link the browser cannot read as text, and the rest stays usable", async () => {
+  const broken = assessment();
+  broken.response!.answers[1]!.document_url = "https://a:99999";
+  stubApi({ [`GET ${base}/supplier-assessments/a1`]: [200, broken], [`POST ${base}/supplier-assessments/a1/risk`]: [200, risk] });
+  show(<AssessmentView org={org("auditor")} assessmentId="a1" />);
+  expect(await screen.findByText("https://a:99999")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /^Documento en/ })).toBeNull();
+  expect(screen.getByText("Madrid")).toBeTruthy();
+});
+
 it("recomputes the risk with a correction and records it with the review", async () => {
   const done = assessment({ status: "evaluated", level: "medium", evaluation: { ...risk, id: "e1", level: "medium", score: 4, gap_level: 1, outdated: false, recorded_at: "2026-12-24T12:00:00Z",
     corrections: [{ question: 1, value: "yes", reason: "Visto en la reunión" }], contributions: [] } });
