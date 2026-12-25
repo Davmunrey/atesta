@@ -122,6 +122,7 @@
       },
       "people_told": "Comunicada a las personas afectadas el {date}.",
       "controller_told": "Comunicada al responsable del tratamiento el {date}.",
+      "excepted": "No se avisó a las personas: {title} ({cite}).",
       "nobody_told": "Sin comunicación registrada a las personas ni al responsable."
     },
     "csv": {

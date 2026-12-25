@@ -32,7 +32,6 @@ function Paper({ register, rules, orgName }: { register: ProcessingRegister; rul
   const read = useRule();
   const day = useDay();
   const p = register.profile;
-  const suppliers = new Map(register.processors.map((x) => [x.supplier_id, x.name]));
   const option = (list: PrivacyRules["legal_bases"], key: string | null) => { const r = ruleOf(list, key); return r ? `${read(r).title} (${read(r).cite})` : ""; };
   const last = register.reviews[0];
   return <>
@@ -43,7 +42,7 @@ function Paper({ register, rules, orgName }: { register: ProcessingRegister; rul
       <p className="notice">{rules.reviewed_by ? t("reviewedBy", { name: rules.reviewed_by }) : t("pendingReview")}</p>
     </section>
     {register.activities.length === 0 ? <p className="text-muted">{t("noActivities")}</p> : register.activities.map((a) => {
-      const names = a.supplier_ids.map((x) => suppliers.get(x)).filter(Boolean).join("; ");
+      const names = a.processor_names.join("; ");
       const rows: [string, string][] = [
         [f("role"), `${t(`roles.${a.role}`)}${a.others ? ` (${a.others})` : ""}`], [f("purpose"), a.purpose], [f("people"), a.people], [f("data"), a.data],
         [f("special_data"), a.special_data ? option(rules.special_bases, a.special_basis) || s("yes") : s("no")], [f("criminal_data"), s(a.criminal_data ? "yes" : "no")],

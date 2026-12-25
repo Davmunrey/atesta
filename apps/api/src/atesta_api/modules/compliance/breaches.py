@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.incidents import incident_state, refresh_notices
+from atesta_api.modules.compliance.incidents import _known_and_past, incident_state, refresh_notices
 from atesta_api.modules.compliance.privacy_models import IncidentBreach
 from atesta_api.modules.compliance.privacy_rules import find, privacy_rules
 from atesta_api.modules.compliance.suppliers import _not_future
@@ -37,6 +37,7 @@ def _error(status: int, code: str) -> HTTPException:
 
 
 class BreachIn(BaseModel):
+    aware_at: datetime | None = None  # when it knew of the breach; None: with the incident
     role: BreachRole
     nature: list[Nature] = Field(min_length=1, max_length=len(NATURES))
     facts: str = Field(min_length=1, max_length=2000)
@@ -57,6 +58,8 @@ class BreachIn(BaseModel):
         collapse
     )
     _past = field_validator("controller_told_on", "people_told_on")(_not_future)
+
+    _known = field_validator("aware_at")(_known_and_past)
 
     @field_validator("nature")
     @classmethod
@@ -80,6 +83,7 @@ class BreachIn(BaseModel):
 
 
 class BreachVersionOut(BaseModel):
+    aware_at: datetime | None
     role: BreachRole
     nature: list[Nature]
     facts: str
@@ -129,8 +133,11 @@ def save_incident_breach(
 ) -> BreachOut:
     """The whole record, as a new version; saving without a change records nothing."""
     org = member.organization_id
-    if incident_state(session, org, incident_id).closed_at is not None:
+    incident = incident_state(session, org, incident_id)
+    if incident.closed_at is not None:
         raise _error(409, "compliance.incident_closed")
+    if body.aware_at is not None and body.aware_at < incident.aware_at:
+        raise _error(422, "compliance.breach_before_aware")
     versions = _out(session, org, incident_id).versions
     values = body.model_dump()
     if versions and versions[0].model_dump(exclude={"recorded_at"}) == values:

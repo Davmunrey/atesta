@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { type PrivacyRules, SUBCONTRACTING, SUPPLIER_ROLES, type SupplierProcessing, type SupplierProcessingInput, usePrivacyRules, useSaveSupplierProcessing, useSupplierProcessing } from "@/lib/api/privacy";
+import { type PrivacyRules, SUBCONTRACTING, SUPPLIER_ROLES, type SupplierProcessing, type SupplierProcessingInput, usePrivacyRules, useProcessingRegister, useSaveSupplierProcessing, useSupplierProcessing } from "@/lib/api/privacy";
 import type { Supplier } from "@/lib/api/suppliers";
 import type { Membership } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
@@ -17,8 +17,10 @@ export function SupplierProcessingPanel({ supplier: s, org }: { supplier: Suppli
   const c = useTranslations("routines.suppliers");
   const query = useSupplierProcessing(org.organization_id, s.id);
   const rules = usePrivacyRules(org.organization_id);
+  const register = useProcessingRegister(org.organization_id);
   const [editing, setEditing] = useState(false);
-  if (!s.personal_data && !query.data) return null;
+  const named = register.data?.processors.some((x) => x.supplier_id === s.id); // an activity says it processes data
+  if (!s.personal_data && !query.data && !named) return null;
   if (query.isPending || rules.isPending) return <Panel title={t("title")}><Loading /></Panel>;
   if (query.isError || rules.isError) return <Panel title={t("title")}><LoadError error={query.error ?? rules.error} onRetry={() => { void query.refetch(); void rules.refetch(); }} /></Panel>;
   const now = query.data;

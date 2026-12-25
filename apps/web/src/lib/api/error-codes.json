@@ -26,6 +26,7 @@
   "compliance.audit_finding_not_found",
   "compliance.audit_finding_withdrawn",
   "compliance.audit_not_found",
+  "compliance.breach_before_aware",
   "compliance.classified_before_aware",
   "compliance.clock_met",
   "compliance.clock_unknown",

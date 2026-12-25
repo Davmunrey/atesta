@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.models import Framework, Incident, IncidentUpdate, Requirement
 from atesta_api.modules.compliance.privacy_models import IncidentBreach
+from atesta_api.modules.compliance.privacy_rules import find, privacy_rules
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.evidence.api import record_attestation
@@ -246,15 +247,18 @@ def _clocks(
     breach: IncidentBreach | None,
 ) -> list[ClockOut]:
     """A person who records that a risk is unlikely, or that the organization is only the
-    processor, stops the clocks that need personal data; one already met stays (#611)."""
+    processor, stops the clocks that need personal data; one already met stays. Those clocks count
+    from when it knew of the breach, if that came after the incident (#611)."""
     stopped = breach is not None and (breach.risk == "unlikely" or breach.role == "processor")
     met = {u.clock_ref: u.recorded_at for u in updates if u.clock_ref is not None}
     classified = _classification(updates)
+    known = breach.aware_at if breach is not None and breach.aware_at else incident.aware_at
     states: dict[str, ClockState] = {
         s.ref: s
+        for personal in (False, True)
         for s in clock_states(
-            [d.rule for d in defs],
-            aware_at=incident.aware_at,
+            [d.rule for d in defs if (d.rule.needs == "personal_data") is personal],
+            aware_at=known if personal else incident.aware_at,
             significant=incident.significant or classified is not None,
             personal_data=incident.personal_data or breach is not None,
             met=met,
@@ -573,11 +577,18 @@ def _breach_sentence(lang: Locale, breach: IncidentBreach) -> str:
     def say(key: str, **values: object) -> str:
         return message(lang, f"privacy.breach.{key}").format(**values)
 
+    excepted = find(privacy_rules().breach_exceptions, breach.not_told_reason)
     told = (
         say("people_told", date=breach.people_told_on.isoformat())
         if breach.people_told_on
         else say("controller_told", date=breach.controller_told_on.isoformat())
         if breach.controller_told_on
+        else say(
+            "excepted",
+            title=excepted.title_en if lang == "en" else excepted.title_es,
+            cite=excepted.cite_en if lang == "en" else excepted.cite_es,
+        )
+        if excepted
         else say("nobody_told")
     )
     return say(

@@ -4078,6 +4078,8 @@ export interface components {
             others: string;
             /** People */
             people: string;
+            /** Processor Names */
+            processor_names: string[];
             /** Purpose */
             purpose: string;
             /** Recipients */
@@ -4219,6 +4221,8 @@ export interface components {
             others: string;
             /** People */
             people: string;
+            /** Processor Names */
+            processor_names: string[];
             /** Purpose */
             purpose: string;
             /** Recipients */
@@ -5009,6 +5013,8 @@ export interface components {
         };
         /** BreachIn */
         BreachIn: {
+            /** Aware At */
+            aware_at?: string | null;
             /**
              * Consequences
              * @default
@@ -5062,6 +5068,8 @@ export interface components {
         BreachRole: "controller" | "processor";
         /** BreachVersionOut */
         BreachVersionOut: {
+            /** Aware At */
+            aware_at: string | null;
             /** Consequences */
             consequences: string;
             /** Controller Told On */
@@ -7210,7 +7218,7 @@ export interface components {
             recorded_at: string;
         };
         /** @enum {string} */
-        ImpactState: "not_screened" | "not_needed" | "needed" | "drafted" | "proceed" | "consult" | "stop";
+        ImpactState: "not_screened" | "not_needed" | "needed" | "drafted" | "proceed" | "consult" | "stop" | "with_controller";
         /** ImpactStatus */
         ImpactStatus: {
             /**

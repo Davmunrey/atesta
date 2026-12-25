@@ -33,7 +33,7 @@ from atesta_api.modules.compliance.privacy_models import (
 from atesta_api.modules.compliance.privacy_rules import PrivacyRules, Rule, find, privacy_rules
 from atesta_api.modules.compliance.processors import ProcessorState, processor_states
 from atesta_api.modules.compliance.register import _cell
-from atesta_api.modules.compliance.suppliers import _not_future
+from atesta_api.modules.compliance.suppliers import MADRID, _not_future
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
@@ -56,7 +56,14 @@ type Missing = Literal[
     "impact_decision",
 ]
 type ImpactState = Literal[
-    "not_screened", "not_needed", "needed", "drafted", "proceed", "consult", "stop"
+    "not_screened",
+    "not_needed",
+    "needed",
+    "drafted",
+    "proceed",
+    "consult",
+    "stop",
+    "with_controller",  # a processor: the controller does it
 ]
 
 
@@ -179,6 +186,7 @@ class ActivityOut(ActivityFields):
     updated_at: datetime
     missing: list[Missing]
     impact: ImpactStatus
+    processor_names: list[str]  # its suppliers, also once the activity or the supplier ended
 
 
 class ActivityDetail(ActivityOut):
@@ -225,7 +233,12 @@ class ActivityRow:
 
     @property
     def impact(self) -> ImpactStatus:
-        if self.decision is not None and self.screening is not None and self.screening.needed:
+        if self.version.role == "processor":
+            return ImpactStatus(state="with_controller")
+        # "Consult" and "stop" hold until an administrator decides again, whatever a new check says.
+        held = self.decision is not None and self.decision.outcome != "proceed"
+        needed = self.screening is not None and self.screening.needed
+        if self.decision is not None and (held or needed):
             newer = (
                 self.assessment is not None and self.assessment.id != self.decision.assessment_id
             )
@@ -350,6 +363,7 @@ def _activity_out(row: ActivityRow) -> ActivityOut:
         updated_at=row.version.recorded_at,
         missing=row.missing,
         impact=row.impact,
+        processor_names=[s.name for s in row.suppliers],
         **{k: getattr(row.version, k) for k in _FIELDS},
     )
 
@@ -651,7 +665,7 @@ def processing_register_csv(
             "special_basis": option(rules.special_bases, row.version.special_basis),
             "safeguard": option(rules.safeguards, row.version.safeguard),
             "processors": "; ".join(s.name for s in row.suppliers),
-            "updated_at": row.version.recorded_at.date().isoformat(),
+            "updated_at": row.version.recorded_at.astimezone(MADRID).date().isoformat(),
         }
         writer.writerow(_cell(values[c]) for c in CSV_COLUMNS)  # OWASP CSV injection
     return Response(

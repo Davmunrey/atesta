@@ -4,9 +4,10 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import type { PrivacyRules, Rule } from "@/lib/api/privacy";
 
+/** A day as written, or the local day of a moment. */
 export function useDay() {
   const format = useFormatter();
-  return (iso: string) => format.dateTime(new Date(`${iso.slice(0, 10)}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
+  return (iso: string) => iso.length > 10 ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
 }
 
 /** A rule in the reader's language: Atesta's label, its citation and the official text. A text that

@@ -281,6 +281,7 @@ def upgrade() -> None:
     op.create_table(
         "incident_breaches",
         sa.Column("incident_id", sa.Uuid(), nullable=False),
+        sa.Column("aware_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("role", sa.Text(), nullable=False),
         sa.Column("nature", postgresql.ARRAY(sa.Text()), nullable=False),
         sa.Column("facts", sa.Text(), nullable=False),

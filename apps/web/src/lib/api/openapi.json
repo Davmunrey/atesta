@@ -691,6 +691,13 @@
             "title": "People",
             "type": "string"
           },
+          "processor_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Processor Names",
+            "type": "array"
+          },
           "purpose": {
             "title": "Purpose",
             "type": "string"
@@ -785,6 +792,7 @@
           "updated_at",
           "missing",
           "impact",
+          "processor_names",
           "versions"
         ],
         "title": "ActivityDetail",
@@ -1051,6 +1059,13 @@
             "title": "People",
             "type": "string"
           },
+          "processor_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Processor Names",
+            "type": "array"
+          },
           "purpose": {
             "title": "Purpose",
             "type": "string"
@@ -1137,7 +1152,8 @@
           "created_at",
           "updated_at",
           "missing",
-          "impact"
+          "impact",
+          "processor_names"
         ],
         "title": "ActivityOut",
         "type": "object"
@@ -3219,6 +3235,18 @@
       },
       "BreachIn": {
         "properties": {
+          "aware_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aware At"
+          },
           "consequences": {
             "default": "",
             "maxLength": 2000,
@@ -3381,6 +3409,18 @@
       },
       "BreachVersionOut": {
         "properties": {
+          "aware_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aware At"
+          },
           "consequences": {
             "title": "Consequences",
             "type": "string"
@@ -3489,6 +3529,7 @@
           }
         },
         "required": [
+          "aware_at",
           "role",
           "nature",
           "facts",
@@ -9572,7 +9613,8 @@
           "drafted",
           "proceed",
           "consult",
-          "stop"
+          "stop",
+          "with_controller"
         ],
         "type": "string"
       },

@@ -13,7 +13,7 @@ import { OfficialText, ruleOf, useDay, useRule } from "./privacy-rules";
 import { isoToday } from "./supplier-form";
 
 const STATES = { not_screened: "impactNotScreened", not_needed: "impactNotNeeded", needed: "impactUndecided", drafted: "impactUndecided",
-  proceed: "impactDecided", consult: "impactConsult", stop: "impactStop" } as const satisfies Record<ActivityDetail["impact"]["state"], State>;
+  proceed: "impactDecided", consult: "impactConsult", stop: "impactStop", with_controller: "impactNotNeeded" } as const satisfies Record<ActivityDetail["impact"]["state"], State>;
 
 /** The impact assessment of one activity (privacy-register spec, issue 609): the check, the assessment
  *  and the decision, each by a person. Atesta quotes the criteria and concludes nothing (ADR-005). */

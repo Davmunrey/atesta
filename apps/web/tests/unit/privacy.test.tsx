@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ActivityRecordView, NewActivityView } from "@/components/activity-record-view";
 import { BreachPanel } from "@/components/breach-panel";
@@ -11,6 +11,9 @@ import { SupplierProcessingPanel } from "@/components/supplier-processing";
 import type { Activity, ActivityDetail, Impact, PrivacyRequest, PrivacyRules, ProcessingRegister, Rule } from "@/lib/api/privacy";
 import type { Incident } from "@/lib/api/routines";
 import type { Supplier } from "@/lib/api/suppliers";
+import { NextIntlClientProvider } from "next-intl";
+import { localInput } from "@/components/incidents-view";
+import { useDay } from "@/components/privacy-rules";
 import { privacySummary } from "@/lib/summaries";
 import { renderWithProviders, stubApi } from "./render";
 
@@ -31,7 +34,7 @@ const rules: PrivacyRules = {
 };
 const fields = { name: "Nóminas", role: "controller" as const, others: "", purpose: "Pagar a la plantilla", people: "Empleados", data: "Nombre y cuenta", special_data: false, criminal_data: false, legal_basis: "art6_b", basis_detail: "",
   special_basis: null, recipients: "", transfers: "", safeguard: null, retention: "", security: "", supplier_ids: [], ended_on: null };
-const activity = (over: Partial<Activity> = {}): Activity => ({ ...fields, id: "a1", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z", missing: ["retention", "screening"], impact: { state: "not_screened", decided_on: null, next_review_on: null, changed_since: false }, ...over });
+const activity = (over: Partial<Activity> = {}): Activity => ({ ...fields, id: "a1", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z", missing: ["retention", "screening"], processor_names: [], impact: { state: "not_screened", decided_on: null, next_review_on: null, changed_since: false }, ...over });
 const register = (over: Partial<ProcessingRegister> = {}): ProcessingRegister => ({ profile: null, activities: [activity()], reviews: [], next_review_on: null, processors: [], ...over });
 const request = (over: Partial<PrivacyRequest> = {}): PrivacyRequest => ({ id: "r1", reference: "2026-014", right: "erasure", received_on: "2026-12-01", due_on: "2027-01-01", extended: false, waiting_identity: false, answered_on: null, outcome: null, late: null,
   channel: "", activity_id: null, activity_name: null, extendable_until: "2027-01-01", entries: [], ...over });
@@ -199,8 +202,47 @@ it("documents a breach on its incident: the risk needs its reasons and a process
   fireEvent.change(screen.getByLabelText("Fecha en que avisaste al responsable"), { target: { value: "2026-12-24" } });
   fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(requests.some((r) => r.method === "PUT")).toBe(true));
-  expect(await requests.find((r) => r.method === "PUT")!.json()).toEqual({ role: "processor", nature: ["confidentiality"], facts: "Correo a quien no era", people: "", people_count: null, data: "", records_count: null, consequences: "", measures: "",
+  expect(await requests.find((r) => r.method === "PUT")!.json()).toEqual({ aware_at: null, role: "processor", nature: ["confidentiality"], facts: "Correo a quien no era", people: "", people_count: null, data: "", records_count: null, consequences: "", measures: "",
     risk: "unlikely", risk_reasoning: "Cifrado", controller_told_on: "2026-12-24", people_told_on: null, not_told_reason: null });
+});
+
+it("sends when the breach was known, and never before the incident", async () => {
+  const requests = stubApi({ ...page, [`GET ${base}/incidents/n1/breach`]: [200, { versions: [] }], [`PUT ${base}/incidents/n1/breach`]: [200, { versions: [] }] });
+  renderWithProviders(<BreachPanel org={org("member")} incident={incident()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Documentar la brecha" }));
+  fireEvent.click(screen.getByLabelText(/^Confidencialidad/));
+  fireEvent.change(screen.getByLabelText("Qué pasó"), { target: { value: "x" } });
+  const known = screen.getByLabelText("Cuándo supiste que afectaba a datos personales (opcional)") as HTMLInputElement;
+  expect(known.min).toBe(localInput(new Date("2026-12-23T10:00:00Z")));
+  fireEvent.change(known, { target: { value: localInput(new Date("2026-12-24T09:00:00Z")) } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+  await waitFor(() => expect(requests.some((r) => r.method === "PUT")).toBe(true));
+  expect(await requests.find((r) => r.method === "PUT")!.json()).toMatchObject({ aware_at: "2026-12-24T09:00:00.000Z" });
+});
+
+it("offers the supplier's role as soon as an activity names it, whatever its own flag says", async () => {
+  const supplier = { id: "s1", name: "Nube", personal_data: false, documents: [] } as unknown as Supplier;
+  const named = register({ processors: [{ supplier_id: "s1", name: "Nube", service: "", ended_on: null, role: null, covered: false, missing_terms: [] }] });
+  stubApi({ ...page, [`GET ${base}/suppliers/s1/processing`]: [200, null], [`GET ${base}/privacy/register`]: [200, named] });
+  renderWithProviders(<SupplierProcessingPanel org={org("member")} supplier={supplier} />);
+  await screen.findByRole("button", { name: "Registrar" });
+});
+
+it("keeps the processors' names and a way back when the supplier list fails", async () => {
+  stubApi({ ...one(detail({ supplier_ids: ["s1"], processor_names: ["Nube"] }), { screenings: [], assessments: [], decisions: [] }), [`GET ${base}/suppliers`]: [500, {}] });
+  renderWithProviders(<ActivityRecordView org={org("member")} activityId="a1" />);
+  await screen.findByRole("link", { name: "Nube" });
+  fireEvent.click(screen.getByRole("button", { name: "Editar la ficha" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+  await screen.findByRole("link", { name: "Nube" });
+});
+
+it("shows the reader's own day for a moment, not the day in UTC", () => {
+  let day = (iso: string) => iso;
+  function Probe() { day = useDay(); return null; }
+  render(<NextIntlClientProvider locale="es" messages={{}} timeZone="Europe/Madrid"><Probe /></NextIntlClientProvider>);
+  expect(day("2026-07-09T22:30:00Z")).toBe("10 jul 2026"); // half past midnight in Madrid
+  expect(day("2026-07-10")).toBe("10 jul 2026");
 });
 
 it("shows an auditor no breach panel on an incident without personal data", () => {

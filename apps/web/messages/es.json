@@ -240,6 +240,7 @@
       "report_month_invalid": "El mes no es válido o todavía no ha empezado.",
       "incident_classified": "Este incidente ya tiene registrada su clasificación como significativo.",
       "classified_before_aware": "La clasificación no puede ser anterior a la constancia del incidente.",
+      "breach_before_aware": "La constancia de la brecha no puede ser anterior a la del incidente.",
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
       "proposal_not_found": "No encontramos esa propuesta.",
@@ -3396,7 +3397,8 @@
       "drafted": "Escrita y sin decisión",
       "proceed": "Decidido seguir adelante",
       "consult": "Consultar antes a la autoridad",
-      "stop": "Decidido no seguir adelante"
+      "stop": "Decidido no seguir adelante",
+      "with_controller": "La hace el responsable"
     },
     "ended": "Terminó el {date}",
     "missingCount": "{count, plural, one {Falta # dato} other {Faltan # datos}}",
@@ -3704,6 +3706,10 @@
         "controller": "Responsable: los datos los tratas para tus fines",
         "processor": "Encargado: los tratas por cuenta de otra organización, a la que debes avisar"
       },
+      "awareAt": "Cuándo supiste que afectaba a datos personales",
+      "awareAtOptional": "Cuándo supiste que afectaba a datos personales (opcional)",
+      "awareHelp": "Si lo supiste después que el incidente, los plazos de datos personales cuentan desde esta fecha. Vacío: desde la del incidente, {time}.",
+      "awareSame": "Con el incidente",
       "nature": "A qué afectó",
       "natures": {
         "confidentiality": "confidencialidad",

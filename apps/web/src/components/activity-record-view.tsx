@@ -78,7 +78,6 @@ function Record({ activity: a, rules, org }: { activity: ActivityDetail; rules: 
     const rule = ruleOf(list, key);
     return rule ? <>{read(rule).title} ({read(rule).cite})<OfficialText rule={rule} /></> : null;
   };
-  const named = (suppliers.data ?? []).filter((x) => a.supplier_ids.includes(x.id));
   const facts = [
     ["role", t(`roles.${a.role}`)],
     ...(a.others ? [[a.role === "joint" ? "othersJoint" : "othersProcessor", a.others] as const] : []),
@@ -87,14 +86,14 @@ function Record({ activity: a, rules, org }: { activity: ActivityDetail; rules: 
     ["legal_basis", option(rules.legal_bases, a.legal_basis)], ["basis_detail", a.basis_detail],
     ...(a.special_data ? [["special_basis", option(rules.special_bases, a.special_basis)] as const] : []),
     ["recipients", a.recipients],
-    ["supplier_ids", named.length > 0 ? <ul>{named.map((x) => <li key={x.id}><Link href={orgSupplier(orgId, x.id)} className="text-link underline">{x.name}</Link></li>)}</ul> : null],
+    ["supplier_ids", a.processor_names.length > 0 ? <ul>{a.processor_names.map((name, i) => <li key={a.supplier_ids[i]}><Link href={orgSupplier(orgId, a.supplier_ids[i]!)} className="text-link underline">{name}</Link></li>)}</ul> : null],
     ["transfers", a.transfers || f("noTransfers")],
     ...(a.transfers ? [["safeguard", option(rules.safeguards, a.safeguard)] as const] : []),
     ["retention", a.retention], ["security", a.security],
   ] as const;
   return <Panel title={t("record")} actions={isContributor(org.role) && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{s("edit")}</button> : null}>
     {a.missing.length > 0 && !editing ? <p className="missing-line">{t("missingList", { list: format.list(a.missing.map((m) => t(`missing.${m}`)), { type: "conjunction" }) })}</p> : null}
-    {editing ? suppliers.data ? <ActivityForm activity={a} rules={rules} suppliers={suppliers.data} pending={update.isPending} error={update.error} submitLabel={s("save")}
+    {editing ? suppliers.isError ? <><LoadError error={suppliers.error} onRetry={() => void suppliers.refetch()} /><button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{s("cancel")}</button></> : suppliers.data ? <ActivityForm activity={a} rules={rules} suppliers={suppliers.data} pending={update.isPending} error={update.error} submitLabel={s("save")}
       onSubmit={(body) => update.mutate(body, { onSuccess: () => setEditing(false) })}
       cancel={<button type="button" className="dashboard-button" onClick={() => { update.reset(); setEditing(false); }}>{s("cancel")}</button>} /> : <Loading />
       : <dl className="record-facts">{facts.map(([key, value]) => <div key={key}><dt>{f(key)}</dt><dd className={value ? undefined : "text-muted"}>{value || s("notRecorded")}</dd></div>)}</dl>}

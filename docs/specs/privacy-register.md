@@ -51,7 +51,7 @@ This is for Atesta's customers. Atesta's own compliance as a company is not part
 - [ ] **History:** every change is a new version, and saving without a change records nothing.
 - [ ] **What is missing** is listed as a fact: condition for special categories, safeguard of a transfer, retention,
   security measures, a processor without a contract recorded, the check of whether an assessment is needed, and a
-  needed assessment without a decision. An activity that ended lists nothing.
+  needed assessment without a decision. An activity that ended lists nothing. A processor owes no assessment.
 - [ ] **Processors** are suppliers of the register, chosen in the activity. A supplier's page records its role, the
   contract of the register that covers it, which contents of Article 28(3) it has, and how it may subcontract.
 - [ ] **Confirm (admins):** date, not in the future, and notes. Needs at least one current activity (409
@@ -66,6 +66,7 @@ This is for Atesta's customers. Atesta's own compliance as a company is not part
   Each save is a new text.
 - [ ] **Decision (admins):** on the latest text only (409 `compliance.impact_assessment_stale`): go ahead, consult the
   authority first, or do not go ahead; with its reasons and an optional next review. Writes evidence.
+- [ ] "Consult" and "stop" hold until an administrator decides again: a new check does not lift them.
 - [ ] The page quotes Article 36(1) when a high risk remains, and says when the activity changed after the decision.
 
 **Rights requests (#610)**
@@ -88,7 +89,8 @@ This is for Atesta's customers. Atesta's own compliance as a company is not part
   likely, high, or not assessed yet) with its reasons; and the date people were told, or the exception that applies.
 - [ ] The clocks that need personal data stop when the risk is recorded as unlikely or the organization is only the
   processor, and return if that changes. They also start when a breach is recorded on an incident that was not
-  flagged. A notice marked as sent keeps its clock.
+  flagged. A notice marked as sent keeps its clock. If the organization knew of the breach after the incident,
+  those clocks count from that time.
 - [ ] A processor records the date it told the controller.
 - [ ] Closing the incident adds the breach to its evidence statement.
 

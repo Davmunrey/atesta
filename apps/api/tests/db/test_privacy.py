@@ -251,6 +251,8 @@ def test_what_is_missing_and_processors_come_from_the_supplier_register(
     ok(call(client, "PUT", org, me, f"privacy/activities/{created['id']}", ended))
     gone = ok(call(client, "GET", org, me, f"privacy/activities/{created['id']}"))
     assert gone["missing"] == []
+    # The printed record still names who processed the data for an activity that ended.
+    assert gone["processor_names"] == ["Nube Ejemplo"]
 
 
 def test_confirming_the_record_leaves_evidence_and_sets_the_next_date(
@@ -343,9 +345,29 @@ def test_an_assessment_goes_from_the_check_to_a_decision_on_its_latest_text(
     assert (review["id"], review["due_on"], review["overdue"]) == (made, day(20), False)
     ok(call(client, "PUT", org, ana, f"privacy/activities/{made}", {**ACTIVITY, "data": "Más"}))
     assert state()["changed_since"] is True
+    # Only an administrator's new decision lifts "consult" or "stop": a new check does not.
+    no_need = {"criteria": [], "needed": False, "reasoning": "Ya no"}
+    ok(call(client, "POST", org, ana, f"{path}/screenings", no_need))
+    assert state()["state"] == "consult"
+    ok(call(client, "POST", org, me, f"{path}/decisions", {**decision, "outcome": "proceed"}))
+    assert state()["state"] == "not_needed"
     for action in ("impact.screened", "impact.decided"):
-        assert events(superuser, org, action) == 1, action
+        assert events(superuser, org, action) == 2, action
     assert events(superuser, org, "impact.assessed") == 2
+
+
+def test_a_processor_owes_no_assessment_even_if_one_was_started(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    me = subs["owner"]
+    made = activity(client, org, me)["id"]
+    check = {"criteria": ["aepd_1", "aepd_4"], "needed": True, "reasoning": "Dos"}
+    ok(call(client, "POST", org, me, f"privacy/activities/{made}/impact/screenings", check))
+    ours = {**ACTIVITY, "role": "processor", "others": "Cliente Ejemplo S.L."}
+    after = ok(call(client, "PUT", org, me, f"privacy/activities/{made}", ours))
+    assert (after["impact"]["state"], after["missing"]) == ("with_controller", [])
+    assert "impact_assessment" not in {d["kind"] for d in dues(client, org, me)}
 
 
 # --- rights requests (#610) ----------------------------------------------------------------
@@ -473,6 +495,49 @@ def test_a_breach_record_starts_and_stops_the_clocks(
     [statement] = _statements(superuser, org, "ctl.incident_response")
     assert "Brecha de datos personales. Papel de la organización: responsable" in statement
     assert "Riesgo para las personas: improbable." in statement
+
+
+def test_a_breach_known_later_counts_from_when_it_was_known(
+    client: TestClient, superuser: Engine, clock_pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    me = subs["owner"]
+    start = datetime.now(UTC) - timedelta(days=5)
+    made = incident(client, org, me, aware_at=start.isoformat())["id"]
+    path = f"incidents/{made}/breach"
+
+    def breach_clock() -> dict[str, Any]:
+        found = ok(call(client, "GET", org, me, f"incidents/{made}"))
+        return next(c for c in found["clocks"] if c["ref"] == f"{clock_pack}:breach")
+
+    ok(call(client, "PUT", org, me, path, BREACH))
+    assert breach_clock()["state"] == "overdue"  # no other date: the incident's own
+    known = (start + timedelta(days=4)).isoformat()
+    saved = ok(call(client, "PUT", org, me, path, {**BREACH, "aware_at": known}))
+    assert datetime.fromisoformat(saved["versions"][0]["aware_at"]) == datetime.fromisoformat(known)
+    clock = breach_clock()
+    assert clock["state"] == "running"
+    assert datetime.fromisoformat(clock["due_at"]) == start + timedelta(days=7)
+    early = {**BREACH, "aware_at": (start - timedelta(hours=1)).isoformat()}
+    assert code(call(client, "PUT", org, me, path, early)) == (
+        422,
+        "compliance.breach_before_aware",
+    )
+
+
+def test_the_closing_evidence_names_why_people_were_not_told(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    me = subs["owner"]
+    made = incident(client, org, me)["id"]
+    body = {**BREACH, "risk": "high", "risk_reasoning": "x", "people_told_on": None,
+            "not_told_reason": "art34_3a"}  # fmt: skip
+    ok(call(client, "PUT", org, me, f"incidents/{made}/breach", body))
+    ok(call(client, "POST", org, me, f"incidents/{made}/updates", {"kind": "closed"}))
+    [statement] = _statements(superuser, org, "ctl.incident_response")
+    assert "No se avisó a las personas: " in statement
+    assert "art. 34.3.a" in statement
 
 
 @pytest.mark.parametrize(

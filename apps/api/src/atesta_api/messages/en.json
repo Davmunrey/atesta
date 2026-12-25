@@ -122,6 +122,7 @@
       },
       "people_told": "The people affected were told on {date}.",
       "controller_told": "The controller was told on {date}.",
+      "excepted": "People were not told: {title} ({cite}).",
       "nobody_told": "No communication to the people or to the controller is recorded."
     },
     "csv": {

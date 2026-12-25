@@ -303,6 +303,7 @@ class IncidentBreach(_Recorded, Base):
     )
 
     incident_id: Mapped[uuid.UUID]
+    aware_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # else its incident
     role: Mapped[str] = mapped_column(Text)
     nature: Mapped[list[str]] = mapped_column(ARRAY(Text))
     facts: Mapped[str] = mapped_column(Text)
