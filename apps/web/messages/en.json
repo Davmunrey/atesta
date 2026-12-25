@@ -1718,6 +1718,27 @@
       "open": "Choose frameworks"
     }
   },
+  "myStart": {
+    "title": "Next for you",
+    "all": "See everything in My work",
+    "none": "{count, plural, one {You have no tasks. {first} can give you some.} other {You have no tasks. {first} or {second} can give you some.}}",
+    "noneYet": "You have no tasks.",
+    "plan": "See the Plan",
+    "after": "After that",
+    "more": "{count, plural, one {Show # more} other {Show # more}}",
+    "clocks": "The organization's legal deadlines",
+    "clocksHelp": "They belong to the whole organization and nobody has them. To take one, ask for it to be given to you in the Plan.",
+    "from": "Given to you by {name}",
+    "do": {
+      "measure": "Assess the measure",
+      "other": "Open"
+    },
+    "return": "Give back",
+    "returnTo": "Give back to {name}",
+    "returnHelp": "It goes to {name} with the same date.",
+    "note": "What they should know (optional)",
+    "cancel": "Cancel"
+  },
   "console": {
     "skip": "Skip to content",
     "menuShow": "Show the menu",

@@ -13,6 +13,7 @@ import { GuidedStart } from "./guided-start";
 import { GettingStarted } from "./getting-started";
 import { LoadError, PageHeader } from "@atesta/ui/page-frame";
 import { RecordsGlance } from "./records-glance";
+import { MyStart } from "./my-start";
 import { AttentionList, AuditorStart, started, useAttention } from "./readiness";
 
 const onHash = (changed: () => void) => { window.addEventListener("hashchange", changed); return () => window.removeEventListener("hashchange", changed); };
@@ -71,14 +72,16 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   const refresh = query.data.frameworks.some((f) => f.snapshot) || query.data.scans.length > 0
     ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("refreshing") : t("refresh")}</button> : null;
   const admin = !org || canReviewControls(org.role); // the steps and the checklist are an admin's work
+  const contributor = Boolean(org) && !admin && isContributor(org!.role); // their own work comes before the figures (issue 717)
   const first = underway || !admin ? null : <FirstSteps orgId={orgId} frameworks={frameworks} readiness={readiness} />;
   return <div className="dashboard panel-grid">
     {header(refresh)}
     {!org && refresh ? <div className="dashboard-toolbar">{refresh}</div> : null}
-    {lead ? <PhoneFigure r={lead} orgId={orgId} /> : null}
+    {lead && !contributor ? <PhoneFigure r={lead} orgId={orgId} /> : null}
     <div className="home-grid">
       <div className="home-main">
         {org && !isContributor(org.role) ? <AuditorStart readiness={readiness} org={org} />
+          : contributor ? <MyStart org={org!} others={tasks} />
           : underway || tasks.length > 0 || !admin ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
         {org ? <GettingStarted org={org} readiness={readiness} fallback={first} /> : first}
       </div>

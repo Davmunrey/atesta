@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AuthGate } from "@/components/auth-gate";
 import { FrameworkDetailView } from "@/components/framework-detail";
 import { OverviewDashboard } from "@/components/overview-dashboard";
 import type { Readiness } from "@/lib/api/register-hooks";
@@ -26,12 +27,19 @@ const policy = { kind: "policy_unapproved", id: "p1", title: "Uso aceptable", du
 const mine = { framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.1", title_es: "Medida op.1", title_en: null,
   due_on: "2026-01-01", applicability: null, implementation: null };
 
-function home(role: Role, readiness: Readiness[] = [alpha]) {
+const measure = { kind: "measure", title_es: "Medida op.1", title_en: null, owner_user_id: "me", given_by: null, due_on: "2027-02-01", may: "hand_on", overdue: false,
+  framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.1" };
+const task = { kind: "task", title_es: "Pedir el certificado", title_en: null, owner_user_id: "me", given_by: "boss", starts_on: null, due_on: "2026-12-30", may: "hand_on", overdue: false, action_id: "t1" };
+
+function home(role: Role, readiness: Readiness[] = [alpha], items: unknown[] = [task, { ...measure, code: "op.2", owner_user_id: "boss" }, measure]) {
   const requests = stubApi({
-    [`GET ${base}/overview`]: [200, overview], [`GET ${base}/readiness`]: [200, readiness], [`GET ${base}/members`]: [200, []],
+    "GET /api/v1/me": [200, { id: "me", email: "me@example.test", display_name: null, memberships: [] }],
+    [`GET ${base}/plan`]: [200, { today: "2026-12-25", milestones: [], items }],
+    [`POST ${base}/tasks/t1/plan`]: [200, {}],
+    [`GET ${base}/overview`]: [200, overview], [`GET ${base}/readiness`]: [200, readiness], [`GET ${base}/members`]: [200, [{ user_id: "boss", email: "boss@example.test", display_name: "Marta", role: "admin", access_expires_on: null }]],
     [`GET ${base}/my-work`]: [200, [mine]], [`GET ${base}/routines/due`]: [200, [clock, policy]],
   });
-  renderWithProviders(<OverviewDashboard orgId="primary" org={{ organization_id: "primary", organization_name: "Synthetic Team", role, access_expires_on: null, closure_erase_after: null }} />);
+  renderWithProviders(<AuthGate><OverviewDashboard orgId="primary" org={{ organization_id: "primary", organization_name: "Synthetic Team", role, access_expires_on: null, closure_erase_after: null }} /></AuthGate>);
   return requests;
 }
 const main = (name: string) => screen.findByRole("link", { name });
@@ -46,14 +54,32 @@ it("leads an auditor to the dossier and asks for nothing they cannot read", asyn
   expect(JSON.stringify(requests)).not.toContain("my-work");
 });
 
-it("shows a member their own measures and the legal clocks, not the organization's tasks", async () => {
+it("starts a member's home with their next task, and leaves the clock nobody has outside it", async () => {
   home("member");
-  expect((await main("Ver mi trabajo")).getAttribute("href")).toBe("/app/my-work?org=primary");
-  const now = within(screen.getByRole("region", { name: "Ahora" }));
-  await vi.waitFor(() => expect(now.getAllByRole("listitem")).toHaveLength(2));
-  const [first, second] = now.getAllByRole("listitem");
-  expect(first!.textContent).toContain("Phishing");
-  expect(within(second!).getByRole("link").getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.1");
+  const mineFirst = within(await screen.findByRole("region", { name: "Lo siguiente para ti" }));
+  expect((await mineFirst.findByRole("link", { name: "Abrir" })).getAttribute("href")).toContain("t1");
+  expect(mineFirst.getByRole("heading", { level: 3, name: "Pedir el certificado" })).toBeTruthy();
+  expect(mineFirst.getByText(/Te la dio Marta/)).toBeTruthy();
+  const rest = mineFirst.getAllByRole("listitem");
+  expect(rest).toHaveLength(1);
+  expect(within(rest[0]!).getByRole("link").getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.1");
+  expect(mineFirst.queryByText(/Phishing/)).toBeNull();
+  expect(within(await screen.findByRole("region", { name: "Plazos legales de la organización" })).getByText(/Phishing/)).toBeTruthy();
+});
+
+it("gives a task back to whoever gave it, with its date", async () => {
+  const requests = home("member");
+  fireEvent.click(await screen.findByRole("button", { name: "Devolver" }));
+  const panel = within(screen.getByRole("dialog", { name: "Devolver a Marta" }));
+  fireEvent.change(panel.getByLabelText("Qué debería saber (opcional)"), { target: { value: "No tengo acceso" } });
+  fireEvent.click(panel.getByRole("button", { name: "Devolver" }));
+  await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ owner_user_id: "boss", starts_on: null, due_on: "2026-12-30", note: "No tengo acceso" });
+});
+
+it("says that a member has no tasks and who can give them some", async () => {
+  home("member", [alpha], []);
+  expect(await screen.findByText("No tienes ninguna tarea. Te las puede dar Marta.")).toBeTruthy();
 });
 
 it("tells an admin how many implemented measures have no evidence", async () => {
@@ -65,7 +91,7 @@ it("tells an admin how many implemented measures have no evidence", async () => 
 
 it.each(["member", "auditor"] as const)("offers no first steps to a %s of an organization that has not started", async (role) => {
   home(role, [{ ...alpha, assessed: 0, scope_defined: false, unevidenced: 0 }]);
-  expect(await screen.findByRole("region", { name: role === "auditor" ? "Tu acceso de auditor" : "Ahora" })).toBeTruthy();
+  expect(await screen.findByRole("region", { name: role === "auditor" ? "Tu acceso de auditor" : "Lo siguiente para ti" })).toBeTruthy();
   expect(screen.queryByText("Primeros pasos")).toBeNull();
 });
 

@@ -1718,6 +1718,27 @@
       "open": "Elegir marcos"
     }
   },
+  "myStart": {
+    "title": "Lo siguiente para ti",
+    "all": "Ver todo en Mi trabajo",
+    "none": "{count, plural, one {No tienes ninguna tarea. Te las puede dar {first}.} other {No tienes ninguna tarea. Te las pueden dar {first} o {second}.}}",
+    "noneYet": "No tienes ninguna tarea.",
+    "plan": "Ver el Plan",
+    "after": "Después",
+    "more": "{count, plural, one {Ver # más} other {Ver # más}}",
+    "clocks": "Plazos legales de la organización",
+    "clocksHelp": "Son de toda la organización y nadie los tiene asignados. Si vas a llevar uno, pide que te lo den en el Plan.",
+    "from": "Te la dio {name}",
+    "do": {
+      "measure": "Evaluar la medida",
+      "other": "Abrir"
+    },
+    "return": "Devolver",
+    "returnTo": "Devolver a {name}",
+    "returnHelp": "Pasa a {name} con la misma fecha.",
+    "note": "Qué debería saber (opcional)",
+    "cancel": "Cancelar"
+  },
   "console": {
     "skip": "Saltar al contenido",
     "menuShow": "Mostrar el menú",
