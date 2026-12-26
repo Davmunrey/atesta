@@ -20,6 +20,7 @@ from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.goals import (
     GoalIn,
     check_audit_date,
+    followed_frameworks,
     goals,
     lock_audit_dates,
     record_goal,
@@ -145,12 +146,8 @@ def _start(session: Session, org: uuid.UUID) -> StartOut:
     chosen = goals(session, org)
     return StartOut(
         pending=_pending(session, org),
-        # Once anything is chosen, a framework without a goal is followed, as everywhere else.
-        following=[
-            f.key
-            for f in active_frameworks(session)
-            if chosen and (f.key not in chosen or chosen[f.key].followed)
-        ],
+        # Nothing to tick until something is chosen; then, what is followed everywhere else.
+        following=[f.key for f in followed_frameworks(session, org)] if chosen else [],
         reviewed=content.reviewed_by is not None,
         questions=[
             QuestionOut(**q.model_dump(), answer=answers.get(q.id, [])) for q in content.questions
@@ -214,6 +211,7 @@ def choose_frameworks(
         raise HTTPException(404, detail={"code": "compliance.not_found"})
     lock_audit_dates(session, member.organization_id)  # before reading: the dates are written back
     current = goals(session, member.organization_id)
+    chose = any(g.offered is not None for g in current.values())
     for key in known:
         before = current.get(key)
         audit_on = before.audit_on if before else None
@@ -221,6 +219,7 @@ def choose_frameworks(
             audit_on = body.audit_on
             check_audit_date(session, member.organization_id, key, audit_on)
         goal = GoalIn(followed=key in body.followed, audit_on=audit_on)
-        if before is None or (before.followed, before.audit_on) != (goal.followed, audit_on):
-            record_goal(session, member, key, goal)
+        same = before and (before.followed, before.audit_on) == (goal.followed, audit_on)
+        if not same or not chose:
+            record_goal(session, member, key, goal, chosen=True)
     return _start(session, member.organization_id)

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
 from atesta_api.modules.compliance.coverage import evidence_since
-from atesta_api.modules.compliance.goals import goals, open_external_audits
+from atesta_api.modules.compliance.goals import goals, not_followed, open_external_audits
 from atesta_api.modules.compliance.models import (
     AssessmentReview,
     FrameworkScope,
@@ -108,15 +108,15 @@ def organization_readiness(
         shapes = framework_shapes(session, active_frameworks(session))
     assessed = _latest_assessments(session, org, [s.key for s in shapes])
     counts = framework_counts(session, org, shapes, local_today(), assessed=assessed)
-    goal = goals(session, org)
+    goal, hidden = goals(session, org), not_followed(session, org)
     audits = open_external_audits(session, org)
     scopes = _latest_scopes(session, org, [s.key for s in shapes])
     evidenced = evidence_since(session, org, [s.key for s in shapes])
     return [
         OrganizationReadiness(
             **found.model_dump(),
-            followed=current.followed if (current := goal.get(shape.key)) else True,
-            audit_on=current.audit_on if current else None,
+            followed=shape.key not in hidden,
+            audit_on=goal[shape.key].audit_on if shape.key in goal else None,
             audit_id=audits[shape.key][1] if shape.key in audits else None,
             unevidenced=sum(
                 1

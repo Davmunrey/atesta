@@ -426,7 +426,8 @@ class AssessmentReview(TenantMixin, Base):
 class FrameworkGoal(TenantMixin, Base):
     """Whether the organization follows a framework and when its audit is (home-goals spec).
 
-    Append-only; the latest row per framework is current, and no row means it is followed.
+    Append-only; the latest row per framework is current. No row means it is followed, unless the
+    organization chose and the framework was not among those `offered` then (#840).
     """
 
     __tablename__ = "framework_goals"
@@ -439,6 +440,8 @@ class FrameworkGoal(TenantMixin, Base):
     framework_key: Mapped[str] = mapped_column(Text)
     followed: Mapped[bool]
     audit_on: Mapped[date | None] = mapped_column(Date)
+    # What was followed until then, when somebody chose; empty on a row that only sets a date.
+    offered: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     set_by: Mapped[uuid.UUID]
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

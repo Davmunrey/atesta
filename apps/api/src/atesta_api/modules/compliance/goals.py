@@ -50,7 +50,7 @@ def goals(session: Session, org: uuid.UUID) -> dict[str, FrameworkGoal]:
 
 
 def not_followed(session: Session, org: uuid.UUID) -> set[str]:
-    return {key for key, goal in goals(session, org).items() if not goal.followed}
+    return not_followed_history(session, org)(None)
 
 
 type NotFollowed = Callable[[datetime | None], set[str]]
@@ -58,16 +58,22 @@ type NotFollowed = Callable[[datetime | None], set[str]]
 
 def not_followed_history(session: Session, org: uuid.UUID) -> NotFollowed:
     """The frameworks not followed at a moment, or now for None: what is closed keeps the choice
-    of the day it was closed."""
+    of the day it was closed. Whoever chose does not follow a pack that arrived later until
+    someone chooses it (#840)."""
     rows = session.scalars(
         select(FrameworkGoal)
         .where(FrameworkGoal.organization_id == org)
         .order_by(FrameworkGoal.set_at, FrameworkGoal.id)
     ).all()
+    chose = any(g.offered is not None for g in rows)
+    active = {f.key for f in active_frameworks(session)} if chose else set()
 
     def at(moment: datetime | None) -> set[str]:
-        latest = {g.framework_key: g.followed for g in rows if moment is None or g.set_at <= moment}
-        return {key for key, followed in latest.items() if not followed}
+        known = [g for g in rows if moment is None or g.set_at <= moment]
+        latest = {g.framework_key: g.followed for g in known}
+        choices = [g.offered for g in known if g.offered is not None]
+        later = active.difference(latest, *choices) if choices else set()
+        return {key for key, followed in latest.items() if not followed} | later
 
     return at
 
@@ -90,14 +96,24 @@ def _tell_open_incidents(session: Session, org: uuid.UUID) -> None:
         schedule_clock_notices(session, org, incident_id, (), now=datetime.now(UTC))
 
 
-def record_goal(session: Session, member: Member, framework_key: str, body: GoalIn) -> None:
-    again = body.followed and framework_key in not_followed(session, member.organization_id)
+def record_goal(
+    session: Session, member: Member, framework_key: str, body: GoalIn, *, chosen: bool = False
+) -> None:
+    """Changing whether it is followed is a choice, and so is what the caller says it is. A date
+    alone is not. A choice keeps the frameworks there were, without those that wait to be chosen."""
+    hidden = not_followed(session, member.organization_id)
+    followed = framework_key not in hidden
+    again = body.followed and not followed
+    chosen = chosen or body.followed != followed
     session.add(
         FrameworkGoal(
             organization_id=member.organization_id,
             framework_key=framework_key,
             followed=body.followed,
             audit_on=body.audit_on,
+            offered=[f.key for f in active_frameworks(session) if f.key not in hidden]
+            if chosen
+            else None,
             set_by=member.user_id,
             set_at=func.clock_timestamp(),  # after any lock, so the last one written is the latest
         )
@@ -162,11 +178,12 @@ def refresh_audit_dates(session: Session, member: Member, keys: Iterable[str]) -
         open_external_audits(session, member.organization_id),
         goals(session, member.organization_id),
     )
+    hidden = not_followed(session, member.organization_id)
     for key in sorted(set(keys)):
         before = current.get(key)
         audit_on = dates[key][0] if key in dates else None
         if audit_on != (before.audit_on if before else None):
-            goal = GoalIn(followed=before.followed if before else True, audit_on=audit_on)
+            goal = GoalIn(followed=key not in hidden, audit_on=audit_on)
             record_goal(session, member, key, goal)
 
 
