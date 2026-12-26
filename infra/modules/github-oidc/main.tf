@@ -151,14 +151,20 @@ data "aws_iam_policy_document" "apply" {
     ]
     resources = ["*"]
   }
-  # The check from outside (modules/uptime). Health checks have no name to scope by.
+  # The check from outside (modules/uptime). Creating one names no resource; the rest reaches health
+  # checks only, never the hosted zones (Service Authorization Reference, Amazon Route 53).
+  statement {
+    sid       = "CreateHealthChecks"
+    actions   = ["route53:CreateHealthCheck"]
+    resources = ["*"]
+  }
   statement {
     sid = "HealthChecks"
     actions = [
-      "route53:CreateHealthCheck", "route53:GetHealthCheck", "route53:UpdateHealthCheck",
-      "route53:DeleteHealthCheck", "route53:ListTagsForResource", "route53:ChangeTagsForResource",
+      "route53:GetHealthCheck", "route53:UpdateHealthCheck", "route53:DeleteHealthCheck",
+      "route53:ListTagsForResource", "route53:ChangeTagsForResource",
     ]
-    resources = ["*"]
+    resources = ["arn:aws:route53:::healthcheck/*"]
   }
   statement {
     sid       = "OwnRules"

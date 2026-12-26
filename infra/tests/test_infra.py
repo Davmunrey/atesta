@@ -1912,6 +1912,15 @@ def test_the_apply_role_reaches_every_service_the_modules_create() -> None:
         assert SERVICES[max(matches, key=len)] in granted, kind
 
 
+def test_the_apply_role_changes_health_checks_and_never_the_hosted_zones_with_them() -> None:
+    statements = _apply_statements()
+    assert statements["CreateHealthChecks"]["actions"] == ["route53:CreateHealthCheck"]
+    assert statements["HealthChecks"]["resources"] == ["arn:aws:route53:::healthcheck/*"]
+    # Tags on "*" would reach the hosted zones too.
+    wide = {a for s in statements.values() if s["resources"] == ["*"] for a in s["actions"]}
+    assert "route53:ChangeTagsForResource" not in wide
+
+
 def test_the_apply_role_manages_dns_names_and_topics_no_wider_than_needed() -> None:
     statements = _apply_statements()
     assert statements["OwnTopics"]["resources"] == ["arn:aws:sns:*:${local.account}:${var.name}-*"]

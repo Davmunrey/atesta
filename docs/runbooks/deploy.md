@@ -390,6 +390,10 @@ again. Prod has no such setting, and the workflow refuses it there.
 | A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, follow [restore](restore.md): RDS keeps 14 days in dev and 35 in prod |
 | The web app only | Revert and deploy. The site bucket keeps replaced files for 90 days, so an older object can also be restored by hand |
 
+**The registry keeps the last 10 images of each kind, counted by push.** The workflow pushes before it
+migrates, so a deploy that fails also uses one. After several failed deploys in a row, find the cause
+before trying again: once the image in use is deleted, its tasks cannot start again.
+
 ## 8b. When an alarm arrives
 
 Each one is an email to the alerts address with the alarm's name.
