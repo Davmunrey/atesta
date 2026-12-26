@@ -39,7 +39,7 @@ export function SelfCheckPage({ check }: { check: SelfCheck }) {
           <p><a href={`${check.href}#requirements`} className="landing-signin">{t("all", { total })}</a></p>
         </div>
         <div ref={list} className="rehearsal-try">
-          <ShowOrMissing name="check" items={questions.map((q) => ({ code: q.code, text: q.title, detail: <>{t("show")} {q.evidence}</> }))} answers={answers} onAnswer={(code, answer) => setAnswers({ ...answers, [code]: answer })} />
+          <ShowOrMissing name="check" items={questions.map((q) => ({ code: q.code, text: q.title, detail: <>{t("show")} {q.evidence}</> }))} answers={answers} onAnswer={(code, answer) => setAnswers((before) => ({ ...before, [code]: answer }))} />
           <div className="rehearsal-result">
             {/* Only the count is announced: the list would be read whole after each answer. */}
             <div role="status">

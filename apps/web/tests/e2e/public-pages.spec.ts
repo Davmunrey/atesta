@@ -174,6 +174,22 @@ test("the ISO 27001 self-check goes from the menu to a list of what is missing, 
   expect(writes).toEqual([]);
 });
 
+test("an answer given before the page has finished loading counts (A9, A10)", async ({ page }) => {
+  for (const url of ["/frameworks/iso-27001/self-check", "/audit-rehearsal"]) {
+    let load = () => {};
+    const held = new Promise<void>((resolve) => { load = resolve; });
+    await page.route("**/_next/static/**/*.js", async (route) => { await held; await route.continue(); });
+    await page.goto(url, { waitUntil: "commit" });
+    const questions = page.locator(".rehearsal-try").getByRole("group");
+    await questions.nth(0).getByRole("radio", { name: "I cannot show it" }).check({ force: true });
+    load();
+    await expect(page.locator(".rehearsal-result")).toContainText("Answered 1 of");
+    await questions.nth(1).getByRole("radio", { name: "I cannot show it" }).check({ force: true });
+    await expect(page.locator(".rehearsal-result")).toContainText("Answered 2 of");
+    await page.unrouteAll({ behavior: "wait" });
+  }
+});
+
 test("a visitor reaches each framework's page from the menu, by keyboard (A8, #707)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const [name, heading] of [["ISO 27001", /ISO.27001/], ["SOC 2", /SOC.2/], ["ENS", /73 measures/], ["NIS2", /NIS2/], ["DORA", /DORA/], ["GDPR", /GDPR/]] as const) {

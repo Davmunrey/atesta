@@ -22,7 +22,7 @@ export function RehearsalTry() {
   /** The button leaves with the answers, so the keyboard goes back to the first question. */
   const restart = () => { setAnswers({}); root.current?.querySelector("input")?.focus(); };
   return <div ref={root} className="rehearsal-try">
-    <ShowOrMissing name="rehearsal" items={QUESTIONS.map(([code, kind]) => ({ code, text: text(kind) }))} answers={answers} onAnswer={(code, answer) => setAnswers({ ...answers, [code]: answer })} />
+    <ShowOrMissing name="rehearsal" items={QUESTIONS.map(([code, kind]) => ({ code, text: text(kind) }))} answers={answers} onAnswer={(code, answer) => setAnswers((before) => ({ ...before, [code]: answer }))} />
     <div className="rehearsal-result" role="status">
       <p><strong>{t("progress", { answered, total: QUESTIONS.length, missing: missing.length })}</strong></p>
       {missing.length > 0 ? <><p className="story-card-label">{t("plan")}</p>
