@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { parseAccounts, useAccessReviews, useCreateAccessReview } from "@/lib/api/routines";
+import { parseAccounts, systemsChanged, useAccessReviews, useCreateAccessReview, useRoutinesDue } from "@/lib/api/routines";
+import { FOR_QUEUE } from "@/lib/late-answers";
 import { type Membership, orgAccessReview, orgHome } from "@/lib/org";
-import { canReviewControls } from "@/lib/permissions";
+import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { AccountChanges } from "./account-changes";
+import { AccountSystems } from "./account-systems";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { isoToday } from "@/lib/today";
@@ -19,6 +22,7 @@ export function AccessReviewsView({ org }: { org: Membership }) {
   const format = useFormatter();
   const list = useAccessReviews(org.organization_id);
   const admin = canReviewControls(org.role);
+  const changed = systemsChanged(useRoutinesDue(org.organization_id, FOR_QUEUE).data);
   const states = useRecordStates();
   const form = useCreatePanel();
   const today = isoToday();
@@ -26,11 +30,12 @@ export function AccessReviewsView({ org }: { org: Membership }) {
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={admin ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
     {admin ? <CreateReview org={org} panel={form} /> : null}
-    {list.data?.length ? <RecordSummary state={states.access(list.data)} /> : null}
-    <Panel>
+    {list.data && list.data.length + changed > 0 ? <RecordSummary state={states.access(list.data, changed)} /> : null}
+    {isContributor(org.role) ? <><AccountChanges org={org} /><AccountSystems org={org} /></> : null}
+    <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
         : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
-        : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("review")}</th><th scope="col">{t("progress")}</th><th scope="col">{t("state")}</th></tr></thead>
           <tbody>{list.data.map((r) => <tr key={r.id}>
             <td data-label={t("review")}><Link href={orgAccessReview(org.organization_id, r.id)} className="text-link underline">{r.title}</Link>

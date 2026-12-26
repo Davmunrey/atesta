@@ -32,6 +32,15 @@ requests:
     path: /api/organizations/@current/members/
     items: results
     pagination: {kind: offset, parameter: offset, size_parameter: limit, size: 100}
+accounts:
+  request: members
+  id: id
+  name: [user.first_name, user.last_name]
+  email: user.email
+  opened: joined_at
+  flags:
+    Owner: {field: level, is: 15}
+    Administrator: {field: level, is: 8}
 checks:
   - id: posthog_two_factor_required
     title: The organization requires a second factor

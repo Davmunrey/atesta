@@ -35,6 +35,20 @@ requests:
     path: /users.list
     items: members
     pagination: {kind: cursor, parameter: cursor, field: response_metadata.next_cursor, size_parameter: limit, size: 200}
+accounts:
+  request: users
+  id: id
+  name: [profile.real_name]
+  email: profile.email  # absent unless the token also holds users:read.email
+  flags:
+    Owner: {field: is_owner, is: true, default: false}
+    Administrator: {field: is_admin, is: true, default: false}
+    Guest: {field: is_restricted, is: true, default: false}
+  where:
+    - {field: id, not_in: [USLACKBOT]}
+    - {field: is_bot, is: false}
+    - {field: is_invited_user, is: false, default: false}
+  enabled: [{field: deleted, is: false, default: false}]
 checks:
   - id: slack_members_two_factor_enabled
     title: Every person has a second factor enabled

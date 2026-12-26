@@ -27,6 +27,12 @@ requests:
   self: {path: /api_tokens/self, single: true}
   members: {path: /members, query: {per_page: "100"}, pagination: {kind: link}}
   incidents: {path: /incidents/secrets, query: {per_page: "100", validity: valid}, pagination: {kind: link}}
+accounts:
+  request: members
+  id: id
+  email: email
+  roles: [access_level]
+  enabled: [{field: active, is: true}]
 checks:
   - id: gitguardian_no_valid_secret_exposed
     title: No password found in the code still works

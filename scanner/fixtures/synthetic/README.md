@@ -18,6 +18,7 @@ No tenant data: tenant ids, domains, resource names and messages are fictitious.
 | `*/scan.ocsf.json` | PASS, FAIL, MANUAL and a muted FAIL (`status: Suppressed`); services with no findings (every other service) |
 | `*/wrong-tenant.ocsf.json` | The scan plus one finding from another tenant (M365 `cloud.org.uid`, Google `cloud.account.uid`) |
 | `*/unexpected-check.ocsf.json` | The scan plus one finding whose check id Prowler 5.49.0 does not have |
+| `*/accounts.json` | The accounts of the tenant as the wrapper writes them before sealing (account-reading spec); fictitious people |
 
 Tenants: M365 `11111111-1111-4111-8111-111111111111` (`fixture.onmicrosoft.com`), other tenant
 `22222222-2222-4222-8222-222222222222`; Google customer `C0fixture1`, other customer `C0fixture2`.

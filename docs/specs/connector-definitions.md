@@ -86,6 +86,7 @@ Second wave (#771):
 | `refusal` | Only for a vendor that says no inside a 200, as Slack does: the field that must be true, where the reason is, and which reasons mean a dead credential or a passing failure. Any other is a denial |
 | `requests` | Paths, their rows and their pages |
 | `checks` | Which rows count, what passes, the severity, the control and the resource |
+| `accounts` | Optional: which of its requests lists the people with an account, and in which fields ([account-reading](account-reading.md)) |
 | `scan`, `reads` | Instead of `base_url`, `auth`, `read_only`, `pin`, `requests` and `checks`: a cloud read by Prowler (below) |
 | `tested` | The date it was run against a real account. Absent: never |
 

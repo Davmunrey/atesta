@@ -23,11 +23,19 @@ CERT = base64.b64encode(b"pkcs12-bytes").decode()
 TENANT = "abcdef01-1111-4111-8111-111111111111"
 
 
-class ClientAuthenticationError(Exception):
+class AzureError(Exception):
     pass
 
 
-class ServiceRequestError(Exception):
+class ClientAuthenticationError(AzureError):
+    pass
+
+
+class ServiceRequestError(AzureError):
+    pass
+
+
+class ServiceResponseError(AzureError):
     pass
 
 
@@ -48,7 +56,7 @@ def entra(monkeypatch: pytest.MonkeyPatch, outcome: Exception | None) -> list[di
     identity.CertificateCredential = CertificateCredential  # type: ignore[attr-defined]
     exceptions = types.ModuleType("azure.core.exceptions")
     exceptions.ClientAuthenticationError = ClientAuthenticationError  # type: ignore[attr-defined]
-    exceptions.ServiceRequestError = ServiceRequestError  # type: ignore[attr-defined]
+    exceptions.AzureError = AzureError  # type: ignore[attr-defined]
     for name, module in {
         "azure": types.ModuleType("azure"),
         "azure.core": types.ModuleType("azure.core"),
@@ -82,8 +90,11 @@ def test_any_other_refusal_is_atestas_credential_problem(monkeypatch: pytest.Mon
         m365_graph_token("client", TENANT, CERT)
 
 
-def test_an_unreachable_endpoint_is_transient(monkeypatch: pytest.MonkeyPatch) -> None:
-    entra(monkeypatch, ServiceRequestError("connection reset"))
+@pytest.mark.parametrize("error", [ServiceRequestError, ServiceResponseError])
+def test_an_endpoint_that_does_not_answer_is_transient(
+    monkeypatch: pytest.MonkeyPatch, error: type[AzureError]
+) -> None:
+    entra(monkeypatch, error("connection reset"))
     with pytest.raises(TokenTransientError):
         m365_graph_token("client", TENANT, CERT)
 

@@ -52,6 +52,10 @@ export const orgAccessReviews = (orgId: string): string => `/app/access-reviews?
 export const orgAccessReview = (orgId: string, id: string): string =>
   `/app/access-review?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 
+/** Who has an account in one connected system; `show` is one of the list's filters. */
+export const orgAccounts = (orgId: string, connection: string, show?: string): string =>
+  `/app/accounts?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(connection)}${show ? `&state=${encodeURIComponent(show)}` : ""}`;
+
 export const orgPolicies = (orgId: string): string => `/app/policies?org=${encodeURIComponent(orgId)}`;
 export const orgPolicy = (orgId: string, id: string): string =>
   `/app/policy?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

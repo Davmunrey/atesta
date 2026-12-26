@@ -38,6 +38,10 @@ SCAN_CHECKS = {
     "attempts_non_negative": "attempts >= 0",
     "coverage_bounded": "evaluated_checks BETWEEN 0 AND expected_checks",
     "manifest_sha256_format": "manifest_sha256 ~ '^[0-9a-f]{64}$'",
+    # What opens an attempt's list of accounts goes when the scan ends (account-reading spec).
+    "accounts_key_while_open": (
+        "accounts_key IS NULL OR status IN ('queued', 'running', 'collected')"
+    ),
     # The worker writes only under its own org, scan and attempt (ADR-004).
     "output_prefix_in_tenant": (
         "output_prefix IS NULL OR output_prefix ~ ('^' || organization_id::text || '/scans/'"
@@ -84,6 +88,7 @@ class Scan(TenantMixin, Base):
     output_prefix: Mapped[str | None] = mapped_column(Text)
     manifest_sha256: Mapped[str | None] = mapped_column(CHAR(64))
     error_code: Mapped[str | None] = mapped_column(Text)
+    accounts_key: Mapped[str | None] = mapped_column(Text)
     expected_checks: Mapped[int] = mapped_column(Integer, server_default="0")
     evaluated_checks: Mapped[int] = mapped_column(Integer, server_default="0")
     requested_by: Mapped[uuid.UUID | None]  # users.id; no cross-module FK (ADR-008)

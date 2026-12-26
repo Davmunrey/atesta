@@ -143,6 +143,9 @@ export function useRetirePolicy(orgId: string, policyId: string) {
     unwrap(api.POST("/api/v1/orgs/{org_id}/policies/{policy_id}/retirement", { ...onePolicy(orgId, policyId), body })));
 }
 
+/** How many connected systems have accounts that changed and nobody confirmed (account-reading spec). */
+export const systemsChanged = (due: DueItem[] | undefined) => due?.filter((d) => d.kind === "account_changes").length ?? 0;
+
 export function useRoutinesDue(orgId: string, options: { meta?: QueryMeta; enabled?: boolean } = {}) {
   return useQuery({ queryKey: ["routines-due", orgId], retry: false, ...options, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/routines/due", org(orgId))) });
 }

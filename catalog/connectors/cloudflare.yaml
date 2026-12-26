@@ -26,6 +26,13 @@ requests:
     path: "/accounts/{account}/members"
     items: result
     pagination: {kind: page, parameter: page, size_parameter: per_page, size: 50}
+accounts:
+  request: members
+  id: id
+  name: [user.first_name, user.last_name]
+  email: user.email
+  roles: [roles.*.name]
+  where: [{field: status, is: accepted}]
 checks:
   - id: cloudflare_two_factor_required
     title: The account requires a second factor from everyone

@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "reason": null,
+ "accounts": [
+  {
+   "id": "g1",
+   "name": "Alba Prieto",
+   "email": "alba@fixture.example",
+   "enabled": true,
+   "opened_on": "2021-02-01",
+   "roles": [
+    "Super admin"
+   ]
+  },
+  {
+   "id": "g2",
+   "name": "Bruno Sanz",
+   "email": "bruno@fixture.example",
+   "enabled": true,
+   "opened_on": "2021-02-01",
+   "roles": [
+    "Help desk"
+   ]
+  },
+  {
+   "id": "g3",
+   "name": "Carla Ruiz",
+   "email": "carla@fixture.example",
+   "enabled": true,
+   "opened_on": "2024-03-01",
+   "roles": []
+  }
+ ]
+}

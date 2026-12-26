@@ -9,7 +9,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAudits, orgAuditQuestions, orgClientQuestionnaire, orgConnections, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgAccessReviews, orgActivityRecord, orgAudit, orgAudits, orgAuditQuestions, orgClientQuestionnaire, orgConnections, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { MINUTE } from "@atesta/ui/deadline";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
@@ -69,7 +69,7 @@ export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" ||
 const mineKey = (i: MyWorkItem) => `mine:${i.framework_key}:${i.code}`;
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "access_removal", "supplier_unreviewed", "supplier_evaluation", "evidence_answer", "law_change", "audit_finding", "audit_finding_check", "audit_next", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach", "employee_report"]);
+const NEVER_DONE = new Set(["policy_unapproved", "access_removal", "supplier_unreviewed", "supplier_evaluation", "account_changes", "evidence_answer", "law_change", "audit_finding", "audit_finding_check", "audit_next", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach", "employee_report"]);
 
 /** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
 export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled?: boolean } = {}): Attention[] {
@@ -79,7 +79,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
   const items: Attention[] = [];
   const hrefs = {
     policy_review: (d: string) => orgPolicy(id, d), policy_unapproved: (d: string) => orgPolicy(id, d),
-    access_review: (d: string) => orgAccessReview(id, d), access_review_overdue: (d: string) => orgAccessReview(id, d), access_removal: (d: string) => orgAccessReview(id, d), training_open: (d: string) => orgTrainingCampaign(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
+    access_review: (d: string) => orgAccessReview(id, d), access_review_overdue: (d: string) => orgAccessReview(id, d), access_removal: (d: string) => orgAccessReview(id, d), account_changes: () => orgAccessReviews(id), training_open: (d: string) => orgTrainingCampaign(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
     law_change: () => orgLawChanges(id),
@@ -98,7 +98,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
     client_questionnaire: (d: string) => orgClientQuestionnaire(id, d), employee_report: () => orgEmployeeReports(id),
   } as const;
-  const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", access_removal: "access", training_open: "training", training_unclosed: "training",
+  const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", access_removal: "access", account_changes: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
     supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks", evidence_answer: "frameworks", evidence_unanswered: "frameworks", evidence_renewal: "frameworks",
     internal_audit: "audits", audit_finding: "audits", external_audit: "audits", audit_finding_check: "audits", audit_next: "audits", audit_certificate: "audits", audit_step: "audits",

@@ -14,6 +14,7 @@ from typing import Protocol
 
 from atesta_core.manifest import build_manifest
 
+from atesta_api.modules.scanning.sealing import ACCOUNTS_FILE, seal
 from atesta_api.platform.devenv import require_dev
 
 OCSF_FILE = "prowler.ocsf.json"
@@ -21,6 +22,7 @@ CONNECTOR_FILE = "atesta.ocsf.json"  # a connector definition's run
 EMPTY_FILE = "empty.json"  # and its checks with nothing to look at
 MANIFEST_FILE = "manifest.json"
 CREDENTIAL_UNAVAILABLE = 11  # scanner/atesta_scanner/exits.py
+ACCOUNTS_FIXTURE = "accounts.json"  # what the wrapper would seal, for the fixture runner
 JOB_FILE = "job.json"  # next to out/, written by the worker before the run
 _SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 # Atesta provider -> Prowler provider folder name.
@@ -126,15 +128,21 @@ class FixtureRunner:
         data = (self._fixtures / folder / self._fixture).read_bytes()
         prefix = output_prefix(job.organization_id, job.scan_id, job.attempt)
         try:  # like the wrapper, honor the job file's exclusions (Prowler --excluded-check)
-            excluded = set(
-                json.loads(self._store.read(prefix.removesuffix("out/") + JOB_FILE))["excluded"]
-            )
+            asked = json.loads(self._store.read(prefix.removesuffix("out/") + JOB_FILE))
         except FileNotFoundError:
-            excluded = set()
+            asked = {"excluded": []}
+        excluded = set(asked["excluded"])
         if excluded:
             findings = json.loads(data)
             kept = [f for f in findings if f["metadata"]["event_code"] not in excluded]
             data = json.dumps(kept).encode()
-        self._store.write(prefix + OCSF_FILE, data)
-        self._store.write(prefix + MANIFEST_FILE, build_manifest({OCSF_FILE: data}))  # last
+        files = {OCSF_FILE: data}
+        accounts = self._fixtures / folder / ACCOUNTS_FIXTURE
+        if "accounts_key" in asked and accounts.exists():
+            files[ACCOUNTS_FILE] = seal(
+                asked["accounts_key"], job.scan_id, job.attempt, accounts.read_bytes()
+            )
+        for name, content in files.items():
+            self._store.write(prefix + name, content)
+        self._store.write(prefix + MANIFEST_FILE, build_manifest(files))  # last
         return 0

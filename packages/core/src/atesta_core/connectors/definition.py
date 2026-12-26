@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 _KEY = re.compile(r"[a-z][a-z0-9]{1,31}")
 _NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 _FIELD = re.compile(r"[A-Za-z0-9_@$-]+(\.[A-Za-z0-9_@$-]+)*")
+_PATH = re.compile(r"[A-Za-z0-9_@$*-]+(\.[A-Za-z0-9_@$*-]+)*")  # `*`: every item of a list
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 _CONTROL = re.compile(r"ctl\.[a-z][a-z0-9_]{0,59}")
 _HEADER = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,63}")
@@ -146,6 +147,21 @@ class Check:
 
 
 @dataclass(frozen=True, slots=True)
+class Accounts:
+    """Which list holds the accounts, and where each of their fields is (account-reading spec)."""
+
+    request: str
+    id: str
+    name: tuple[str, ...]  # read one after another: some vendors split it in two
+    email: str
+    roles: tuple[str, ...]  # each a text or a list of texts
+    flags: tuple[tuple[str, Condition], ...]  # a role the vendor says with a condition
+    opened: str
+    where: tuple[Condition, ...]  # rows that are not accounts are left out
+    enabled: tuple[Condition, ...]  # none: the vendor does not say which are active
+
+
+@dataclass(frozen=True, slots=True)
 class ReadOnly:
     """How the credential is known to read and never write (rule 1).
 
@@ -203,6 +219,7 @@ class Definition:
     checks: tuple[Check, ...]
     scan: CloudScan | None = None
     refusal: Refusal | None = None
+    accounts: Accounts | None = None  # None: the vendor lists no account, or its scan cannot
     tested: date | None = None  # when it was run against a real account; None: never
 
     @property
@@ -752,7 +769,7 @@ def _own(data: object, common: tuple[str, ...]) -> dict[str, Any]:
             *("base_url", "account", "credential", "auth", "read_only", "pin"),
             *("requests", "checks"),
         ),
-        ("headers", "openapi", "tested", "refusal"),
+        ("headers", "openapi", "tested", "refusal", "accounts"),
     )
 
 
@@ -763,6 +780,48 @@ def _refusal(data: object) -> Refusal:
         _match(_FIELD, row["error"], "refusal error"),
         _texts(row["revoked"], "refusal revoked"),
         _texts(row["transient"], "refusal transient"),
+    )
+
+
+def _accounts(data: object, requests: Mapping[str, Request]) -> Accounts:
+    row = _take(
+        data,
+        "accounts",
+        ("request", "id"),
+        ("name", "email", "roles", "flags", "opened", "where", "enabled"),
+    )
+    request = requests.get(row["request"])
+    if request is None or request.single or request.for_each is not None:
+        raise DefinitionError("accounts reads one list")
+    flags = row.get("flags", {})
+    if not isinstance(flags, dict):
+        raise DefinitionError("accounts flags is not an object")
+
+    def paths(name: str) -> tuple[str, ...]:
+        if name not in row:
+            return ()
+        return tuple(
+            _match(_PATH, p, f"accounts {name}") for p in _texts(row[name], f"accounts {name}")
+        )
+
+    def path(name: str) -> str:
+        return _match(_FIELD, row[name], f"accounts {name}") if name in row else ""
+
+    def conditions(name: str) -> tuple[Condition, ...]:
+        return _conditions(row[name], f"accounts {name}") if name in row else ()
+
+    return Accounts(
+        request.id,
+        path("id"),
+        paths("name"),
+        path("email"),
+        paths("roles"),
+        tuple(
+            (_text(k, "accounts flag"), _condition(v, "accounts flag")) for k, v in flags.items()
+        ),
+        path("opened"),
+        conditions("where"),
+        conditions("enabled"),
     )
 
 
@@ -799,6 +858,7 @@ def _described(
         "pin_field": _match(_FIELD, pin.get("account", pin.get("field")), "pin field"),
         "requests": requests,
         "checks": tuple(_check(item, key, requests) for item in row["checks"]),
+        "accounts": _accounts(row["accounts"], requests) if "accounts" in row else None,
     }
 
 

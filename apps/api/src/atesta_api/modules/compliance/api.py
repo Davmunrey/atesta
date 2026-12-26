@@ -28,6 +28,9 @@ from atesta_api.modules.compliance.scoring import (
 from atesta_api.modules.notifications.api import set_chat_desk
 
 if TYPE_CHECKING:
+    from atesta_core.accounts import Listing
+
+    from atesta_api.modules.compliance.accounts import AccountPresence
     from atesta_api.modules.compliance.due import ComplianceWeek
     from atesta_api.modules.notifications.api import (
         AssignedMeasure,
@@ -46,6 +49,51 @@ def incident_clocks(
     from atesta_api.modules.compliance.incidents import incident_clocks as read  # noqa: PLC0415 - see above
 
     return read(session, org, incident_id)
+
+
+def lists_accounts(provider: str) -> bool:
+    """Whether a scan of this system also reads who has an account in it."""
+    from atesta_api.modules.compliance.accounts import lists_accounts as answer  # noqa: PLC0415 - see above
+
+    return answer(provider)
+
+
+def record_accounts(  # noqa: PLR0913 - one reading: where it comes from, when, and what it found
+    session: Session,
+    organization_id: uuid.UUID,
+    *,
+    connection_id: uuid.UUID,
+    scan_id: uuid.UUID,
+    read_at: datetime,
+    found: "Listing",
+) -> None:
+    """Keep the accounts a scan read, and propose what changed (account-reading spec)."""
+    from atesta_api.modules.compliance.accounts import record_accounts as keep  # noqa: PLC0415 - see above
+
+    keep(
+        session,
+        organization_id,
+        connection_id=connection_id,
+        scan_id=scan_id,
+        read_at=read_at,
+        found=found,
+    )
+
+
+def expire_accounts(session: Session, organization_id: uuid.UUID, *, now: datetime) -> int:
+    """Erase the accounts last seen 24 months ago, for the daily job (account-reading spec)."""
+    from atesta_api.modules.compliance.accounts import expire_accounts as erase  # noqa: PLC0415 - see above
+
+    return erase(session, organization_id, now=now)
+
+
+def account_presence(
+    session: Session, organization_id: uuid.UUID, connection_id: uuid.UUID, account: str
+) -> "AccountPresence":
+    """Whether the last whole reading of a system holds this account (account-reading spec)."""
+    from atesta_api.modules.compliance.accounts import account_presence as look  # noqa: PLC0415 - see above
+
+    return look(session, organization_id, connection_id, account)
 
 
 def due_items(session: Session, org: uuid.UUID, dates: frozenset[date]) -> "list[DueItem]":
@@ -118,6 +166,7 @@ def queue_training_reminders(session: Session, org: uuid.UUID, *, now: datetime)
 
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.accounts import router as accounts_router
     from atesta_api.modules.compliance.ai_drafts import router as ai_drafts_router
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
@@ -219,6 +268,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(portfolio_router)
     app.include_router(search_router)
     app.include_router(routines_router)
+    app.include_router(accounts_router)
     app.include_router(policies_router)
     app.include_router(ai_drafts_router)
     app.include_router(training_router)

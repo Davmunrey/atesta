@@ -822,6 +822,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/account-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Account Changes
+         * @description The changes that wait for a person, or the ones already looked at, newest first.
+         */
+        get: operations["list_account_changes_api_v1_orgs__org_id__account_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/account-changes/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Account Changes
+         * @description These changes are right. One that somebody looked at meanwhile keeps what they said.
+         */
+        post: operations["confirm_account_changes_api_v1_orgs__org_id__account_changes_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/account-changes/{change_id}/unexpected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Account Change
+         * @description This should not have happened: a corrective action says who puts it right, in the system.
+         */
+        post: operations["report_account_change_api_v1_orgs__org_id__account_changes__change_id__unexpected_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/account-systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Account Systems */
+        get: operations["list_account_systems_api_v1_orgs__org_id__account_systems_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/account-systems/{connection_id}/access-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Review From Reading
+         * @description An access review with the accounts of the last whole reading, ready to decide.
+         */
+        post: operations["start_review_from_reading_api_v1_orgs__org_id__account_systems__connection_id__access_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/account-systems/{connection_id}/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List System Accounts */
+        get: operations["list_system_accounts_api_v1_orgs__org_id__account_systems__connection_id__accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/activity": {
         parameters: {
             query?: never;
@@ -6377,6 +6491,54 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** AccountChangeOut */
+        AccountChangeOut: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /**
+             * Detected At
+             * Format: date-time
+             */
+            detected_at: string;
+            /** Email */
+            email: string;
+            /** External Id */
+            external_id: string;
+            /** Happened On */
+            happened_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["ChangeKind"];
+            /** Name */
+            name: string;
+            /** Opened On */
+            opened_on: string | null;
+            /** Outcome */
+            outcome: ("confirmed" | "unexpected") | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Roles */
+            roles: string[];
+            /** Still Active In */
+            still_active_in: string[];
+            /** System */
+            system: string;
+        };
+        /** AccountChanges */
+        AccountChanges: {
+            /** Changes */
+            changes: components["schemas"]["AccountChangeOut"][];
+            /** Total */
+            total: number;
+        };
         /** AccountIn */
         AccountIn: {
             /** Account */
@@ -6386,6 +6548,38 @@ export interface components {
              * @default
              */
             detail: string;
+        };
+        /** @enum {string} */
+        AccountState: "active" | "disabled" | "gone";
+        /** AccountSystem */
+        AccountSystem: {
+            /** Account */
+            account: string;
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /** Disabled */
+            disabled: number;
+            /** Name */
+            name: string;
+            /** Pending */
+            pending: number;
+            /** Provider */
+            provider: string;
+            /** Read At */
+            read_at: string | null;
+            state: components["schemas"]["SystemState"];
+            /** Still Active */
+            still_active: number;
+            /** Total */
+            total: number;
+            /** Unread At */
+            unread_at: string | null;
+            unread_reason: components["schemas"]["UnreadReason"] | null;
+            /** With Roles */
+            with_roles: number;
         };
         /** AcknowledgeIn */
         AcknowledgeIn: {
@@ -8191,6 +8385,8 @@ export interface components {
             /** Unowned */
             unowned: number;
         };
+        /** @enum {string} */
+        ChangeKind: "joined" | "returned" | "left" | "disabled" | "enabled" | "role_gained" | "role_lost";
         /** ChatDeliveryOut */
         ChatDeliveryOut: {
             /** Acknowledged By */
@@ -8706,6 +8902,13 @@ export interface components {
             negated: boolean;
             /** Values */
             values: string[];
+        };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /** Happened On */
+            happened_on?: string | null;
+            /** Ids */
+            ids: string[];
         };
         /** ConnectionDetail */
         ConnectionDetail: {
@@ -10107,7 +10310,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "evidence_renewal" | "supplier_followup" | "client_questionnaire" | "employee_report";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "evidence_renewal" | "supplier_followup" | "client_questionnaire" | "employee_report" | "account_changes";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -13933,7 +14136,7 @@ export interface components {
             new: components["schemas"]["NewRecords"][];
             previous: components["schemas"]["PreviousAudit"] | null;
             /** Shown */
-            shown: components["schemas"]["Shown"][];
+            shown: components["schemas"]["Shown-Output"][];
             /**
              * Since
              * Format: date
@@ -14721,6 +14924,18 @@ export interface components {
         ReadFile: {
             /** Sheets */
             sheets: components["schemas"]["ReadSheet"][];
+        };
+        /** ReadReviewIn */
+        ReadReviewIn: {
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Only With Roles
+             * @default false
+             */
+            only_with_roles: boolean;
+            /** Title */
+            title: string;
         };
         /** ReadSheet */
         ReadSheet: {
@@ -15712,6 +15927,13 @@ export interface components {
         };
         /** @enum {string} */
         ReviewStatus: "pass" | "fail";
+        /** ReviewedOut */
+        ReviewedOut: {
+            /** Pending */
+            pending: number;
+            /** Reviewed */
+            reviewed: number;
+        };
         /** RiskAboveLimit */
         RiskAboveLimit: {
             category: components["schemas"]["Category"];
@@ -16372,11 +16594,13 @@ export interface components {
         };
         /** @enum {string} */
         Severity: "degraded" | "down";
+        /** @enum {string} */
+        "Shown-Input": "active" | "disabled" | "gone" | "with_roles" | "still_active";
         /**
          * Shown
          * @description What was recorded as done in one register since the last audit.
          */
-        Shown: {
+        "Shown-Output": {
             /** Count */
             count: number;
             key: components["schemas"]["ShownKey"];
@@ -17134,6 +17358,51 @@ export interface components {
             page: string | null;
             status: components["schemas"]["ThreadStatus"];
         };
+        /** SystemAccountOut */
+        SystemAccountOut: {
+            /** Email */
+            email: string;
+            /** External Id */
+            external_id: string;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /** Gone At */
+            gone_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Name */
+            name: string;
+            /** Opened On */
+            opened_on: string | null;
+            /** Roles */
+            roles: string[];
+            state: components["schemas"]["AccountState"];
+            /** State Known */
+            state_known: boolean;
+            /** Still Active */
+            still_active: boolean;
+        };
+        /** SystemAccounts */
+        SystemAccounts: {
+            /** Accounts */
+            accounts: components["schemas"]["SystemAccountOut"][];
+            system: components["schemas"]["AccountSystem"];
+            /** Total */
+            total: number;
+        };
+        /** @enum {string} */
+        SystemState: "read" | "waiting" | "not_listed";
         /** Table */
         Table: {
             /**
@@ -17789,6 +18058,23 @@ export interface components {
             /** Policies */
             policies?: string[];
         };
+        /** UnexpectedIn */
+        UnexpectedIn: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Note */
+            note: string;
+            /**
+             * Owner User Id
+             * Format: uuid
+             */
+            owner_user_id: string;
+            /** Title */
+            title: string;
+        };
         /** UnfollowedFramework */
         UnfollowedFramework: {
             /** Key */
@@ -17807,6 +18093,8 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** @enum {string} */
+        UnreadReason: "denied" | "transient" | "unanswered" | "too_many" | "empty" | "unsealed";
         /** UnsubscribedOut */
         UnsubscribedOut: {
             kind: components["schemas"]["Kind"];
@@ -19394,6 +19682,217 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_account_changes_api_v1_orgs__org_id__account_changes_get: {
+        parameters: {
+            query?: {
+                connection_id?: string | null;
+                reviewed?: boolean;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_account_changes_api_v1_orgs__org_id__account_changes_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_account_change_api_v1_orgs__org_id__account_changes__change_id__unexpected_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnexpectedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_account_systems_api_v1_orgs__org_id__account_systems_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSystem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_review_from_reading_api_v1_orgs__org_id__account_systems__connection_id__access_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_system_accounts_api_v1_orgs__org_id__account_systems__connection_id__accounts_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                state?: components["schemas"]["Shown-Input"] | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                connection_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemAccounts"];
                 };
             };
             /** @description Validation Error */

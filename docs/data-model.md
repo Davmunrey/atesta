@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0086`.
+Tables as of migration `0089`.
 
 ## Kinds of table
 
@@ -55,6 +55,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
 | Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |
 | Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions`, `access_removals` |
+| Accounts read from the systems | `account_readings` (which scan read them and why one could not), `system_accounts` (name, email, status, opening date and roles), `account_changes` (what a reading found and what a person said about it) |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
 | Training | `training_campaigns`, `training_acknowledgements`, `training_people` (employees, without an account), `training_recipients` (whom a training is for, and what was emailed), `training_attempts` |
 | Incidents | `incidents`, `incident_updates` |
@@ -99,7 +100,8 @@ writes an ordinary statement.
 
 `connections` (a reference to the credential, never the credential; for an application connected with a
 key, `account` holds what the customer typed to name it, never the key), `scans`, `scan_check_results`,
-`findings` and `control_regressions`.
+`findings` and `control_regressions`. `scans.accounts_key` opens the list of accounts of the running
+attempt and is cleared when the scan ends.
 
 ### notifications
 
@@ -118,6 +120,7 @@ key, `account` holds what the customer typed to name it, never the key), `scans`
 | An organization's records | Database rows: until it closes, then erased 30 days after the request | [organization-closure](specs/organization-closure.md) |
 | Evidence files and scan outputs in AWS | Until the organization closes, then erased 30 days after the request, with its rows. Until then no version can be deleted for 365 days | [organization-closure](specs/organization-closure.md), [hosted-environment](specs/hosted-environment.md) |
 | Usage log of API keys | 90 days | [api-keys-v2](specs/api-keys-v2.md) |
+| Accounts read from the systems, with their changes | 24 months after the account was last seen | [account-reading](specs/account-reading.md), ADR-012 |
 | Erasure receipts | Kept: ids, dates and counts of rows and files, no names | ADR-012 amendment 3 |
 
 ## Changing the schema
