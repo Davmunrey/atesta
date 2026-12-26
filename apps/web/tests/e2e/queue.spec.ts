@@ -77,4 +77,22 @@ test("a person goes through their tasks without going back to the home", async (
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const [footer, tabs] = [await page.locator(".site-footer").boundingBox(), await foot.boundingBox()];
   expect(footer!.y + footer!.height).toBeLessThanOrEqual(tabs!.y + 1);
+
+  // The page of records (part 2): on a phone from the foot of the screen, on a desktop from the menu.
+  await foot.getByRole("link", { name: "Records" }).click();
+  await shown(page);
+  const table = page.getByRole("table", { name: "Records" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Records");
+  await expect(foot.getByRole("link", { name: "Records" })).toHaveAttribute("aria-current", "true");
+  await expect(table.getByRole("rowheader", { name: "Not asked for yet" })).toBeVisible();
+  await sound(page, "the records, 375");
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await sound(page, "the records, 1280");
+  await expect(nav.getByRole("link", { name: "All records" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Suppliers" })).toHaveCount(0);
+  await table.getByRole("link", { name: "Suppliers" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Suppliers");
+  await expect(nav.getByRole("link", { name: "Suppliers" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "All records" }).click();
+  await expect(table).toBeVisible();
 });

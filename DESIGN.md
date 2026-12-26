@@ -251,7 +251,7 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 **Places and the queue (#733, `docs/specs/queue.md`).** `AppShell` takes optional `tabs`. The console has three, Queue, Records and Audit, and an auditor has none.
 - **Desktop:** three buttons, icon over label, at the top of an 18rem menu, with the surface behind the one that is on. The highlighter stays for the page or the task a person is on. In the rail they are icons.
-- **Below 64rem:** `.tab-bar`, 3.75rem at the foot of the screen. Queue is the home; Records and Audit open the drawer. The highlighter is behind the icon that is on.
+- **Below 64rem:** `.tab-bar`, 3.75rem at the foot of the screen. Queue is the home and Records its page; Audit opens the drawer. The highlighter is behind the icon that is on.
 - **A task in the menu:** up to three lines, then its date, countdown or area. "Later" is folded behind anything nearer. Overview, My work and Plan are one row at the foot.
 - **`.next-bar`:** at the foot of a page opened from the queue, the next task and "Next task". When the open task is gone it says "This task has left your queue.", never that something is met.
 
@@ -326,6 +326,8 @@ The home's "Records" reads each register with the same function (`useRecordState
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
 **Records at a glance.** When work is underway, the overview has a "Records" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Only what needs something, or has work open within its dates, takes a row (#756): it links to its page and repeats the lead sentence of that page's record summary, with a badge only when something is late or an incident's legal deadline is running. The others are named and linked below the table, in one line for "Nothing pending" and one for "No records". While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nothing pending". A row that is loading or failed says so and claims no state.
+
+**Records (#844, `docs/specs/queue.md` part 2).** `/app/records` is one table of every register, under the headings of the menu (`.records-shelf`, a row of the table, so the columns line up). The order never follows the state. Each row has the sentence and the badge of its own page; an empty one is muted and has no badge. Above, one record summary for all of them.
 
 **Stories (landing-legal A6 and A8, #588, #706).** Two, on the public content column, light only: the home tells an audit rehearsal with 80 sheets of six frameworks, and `/ens` tells the 73 measures.
 - **Stage:** one sticky stage behind the scenes. The sheets never change identity. The home: loose, ten drawn, asked, answered, repeated, sorted by framework. `/ens`: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.

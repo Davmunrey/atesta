@@ -176,10 +176,14 @@ test("organization navigation, local fonts and long content work across sizes an
         // Below 64rem the navigation is a drawer behind the menu button (console-shell spec).
         const tab = name === "Overview" ? "Queue" : "Records";
         const places = page.getByRole(width < 1024 ? "navigation" : "group", { name: "Places" });
-        // Below 64rem the places are at the foot of the screen: Queue is the home itself, the others open the menu (queue spec).
+        // Below 64rem the places are at the foot of the screen: Queue is the home and Records its page; the menu has the rest (queue spec).
         if (width < 1024 && name === "Overview") await places.getByRole("link", { name: tab }).click();
         else {
-          await places.getByRole("button", { name: tab }).click();
+          if (width < 1024) {
+            await places.getByRole("link", { name: tab }).click();
+            await expect(page.getByRole("heading", { level: 1 })).toHaveText("Records");
+            await page.getByRole("button", { name: "Show the menu" }).click();
+          } else await places.getByRole("button", { name: tab }).click();
           await nav.getByRole("link", { name, exact: true }).click();
         }
         if (width < 1024) await page.getByRole("button", { name: "Show the menu" }).click();

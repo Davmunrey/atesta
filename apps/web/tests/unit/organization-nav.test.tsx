@@ -100,28 +100,37 @@ function renderUse(answer: [number, unknown], url = "/app/frameworks?org=primary
   renderWithProviders(<AppLayout><h1>Page content</h1></AppLayout>);
 }
 
-it("folds the records nobody needs yet, says how many, and drops a section left empty", async () => {
-  renderUse([200, use(["assets", "risks", "suppliers", "continuity", "incidents"])]);
-  const summary = await screen.findByText("More records (5)");
-  const group = summary.closest("details")!;
-  expect(group.open).toBe(false);
-  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Risks", "Assets", "Suppliers", "Continuity", "Incidents"]);
-  expect(screen.getAllByText("Risks")).toHaveLength(1); // the entry, without its section
+const inMenu = async () => within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link").map((l) => l.textContent);
+
+it("leaves to the page of records the ones nobody needs yet (#844)", async () => {
+  renderUse([200, use(["assets", "risks", "suppliers", "continuity", "incidents", "audits"])]);
+  await waitFor(async () => expect(await inMenu()).toEqual(["All records", "Frameworks", "Policies", "Governance", "Privacy", "Training", "Access reviews", "Members", "Connections", "Trust page", "Integrations", "Settings"]));
+  fireEvent.click(screen.getByRole("button", { name: "Audit" })); // a short place: nothing leaves it
+  expect(await inMenu()).toContain("Audits");
 });
 
-it("keeps the folded group open on the page the person is on", async () => {
-  renderUse([200, use(["suppliers"])], "/app/supplier?org=primary");
-  expect((await screen.findByText("More records (1)")).closest("details")!.open).toBe(true);
+it("keeps in the menu the record that is open, needed or not (#844)", async () => {
+  renderUse([200, use(["suppliers", "risks"])], "/app/supplier?org=primary");
+  await waitFor(async () => expect(await inMenu()).not.toContain("Risks"));
+  expect(screen.getByRole("link", { name: "Suppliers" }).getAttribute("aria-current")).toBe("page");
 });
 
-it("folds nothing that has been used, nor anything when the answer fails", async () => {
+it("keeps every record that has been used, and all of them when the answer fails", async () => {
   renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
-  const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(16));
-  expect(screen.queryByText(/More records/)).toBeNull();
+  await waitFor(async () => expect(await inMenu()).toHaveLength(17));
   cleanup();
   renderUse([503, {}]);
-  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(16);
+  expect(await inMenu()).toHaveLength(17);
+});
+
+it("folds for an auditor the records nobody needs yet, and says how many", async () => {
+  window.history.replaceState(null, "", "/app/frameworks?org=primary");
+  stubApi({ "GET /api/v1/me": [200, { id: "u", email: "navigation@example.test", email_verified: true, memberships: [{ ...primary, role: "auditor", access_expires_on: "2026-12-31" }] }],
+    "GET /api/v1/orgs/primary/record-use": [200, use(["risks", "audits"])] });
+  renderWithProviders(<AppLayout><h1>Page content</h1></AppLayout>);
+  const group = (await screen.findByText("More records (2)")).closest("details")!;
+  expect(group.open).toBe(false);
+  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Risks", "Audits"]);
 });
 
 it("provides a skip link to the main content", async () => {

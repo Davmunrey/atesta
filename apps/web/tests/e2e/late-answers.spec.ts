@@ -61,7 +61,7 @@ test("the menu is shown once its entries are known, and the page does not wait f
     await pressWhile(page, open, async () => {
       release();
       await expect(page.getByRole("link", { name: "Integrations" })).toBeVisible();
-      await expect(page.getByText(/^More records/)).toBeVisible();
+      await expect(page.getByRole("link", { name: "All records" })).toBeVisible();
     });
     await expect(page.getByRole("dialog", { name: "New supplier" })).toBeVisible();
     await page.unrouteAll({ behavior: "ignoreErrors" });

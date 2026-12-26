@@ -1,6 +1,6 @@
 import { type QueryClient, type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
-import { FOR_FRAME } from "@/lib/late-answers";
+import { FOR_FRAME, FOR_QUEUE } from "@/lib/late-answers";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
 import { useMutation } from "./use-mutation";
@@ -212,10 +212,11 @@ export function useReadiness(orgId: string, options: { meta?: QueryMeta; enabled
 
 export type RecordKey = components["schemas"]["RecordUse"]["key"];
 
-/** Which records a followed framework asks for, and which hold something (console-navigation spec). */
-export function useRecordUse(orgId: string, enabled: boolean) {
+/** Which records a followed framework asks for, and which hold something (console-navigation spec).
+ *  Asked for again after anything is saved: the first record of a register brings its entry to the menu. */
+export function useRecordUse(orgId: string, enabled: boolean, options: { meta?: QueryMeta } = FOR_QUEUE) {
   return useQuery({
-    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000, ...FOR_FRAME,
+    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/record-use", { params: { path: { org_id: orgId } } })),
   });
 }
