@@ -64,5 +64,8 @@ it("news starts with the last published version, and every item has its text", (
   expect([news[0]!.version, news[0]!.date]).toEqual([published[1], published[2]]);
   expect(new Set(news.flatMap((r) => r.items))).toEqual(new Set(Object.keys(en.news.items)));
   renderWithProviders(<News />);
-  expect(screen.getByRole("heading", { name: "25 December 2026 · version 2026.12.1" })).toBeTruthy();
+  expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual([
+    "26 December 2026 · version 1.0.0",
+    "25 December 2026 · version 2026.12.1",
+  ]);
 });
