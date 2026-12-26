@@ -9,6 +9,7 @@ resource "aws_cloudwatch_metric_alarm" "api" {
   evaluation_periods  = 1
   treat_missing_data  = "breaching"
   alarm_actions       = [var.alert_topic_arn]
+  actions_enabled     = var.awake
   metric_query {
     id          = "problem"
     expression  = "IF(FILL(errors, 0) >= 5 OR FILL(healthy, 0) < 1, 1, 0)"
@@ -54,6 +55,7 @@ resource "aws_cloudwatch_metric_alarm" "api_slow" {
   treat_missing_data                    = "notBreaching"
   evaluate_low_sample_count_percentiles = "ignore"
   alarm_actions                         = [var.alert_topic_arn]
+  actions_enabled                       = var.awake
 }
 
 locals {
@@ -123,5 +125,6 @@ resource "aws_cloudwatch_metric_alarm" "page_faults" {
   threshold           = 0
   treat_missing_data  = "notBreaching"
   alarm_actions       = [var.alert_topic_arn]
+  actions_enabled     = var.awake
   depends_on          = [aws_cloudwatch_log_metric_filter.page_faults]
 }

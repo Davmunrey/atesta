@@ -1942,8 +1942,9 @@ def test_only_dev_sleeps_and_asleep_it_runs_no_task() -> None:
     assert RUNNER["aws_scheduler_schedule.erasure"]["state"] == (
         '${var.awake ? "ENABLED" : "DISABLED"}'
     )
-    alarms = {k: v for r in (ECS, RUNNER) for k, v in r.items() if "metric_alarm" in k}
-    assert len(alarms) == 3
+    api = resources("modules/ecs/api_alarm.tf")
+    alarms = {k: v for r in (ECS, RUNNER, api) for k, v in r.items() if "metric_alarm" in k}
+    assert len(alarms) == 6
     assert all(alarm["actions_enabled"] == "${var.awake}" for alarm in alarms.values())
 
 
