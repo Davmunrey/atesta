@@ -23,12 +23,11 @@ from atesta_api.modules.identity.cognito import CognitoSettings
 from atesta_api.modules.identity.company_sign_in import sign_in_method
 from atesta_api.modules.identity.deps import CurrentCaller, error
 from atesta_api.modules.identity.invitations import normalize_email
-from atesta_api.modules.identity.models import Membership, User
+from atesta_api.modules.identity.models import EMPTIED, Membership, User
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.devenv import DEV_ENVS
 
 router = APIRouter()
-EMPTIED = "deleted:"  # the subject of a row that an organization's records still name
 
 
 class DeletionIn(BaseModel):
@@ -43,7 +42,8 @@ def delete_account(body: DeletionIn, caller: CurrentCaller, session: DbSession) 
         raise error(409, "identity.account_in_use")
     if normalize_email(body.confirm_email) != normalize_email(user.email):
         raise error(422, "identity.account_email_mismatch")
-    user.deletion_requested_at = datetime.now(UTC)
+    # An erasure that committed while this waited for the lock has marked it: its time stays (#880).
+    user.deletion_requested_at = user.deletion_requested_at or datetime.now(UTC)
     return Response(status_code=204)
 
 

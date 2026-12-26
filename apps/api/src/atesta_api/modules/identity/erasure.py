@@ -94,10 +94,10 @@ def erase_organization(
         if execute and counts[name]:
             conn.execute(delete(target).where(owned))
     if execute and user_ids:  # `ops.erase` deletes these accounts next (account-deletion spec)
+        # now() is the transaction's time, so it equals the receipt's erased_at: that is how the
+        # certificate knows whose accounts it waits for (certificates.py, #880).
         conn.execute(
-            update(User)
-            .where(User.id.in_(user_ids), User.deletion_requested_at.is_(None))
-            .values(deletion_requested_at=func.now())
+            update(User).where(User.id.in_(user_ids)).values(deletion_requested_at=func.now())
         )
     counts[ACCOUNTS_MARKED] = len(user_ids)  # not rows of this erasure: none is deleted yet
     if execute:

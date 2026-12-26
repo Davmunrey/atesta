@@ -2,11 +2,15 @@
 is a fake, and `test_sign_in_accounts.py` checks the call to Cognito."""
 
 import uuid
+from types import SimpleNamespace
+from typing import cast
 
 import pytest
 from atesta_api.modules.identity import accounts
+from atesta_api.modules.identity.deps import Caller
 from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, text
+from sqlalchemy.orm import Session
 
 from .conftest import auth, new_sub
 from .test_erasure_runner import _closed_org, _events, _request, _run, files
@@ -260,6 +264,26 @@ def test_the_erasure_of_an_organization_deletes_the_accounts_it_leaves_with_none
     assert _run(monkeypatch, database, "--pending", "--execute") == 0
     assert row.cognito_sub in service.deleted
     assert _user(superuser, str(row.id)) is None
+
+
+def test_asking_while_the_erasure_commits_keeps_the_time_the_erasure_set(
+    client: TestClient, superuser: Engine
+) -> None:
+    """The request passed its checks, then waited for the row that the erasure had locked. The
+    certificate finds the account by that time (#880)."""
+    sub = new_sub()
+    person, email = uid(client, sub), _email(client, sub)
+    with Session(superuser) as session, session.begin():
+        marked = session.scalar(
+            text("UPDATE users SET deletion_requested_at = now() WHERE id = :u RETURNING now()"),
+            {"u": person},
+        )
+    with Session(superuser) as session, session.begin():
+        caller = cast(Caller, SimpleNamespace(user_id=uuid.UUID(person)))
+        accounts.delete_account(accounts.DeletionIn(confirm_email=email), caller, session)
+    with superuser.connect() as conn:
+        kept = text("SELECT deletion_requested_at FROM users WHERE id = :u")
+        assert conn.scalar(kept, {"u": person}) == marked
 
 
 @pytest.mark.parametrize("prefix", ["microsoft:tid:", "google:"])
