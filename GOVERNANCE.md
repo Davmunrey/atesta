@@ -43,11 +43,26 @@ The rules are enforced by checks, not by memory:
 
 ## Releases
 
-1. The owner chooses a version (`vYYYY.MM.N`).
-2. `uv run python -m apps.api.devtools.changes release --version vYYYY.MM.N` folds the pending
-   fragments into `CHANGELOG.md` and deletes them.
-3. The release pull request's body carries `Release: vYYYY.MM.N`, so the `changes` job lets it
-   edit `CHANGELOG.md`. The owner merges it and tags the commit.
+Releases are numbered `vMAJOR.MINOR.PATCH`, such as `v1.12.123`. The next one raises one number by one and
+sets those to its right to zero:
+
+| Number | Raised when | Example |
+| --- | --- | --- |
+| MAJOR | Someone who uses Grulla must act for it to keep working: the public API, a webhook or an integration changes in an incompatible way | `v1.12.123` to `v2.0.0` |
+| MINOR | Something is added, changed, deprecated or removed, and nobody has to act | `v1.12.123` to `v1.13.0` |
+| PATCH | Only fixes and security | `v1.12.123` to `v1.12.124` |
+
+The count starts at `v1.0.0`. The four releases before it were numbered by date, `v2026.11.1` to
+`v2026.12.1`, and keep their names. They are older, although their numbers are higher.
+
+1. The owner chooses the version.
+2. `uv run python -m apps.api.devtools.changes release --version vMAJOR.MINOR.PATCH` folds the pending
+   fragments into `CHANGELOG.md` and deletes them. It refuses a number that does not come next, and a
+   patch release with anything but fixes and security.
+3. The release pull request's body carries `Release: vMAJOR.MINOR.PATCH`, so the `changes` job lets it
+   edit `CHANGELOG.md`. Once it is merged, the owner publishes the GitHub release, which
+   tags the commit, with "Set as latest release" ticked: left to itself, GitHub picks the highest number, and that
+   would be a release numbered by date.
 
 ## Changing this file
 

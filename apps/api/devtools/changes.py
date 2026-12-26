@@ -2,10 +2,11 @@
 
 Usage:
     python -m apps.api.devtools.changes check --base origin/main --body pr.md [--author x]
-    python -m apps.api.devtools.changes release --version v2026.11.1
+    python -m apps.api.devtools.changes release --version v1.0.0
 
 `release` folds every fragment into CHANGELOG.md under the version, grouped by kind in the
-order of KINDS, and deletes the fragments; the release pull request's body carries
+order of KINDS, and deletes the fragments. The version is the next patch, minor or major
+number (GOVERNANCE.md, "Releases"); the release pull request's body carries
 `Release: <version>` so the `check` job lets it edit CHANGELOG.md.
 """
 
@@ -23,7 +24,14 @@ FIXES = re.compile(
     r"\b(?:fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved)\s+#(\d+)", re.I
 )
 EXEMPT_AUTHORS = {"dependabot[bot]"}
-RELEASE = re.compile(r"^Release: v\d{4}\.\d{2}\.\d+$", re.M)
+# Three digits at most in the major number: v2026.12.1 and older were numbered by date, and are
+# neither accepted again nor counted as the last version.
+NUMBER = r"v(0|[1-9]\d{0,2})\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+VERSION = re.compile(f"^{NUMBER}$")
+RELEASED = re.compile(f"^## {NUMBER} ", re.M)
+RELEASE = re.compile(f"^Release: {NUMBER}$", re.M)
+FIRST = "v1.0.0"
+PATCH_KINDS = ("fixed", "security")
 
 
 def fragment_problem(name: str, body: str) -> str | None:
@@ -66,17 +74,24 @@ def check(added: dict[str, str], changed: list[str], pr_body: str, author: str) 
     return problems
 
 
-VERSION = re.compile(r"^v\d{4}\.\d{2}\.\d+$")
+def next_versions(changelog: str) -> list[str]:
+    """The versions that may follow the newest one in CHANGELOG.md: patch, minor, major."""
+    newest = RELEASED.search(changelog)
+    if newest is None:
+        return [FIRST]
+    major, minor, patch = map(int, newest.groups())
+    return [f"v{major}.{minor}.{patch + 1}", f"v{major}.{minor + 1}.0", f"v{major + 1}.0.0"]
 
 
 def release(root: Path, version: str, today: date) -> list[str]:
     """Fold the fragments into CHANGELOG.md under `version`; return the fragment names."""
     if not VERSION.match(version):
-        raise ValueError(f"version must look like v2026.11.1, got {version!r}")
+        raise ValueError(f"version must look like v1.12.123, got {version!r}")
     changelog = root / "CHANGELOG.md"
     text = changelog.read_text()
-    if f"\n## {version} " in text:
-        raise ValueError(f"{version} is already in CHANGELOG.md")
+    allowed = next_versions(text)
+    if version not in allowed:
+        raise ValueError(f"the next version is {', '.join(allowed)}")
     paths = sorted(p for p in (root / "changes").glob("*.md") if p.name != "README.md")
     if not paths:
         raise ValueError("no fragments to release")
@@ -90,6 +105,9 @@ def release(root: Path, version: str, today: date) -> list[str]:
         if match is None:  # unreachable after fragment_problem, kept for the type checker
             raise ValueError(f"{path.name}: not a fragment name")
         kinds[path] = (KINDS.index(match.group(3)), int(match.group(1)), int(match.group(2) or 1))
+    beyond = [p.name for p in paths if KINDS[kinds[p][0]] not in PATCH_KINDS]
+    if beyond and not version.endswith(".0"):
+        raise ValueError(f"{version} is only for fixes and security, not {', '.join(beyond)}")
     section = [f"## {version} ({today.isoformat()})", ""]
     for index, kind in enumerate(KINDS):
         entries = sorted((p for p in paths if kinds[p][0] == index), key=kinds.__getitem__)
