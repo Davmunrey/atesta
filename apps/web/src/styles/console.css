@@ -474,7 +474,7 @@
 
 /* In the console the launcher sits in the top bar beside the account at every width: floating, it covered
    the figures, chevrons and fields under it. A phone shows the icon and keeps the label for assistive technology. */
-body:has(.console) .assistant-launcher { inset: 0.375rem 3.75rem auto auto; height: 2.75rem; padding: 0 0.625rem; border: 0; background: none; box-shadow: none; color: var(--color-topbar-fg); font-size: 0.875rem; }
+body:has(.console) .assistant-launcher { inset: 0.375rem 3.75rem auto auto; height: 2.75rem; padding: 0 0.625rem; border: 0; background: var(--color-topbar); box-shadow: none; color: var(--color-topbar-fg); font-size: 0.875rem; }
 body:has(.console) .assistant-launcher > .brand-mark { display: none; } /* the bar already has the seal */
 body:has(.console) .assistant-launcher:focus-visible { outline-color: var(--color-accent); outline-offset: -3px; }
 body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.5rem; }
@@ -483,7 +483,7 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
   body:has(.console) .assistant-dialog { inset: 4rem 1rem auto auto; max-height: min(44rem, calc(100dvh - 5rem)); }
 }
 @media (max-width: 40rem) {
-  body:has(.console) .assistant-launcher { inset: 0.375rem 3rem auto auto; width: 2.75rem; padding: 0; justify-content: center; }
+  body:has(.console) .assistant-launcher { inset: 0.375rem 3.25rem auto auto; width: 2.75rem; padding: 0; justify-content: center; }
   body:has(.console) .assistant-launcher > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body:has(.console):has(.assistant-launcher) .topbar-end { padding-inline-start: 2.75rem; }
 }

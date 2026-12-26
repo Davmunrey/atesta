@@ -3,7 +3,7 @@
 # exception in ADR-007 amendment 1. Nothing is applied until the owner decides.
 
 terraform {
-  required_version = "= 1.13.9"
+  required_version = "= 1.13.12"
   required_providers {
     aws = {
       source  = "hashicorp/aws"

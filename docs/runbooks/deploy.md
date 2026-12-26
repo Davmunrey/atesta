@@ -25,7 +25,7 @@ Everything here is code in `infra/` and `.github/workflows/deploy.yml`; nothing 
 
 ## 2. First apply from your laptop (base layer)
 
-With Identity Center credentials for the account, and OpenTofu 1.13.9 (`infra/.opentofu-version`):
+With Identity Center credentials for the account, and OpenTofu 1.13.12 (`infra/.opentofu-version`):
 
 ```bash
 cd infra/envs/dev
