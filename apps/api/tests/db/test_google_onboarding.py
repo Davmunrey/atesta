@@ -218,7 +218,7 @@ def test_the_database_refuses_google_ids_on_an_m365_row_or_not_numeric(
             )
 
 
-# --- the super admin Atesta reads as -------------------------------------------------------------
+# --- the super admin Grulla reads as -------------------------------------------------------------
 
 
 def test_the_primary_domain_is_the_emails_unless_given(db_rollback: Session) -> None:

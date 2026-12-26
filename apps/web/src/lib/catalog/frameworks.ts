@@ -129,7 +129,7 @@ function sheetsOf(catalog: string, pack: string, count: number, sampled: readonl
 
 export function loadHome(catalog = CATALOG): HomeCatalog {
   const { sample, focus } = fixture.rehearsal;
-  const asked = pages.find((p) => p.pack === fixture.rehearsal.framework); // the one whose official guide Atesta holds
+  const asked = pages.find((p) => p.pack === fixture.rehearsal.framework); // the one whose official guide Grulla holds
   const requirements = new Map(requirementsOf(catalog, asked!.pack).map((r) => [r.id, r]));
   const evidence = (code: string) => {
     const expected = requirements.get(code)?.attributes.expected_evidence;

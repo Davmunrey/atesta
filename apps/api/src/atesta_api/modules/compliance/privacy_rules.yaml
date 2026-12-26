@@ -1,6 +1,6 @@
 # Privacy rules: the lists, time limits and official texts the privacy registers read (privacy-register spec).
 # Every text_es and text_en is copied from the source named in `sources`, whitespace aside, never written
-# from memory (rule 10). The titles are Atesta's own short labels. `reviewed_by` names the qualified person
+# from memory (rule 10). The titles are Grulla's own short labels. `reviewed_by` names the qualified person
 # who reviewed the labels and the selection; until then the app says it is pending legal review.
 reviewed_by: null
 verified_on: '2026-12-24'

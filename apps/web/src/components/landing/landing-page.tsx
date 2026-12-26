@@ -13,7 +13,7 @@ const READERS = ["company", "consultancy", "auditor"] as const;
 
 /**
  * The public home (landing-legal spec; amendment A8, issue 706): an audit rehearsal told by the page's
- * scroll, a page for each framework, the registers (A7), why Atesta for each reader, the doubts a
+ * scroll, a page for each framework, the registers (A7), why Grulla for each reader, the doubts a
  * buyer has before writing, and the request. The ENS has its own story on /ens.
  */
 export function LandingPage({ catalog }: { catalog: HomeCatalog }) {

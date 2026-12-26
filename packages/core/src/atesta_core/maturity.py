@@ -1,7 +1,7 @@
 """Maturity indices of a self-assessment (status-report-exchange spec). Pure, no I/O.
 
 The scale is framework-pack content (rule 9): levels worth points, and the points each category
-requires. A person records the level of each measure; Atesta only does the arithmetic (ADR-005).
+requires. A person records the level of each measure; Grulla only does the arithmetic (ADR-005).
 """
 
 from collections.abc import Iterable

@@ -2,7 +2,7 @@
 conclusion and the follow-up of its nonconformities.
 
 One generic model: an audit names the frameworks it covers as data (rule 9). The conclusion of an
-internal one writes an evidence statement on the common control. Atesta never grades a finding or
+internal one writes an evidence statement on the common control. Grulla never grades a finding or
 decides whether an auditor is independent or a correction worked (ADR-005): it records what a
 person states. Titles, scopes, names and findings are customer content: returned to members, never
 logged or copied into audit metadata.

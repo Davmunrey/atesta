@@ -1,4 +1,4 @@
-"""Policies: kept as a link or written in Atesta, approved by a person, versioned and retired
+"""Policies: kept as a link or written in Grulla, approved by a person, versioned and retired
 (written-policies spec; recorded-routines spec, part A).
 
 A text is append-only: an edit is the next number, and an approval names one number, so what was
@@ -79,7 +79,7 @@ class PolicyTemplateOut(BaseModel):
 
 
 class PolicyIn(BaseModel):
-    """A template, a link, or neither: an empty policy to write in Atesta."""
+    """A template, a link, or neither: an empty policy to write in Grulla."""
 
     title: str | None = Field(default=None, min_length=1, max_length=200)
     location_url: str | None = Field(
@@ -133,7 +133,7 @@ class ApprovalIn(BaseModel):
     approver_name: str = Field(min_length=1, max_length=200)
     approved_on: date
     sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")  # links only
-    text_number: int | None = Field(default=None, ge=1)  # required once written in Atesta
+    text_number: int | None = Field(default=None, ge=1)  # required once written in Grulla
 
     @field_validator("version", "approver_name")
     @classmethod

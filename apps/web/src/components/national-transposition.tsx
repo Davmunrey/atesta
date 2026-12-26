@@ -11,7 +11,7 @@ import { OfficialText } from "./measure-sheet";
 type Transposition = components["schemas"]["Transposition"];
 type MemberState = components["schemas"]["MemberStateStatus"];
 
-/** Atesta's readers are in Spain: its line comes first, the other Member States on request. */
+/** Grulla's readers are in Spain: its line comes first, the other Member States on request. */
 const READER = "ESP";
 
 /** The national measures notified for a directive (nis2-transposition spec, issue 438): context

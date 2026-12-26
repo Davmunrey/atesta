@@ -1,7 +1,7 @@
 """Risk analysis (risk-analysis spec): assets, threats, risk before and after safeguards, and the
 formal acceptance of what remains.
 
-People enter every judgement; Atesta looks the results up in the method's tables (ADR-005).
+People enter every judgement; Grulla looks the results up in the method's tables (ADR-005).
 """
 
 import csv

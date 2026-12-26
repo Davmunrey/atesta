@@ -37,7 +37,7 @@ export function SettingsView({ org }: { org: Membership }) {
   </div>;
 }
 
-/** The language of what leaves Atesta (english-only spec): owner only, like the rest. */
+/** The language of what leaves Grulla (english-only spec): owner only, like the rest. */
 function LanguagePanel({ org }: { org: Membership }) {
   const t = useTranslations("settings");
   const o = useTranslations("outgoing.names");

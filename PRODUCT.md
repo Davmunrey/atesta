@@ -32,7 +32,7 @@ and the test behind each row. Read it before describing the product. In short:
   proposal. Webhooks tell other systems what changed, and Slack and Teams carry notices and simple tasks
   (tried against simulators only). Microsoft 365, Google Workspace
   and 30 more products can be connected from the web, on the local stack only; no connector has met a real account yet.
-- **Not there yet.** Nothing is deployed to AWS, so the scan runner, malware scanning, email sending
+- **Not there yet.** Nothing is deployed, so the scan runner, malware scanning, email sending
   and the operator portal are built but have only run locally or in tests. No customer tenant has
   been scanned. There is no payment provider (customers are invoiced), no device agent and no
   hosted MCP server.

@@ -3,7 +3,7 @@
 - Issue: #833. Builds on `internal-audits.md`, `audit-rehearsal.md`, `home-goals.md`,
   `work-plan.md`, `queue.md` and `governance.md`.
 - Requirement ids: none
-- Status: built on a branch (2026-12-25), not in `main`. The owner leaves product and design to the agents: "tú siempre
+- Status: built (in `main`, 2026-12-26), not deployed. The owner leaves product and design to the agents: "tú siempre
   decides" (2026-12-24).
 
 ## Problem

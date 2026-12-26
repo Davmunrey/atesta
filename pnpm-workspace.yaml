@@ -11,7 +11,11 @@ minimumReleaseAge: 10080
 # publisher) is refused.
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
+# eslint-config-next asks for 3.x, whose releases carry no provenance, so the policy above refuses it.
+# 4.x is published with provenance and resolves imports the same way.
+overrides:
+  eslint-import-resolver-typescript: ^4.4.5
 # next-intl pulls these for its optional message extraction; prebuilt binaries, no install scripts.
-ignoredBuiltDependencies:
-  - "@parcel/watcher"
-  - "@swc/core"
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false

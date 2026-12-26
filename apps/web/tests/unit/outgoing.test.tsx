@@ -8,7 +8,7 @@ import type { VerifiedCopy } from "@/lib/verifiable-copy";
 import fixture from "../fixtures/verifiable-copy.json";
 import { downloaded, renderWithProviders, stubApi } from "./render";
 
-// What leaves Atesta can be read in Spanish (english-only spec). Every English text carries a mark here, so one
+// What leaves Grulla can be read in Spanish (english-only spec). Every English text carries a mark here, so one
 // that is missing from outgoing-es.json, which would read in English, is seen.
 const MARK = "¤";
 vi.mock("../../messages/en.json", async (original) => {

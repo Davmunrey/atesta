@@ -31,7 +31,7 @@ later screen (connections, scores, evidence) plugs into.
       components copied into the repo, Tailwind CSS, TanStack Query (Architecture tab). Served as
       static files from S3 + CloudFront (Infrastructure tab); no Node server in production.
       CloudFront routes `/api/*` and `/auth/*` to the ALB, so web and API share one origin.
-      Node 22 LTS pinned in `.nvmrc`;
+      the Node LTS pinned in `.nvmrc`;
       pnpm with `minimumReleaseAge: 10080` (minutes, 7 days; same cooldown as uv; pnpm docs,
       dependency-resolution settings, checked 2026-11-13).
 - [ ] Backend for frontend (BFF) in the API (identity module, FastAPI): it runs Authorization

@@ -106,7 +106,7 @@ class QuestionnaireNames(BaseModel):
     client: str = Field(min_length=1, max_length=200)
     title: str = Field(min_length=1, max_length=200)
     due_on: date | None = None
-    lang: Language = "en"  # of the texts Atesta proposes: the client's
+    lang: Language = "en"  # of the texts Grulla proposes: the client's
 
     _filled = field_validator("client", "title")(filled)
 
@@ -149,7 +149,7 @@ class ClientAnswerIn(BaseModel):
 
 
 class QuestionTopicIn(BaseModel):
-    topic: str | None = Field(max_length=100)  # None: the one Atesta recognises; "": none
+    topic: str | None = Field(max_length=100)  # None: the one Grulla recognises; "": none
 
 
 class ReuseIn(BaseModel):
@@ -200,7 +200,7 @@ class ClientQuestionOut(BaseModel):
     reference: str
     text: str
     topics: list[str]  # keys of `records`
-    topic_chosen: bool  # by a person, instead of the one Atesta recognises
+    topic_chosen: bool  # by a person, instead of the one Grulla recognises
     answer: ClientAnswerOut | None
     proposal: ClientProposal | None
     reasons: list[NoValueReason]  # why the records give no value
@@ -809,7 +809,7 @@ def set_client_questionnaire_status(
     member: Contributor,
     session: DbSession,
 ) -> ClientQuestionnaireOut:
-    """Sent, dropped, or open again. Atesta sends nothing: a person says that they did."""
+    """Sent, dropped, or open again. Grulla sends nothing: a person says that they did."""
     org = member.organization_id
     row = _questionnaire(session, org, questionnaire_id, lock=True)
     if row.status == body.status or (row.status, body.status) == ("dropped", "sent"):
@@ -867,7 +867,7 @@ def choose_question_topic(
     member: Contributor,
     session: DbSession,
 ) -> ClientQuestionnaireOut:
-    """Which records answer it, when Atesta recognised others or none."""
+    """Which records answer it, when Grulla recognised others or none."""
     org = member.organization_id
     row = _open(session, org, questionnaire_id)
     question = _question(session, org, questionnaire_id, question_id)

@@ -264,7 +264,7 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
   const [picked, setPicked] = useState<string | null>(null);
   if (list.isPending) return <Panel><Loading label={p("loading")} /></Panel>;
   if (list.isError) return <Panel><LoadError error={list.error} onRetry={() => void list.refetch()} /></Panel>;
-  // A policy written in Atesta is approved on its page, where its text can be read (written-policies spec).
+  // A policy written in Grulla is approved on its page, where its text can be read (written-policies spec).
   const linked = list.data.filter((x) => !x.text_number && x.location_url);
   const matches = (x: Policy) => plain(x.title) === plain(seen.fields.title.value?.value ?? "");
   const same = linked.filter(matches);

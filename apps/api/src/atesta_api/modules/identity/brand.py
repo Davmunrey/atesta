@@ -1,5 +1,5 @@
 """Who prepares an organization's compliance work: a name, a contact and a logo that its documents
-and notices show beside the Atesta name (consultancy-brand spec, #645).
+and notices show beside the Grulla name (consultancy-brand spec, #645).
 
 It is only a label: it grants no access. Neither its texts nor the logo reach a log (rule 2).
 """
@@ -144,6 +144,6 @@ def remove_brand(
 
 
 def prepared_by(session: Session, organization_id: uuid.UUID) -> dict[str, str] | None:
-    """The name and contact that a document carries outside Atesta; never the logo."""
+    """The name and contact that a document carries outside Grulla; never the logo."""
     brand = current_brand(session, organization_id)
     return {"name": brand.name or "", "contact": brand.contact or ""} if brand else None

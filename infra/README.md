@@ -1,12 +1,13 @@
 # infra
 
-OpenTofu for AWS eu-south-2 (Spain), ADR-007.
+OpenTofu for production on OVHcloud (`ovh/`, ADR-022) and for AWS eu-south-2 (Spain), kept as an option (ADR-007).
 
 ```text
 infra/
   modules/        platform (composes the rest), network, kms, rds, s3-evidence, ecr, ecs,
                   web, ses, cognito, staff-cognito (operator portal), scan-org (one
-                  customer's scan roles), github-oidc
+                  customer's scan roles), github-oidc, uptime (asks from outside
+                  whether the service answers)
   entra/          the Microsoft app registration, as code
   envs/dev/
   envs/prod/
@@ -19,7 +20,7 @@ AWS: sign-in, email and alarms. Everything below is the AWS code, kept for a cus
 Accounts: management, prod, dev (log archive from month 6). Deploys from GitHub Actions via
 OIDC, no long-lived keys. Budget alerts at 150, 250 and 400 EUR/month.
 
-## Status (2026-12-25)
+## Status (2026-12-26)
 
 Nothing is applied. Modules `kms`, `network`, `s3-evidence`, `rds`, `ses`, `ecr`, `ecs` and `web` follow
 docs/specs/hosted-environment.md. `modules/platform` composes them, and `envs/dev` and `envs/prod`

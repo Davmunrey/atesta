@@ -6,7 +6,7 @@ when another clock was met, and the flag that makes the clock apply. A clock tha
 classification may carry an outer limit in hours from awareness: it is due at the earlier of the
 two times, and the limit lapses when the classification comes after it (#224). A pack may also
 name situations of its own, recorded with the time they were known: a clock can need one, start
-from another, and give way to a stricter clock when one named in `unless` is recorded. Atesta only
+from another, and give way to a stricter clock when one named in `unless` is recorded. Grulla only
 computes due times; whether a notification is required is the organization's decision (ADR-005).
 """
 

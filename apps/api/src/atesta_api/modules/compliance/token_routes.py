@@ -125,7 +125,7 @@ class MeasureDetail(BaseModel):
     title_en: str | None
     official_text_es: str | None
     official_text_en: str | None
-    # Atesta's own guide, for a standard whose text is licensed; never the text of the standard.
+    # Grulla's own guide, for a standard whose text is licensed; never the text of the standard.
     guidance_es: str | None
     guidance_en: str | None
     applicability_es: str | None
@@ -346,7 +346,7 @@ def read_access_review(
 
 
 class PolicyForKey(PolicyOut):
-    location_url: str  # v1 promises a link: a policy written in Atesta links to its page there
+    location_url: str  # v1 promises a link: a policy written in Grulla links to its page there
 
 
 @router.get("/policies")

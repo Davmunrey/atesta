@@ -1,7 +1,7 @@
 """Requirement register and statement of applicability (requirement-register spec).
 
 The organization records its scope, its own assessment of each requirement and its reviewer's
-analysis; Atesta proposes applicability from the pack's selection rules and exports the result.
+analysis; Grulla proposes applicability from the pack's selection rules and exports the result.
 Nothing here changes a score (ADR-005) or names a framework (rule 9). Free text is customer
 content: stored and returned to members, never logged or copied into audit metadata (rule 2).
 """
@@ -647,7 +647,7 @@ def check_assessment(
     requirement: Requirement,
     body: AssessmentIn,
 ) -> bool:
-    """The register's rules for an assessment or a proposal; True when it differs from Atesta's."""
+    """The register's rules for an assessment or a proposal; True when it differs from Grulla's."""
     scope = _scope(session, organization_id, framework.key)
     proposal = _proposal(requirement, scope, _profile_levels(framework, scope))
     differs = proposal.decision != "undecided" and proposal.decision != body.applicability

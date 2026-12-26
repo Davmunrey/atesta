@@ -1,7 +1,7 @@
 """Security objectives (governance spec): what the organization wants to reach, its indicator and
 the values recorded for it.
 
-A person sets the target; Atesta compares the last value with it and nothing more (ADR-005). An
+A person sets the target; Grulla compares the last value with it and nothing more (ADR-005). An
 indicator can be read from a framework's self-assessment, which it names as data (rule 9). Titles
 and notes are customer content: returned to members, never logged or copied into audit metadata.
 """

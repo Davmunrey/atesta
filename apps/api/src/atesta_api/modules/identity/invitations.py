@@ -43,7 +43,7 @@ from atesta_api.platform.queue import defer
 from atesta_api.platform.tenancy import Organization
 
 TTL = timedelta(days=7)
-EMAILS_A_DAY = 20  # for one organization: nobody uses Atesta to write to strangers (issue 716)
+EMAILS_A_DAY = 20  # for one organization: nobody uses Grulla to write to strangers (issue 716)
 OFFERS = 20  # a person with more open invitations accepts some first
 EMAIL_TASK = "atesta:email_invitation"  # notifications.api.INVITATION_TASK; a test keeps them equal
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -130,7 +130,7 @@ class InvitationOut(BaseModel):
     role: Role
     expires_at: datetime
     access_expires_on: date | None = None
-    emailed_at: datetime | None = None  # when Atesta emailed it; None: not yet, or not by email
+    emailed_at: datetime | None = None  # when Grulla emailed it; None: not yet, or not by email
 
 
 class CreatedInvitation(InvitationOut):

@@ -5,12 +5,12 @@ answer 1).
 API-key check call it after entering the organization's context, so no route can forget it.
 - **Suspended:** every route answers 403 `identity.organization_suspended`, except leaving, which
   anyone may always do (`deps.require_member_to_remove`), and what owners keep (GDPR
-  art. 20): both exports, their own closure, the billing details, and writing to Atesta.
+  art. 20): both exports, their own closure, the billing details, and writing to Grulla.
 - **Paused by its owner (#719):** read-only, as after the trial: every other write answers 403
   `identity.organization_paused`. An owner can also end the pause, whatever else holds.
 - **Trial ended without a plan:** the organization is read-only. Every write answers 403
   `billing.trial_ended`; owners can still close or ask for 7 more days (#720), and anyone keeps
-  their notification choices and can write to Atesta.
+  their notification choices and can write to Grulla.
 While read-only, by either rule, an administrator can still disconnect a service, which deletes
 its key, and an owner decides who may enter (#846): or nobody could, once a provider is off.
 """
@@ -30,7 +30,7 @@ from atesta_api.platform.tenancy import Organization, trial_end
 
 ORG = "/api/v1/orgs/{org_id}"
 CLOSURE = (("POST", f"{ORG}/closure"), ("DELETE", f"{ORG}/closure"))
-SUPPORT_WRITES = (  # writing to the Atesta team
+SUPPORT_WRITES = (  # writing to the Grulla team
     ("POST", f"{ORG}/support"),
     ("POST", f"{ORG}/support/{{thread_id}}/messages"),
     ("POST", f"{ORG}/support/{{thread_id}}/solution"),

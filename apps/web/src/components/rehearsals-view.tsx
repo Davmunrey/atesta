@@ -16,7 +16,7 @@ export function useRehearsalDate() {
   return (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
 }
 
-/** Audit rehearsals (audit-rehearsal spec): the samples Atesta has picked and what is left of each. */
+/** Audit rehearsals (audit-rehearsal spec): the samples Grulla has picked and what is left of each. */
 export function RehearsalsView({ org }: { org: Membership }) {
   const t = useTranslations("rehearsals");
   const orgId = org.organization_id;

@@ -58,7 +58,7 @@ the pieces on separate pages, and assembling them by hand takes days.
 - [ ] **Expected evidence:** when the pack gives a requirement an `expected_evidence` checklist
   (requirement-register spec, issue #226), the requirement shows it in a disclosure with each
   item's guide reference and the candidate note. The printed dossier shows it open.
-- [ ] **Samples of the external auditor (issue #825),** once there is one: each sample's name and date, how its
+- [x] **Samples of the external auditor (issue #825),** once there is one: each sample's name and date, how its
   measures were picked, and which are enough, not enough or open. All of them, always: the organization cannot
   leave one out. It says that the conclusions are the auditor's and that Grulla does not verify who they are.
 - [ ] **Routines:**

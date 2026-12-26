@@ -2,7 +2,7 @@
 
 - Requirement ids: FR-01, FR-13, NFR-03, NFR-04, NFR-10
 - Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
-  The hosted sign-in has never run: it waits for AWS. Approved (2026-11-13). Revised 2026-11-13: Concurrency locks the target and owner
+  The hosted sign-in has never run: nothing is deployed. Approved (2026-11-13). Revised 2026-11-13: Concurrency locks the target and owner
   rows together (implementation review).
 - ADRs: ADR-007 (amendment 1), ADR-008, ADR-012
 - Build order: 2 of 3 (depends on tenant-data-layer). Cognito resources: infra-dev spec (next).

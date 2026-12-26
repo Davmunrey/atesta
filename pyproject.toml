@@ -1,7 +1,7 @@
 [project]
 name = "atesta"
 version = "0.0.0"
-description = "Atesta workspace root"
+description = "Grulla workspace root"
 requires-python = ">=3.13"
 
 [tool.uv]

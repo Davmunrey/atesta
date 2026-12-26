@@ -39,7 +39,7 @@ export function useCreateClientToken() {
   };
 }
 
-/** The AI agents Atesta approved for sign-in (mcp-oauth spec); empty while that is off. */
+/** The AI agents Grulla approved for sign-in (mcp-oauth spec); empty while that is off. */
 export function useAgentClients(orgId: string) {
   return useQuery({ queryKey: ["agent-clients", orgId], queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/agent-clients", org(orgId))) });
 }

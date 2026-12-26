@@ -18,7 +18,7 @@ const LISTED = 8;
 /**
  * The measures the recorded scope's rules exclude, confirmed by a person in one step
  * (requirement-register spec, issue 621): one line on the page, the review in the side panel. The list and its rule are shown before confirming, and
- * the justification is the person's: Atesta only proposes one (ADR-005).
+ * the justification is the person's: Grulla only proposes one (ADR-005).
  */
 export function ConfirmExclusions({ register, orgId, frameworkKey, canEdit }: { register: Register; orgId: string; frameworkKey: string; canEdit: boolean }) {
   const t = useTranslations("register.exclusions");

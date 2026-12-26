@@ -11,7 +11,7 @@ export function breadcrumbData(path: string): string {
   return json({ "@type": "BreadcrumbList", itemListElement: steps.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, item: `${ORIGIN}${s.path}` })) });
 }
 
-/** What a search engine reads about Atesta on the home page (launch-readiness spec, issue 776): the texts the page already shows, and
+/** What a search engine reads about Grulla on the home page (launch-readiness spec, issue 776): the texts the page already shows, and
  *  no price, rating or customer. `<` is escaped so that no text can close the script it travels in. Only for server files. */
 export function homeStructuredData(): string {
   const name = messages.brand.name;

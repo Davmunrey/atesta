@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create, rotate or disable one Atesta org's Google service accounts (scanner-connectors spec,
+# Create, rotate or disable one Grulla org's Google service accounts (scanner-connectors spec,
 # D7 to D9; docs/runbooks/google-workspace.md; issue 421). The owner runs it; no agent can.
 #
 #   google_sa.sh create  --project P --org ORG_ID --store DIR --connection CONNECTION_ID
@@ -129,8 +129,8 @@ ensure_account() {  # name, label
   local email="$1@$project.iam.gserviceaccount.com"
   if ! exists "$email"; then
     "$GCLOUD" iam service-accounts create "$1" --project "$project" \
-      --display-name "Atesta $2 $org" \
-      --description "Atesta $2 service account for organization $org (read-only, D7)" >/dev/null
+      --display-name "Grulla $2 $org" \
+      --description "Grulla $2 service account for organization $org (read-only, D7)" >/dev/null
   fi
 }
 

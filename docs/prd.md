@@ -47,7 +47,7 @@ A feature that breaks one of these is not built, whatever its value:
 ## How to read the state
 
 - **Built:** in `main` and checked on the local stack or in tests. It does not mean deployed: nothing
-  runs in AWS yet, and no real customer tenant has been scanned.
+  runs on a server yet, and no real customer tenant has been scanned.
 - **Partial:** some of it is built; the row says what is missing.
 - **Not built** and **Replaced:** as they say.
 
@@ -57,7 +57,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 
 | Id | Requirement | Priority | State in `main` |
 | --- | --- | --- | --- |
-| FR-01 | Sign up an organization, invite people, mandatory second factor | Must, v1 | Built. Hosted sign-in waits for AWS ([identity-auth](specs/identity-auth.md)) |
+| FR-01 | Sign up an organization, invite people, mandatory second factor | Must, v1 | Built. Hosted sign-in is built and not deployed ([identity-auth](specs/identity-auth.md)) |
 | FR-02 | Connect Microsoft 365 with read-only Graph permissions and admin consent | Must, v1 | Built, never run on a customer tenant ([web-connections](specs/web-connections.md)) |
 | FR-03 | Connect Google Workspace with read-only scopes | Must, v1 | Built, never run on a real domain ([web-connections](specs/web-connections.md)) |
 | FR-04 | Daily scan, and a scan on demand | Must, v1 | Built; the AWS runner has never run ([scanner-connectors](specs/scanner-connectors.md)). Applications connected with a read-only key are built as data and none has met a real account ([connector-definitions](specs/connector-definitions.md)). A scan of Microsoft 365, Google Workspace and 17 applications also reads who has an account ([account-reading](specs/account-reading.md)) |
@@ -73,7 +73,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-14 | One entitlements service for plans, features and limits | Must, v1 | Built. Card payments were dropped: customers are invoiced (ADR-009 amendment 3) |
 | FR-15 | Console for consultancies: many clients, and reports under their brand | Should, v2 | Built: the portfolio ([consultancy-portfolio](specs/consultancy-portfolio.md)), and the name and logo of who prepares the work on the dossier and the report ([consultancy-brand](specs/consultancy-brand.md)). An own subdomain needs AWS |
 | FR-16 | NIS2 Article 21 view that reuses ENS evidence | Should, v2 | Built as a draft pack over the same controls |
-| FR-17 | Connectors for AWS, Azure and GitHub | Should, v2 | Not built |
+| FR-17 | Connectors for AWS, Azure and GitHub | Should, v2 | Built, read by the pinned Prowler with a read-only key; never run on a real account ([connector-definitions](specs/connector-definitions.md)) |
 | FR-18 | Buy and activate add-ons in the app | Could, v2 | Replaced: the operator sets plans and add-ons (ADR-009 amendment 3) |
 | FR-19 | Import CCN CLARA reports for Windows computers | Could, v2 | Not built |
 | FR-20 | Fill in a client's supplier questionnaire from recorded evidence | Could, v2 | Built, without an AI model; a draft of the text by AI is built and off ([client-questionnaires](specs/client-questionnaires.md)) |

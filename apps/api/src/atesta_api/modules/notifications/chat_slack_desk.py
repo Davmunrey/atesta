@@ -59,7 +59,7 @@ def slack_link_button(
     now: datetime,
     organization_id: str | None = None,
 ) -> tuple[str, str]:
-    """The button that opens Atesta to link this account."""
+    """The button that opens Grulla to link this account."""
     user, team = mapping(payload.get("user")), mapping(payload.get("team"))
     account = str(user.get("id", ""))
     link = ChatLink(

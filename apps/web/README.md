@@ -1,11 +1,11 @@
 # apps/web
 
 Next.js static export (App Router, TypeScript strict, Tailwind CSS). Spec:
-`docs/specs/web-shell.md`. No Node server in production: CloudFront serves `out/` and routes
-`/api/*` and `/auth/*` to the API.
+`docs/specs/web-shell.md`. No Node server in production: Caddy serves `out/` on OVHcloud and CloudFront in
+AWS, and both route `/api/*` and `/auth/*` to the API.
 
 ```bash
-pnpm install          # pnpm 10, minimumReleaseAge 7 days (root pnpm-workspace.yaml)
+pnpm install          # pnpm 12, minimumReleaseAge 7 days (root pnpm-workspace.yaml)
 pnpm dev              # http://localhost:3000; /api and /auth rewritten to ATESTA_API_URL (default :8000)
 pnpm test             # vitest unit tests
 pnpm typecheck && pnpm lint
@@ -29,8 +29,8 @@ Each command accepts one optional file path for isolated checks. Missing or malf
 block release; diagnostics name fields without printing their values. These checks establish
 metadata completeness, not the authenticity of a scan or legal approval. The lawyer review and
 recorded-product requirement in `docs/specs/landing-legal.md` remain release requirements.
-`.github/workflows/deploy.yml` does not run them yet (#788): run both by hand before the site
-is published, as the deploy runbook says.
+`.github/workflows/deploy.yml` runs both before a production release (AWS). On OVHcloud, run them by hand
+before the site is published.
 
 ## API contract
 

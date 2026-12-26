@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.{ts,tsx}"],
     environment: "node",
+    setupFiles: ["tests/unit/setup.ts"],
     // Only with --coverage, as CI runs it (#613). A file that no test imports counts as 0 %.
     // Raise a minimum when the figure rises; never exclude a file to reach it.
     coverage: {

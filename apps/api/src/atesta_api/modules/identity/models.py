@@ -129,7 +129,7 @@ class Invitation(TenantMixin, Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
     access_expires_on: Mapped[date | None] = mapped_column(Date)
-    # Whether Atesta emails it (the day's limit, #716), and when it did.
+    # Whether Grulla emails it (the day's limit, #716), and when it did.
     email_due: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

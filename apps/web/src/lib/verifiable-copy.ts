@@ -45,7 +45,7 @@ function parts(text: string) {
   }
 }
 
-/** Checks a copy against Atesta's public keys, in this browser: a JSON Web Signature, ES256 (ADR-021). */
+/** Checks a copy against Grulla's public keys, in this browser: a JSON Web Signature, ES256 (ADR-021). */
 export async function checkCopy(text: string, keys: CopyKey[]): Promise<CopyCheck> {
   const file = parts(text);
   if (!file) return { state: "notACopy" };
@@ -56,7 +56,7 @@ export async function checkCopy(text: string, keys: CopyKey[]): Promise<CopyChec
   const signed = new TextEncoder().encode(`${file.header}.${file.payload}`);
   if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, file.signature, signed)) return { state: "changed" };
   const sha256 = await sha256Hex(bytes(file.payload));
-  const copy = json(file.payload) as VerifiedCopy; // signed by Atesta, so it has the shape of its format
+  const copy = json(file.payload) as VerifiedCopy; // signed by Grulla, so it has the shape of its format
   return copy.format === 1 ? { state: "authentic", copy, sha256 } : { state: "newer", sha256 };
 }
 

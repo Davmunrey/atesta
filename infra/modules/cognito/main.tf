@@ -1,4 +1,4 @@
-# Cognito user pool for Atesta (identity-auth and infra-dev specs). Username settings are
+# Cognito user pool for Grulla (identity-auth and infra-dev specs). Username settings are
 # immutable after creation, so every one of them is fixed here and asserted by
 # infra/tests/test_cognito_module.py.
 

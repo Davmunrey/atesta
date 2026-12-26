@@ -1,6 +1,6 @@
 """Requests from Slack and Teams (chat-notices spec, Receiving requests; ADR-020).
 
-No session: the platform's signature says who sends it, and a value Atesta sealed says which
+No session: the platform's signature says who sends it, and a value Grulla sealed says which
 organization and message it is about. Pressing "Enterado" records that a person saw a message and
 changes nothing else (ADR-005). What a linked person can do besides is in chat_slack_desk.py and
 chat_teams_desk.py. Nothing here logs a body, a name or an address (rule 2).

@@ -1,8 +1,8 @@
 """User-facing API strings (english-only spec, rule 11).
 
 The words a person reads come from `atesta_api/messages/en.json`, the API's counterpart of the web
-message file. Atesta speaks English. `messages/spanish.json` is for what leaves it: what an
-employee, an auditor or a client reads can be in Spanish, and so can the spreadsheets Atesta reads.
+message file. Grulla speaks English. `messages/spanish.json` is for what leaves it: what an
+employee, an auditor or a client reads can be in Spanish, and so can the spreadsheets Grulla reads.
 """
 
 import json
@@ -38,10 +38,10 @@ def message(key: str) -> str:
 
 
 def spanish(key: str) -> str:
-    """The Spanish words at a dotted key, as someone outside Atesta writes or reads them."""
+    """The Spanish words at a dotted key, as someone outside Grulla writes or reads them."""
     return _at("spanish", key)
 
 
 def words(language: Language, key: str) -> str:
-    """What someone outside Atesta reads, in the language chosen for them."""
+    """What someone outside Grulla reads, in the language chosen for them."""
     return spanish(key) if language == "es" else message(key)

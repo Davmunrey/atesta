@@ -1,1 +1,1 @@
-"""Atesta API: FastAPI modular monolith."""
+"""Grulla API: FastAPI modular monolith."""

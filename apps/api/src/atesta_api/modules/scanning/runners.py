@@ -25,7 +25,7 @@ CREDENTIAL_UNAVAILABLE = 11  # scanner/atesta_scanner/exits.py
 ACCOUNTS_FIXTURE = "accounts.json"  # what the wrapper would seal, for the fixture runner
 JOB_FILE = "job.json"  # next to out/, written by the worker before the run
 _SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
-# Atesta provider -> Prowler provider folder name.
+# Grulla provider -> Prowler provider folder name.
 _PROWLER_PROVIDER = {"m365": "m365", "google_workspace": "googleworkspace"}
 
 

@@ -1,7 +1,7 @@
 # Scan roles of one customer organization (scanner-connectors spec, AWS runner; issue 453).
 #
 # Owner decision, 2026-11-24 ("A y A"): the owner applies this module per customer, by listing
-# the organization in the platform's scan_organizations; no Atesta process holds IAM write
+# the organization in the platform's scan_organizations; no Grulla process holds IAM write
 # rights. Each role is the task role of one container run (the FargateRunner passes it as
 # overrides.taskRoleArn), bounded by the environment's scan boundary, and reaches only this
 # organization's scan prefix and its own credentials:

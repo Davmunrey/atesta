@@ -1,6 +1,6 @@
 """Reports for an authority (incident-reports spec): filled in here, returned in its workbook.
 
-The report is catalog content and no framework is named here (rule 9). Atesta sends nothing to an
+The report is catalog content and no framework is named here (rule 9). Grulla sends nothing to an
 authority, decides nothing about the incident, and leaves empty what nobody recorded.
 """
 
@@ -452,7 +452,7 @@ async def fill_workbook(
     session: DbSession,
 ) -> Response:
     """The authority's workbook, chosen by the person, with the saved answers in it. The file is
-    neither stored nor logged, and Atesta sends it to nobody."""
+    neither stored nor logged, and Grulla sends it to nobody."""
     declared = request.headers.get("content-length", "")
     if not declared.isdigit() or int(declared) > MAX_BYTES:
         raise _error(413, "compliance.report_workbook_size")

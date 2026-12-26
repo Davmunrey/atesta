@@ -4,7 +4,7 @@ Milestones are proportional (owner's "Adelante", 2026-11-24). A clock of up to 7
 start, 6 hours before and when due. A longer one, such as a final report due in a month: its
 start, 7 days and 1 day before, and when due. Compliance computes the clocks (atesta_core.clocks)
 and schedules the jobs; at run time the job recomputes them, so a clock met or an incident
-closed since then sends nothing. Atesta shows due times; whether a notification is owed is the
+closed since then sends nothing. Grulla shows due times; whether a notification is owed is the
 organization's decision (incidents.py).
 """
 

@@ -36,7 +36,7 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
 }
 
 /** Official text of a requirement; English only when the act itself is official in English. A
- *  licensed standard has Atesta's own guide instead, always labelled as ours (reference-packs). */
+ *  licensed standard has Grulla's own guide instead, always labelled as ours (reference-packs). */
 export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
   const t = useTranslations("preparation");
   const rules = guidance.selection_rules ?? [];
@@ -68,7 +68,7 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
 }
 
 /** Every unit of the official source, imported as requirements (or, for a licensed standard,
- *  covered by Atesta's guides) or excluded with its reason. */
+ *  covered by Grulla's guides) or excluded with its reason. */
 export function SourceCoverage({ coverage, reference = false }: { coverage: Coverage; reference?: boolean }) {
   const t = useTranslations("coverage");
   const count = (status: "covered" | "excluded") =>

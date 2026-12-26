@@ -57,7 +57,7 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
     </div>} />;
 }
 
-/** The file is written in the document's language, and its button stays in Atesta's. */
+/** The file is written in the document's language, and its button stays in Grulla's. */
 function DownloadDossier({ d, org }: { d: Dossier; org: Membership }) {
   const describe = useDossierDocument();
   return <InLanguage language="en"><DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} /></InLanguage>;

@@ -13,7 +13,7 @@ type NewMessage = components["schemas"]["SupportMessageIn"];
 const PATH = "/api/v1/orgs/{org_id}/support";
 const key = (orgId: string | null) => ["support", orgId] as const;
 
-/** A person's conversations with the Atesta team (customer-experience spec, issue 718). */
+/** A person's conversations with the Grulla team (customer-experience spec, issue 718). */
 export function useSupport(orgId: string | null, options?: typeof FOR_FRAME) {
   return useQuery({
     queryKey: key(orgId), retry: false, enabled: orgId !== null, staleTime: 60_000, ...options,

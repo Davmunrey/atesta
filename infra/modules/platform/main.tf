@@ -1,4 +1,4 @@
-# One Atesta environment (hosted-environment spec): everything below Cognito and the GitHub roles.
+# One Grulla environment (hosted-environment spec): everything below Cognito and the GitHub roles.
 # envs/dev and envs/prod differ only in the sizes passed here, so prod cannot drift from what dev
 # exercises. Nothing is applied until the owner decides; a plan shows what an apply would create.
 

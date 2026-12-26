@@ -1,4 +1,4 @@
-# Atesta API, worker and operator images (issue #236, hosted-environment spec; ADR-017). Targets:
+# Grulla API, worker and operator images (issue #236, hosted-environment spec; ADR-017). Targets:
 #   docker build -f apps/Dockerfile --target api -t atesta-api .
 #   docker build -f apps/Dockerfile --target worker -t atesta-worker .
 #   docker build -f apps/Dockerfile --target operator -t atesta-operator .
@@ -6,7 +6,7 @@
 # head). The operator target is built from its own stages: the api and worker targets never copy
 # or install apps/operator, and the operator holds no worker (ADR-017, "Images"). Same pinned base as scanner/Dockerfile. Third-party packages install only by hash, from
 # an export of uv.lock made at build time (so Dependabot's lock updates need no second file);
-# Atesta's own packages build offline from this tree with the hash-locked hatchling. Runs as 10001
+# Grulla's own packages build offline from this tree with the hash-locked hatchling. Runs as 10001
 # on a read-only root; only /tmp is written.
 FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \

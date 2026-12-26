@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { homeStructuredData } from "@/lib/structured-data";
 import en from "../../messages/en.json";
 
-it("says who Atesta is with the page's own texts, and claims no price, rating or customer (#776)", () => {
+it("says who Grulla is with the page's own texts, and claims no price, rating or customer (#776)", () => {
   const text = homeStructuredData();
   const data = JSON.parse(text) as { "@graph": Record<string, unknown>[] };
   expect(data["@graph"].map((node) => node["@type"])).toEqual(["Organization", "WebSite", "SoftwareApplication"]);

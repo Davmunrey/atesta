@@ -21,18 +21,18 @@ self-assessment and keep it current.
    the responsable de la seguridad.
 4. **Applicability.** The reviewed ENS selection tables filter the measures by category, with
    a manual "No aplica" and its justification as the fallback.
-5. **Production workspace**, on OVHcloud in the EU since ADR-022 (2026-12-25). As first planned, in
-   AWS eu-south-2: network, RDS, KMS, ECS for API and worker,
-   ECR, secrets, SES, static web, monitoring, CloudTrail and GuardDuty; hosted sign-in with MFA;
-   a deploy pipeline with migrations and manual approval. No scanner tasks yet.
+5. **Production workspace**, on OVHcloud in the EU, with sign-in, email and alarms in AWS (ADR-022,
+   `docs/specs/eu-hosting.md`): two servers, database, storage, malware scanning, hosted sign-in with MFA and a
+   deploy with migrations and manual approval. The code is ready and nothing is applied. The first plan, all of
+   it in AWS eu-south-2, stays in `infra/envs` for a customer that needs data in Spain.
 6. **Public legal and trust pages.** Aviso legal, privacidad, cookies, `/security`,
    `security@` and `/.well-known/security.txt`, from the real legal entity.
 7. **Operations.** Restore drill with measured RTO and RPO; runbooks (onboarding,
    incident, deploy and rollback, offboarding); alarms and an external status page.
-   Status (2026-12-25):
+   Status (2026-12-26):
    - Onboarding, offboarding and security-incident runbooks exist (#156), and so do organization export, closure and operator erasure, stored files included (#690).
    - The team can publish incidents on a status page (#721). The same installation serves it, so an external one is still needed.
-   - The deploy runbook and workflow, the alarms, the operator portal and the email sender are built (#219, #220, #405, #223). None has run: they wait for AWS, and so does the restore drill.
+   - The deploy runbook and workflow, the alarms, the operator portal and the email sender are built (#219, #220, #405, #223). None has run: they wait for the servers at OVHcloud (`docs/runbooks/deploy-ovh.md`), and so does the restore drill.
 8. **Independent penetration test** of web, API, sessions and cross-tenant RLS, with critical
    and high findings fixed and retested.
 
@@ -93,7 +93,7 @@ employee-notice templates come first; the build starts when customers ask for it
 ## Later
 
 Turning on drafts by AI (ADR-010, EU-only: built, waiting for the provider's account and the golden set) and the hosted MCP server. Open work is in the
-[issue tracker](https://github.com/Davmunrey/atesta/issues).
+[issue tracker](https://github.com/Davmunrey/grulla/issues).
 
 ## Only a human can do
 

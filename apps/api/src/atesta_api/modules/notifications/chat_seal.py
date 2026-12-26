@@ -1,4 +1,4 @@
-"""Values Atesta hands to a chat platform or a browser and gets back (chat-notices spec, ADR-020).
+"""Values Grulla hands to a chat platform or a browser and gets back (chat-notices spec, ADR-020).
 
 AES-GCM under ATESTA_CHAT_KEY. Each value is bound to a name, so one made for a purpose does not
 open for another, and may carry the moment it stops being good. Compressed first: a Teams button

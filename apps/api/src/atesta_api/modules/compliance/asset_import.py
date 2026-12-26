@@ -77,7 +77,7 @@ class AssetTarget:
         self._by_id = {str(row.asset_id): row for row in rows}
         self._new_ids: dict[str, uuid.UUID] = defaultdict(uuid.uuid4)
         self._dimensions = [d.key for d in method.dimensions]
-        # What Atesta wrote in a template reads back as it was, even with a ";" inside a name.
+        # What Grulla wrote in a template reads back as it was, even with a ";" inside a name.
         self._written: dict[str, set[frozenset[str]]] = defaultdict(set)
         for row in rows:
             if names := self._depends_on(row):

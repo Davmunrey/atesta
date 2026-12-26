@@ -2,7 +2,7 @@
 Policies are in policies.py.
 
 Each finished routine writes an evidence statement on its common control through evidence.api,
-in the language of what the organization shows. Atesta records decisions; it never changes the
+in the language of what the organization shows. Grulla records decisions; it never changes the
 customer's systems (rule 1) and never decides whether a measure is met (ADR-005).
 """
 

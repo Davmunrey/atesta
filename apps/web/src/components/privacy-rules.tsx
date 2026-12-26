@@ -10,7 +10,7 @@ export function useDay() {
   return (iso: string) => iso.length > 10 ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
 }
 
-/** A rule in the reader's language: Atesta's label, its citation and the official text. A text that
+/** A rule in the reader's language: Grulla's label, its citation and the official text. A text that
  *  exists only in Spanish stays in Spanish and says so (`lang`). */
 export function useRule() {
   return (rule: Rule) => {
@@ -49,7 +49,7 @@ export function RuleSelect({ label, name, rules, value, required, empty, onChang
     <OfficialText rule={ruleOf(rules, chosen)} /></span>;
 }
 
-/** What these pages are and are not: official texts, Atesta's own explanation, no legal review yet. */
+/** What these pages are and are not: official texts, Grulla's own explanation, no legal review yet. */
 export function LegalNotice({ rules }: { rules: PrivacyRules | undefined }) {
   const t = useTranslations("privacy");
   if (!rules) return null;

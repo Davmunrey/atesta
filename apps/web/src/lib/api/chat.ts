@@ -4,7 +4,7 @@ import { api } from "./client";
 import type { components } from "./schema";
 import { useMutation } from "./use-mutation";
 
-/** Atesta in Slack and Microsoft Teams (chat-notices and chat-desk specs). */
+/** Grulla in Slack and Microsoft Teams (chat-notices and chat-desk specs). */
 export type ChatDestination = components["schemas"]["ChatDestinationOut"];
 export type ChatDelivery = components["schemas"]["ChatDeliveryOut"];
 export type ChatKind = components["schemas"]["ChatKind"];

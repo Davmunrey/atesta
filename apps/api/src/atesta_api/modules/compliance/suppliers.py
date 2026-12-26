@@ -2,7 +2,7 @@
 with them, and when a person last reviewed them.
 
 One generic model: no framework is named here (rule 9). Each review writes an evidence statement
-on the common control. Atesta never decides whether a supplier is acceptable (ADR-005) and never
+on the common control. Grulla never decides whether a supplier is acceptable (ADR-005) and never
 contacts one.
 """
 

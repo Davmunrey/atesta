@@ -35,8 +35,14 @@ updates:
       web-minor-and-patch:
         update-types: ["minor", "patch"]
     ignore:
-      # Types must match the Node runtime major (.nvmrc, engines ">=22 <23"); bump both together.
+      # Types must match the Node runtime major (.nvmrc, engines ">=26 <27"); bump both together.
       - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # 31.3.0 moved the file that Vitest 5.1 reads uploads through: every test with a file fails.
+      - dependency-name: "jsdom"
+        versions: ["31.3.0"]
+      # typescript-eslint 8 supports TypeScript below 6.1.
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 10
 

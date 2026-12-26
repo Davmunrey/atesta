@@ -1,4 +1,4 @@
-"""A conversation with the Atesta team (customer-experience spec, issue 718; ADR-017 amendment 1).
+"""A conversation with the Grulla team (customer-experience spec, issue 718; ADR-017 amendment 1).
 
 A person writes from the app and the team answers in the operator portal. Whoever wrote last says
 who it waits for, and only the customer marks it as solved. The person who opened it, the owners
@@ -73,7 +73,7 @@ class SupportMessageOut(BaseModel):
     id: uuid.UUID
     turn: Turn
     body: str
-    written_by: uuid.UUID | None  # nobody's name: the Atesta team
+    written_by: uuid.UUID | None  # nobody's name: the Grulla team
     written_at: datetime
 
 
@@ -202,7 +202,7 @@ def _write(
 
 @router.get("")
 def read_support(member: Reader, session: DbSession) -> SupportOut:
-    """The reader's conversations with Atesta; an owner or an administrator reads all of them."""
+    """The reader's conversations with Grulla; an owner or an administrator reads all of them."""
     return SupportOut(answer_by=answer_by(datetime.now(UTC)), threads=_read(session, member))
 
 

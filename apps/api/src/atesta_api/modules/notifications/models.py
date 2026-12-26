@@ -95,7 +95,7 @@ class ServiceNotice(Base):
 
 
 class SupportThread(TenantMixin, Base):
-    """A conversation with the Atesta team (customer-experience spec, ADR-017 amendment 1). Its
+    """A conversation with the Grulla team (customer-experience spec, ADR-017 amendment 1). Its
     text and its state are its messages."""
 
     __tablename__ = "support_threads"
@@ -116,7 +116,7 @@ class SupportThread(TenantMixin, Base):
 
 class SupportMessage(TenantMixin, Base):
     """One turn. Append-only; the latest says who the conversation waits for. Only the operator's
-    role can add an answer, and an answer has no author: the team signs as Atesta."""
+    role can add an answer, and an answer has no author: the team signs as Grulla."""
 
     __tablename__ = "support_messages"
     __table_args__ = (

@@ -1,4 +1,4 @@
-"""Atesta's own policy templates (written-policies spec): content files, read once.
+"""Grulla's own policy templates (written-policies spec): content files, read once.
 
 They belong to common controls, never to a framework (rule 9), and are guidance pending review by
 a qualified person until `reviewed_by` names one.

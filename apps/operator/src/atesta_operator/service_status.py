@@ -1,6 +1,6 @@
 """The service's incidents (operator-portal spec, "Service status"; customer-experience spec, #721).
 
-What is written here is public at once, on the status page and in the app. It is about Atesta and
+What is written here is public at once, on the status page and in the app. It is about Grulla and
 no customer, so only the operator trail records it.
 """
 

@@ -1,7 +1,7 @@
 """Official forms (official-forms spec): the tables an authority asks for, filled in by the
 organization and written in the authority's file format.
 
-The form is catalog content and no framework is named here (rule 9). Atesta sends nothing to an
+The form is catalog content and no framework is named here (rule 9). Grulla sends nothing to an
 authority, and leaves empty what nobody recorded.
 """
 
@@ -473,7 +473,7 @@ def export_form(
     member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> Response:
-    """The file for the authority. Atesta sends it to nobody."""
+    """The file for the authority. Grulla sends it to nobody."""
     form = _form(session, framework_key)
     register = _register(form, _current(session, member.organization_id, framework_key))
     if any(f.blocking for f in register.findings()):

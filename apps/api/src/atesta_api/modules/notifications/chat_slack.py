@@ -61,7 +61,7 @@ TRANSIENT = frozenset(
 
 
 class SlackInstallError(Exception):
-    """Slack refused the code, or what it answered is not an install Atesta can use."""
+    """Slack refused the code, or what it answered is not an install Grulla can use."""
 
 
 class SlackUnavailableError(Exception):

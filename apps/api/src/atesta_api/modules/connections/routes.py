@@ -56,7 +56,7 @@ class ConnectionOut(BaseModel):
 
 
 class GoogleSubjectIn(BaseModel):
-    """The super admin Atesta reads as; the primary domain only when it differs (issue 398)."""
+    """The super admin Grulla reads as; the primary domain only when it differs (issue 398)."""
 
     email: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=254)]
     primary_domain: (
@@ -191,7 +191,7 @@ def set_google_subject(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> ConnectionOut:
-    """Onboarding step 3 for Google: who Atesta reads as. Never logged or audited (rule 2)."""
+    """Onboarding step 3 for Google: who Grulla reads as. Never logged or audited (rule 2)."""
     try:
         connection = service.set_google_subject(
             session,

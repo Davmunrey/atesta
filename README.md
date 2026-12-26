@@ -1,7 +1,7 @@
 # Grulla
 
-[![ci](https://github.com/Davmunrey/atesta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Davmunrey/atesta/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Davmunrey/atesta/badge)](https://scorecard.dev/viewer/?uri=github.com/Davmunrey/atesta)
+[![ci](https://github.com/Davmunrey/grulla/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Davmunrey/grulla/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Davmunrey/grulla/badge)](https://scorecard.dev/viewer/?uri=github.com/Davmunrey/grulla)
 
 Continuous audit readiness across compliance frameworks: one record of controls and evidence, mapped
 to every framework an organization prepares for. It starts with ENS (RD 311/2022) and NIS2 for Spanish
@@ -9,7 +9,7 @@ SMEs.
 
 > Readiness tool. Grulla does not issue certificates.
 
-The product was called Atesta until December 2026. The repository, its packages, database roles, environment
+The product was called Atesta until December 2026. Its packages, database roles, environment
 variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-grulla.md)).
 
 ## What it does
@@ -31,8 +31,8 @@ variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-gru
 
 ## Where it stands
 
-- **Not deployed.** Everything runs on a developer's machine and in CI. The AWS environment is written
-  in `infra/` and has never been applied, and no real customer tenant has been scanned.
+- **Not deployed.** Everything runs on a developer's machine and in CI. Production on OVHcloud and the AWS
+  option are written in `infra/` and have never been applied, and no real customer tenant has been scanned.
 - **Every framework pack is a draft:** ENS, NIS2 and its Implementing Regulation, GDPR, LOPDGDD,
   DORA and seven of its technical standards, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0, ISO/IEC 27001,
   27017, 27018, 27701 and 42001, and SOC 2. Few mappings have a
@@ -52,11 +52,11 @@ apps/
   web/        Next.js + TypeScript UI: the console and the public site
   operator/, operator-web/  The Grulla team's portal: API and UI (metadata only)
   mcp/        MCP server for AI agents
-scanner/      Container image: pinned Prowler + Grulla custom checks
+scanner/      Container image: pinned Prowler and the engine that reads connector definitions
 packages/
   core/       Pure domain logic: scoring, applicability, dates, risk, file formats
   ui/         Shared web UI (@atesta/ui): tokens, fonts, shared components, CSP build step
-catalog/      Common controls and framework packs (YAML): ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001, SOC 2
+catalog/      Common controls, framework packs, connectors, evidence guides and risk methods (YAML)
 infra/        OpenTofu (OVHcloud in the EU; AWS eu-south-2)
 docs/         Start at docs/README.md: requirements, architecture, data model, tests
 docs/adr/     Architecture decision records

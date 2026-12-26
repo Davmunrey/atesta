@@ -37,7 +37,7 @@ export function MaturityStep({ orgId, frameworkKey, scale }: { orgId: string; fr
   </>;
 }
 
-/** The level of one measure, chosen by a person; Atesta never proposes one (ADR-005). */
+/** The level of one measure, chosen by a person; Grulla never proposes one (ADR-005). */
 export function MaturityField({ scale, value, onChange }: { scale: Scale; value: string | null; onChange: (value: string | null) => void }) {
   const t = useTranslations("register.maturity");
   const label = useMaturityLabel(scale);

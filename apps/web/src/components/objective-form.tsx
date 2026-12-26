@@ -10,7 +10,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 const SOURCES = ["manual", "implemented", "assessed"] as const;
 const PERCENT = "%";
 
-/** One form sets an objective and changes it (governance spec). An indicator Atesta reads needs only
+/** One form sets an objective and changes it (governance spec). An indicator Grulla reads needs only
  *  its framework: the unit is a share, and nobody has to measure it. */
 export function ObjectiveForm({ orgId, objective: o, pending, error, submitLabel, onSubmit, cancel }: {
   orgId: string; objective?: ObjectiveSummary; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: ObjectiveInput) => void; cancel?: ReactNode;

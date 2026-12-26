@@ -26,7 +26,7 @@ type Kind = Literal[
     "check_fails",
 ]
 
-# Atesta's own mark, stated as such in the page: no guide sets one.
+# Grulla's own mark, stated as such in the page: no guide sets one.
 OLD_AFTER_MONTHS = 12
 
 

@@ -15,14 +15,14 @@ export const MAX_AGE_DAYS = 180;
 /** Section 2.5.3: listed in order of preference. The mailbox comes first (owner, 2026-11-24). */
 const CONTACTS = [
   "mailto:security@atesta.cloud",
-  "https://github.com/Davmunrey/atesta/security/advisories/new",
+  "https://github.com/Davmunrey/grulla/security/advisories/new",
 ];
 /** Section 2.5.2: every URI the file is served from. The site and the app share one export. */
 const CANONICAL = [
   "https://atesta.cloud/.well-known/security.txt",
   "https://app.atesta.cloud/.well-known/security.txt",
 ];
-const POLICY = "https://github.com/Davmunrey/atesta/blob/main/SECURITY.md";
+const POLICY = "https://github.com/Davmunrey/grulla/blob/main/SECURITY.md";
 const DAY_MS = 86_400_000;
 const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i;
 

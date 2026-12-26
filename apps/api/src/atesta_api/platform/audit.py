@@ -149,13 +149,13 @@ def record_by_atesta(
     request_id: str,
     metadata: Mapping[str, Scalar] | None = None,
 ) -> uuid.UUID:
-    """A customer-visible event the Atesta team caused: Activity shows "Equipo de Atesta".
+    """A customer-visible event the Grulla team caused: Activity shows "Equipo de Grulla".
 
     No actor column is named at all, so the insert stays inside the role's column grant; the
     database's `operator_audit_write` policy also holds the `operator.` prefix and the NULL actor.
     """
     if not action.startswith("operator."):
-        raise ValueError(f"an Atesta event's action starts with operator., got {action!r}")
+        raise ValueError(f"a Grulla event's action starts with operator., got {action!r}")
     event_id = uuid.uuid4()
     session.execute(
         insert(_BY_ATESTA).values(

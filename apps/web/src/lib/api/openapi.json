@@ -12442,7 +12442,7 @@
       },
       "ExpectedEvidence": {
         "additionalProperties": false,
-        "description": "What an auditor is likely to ask for, in Atesta's own words with the guide reference.\nA candidate until the owner signs it: a signature is the reviewer's name and the date.",
+        "description": "What an auditor is likely to ask for, in Grulla's own words with the guide reference.\nA candidate until the owner signs it: a signature is the reviewer's name and the date.",
         "properties": {
           "items": {
             "items": {
@@ -13974,7 +13974,7 @@
         "type": "object"
       },
       "GoogleSubjectIn": {
-        "description": "The super admin Atesta reads as; the primary domain only when it differs (issue 398).",
+        "description": "The super admin Grulla reads as; the primary domain only when it differs (issue 398).",
         "properties": {
           "email": {
             "maxLength": 254,
@@ -16973,7 +16973,7 @@
       },
       "MaturityLevel": {
         "additionalProperties": false,
-        "description": "One step of a maturity scale. The names are Atesta's summary of the guide's levels.",
+        "description": "One step of a maturity scale. The names are Grulla's summary of the guide's levels.",
         "properties": {
           "en": {
             "minLength": 1,
@@ -18945,7 +18945,7 @@
       },
       "NationalContext": {
         "additionalProperties": false,
-        "description": "What official national sources say about the act, checked on a date. The summary is\nAtesta's own words; references quote the official text.",
+        "description": "What official national sources say about the act, checked on a date. The summary is\nGrulla's own words; references quote the official text.",
         "properties": {
           "authorities": {
             "items": {
@@ -21755,7 +21755,7 @@
         "type": "object"
       },
       "PolicyIn": {
-        "description": "A template, a link, or neither: an empty policy to write in Atesta.",
+        "description": "A template, a link, or neither: an empty policy to write in Grulla.",
         "properties": {
           "locale": {
             "anyOf": [
@@ -26349,7 +26349,7 @@
       },
       "ReportWorkbook": {
         "additionalProperties": false,
-        "description": "The authority's own file, which the person downloads there: Atesta does not serve it.",
+        "description": "The authority's own file, which the person downloads there: Grulla does not serve it.",
         "properties": {
           "authority": {
             "minLength": 1,
@@ -26621,7 +26621,7 @@
       },
       "RequirementContext": {
         "additionalProperties": false,
-        "description": "Official text of one requirement (content model v2), or Atesta's own guide where the\nstandard's text is licensed and cannot be stored (reference-packs spec). Selection tables by\ncategory or dimension are optional; an act also published in English carries its official\nEnglish text.",
+        "description": "Official text of one requirement (content model v2), or Grulla's own guide where the\nstandard's text is licensed and cannot be stored (reference-packs spec). Selection tables by\ncategory or dimension are optional; an act also published in English carries its official\nEnglish text.",
         "properties": {
           "applicability_es": {
             "anyOf": [
@@ -28107,7 +28107,7 @@
       },
       "Rule": {
         "additionalProperties": false,
-        "description": "One option or duty: Atesta's short label and the official text behind it.",
+        "description": "One option or duty: Grulla's short label and the official text behind it.",
         "properties": {
           "cite_en": {
             "title": "Cite En",
@@ -28797,7 +28797,7 @@
       },
       "ScopeGuideStep": {
         "additionalProperties": false,
-        "description": "One valuation question: an asset type and one dimension key, in Atesta's own words.",
+        "description": "One valuation question: an asset type and one dimension key, in Grulla's own words.",
         "properties": {
           "asset": {
             "enum": [
@@ -39335,7 +39335,7 @@
     },
     "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/topic": {
       "post": {
-        "description": "Which records answer it, when Atesta recognised others or none.",
+        "description": "Which records answer it, when Grulla recognised others or none.",
         "operationId": "choose_question_topic_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__topic_post",
         "parameters": [
           {
@@ -39414,7 +39414,7 @@
     },
     "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/status": {
       "post": {
-        "description": "Sent, dropped, or open again. Atesta sends nothing: a person says that they did.",
+        "description": "Sent, dropped, or open again. Grulla sends nothing: a person says that they did.",
         "operationId": "set_client_questionnaire_status_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__status_post",
         "parameters": [
           {
@@ -40038,7 +40038,7 @@
     },
     "/api/v1/orgs/{org_id}/connections/{connection_id}/google": {
       "put": {
-        "description": "Onboarding step 3 for Google: who Atesta reads as. Never logged or audited (rule 2).",
+        "description": "Onboarding step 3 for Google: who Grulla reads as. Never logged or audited (rule 2).",
         "operationId": "set_google_subject_api_v1_orgs__org_id__connections__connection_id__google_put",
         "parameters": [
           {
@@ -43326,7 +43326,7 @@
     },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/form/package": {
       "post": {
-        "description": "The file for the authority. Atesta sends it to nobody.",
+        "description": "The file for the authority. Grulla sends it to nobody.",
         "operationId": "export_form_api_v1_orgs__org_id__frameworks__framework_key__form_package_post",
         "parameters": [
           {
@@ -44773,7 +44773,7 @@
     },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records/{report_id}/workbook": {
       "post": {
-        "description": "The authority's workbook, chosen by the person, with the saved answers in it. The file is\nneither stored nor logged, and Atesta sends it to nobody.",
+        "description": "The authority's workbook, chosen by the person, with the saved answers in it. The file is\nneither stored nor logged, and Grulla sends it to nobody.",
         "operationId": "fill_workbook_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__workbook_post",
         "parameters": [
           {
@@ -45138,7 +45138,7 @@
     },
     "/api/v1/orgs/{org_id}/incidents/criteria": {
       "get": {
-        "description": "The official text that explains each incident flag, from the active packs. Atesta shows the\ntext; whether an incident meets it is the organization's decision (ADR-005).",
+        "description": "The official text that explains each incident flag, from the active packs. Grulla shows the\ntext; whether an incident meets it is the organization's decision (ADR-005).",
         "operationId": "incident_criteria_api_v1_orgs__org_id__incidents_criteria_get",
         "parameters": [
           {
@@ -54494,7 +54494,7 @@
     },
     "/api/v1/orgs/{org_id}/support": {
       "get": {
-        "description": "The reader's conversations with Atesta; an owner or an administrator reads all of them.",
+        "description": "The reader's conversations with Grulla; an owner or an administrator reads all of them.",
         "operationId": "read_support_api_v1_orgs__org_id__support_get",
         "parameters": [
           {

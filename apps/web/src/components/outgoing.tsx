@@ -6,7 +6,7 @@ import { LOCALE } from "@atesta/ui/i18n/locale";
 import english from "../../messages/en.json";
 import spanish from "../../messages/outgoing-es.json";
 
-/** What an employee, an auditor or a client reads (english-only spec). Atesta itself is in English. */
+/** What an employee, an auditor or a client reads (english-only spec). Grulla itself is in English. */
 export type OutgoingLanguage = "en" | "es";
 
 /** The Spanish texts over the English ones, so a text that is missing reads in English and never as its key. */
@@ -27,7 +27,7 @@ export function InLanguage({ language, children }: { language: OutgoingLanguage;
   return <NextIntlClientProvider {...IN[language]} timeZone={useTimeZone()}>{children}</NextIntlClientProvider>;
 }
 
-/** Texts for something that leaves Atesta without being drawn on the page: a file or a message to copy. */
+/** Texts for something that leaves Grulla without being drawn on the page: a file or a message to copy. */
 export const outgoing = (language: OutgoingLanguage) => createTranslator(IN[language]);
 
 /** Which language a document is in. */

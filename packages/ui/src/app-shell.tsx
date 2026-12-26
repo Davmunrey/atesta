@@ -43,7 +43,7 @@ export const subscribeMedia = (l: () => void) => {
 export const isDesktop = () => !hasMedia() || window.matchMedia(DESKTOP).matches;
 
 /**
- * The frame of every signed-in Atesta app (console-shell spec; ADR-017, "Design system"): the ink
+ * The frame of every signed-in Grulla app (console-shell spec; ADR-017, "Design system"): the ink
  * top bar with the lockup, grouped side navigation (a rail on desktop, a drawer below), notices and
  * the page. Each app passes its own navigation, top-bar content and account menu. An app other than
  * the console names itself beside the lockup (`label`, with a short form for phones), so staff never

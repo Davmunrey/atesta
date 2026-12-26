@@ -45,7 +45,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-          version: "0.11.32"
+          version: "0.14.0"
       - name: Install
         run: uv sync --all-packages --locked
       - name: Lint and format
@@ -78,7 +78,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-          version: "0.11.32"
+          version: "0.14.0"
       - name: Changelog fragment
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -201,7 +201,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-          version: "0.11.32"
+          version: "0.14.0"
       - name: Install Safari's engine
         run: |
           uv sync --all-packages --locked
@@ -254,7 +254,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-          version: "0.11.32"
+          version: "0.14.0"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: package.json
@@ -303,7 +303,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-          version: "0.11.32"
+          version: "0.14.0"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: package.json
@@ -418,7 +418,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-          version: "0.11.32"
+          version: "0.14.0"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: package.json
@@ -461,7 +461,7 @@ jobs:
           persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
-          tofu_version: 1.13.9
+          tofu_version: 1.13.12
       - name: Format
         run: tofu fmt -check -recursive infra
       - name: Validate dev

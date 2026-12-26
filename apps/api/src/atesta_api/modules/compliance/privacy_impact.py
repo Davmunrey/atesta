@@ -1,6 +1,6 @@
 """Data protection impact assessments of a processing activity (privacy-register spec, #609).
 
-A person marks the official criteria, writes the assessment and decides; Atesta quotes the texts
+A person marks the official criteria, writes the assessment and decides; Grulla quotes the texts
 and never concludes that an assessment is needed or enough (ADR-005).
 """
 

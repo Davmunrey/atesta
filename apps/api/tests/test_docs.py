@@ -2,6 +2,7 @@
 (#682)."""
 
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -52,3 +53,15 @@ def test_the_checks_catch_what_they_are_for() -> None:
         "docs/none.md"
     ]
     assert undefined("FR-01 and FR-99", _defined()) == {"FR-99"}
+
+
+def test_no_file_names_the_repository_by_its_old_name() -> None:
+    """GitHub redirects old links, but not the name AWS trusts for deploys."""
+    old = "Davmunrey/" + "atesta"
+    found = subprocess.run(  # noqa: S603 - fixed arguments
+        ["git", "grep", "-il", old],  # noqa: S607 - git from PATH, as in CI
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert (found.returncode, found.stdout) == (1, "")  # 1: git looked and found nothing

@@ -1,7 +1,7 @@
 """Incident register with reporting clocks (recorded-routines spec, part B).
 
 Clocks are framework-pack content (`reporting_clocks`, rule 9), read from the active catalog;
-atesta_core.clocks computes their states. Atesta shows due times; whether a notification is owed,
+atesta_core.clocks computes their states. Grulla shows due times; whether a notification is owed,
 and to whom, is the organization's decision (ADR-005).
 """
 
@@ -735,7 +735,7 @@ def list_incidents(
 def incident_criteria(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[CriterionOut]:
-    """The official text that explains each incident flag, from the active packs. Atesta shows the
+    """The official text that explains each incident flag, from the active packs. Grulla shows the
     text; whether an incident meets it is the organization's decision (ADR-005)."""
     del member  # any member may read the catalog text
     keys = [f.key for f in active_frameworks(session)]

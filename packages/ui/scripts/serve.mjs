@@ -1,7 +1,7 @@
 /**
  * Stand-in for CloudFront in e2e (web-shell and infra specs): serves an app's static export,
  * routes /api and /auth to its API, and adds the security headers the response headers policy
- * adds. Shared by every Atesta web app (ADR-017). Usage, from the app's directory:
+ * adds. Shared by every Grulla web app (ADR-017). Usage, from the app's directory:
  * node node_modules/@atesta/ui/scripts/serve.mjs   (PORT 3000, API_ORIGIN http://127.0.0.1:8000,
  * NO_REFERRER: comma-separated path prefixes sent with Referrer-Policy no-referrer,
  * TLS=1: HTTPS with a certificate made at start. Safari stores no Secure cookie from plain HTTP,

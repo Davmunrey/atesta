@@ -39,7 +39,7 @@ function PortfolioView() {
 }
 
 /** The cover of a client's monthly report with "Preparado con" (consultancy-brand spec, A8), as the
- *  product prints it: the consultancy's name and logo beside the Atesta mark. */
+ *  product prints it: the consultancy's name and logo beside the Grulla mark. */
 function BrandedReport() {
   const report = useTranslations("report");
   const brand = useTranslations("consultancyBrand");

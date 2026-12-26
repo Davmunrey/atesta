@@ -3,7 +3,7 @@
 # environment. AWS is postponed by the owner (2026-11-13): nothing has been applied yet.
 
 terraform {
-  required_version = "= 1.13.9"
+  required_version = "= 1.13.12"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -73,7 +73,7 @@ module "staff_cognito" {
 
 module "github_oidc" {
   source       = "../../modules/github-oidc"
-  repository   = "Davmunrey/atesta"
+  repository   = "Davmunrey/grulla"
   state_bucket = var.state_bucket
 }
 
