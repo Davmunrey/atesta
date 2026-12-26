@@ -126,8 +126,13 @@ variable "worker_count" {
   default = 1
 }
 
+variable "awake" {
+  description = "False: every service runs no task, the erasure schedule is off and the alarms are silent."
+  type        = bool
+}
+
 variable "egress_count" {
-  description = "Egress proxy tasks: one in dev, one per zone in prod."
+  description = "Egress proxy tasks: one, or one per zone with a NAT gateway in each."
   type        = number
   default     = 1
 }
@@ -631,11 +636,12 @@ resource "aws_ecs_task_definition" "this" {
   family                   = "${var.name}-${each.key}"
   network_mode             = "awsvpc"
   requires_compatibilities = ["FARGATE"]
-  cpu                      = each.key == "worker" ? "512" : "256"
-  memory                   = each.key == "worker" ? "1024" : "512"
-  execution_role_arn       = aws_iam_role.execution.arn
-  task_role_arn            = each.value
-  container_definitions    = jsonencode([merge(local.containers[each.key], { name = each.key, essential = true })])
+  cpu                      = "256"
+  # The worker holds a whole scan output while it ingests it: 650 MB at the 100 MB limit (#781).
+  memory                = each.key == "worker" ? "1024" : "512"
+  execution_role_arn    = aws_iam_role.execution.arn
+  task_role_arn         = each.value
+  container_definitions = jsonencode([merge(local.containers[each.key], { name = each.key, essential = true })])
   runtime_platform {
     operating_system_family = "LINUX"
     cpu_architecture        = "X86_64"
@@ -688,7 +694,7 @@ resource "aws_ecs_service" "egress" {
   name            = "${var.name}-egress"
   cluster         = aws_ecs_cluster.this.id
   task_definition = aws_ecs_task_definition.egress.arn
-  desired_count   = var.egress_count
+  desired_count   = var.awake ? var.egress_count : 0
   launch_type     = "FARGATE"
   network_configuration {
     subnets          = var.private_subnet_ids
@@ -708,7 +714,7 @@ resource "aws_ecs_service" "worker" {
   name            = "${var.name}-worker"
   cluster         = aws_ecs_cluster.this.id
   task_definition = aws_ecs_task_definition.this["worker"].arn
-  desired_count   = var.worker_count
+  desired_count   = var.awake ? var.worker_count : 0
   launch_type     = "FARGATE"
   network_configuration {
     subnets          = var.private_subnet_ids
@@ -749,6 +755,7 @@ resource "aws_cloudwatch_metric_alarm" "scan_failure_rate" {
   evaluation_periods  = 1
   treat_missing_data  = "notBreaching"
   alarm_actions       = [var.alert_topic_arn]
+  actions_enabled     = var.awake
   metric_query {
     id          = "rate"
     expression  = "IF(FILL(finished, 0) >= 20, 100 * FILL(failed, 0) / FILL(finished, 0), 0)"

@@ -60,12 +60,20 @@ jobs:
       - name: Init
         run: $TOFU init -input=false -backend-config="bucket=$TF_VAR_state_bucket"
       - name: Settings
+        id: settings
         env:
           TFVARS_JSON: ${{ vars.TFVARS_JSON }}
         run: |
           echo "$TFVARS_JSON" | jq -e '.edge.aliases[0] and .edge.admin_aliases[0] and .edge.api_origin_domain' > /dev/null \
             || { echo "TFVARS_JSON needs edge (see docs/runbooks/deploy.md)"; exit 1; }
+          # Any other value, or prod, could skip the migrations below and still roll new images.
+          echo "$TFVARS_JSON" | jq -e --arg env "$DEPLOY_ENV" \
+            '(has("awake") | not) or ($env == "dev" and (.awake | type) == "boolean")' > /dev/null \
+            || { echo "awake is for dev only, and true or false (runbook 7c)"; exit 1; }
           echo "$TFVARS_JSON" > settings.json
+          # Asleep (dev, runbook 7c) there is no way out for a migration task and nothing to smoke
+          # test; the deploy that wakes it runs both.
+          echo "awake=$(jq 'if has("awake") then .awake else true end' settings.json)" >> "$GITHUB_OUTPUT"
           $TOFU output -json deploy > deploy.json
       - name: Build and push images
         run: |
@@ -115,10 +123,13 @@ jobs:
               | .edge.admin_content_security_policy = $admin_csp[0].policy' \
             settings.json > "infra/envs/$DEPLOY_ENV/deploy.auto.tfvars.json"
       - name: Run migrations
+        if: steps.settings.outputs.awake == 'true'
         run: |
           # Only what the migration needs (first deploy included): cluster, task definition and
-          # the tasks' egress to Postgres and HTTPS. Services keep running the old image.
+          # the tasks' egress to Postgres and HTTPS, and the network's ways out, which exist only
+          # while the services do (#781). Services keep running the old image.
           $TOFU apply -input=false -auto-approve \
+            '-target=module.platform.module.network' \
             '-target=module.platform.module.ecs[0].aws_ecs_cluster.this' \
             '-target=module.platform.module.ecs[0].aws_ecs_task_definition.this["migrate"]' \
             '-target=module.platform.module.ecs[0].aws_vpc_security_group_egress_rule.app_db' \
@@ -136,6 +147,11 @@ jobs:
             --query 'tasks[0].containers[0].exitCode' --output text)
           echo "migration exitCode=$code"
           test "$code" = "0"
+      # Off only while dev sleeps (runbook 7c); the last step uses the list.
+      - name: Alarms that were off
+        run: |
+          aws cloudwatch describe-alarms --alarm-name-prefix "atesta-$DEPLOY_ENV-" \
+            --query 'MetricAlarms[?!ActionsEnabled].AlarmName' --output json > alarms-off.json
       - name: Apply
         run: $TOFU apply -input=false -auto-approve
       - name: Upload web
@@ -160,7 +176,14 @@ jobs:
             --cache-control "no-cache"
           aws cloudfront create-invalidation --distribution-id "$(jq -er .admin_distribution deploy.json)" \
             --paths "/*" > /dev/null
+      # The apply does not wait for the containers, and a dev that wakes has no old ones to answer.
+      - name: Services are up
+        if: steps.settings.outputs.awake == 'true'
+        run: |
+          aws ecs wait services-stable --cluster "$(jq -er .cluster deploy.json)" \
+            --services "atesta-$DEPLOY_ENV-api" "atesta-$DEPLOY_ENV-operator"
       - name: Smoke
+        if: steps.settings.outputs.awake == 'true'
         run: |
           host=$(jq -r .hostname deploy.json)
           sleep 30
@@ -182,3 +205,12 @@ jobs:
           status=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/api/v1/staff")
           test "$status" = "404" || { echo "console /api/v1/staff returned $status, expected 404"; exit 1; }
           echo "smoke ok: headers present, API answers 401 without a session, security.txt served, portal routed apart"
+      # An alarm emails when its state changes. One that went off in silence while dev slept would
+      # stay as it is and never speak, so it starts again from OK.
+      - name: Rearm the alarms
+        if: steps.settings.outputs.awake == 'true'
+        run: |
+          jq -r '.[]' alarms-off.json | while read -r alarm; do
+            aws cloudwatch set-alarm-state --alarm-name "$alarm" --state-value OK \
+              --state-reason "The environment woke up"
+          done

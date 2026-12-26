@@ -153,8 +153,20 @@ jobs:
       # Downloads while the checks below run; "Install Safari's engine" waits for it (#657).
       - name: Start installing Safari's engine
         run: |
-          (code=0; pnpm exec playwright install --with-deps webkit || code=$?; echo "$code" > "$RUNNER_TEMP/webkit.exit") \
-            > "$RUNNER_TEMP/webkit.log" 2>&1 &
+          # The mirror sometimes stops answering, and a second try works (#657): only a hang gets one.
+          # The first limit is over the 9 minutes that a slow mirror has needed (#704).
+          (
+            for limit in 600 480; do
+              code=0
+              timeout --kill-after=10 "$limit" pnpm exec playwright install --with-deps webkit || code=$?
+              [ "$code" -ge 124 ] || break
+              echo "No end after $limit seconds (code $code)"
+              sudo pkill -x apt-get || true
+              for _ in $(seq 60); do pgrep -x dpkg > /dev/null || break; sleep 1; done
+              sudo dpkg --configure -a || true
+            done
+            echo "$code" > "$RUNNER_TEMP/webkit.exit"
+          ) > "$RUNNER_TEMP/webkit.log" 2>&1 &
       - name: Types
         run: pnpm typecheck
       - name: Lint
@@ -193,7 +205,7 @@ jobs:
       - name: Install Safari's engine
         run: |
           uv sync --all-packages --locked
-          # The Ubuntu mirror has needed over 9 minutes for the packages (#704).
+          # Both tries of the step above fit in this wait.
           for _ in $(seq 1200); do [ -s "$RUNNER_TEMP/webkit.exit" ] && break; sleep 1; done
           cat "$RUNNER_TEMP/webkit.log"
           [ -s "$RUNNER_TEMP/webkit.exit" ] || { echo "::error::Safari's engine was still downloading after 20 minutes"; exit 1; }
