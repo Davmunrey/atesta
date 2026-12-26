@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useId, useSyncExternalStore } from "react";
+import { useId } from "react";
 import type { Scope } from "@/lib/api/tokens";
 import { CopyButton } from "./copy-button";
 
@@ -29,16 +29,14 @@ export const MCP_TOOLS: { read: { name: string; scope: Scope | null }[]; write: 
   ],
 };
 const SECTIONS = ["what", "safety", "setup", "hosted", "tools"] as const;
-const noChanges = () => () => {}; // the page's origin never changes while it is open
 const LOCAL_SERVERS = "https://modelcontextprotocol.io/docs/develop/connect-local-servers";
 
 /** How to connect an AI agent to Grulla over MCP (public-api-docs spec, issue 334). */
 export function McpGuide() {
   const t = useTranslations("mcpGuide");
   const configId = useId();
-  const origin = useSyncExternalStore(noChanges, () => window.location.origin, () => "https://…");
   const config = JSON.stringify({ mcpServers: { grulla: { command: "grulla-mcp", env: {
-    GRULLA_API_URL: origin, GRULLA_API_KEY: "grulla_…" } } } }, null, 2);
+    GRULLA_API_URL: "https://…", GRULLA_API_KEY: "grulla_…" } } } }, null, 2);
   return <main id="content" tabIndex={-1} className="policy-page">
     <div className="policy-heading">
       <h1 className="page-title">{t("title")}</h1>
@@ -62,7 +60,8 @@ export function McpGuide() {
         <section id="setup" aria-labelledby="setup-title">
           <h2 id="setup-title">{t("setup.title")}</h2>
           <ol>
-            <li>{t.rich("setup.key", { link: (chunks) => <Link href="/app/integrations" className="underline">{chunks}</Link> })}</li>
+            {/* A document load: the console can be on another host. */}
+            <li>{t.rich("setup.key", { link: (chunks) => <a href="/app/integrations" className="underline">{chunks}</a> })}</li>
             <li>{t("setup.install")}</li>
             <li>{t.rich("setup.config", { link: (chunks) => <a href={LOCAL_SERVERS} className="underline" rel="noopener">{chunks}</a> })}</li>
           </ol>

@@ -41,13 +41,10 @@ OLDEST_PENDING_MINUTES = 60
 
 def web_problems(entries: Iterable[dict[str, Any]], now: float) -> list[str]:
     """From Caddy's access log: server errors of the last 5 minutes and how slow the last 15 were.
-    Only what a service answered counts: a page from the disk is always fast."""
+    Only what a service answered counts (the Caddyfile names it): Caddy's own answers are fast."""
     errors, slow = 0, []
     for entry in entries:
-        request = entry.get("request")
-        if not isinstance(request, dict) or not request.get("uri", "").startswith(
-            ("/api/", "/auth/")
-        ):
+        if not entry.get("service"):
             continue
         age = now - float(entry.get("ts", 0))
         if entry.get("status", 0) >= 500 and age <= 300:

@@ -15,6 +15,7 @@ ROOT = Path(__file__).parents[2]
 INFRA = ROOT / "infra" / "ovh"
 RUNBOOK = (ROOT / "docs" / "runbooks" / "deploy-ovh.md").read_text()
 HOSTS = "ATESTA_WEB_HOST=app.staging.example\nATESTA_ADMIN_HOST=admin.staging.example\n"
+HOSTS += "ATESTA_SITE_HOST=site.staging.example\n"
 SECRETS = ("s3-secret", "aws-secret", "registry-secret")
 TOFU = """#!/bin/sh
 echo "$@ aws=$AWS_ACCESS_KEY_ID/$AWS_PROFILE data=$TF_DATA_DIR" >>{root}/tofu.log
@@ -143,6 +144,8 @@ def test_up_makes_the_servers_fills_them_and_puts_the_version_in_service(staging
     for name in ("app", "owner"):  # carried over: they are not settings
         assert staging.files()["jobs", f"database-{name}.env"] == {}
     assert "made-on-app" in staging.log("read")
+    for name in ("app", "admin", "site", "www.site"):
+        assert f"{name}.staging.example" in done.stdout
 
 
 def test_every_container_finds_its_files_and_the_runbook_names_every_setting(
@@ -247,3 +250,11 @@ def test_it_says_what_is_missing(staging: Staging) -> None:
     done = staging.run("down", ATESTA_STAGING="")
     assert done.returncode != 0 and "ATESTA_STAGING" in done.stderr
     assert staging.log("tofu.log") == ""
+
+
+def test_a_missing_name_stops_it_before_anything_is_made(staging: Staging) -> None:
+    (staging.root / "app.env").write_text("ATESTA_WEB_HOST=app.staging.example\n")
+    done = staging.up()
+    assert done.returncode != 0 and "Traceback" not in done.stderr
+    assert "ATESTA_ADMIN_HOST, ATESTA_SITE_HOST" in done.stderr
+    assert "apply" not in staging.log("tofu.log")

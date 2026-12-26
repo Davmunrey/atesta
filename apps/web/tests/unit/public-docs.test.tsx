@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
@@ -74,4 +74,19 @@ it("explains the safety model and says the hosted server is not available yet", 
   cleanup();
   renderWithProviders(<McpGuide />);
   expect(screen.getByRole("heading", { level: 1, name: "AI agent guide (MCP)" })).toBeTruthy();
+});
+
+it("opens the console from a public page with a plain link: it can be on another host, which the policy lets no page fetch ahead", () => {
+  const components = join(import.meta.dirname, "../../src/components");
+  const inConsole = ["console-shell.tsx"];
+  const ahead = readdirSync(components, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".tsx") && !inConsole.includes(file) && /<Link href="\/(app|auth|signin)\b/.test(readFileSync(join(components, file), "utf8")));
+  expect(ahead).toEqual([]);
+});
+
+it("asks for the console's address in the client's configuration: the page's own may be the public site's, where no API answers", () => {
+  renderWithProviders(<McpGuide />);
+  const config = JSON.parse(screen.getByRole<HTMLTextAreaElement>("textbox").value);
+  expect(config.mcpServers.grulla.env.GRULLA_API_URL).toBe("https://…");
+  expect(screen.getByText(/the address where you open the console/)).toBeTruthy();
 });

@@ -4281,7 +4281,7 @@
       "title": "Connect an agent on your computer",
       "key": "An admin creates a token in <link>Integrations</link> with only the permissions the agent needs.",
       "install": "Install the grulla-mcp server on the computer where the agent runs. It is not publicly distributed yet: for now, Grulla provides it to pilot customers only.",
-      "config": "Add it to your MCP client's configuration with the token in env, as the <link>official MCP documentation</link> explains. For example:",
+      "config": "Add it to your MCP client's configuration with the token in env, as the <link>official MCP documentation</link> explains. In GRULLA_API_URL put the address where you open the console, without the path. For example:",
       "configLabel": "Client configuration",
       "secret": "The token is a secret: keep it only in that configuration, and revoke it in Integrations when it is no longer needed.",
       "copy": "Copy configuration"
