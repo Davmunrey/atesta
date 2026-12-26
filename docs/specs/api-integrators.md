@@ -1,10 +1,11 @@
 # Spec: the API for integrators (more scopes, webhooks, versioning)
 
-- Issues: #579 (scopes), #580 (webhooks), #581 (versioning), #582 (consultancies, assessment only).
+- Issues: #579 (scopes), #580 (webhooks), #581 (versioning), #582 (consultancies).
   Extends `api-keys-v2.md` and `public-api-docs.md`. Decision records: ADR-018 and ADR-012
   amendment 13, both accepted.
 - Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
-  not checked again one by one). Part D (#582) is an assessment only and stays open.
+  not checked again one by one). Part D (#582) was an assessment then; it was
+  built on 2026-12-26, with the recommendation it gave. The owner had said "Adelante con todo, tú siempre decides".
 
 ## Problem
 
@@ -120,7 +121,7 @@ one or the other, so a route added later must be decided:
   Regenerating refuses to write one. Limit: it does not stop somebody editing the file by hand; the
   file's diff is what the reviewer reads.
 
-## Part D. Consultancies (#582): assessment, nothing built
+## Part D. Consultancies (#582): one token per client, made in one step
 
 | | One key per client (today) | One key for several clients |
 | --- | --- | --- |
@@ -130,10 +131,25 @@ one or the other, so a route added later must be decided:
 | Change to the isolation model | none | ADR-012 and ADR-016 say one organization per key |
 | Work for a consultancy with 20 clients | 20 keys | 1 key |
 
-**Recommendation:** keep one key per client, and remove the work instead: create the same key in
-several organizations in one step, from the portfolio, each client keeping its own revocable key.
-It gives consultancies the convenience without widening what one leak exposes. It needs no
-amendment. It is a separate piece of work under #582.
+**Decision:** one key per client, and the work is removed instead: the same settings make a key in
+several organizations in one step, from the portfolio. It gives consultancies the convenience
+without widening what one leak exposes, and needs no amendment.
+
+- [x] Whoever administers more than one organization opens "API tokens for your clients" from the
+  portfolio, writes the settings once and picks the clients. Suspended organizations, and those that
+  do not let this person in, are not offered.
+- [x] **One request per client,** the same one that Integrations makes, in that client's own tenant
+  context (ADR-012). Each client has its own secret, audit event, usage log and way to revoke it. No
+  endpoint is new, and none accepts several organizations.
+- [x] The page says for which clients it failed and why, and leaves those selected to try again. The
+  keys already made stay on the page. A double press makes one key per client.
+- [x] **Shown once.** The list can be copied or saved as a CSV file, which the browser writes: the
+  secrets are never sent back or stored by the console. A client's name is never read as a formula.
+  Leaving the page before either asks first, also with the Back button.
+- [x] A client that gave no answer is not offered again as failed: its token may exist, so the page links to its
+  Integrations to look first.
+- Limits: it does not revoke or renew several keys at once, and every key acts for the person who
+  made it, so it stops if that person stops administering the client.
 
 ## Out of scope
 

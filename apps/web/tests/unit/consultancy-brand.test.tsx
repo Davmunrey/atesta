@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { BrandForClients, BrandPanel, PreparedWith, TopbarBrand } from "@/components/brand";
 import { MAX_LOGO, fit, toLogo } from "@/lib/logo";
-import { brandable, type Membership } from "@/lib/org";
+import { administered, type Membership } from "@/lib/org";
 vi.mock("@/lib/logo", async (original) => { const real = await original<typeof import("@/lib/logo")>(); return { ...real, toLogo: vi.fn(real.toLogo) }; });
 import { renderWithProviders, stubApi } from "./render";
 
@@ -84,7 +84,7 @@ it("lets the owner see it in Settings and take it out", async () => {
 
 it("offers it only for organizations the person administers", () => {
   const all = [client("a"), client("b", { role: "owner" }), client("c", { role: "member" }), client("d", { role: "auditor" }), client("e", { suspended: true })];
-  expect(brandable(all).map((m) => m.organization_id)).toEqual(["a", "b"]);
+  expect(administered(all).map((m) => m.organization_id)).toEqual(["a", "b"]);
 });
 
 it("fits a picture in the limits without enlarging it, and says when it cannot read one", async () => {

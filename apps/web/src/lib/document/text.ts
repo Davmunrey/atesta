@@ -33,11 +33,13 @@ export function markdown(doc: DocumentFile): string {
 }
 
 /** Spreadsheet formula injection: the same rule as the API's exports (OWASP CSV injection). */
-const safe = (cell: Cell) => typeof cell === "string" && /^[=+\-@\t\r]/.test(cell) ? `'${cell}` : plain(cell);
+export const safe = (cell: Cell) => typeof cell === "string" && /^[=+\-@\t\r]/.test(cell) ? `'${cell}` : plain(cell);
 const quoted = (text: string) => /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+
+/** Rows as a CSV file: the byte order mark lets Excel read the accents. */
+export const csvRows = (rows: Cell[][]): string => "\uFEFF" + rows.map((r) => r.map((c) => quoted(safe(c))).join(",")).join("\r\n") + "\r\n";
 
 export function csv(doc: DocumentFile): string {
   const { columns, rows } = doc.flat;
-  // The byte order mark lets Excel read the accents.
-  return "\uFEFF" + [...about(doc).map((l) => [`# ${l.replace(/\s+/g, " ")}`]), columns, ...rows].map((r) => r.map((c) => quoted(safe(c))).join(",")).join("\r\n") + "\r\n";
+  return csvRows([...about(doc).map((l) => [`# ${l.replace(/\s+/g, " ")}`]), columns, ...rows]);
 }
