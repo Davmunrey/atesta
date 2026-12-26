@@ -57,11 +57,12 @@ def _access(look: _Look) -> Iterator[Asked]:
     closed = [r for r in access_reviews(look.session, look.member.organization_id) if r.closed_at]
     last = max(closed, key=lambda r: r.closed_at or r.created_at, default=None)
     for r in closed:
-        if r.closed_at and r.removals_pending and (r is last or r.id in look.before):
+        if r.closed_at and (r is last or r.id in look.before):
             on = local_day(r.closed_at)
-            yield Asked(
-                "accounts_to_remove", "access_review", r.id, r.title, r.removals_pending, on
-            )
+            if n := r.removals_pending:
+                yield Asked("accounts_to_remove", "access_review", r.id, r.title, n, on)
+            if n := r.removals_contradicted:
+                yield Asked("accounts_still_listed", "access_review", r.id, r.title, n, on)
 
 
 def _training(look: _Look) -> Iterator[Asked]:

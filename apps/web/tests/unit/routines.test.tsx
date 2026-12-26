@@ -26,7 +26,8 @@ const review = (decisions: (null | "keep" | "revoke")[], closed = false) => ({
   id: "r1", title: "Q4", system: "Microsoft 365", due_on: null, created_at: "2026-11-23T10:00:00Z", closed_at: closed ? "2026-11-23T12:00:00Z" : null,
   total: decisions.length, keep: decisions.filter((d) => d === "keep").length, revoke: decisions.filter((d) => d === "revoke").length,
   pending: decisions.filter((d) => d === null).length, removed: 0, kept_after_all: 0, removals_pending: closed ? decisions.filter((d) => d === "revoke").length : 0,
-  entries: decisions.map((d, i) => ({ id: `e${i}`, account: `user${i}@example.com`, detail: "", decision: d, note: "", decided_at: null })),
+  removals_read: 0, removals_contradicted: 0, from_reading: false,
+  entries: decisions.map((d, i) => ({ id: `e${i}`, account: `user${i}@example.com`, detail: "", decision: d, note: "", decided_at: null, removal: null, check: null, fate: closed && d === "revoke" ? "pending" as const : null })),
 });
 
 it("decides account by account and closes only when every account is decided", async () => {
@@ -62,7 +63,7 @@ it("shows a policy's approval state and computes no hash unless a file is chosen
 it("asks what became of each account to remove, and records several at once (issue 815)", async () => {
   const closed = review(["revoke", "keep", "revoke"], true);
   const removal = { outcome: "removed", done_on: "2026-11-24", note: "Not in today's export.", reference_url: "https://files.example.test/users", recorded_by: "u1", recorded_at: "2026-11-24T10:00:00Z" };
-  const done = { ...closed, removed: 2, removals_pending: 0, entries: closed.entries.map((e) => e.decision === "revoke" ? { ...e, removal } : e) };
+  const done = { ...closed, removed: 2, removals_pending: 0, entries: closed.entries.map((e) => e.decision === "revoke" ? { ...e, removal, fate: "recorded" } : e) };
   const requests = stubApi({ [`GET ${base}/access-reviews/r1`]: [[200, closed], [200, done]], [`POST ${base}/access-reviews/r1/removals`]: [201, done] });
   renderWithProviders(<AccessReviewView org={owner} reviewId="r1" />);
   expect(await screen.findByText(/^2 accounts were to be removed and nothing says that they were\./)).toBeTruthy();
@@ -97,6 +98,28 @@ it("sends no account that somebody else recorded while the panel was open (issue
   expect(save().disabled).toBe(false);
   fireEvent.click(screen.getByText("Refetch"));
   expect(save().disabled).toBe(true);
+});
+
+it("says what a later reading of the system found, and asks again about what is still listed (issue 858)", async () => {
+  const closed = review(["revoke", "revoke", "revoke", "revoke", "revoke", "revoke"], true);
+  const removal = { outcome: "removed", done_on: "2026-11-24", note: "Done in the console.", reference_url: null, recorded_by: "u1", recorded_at: "2026-11-24T10:00:00Z" };
+  const read_at = "2026-11-28T10:00:00Z";
+  const said = [{ check: { state: "gone", read_at }, fate: "read" }, { removal, check: { state: "gone", read_at }, fate: "read" }, { removal, check: { state: "listed", read_at }, fate: "contradicted" },
+    { check: { state: "disabled", read_at }, fate: "pending" }, { removal: { ...removal, outcome: "kept" }, check: { state: "listed", read_at }, fate: "kept" },
+    { removal, check: { state: "listed", read_at, gone_at: "2026-11-26T10:00:00Z" }, fate: "contradicted" }];
+  stubApi({ [`GET ${base}/access-reviews/r1`]: [200, { ...closed, from_reading: true, removed: 3, kept_after_all: 1, removals_pending: 1, removals_read: 2, removals_contradicted: 1, entries: closed.entries.map((e, i) => ({ ...e, ...said[i] })) }] });
+  renderWithProviders(<AccessReviewView org={owner} reviewId="r1" />);
+  const cell = async (n: number) => (await screen.findByText(`user${n}@example.com`)).closest("tr")!.lastElementChild!.textContent;
+  expect(await cell(0)).toBe("Not in the accounts read on 28 Nov 2026Add a record");
+  expect(await cell(1)).toBe("Not in the accounts read on 28 Nov 2026Recorded as removed on 24 Nov 2026Done in the console.Correct");
+  expect(await cell(2)).toBe("Still listed on 28 Nov 2026Recorded as removed on 24 Nov 2026Done in the console.Correct");
+  expect(await cell(3)).toBe("No recordDisabled when its accounts were read on 28 Nov 2026");
+  expect(await cell(5)).toBe("Listed again on 28 Nov 2026It was not in the accounts read on 26 Nov 2026Recorded as removed on 24 Nov 2026Done in the console.Correct");
+  expect(await cell(4)).toBe("Kept after all, 24 Nov 2026Done in the console.Correct");
+  expect(screen.getByText(/^1 account recorded as removed was still listed/)).toBeTruthy();
+  expect(screen.getByText(/^1 account was to be removed and is not known to be gone\./)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Record removals" }));
+  expect(within(screen.getByRole("dialog")).getAllByRole("checkbox")).toHaveLength(1);
 });
 
 it("shows an auditor the records and no way to change them", async () => {

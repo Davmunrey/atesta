@@ -30,7 +30,6 @@ from atesta_api.modules.notifications.api import set_chat_desk
 if TYPE_CHECKING:
     from atesta_core.accounts import Listing
 
-    from atesta_api.modules.compliance.accounts import AccountPresence
     from atesta_api.modules.compliance.due import ComplianceWeek
     from atesta_api.modules.notifications.api import (
         AssignedMeasure,
@@ -85,15 +84,6 @@ def expire_accounts(session: Session, organization_id: uuid.UUID, *, now: dateti
     from atesta_api.modules.compliance.accounts import expire_accounts as erase  # noqa: PLC0415 - see above
 
     return erase(session, organization_id, now=now)
-
-
-def account_presence(
-    session: Session, organization_id: uuid.UUID, connection_id: uuid.UUID, account: str
-) -> "AccountPresence":
-    """Whether the last whole reading of a system holds this account (account-reading spec)."""
-    from atesta_api.modules.compliance.accounts import account_presence as look  # noqa: PLC0415 - see above
-
-    return look(session, organization_id, connection_id, account)
 
 
 def due_items(session: Session, org: uuid.UUID, dates: frozenset[date]) -> "list[DueItem]":

@@ -44,6 +44,7 @@
     "account_changes_title": "Cambios de cuentas revisados: {system}",
     "account_changes_reviewed": "Cambios de cuentas leídos de {system}. Revisados: {total}; altas: {joined}; bajas: {left}; desactivadas: {disabled}; activadas: {enabled}; cambios de rol: {roles}; no esperados, con acción correctiva: {unexpected}. Terminado el {date} por {who}.",
     "access_removed": "Revisión de accesos «{title}» ({system}). Cuentas a retirar: {revoke}; retiradas: {removed}; mantenidas al final, con su motivo: {kept}. Todas tienen registro, el último con fecha {date}. Registrado por {who}.",
+    "access_removed_read": "Revisión de accesos «{title}» ({system}). Cuentas a retirar: {revoke}; retiradas: {removed}, de las que {read} ya no aparecen en las cuentas que Grulla leyó del sistema; mantenidas al final, con su motivo: {kept}. El último registro tiene fecha {date}. Registrado por {who}.",
     "policy_title": "Aprobación de política: {title}",
     "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {who}.",
     "policy_text": " Texto guardado en Grulla, número {number}.",

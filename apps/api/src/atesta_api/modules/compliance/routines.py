@@ -8,21 +8,21 @@ customer's systems (rule 1) and never decides whether a measure is met (ADR-005)
 
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
 from atesta_core.dates import add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import ColumnElement, Subquery, func, select, update
-from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.access_removals import (
     ASKED_FOR,
     RemovalIn,
     RemovalOut,
+    latest_decisions,
     latest_removals,
     record_removals,
     removals_of,
@@ -45,12 +45,19 @@ from atesta_api.modules.compliance.policies import active_policies, latest_appro
 from atesta_api.modules.compliance.privacy import privacy_dues
 from atesta_api.modules.compliance.privacy_requests import request_dues
 from atesta_api.modules.compliance.record_owners import RecordKind, record_owners
+from atesta_api.modules.compliance.removal_checks import (
+    RemovalCheck,
+    RemovalFate,
+    fate,
+    removal_checks,
+)
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import open_campaigns
 from atesta_api.modules.compliance.worsened import worsened_controls
+from atesta_api.modules.connections.api import ended_connection_ids
 from atesta_api.modules.evidence.api import record_attestation, renewals, waiting_requests
 from atesta_api.modules.identity.api import (
     Member,
@@ -124,7 +131,10 @@ class AccessReviewSummary(BaseModel):
     pending: int
     removed: int = 0  # of those to remove, once the review is closed
     kept_after_all: int = 0
-    removals_pending: int = 0  # to remove, with no record of what became of them
+    removals_pending: int = 0  # to remove, with neither a record nor a reading without them
+    removals_read: int = 0  # of the removed, no longer in the accounts read from the system
+    removals_contradicted: int = 0  # of the removed, still listed in a later reading
+    from_reading: bool = False  # its system is still read: the next one says which are gone
 
 
 class EntryOut(BaseModel):
@@ -135,6 +145,8 @@ class EntryOut(BaseModel):
     note: str
     decided_at: datetime | None
     removal: RemovalOut | None = None
+    check: RemovalCheck | None = None  # what the readings of the system say of it
+    fate: RemovalFate | None = None  # of one to remove, once the review is closed
 
 
 class AccessReviewOut(AccessReviewSummary):
@@ -167,28 +179,9 @@ def _lock(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> None:
     )
 
 
-def _latest_decisions(org: uuid.UUID, *entries: ColumnElement[bool]) -> Subquery:
-    """The latest decision of each entry that `entries` selects."""
-    return (
-        select(AccessReviewDecision)
-        .join(AccessReviewEntry, AccessReviewEntry.id == AccessReviewDecision.entry_id)
-        .where(
-            AccessReviewDecision.organization_id == org,
-            AccessReviewEntry.organization_id == org,
-            *entries,
-        )
-        .ext(distinct_on(AccessReviewDecision.entry_id))
-        .order_by(
-            AccessReviewDecision.entry_id,
-            AccessReviewDecision.decided_at.desc(),
-            AccessReviewDecision.id.desc(),
-        )
-        .subquery()
-    )
-
-
-def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[EntryOut]:
-    latest = _latest_decisions(org, AccessReviewEntry.review_id == review_id)
+def _entries(session: Session, org: uuid.UUID, review: AccessReview) -> list[EntryOut]:
+    review_id = review.id
+    latest = latest_decisions(org, AccessReviewEntry.review_id == review_id)
     rows = session.execute(
         select(AccessReviewEntry, latest.c.decision, latest.c.note, latest.c.decided_at)
         .outerjoin(latest, latest.c.entry_id == AccessReviewEntry.id)
@@ -196,7 +189,8 @@ def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[Ent
         .order_by(AccessReviewEntry.account, AccessReviewEntry.id)
     ).all()
     removals = removals_of(session, org, review_id)
-    return [
+    checks = removal_checks(session, org, review_id)
+    entries = [
         EntryOut(
             id=e.id,
             account=e.account,
@@ -205,21 +199,41 @@ def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[Ent
             note=n or "",
             decided_at=at,
             removal=removals.get(e.id),
+            check=checks.get(e.id),
         )
         for e, d, n, at in rows
     ]
+    for entry in entries if review.closed_at else ():
+        if entry.decision == "revoke":
+            said = entry.removal
+            entry.fate = (
+                fate(said.outcome, said.done_on, entry.check)
+                if said
+                else fate(None, None, entry.check)
+            )
+    return entries
 
 
-def _summary(row: AccessReview, entries: list[EntryOut]) -> AccessReviewSummary:
+def _summary(session: Session, row: AccessReview, entries: list[EntryOut]) -> AccessReviewSummary:
     return _counted(
         row,
         Counter(e.decision for e in entries),
-        Counter(e.removal.outcome for e in entries if e.removal),
+        Counter(e.fate for e in entries),
+        _ended(session, [row]),
     )
 
 
+def _ended(session: Session, reviews: Sequence[AccessReview]) -> set[uuid.UUID]:
+    """The connections that are no longer read, asked only when a review came from one."""
+    org = next((r.organization_id for r in reviews if r.connection_id), None)
+    return ended_connection_ids(session, org) if org else set()
+
+
 def _counted(
-    row: AccessReview, decisions: Counter[str | None], removals: Counter[str]
+    row: AccessReview,
+    decisions: Counter[str | None],
+    fates: Counter[RemovalFate | None],
+    ended: Collection[uuid.UUID],
 ) -> AccessReviewSummary:
     """The review with its entries counted by latest decision; None is an entry without one."""
     keep, revoke, total = decisions["keep"], decisions["revoke"], decisions.total()
@@ -234,9 +248,12 @@ def _counted(
         keep=keep,
         revoke=revoke,
         pending=total - keep - revoke,
-        removed=removals["removed"],
-        kept_after_all=removals["kept"],
-        removals_pending=revoke - removals.total() if row.closed_at else 0,
+        removed=fates["recorded"] + fates["read"] + fates["contradicted"],
+        kept_after_all=fates["kept"],
+        removals_pending=fates["pending"],
+        removals_read=fates["read"],
+        removals_contradicted=fates["contradicted"],
+        from_reading=row.connection_id is not None and row.connection_id not in ended,
     )
 
 
@@ -290,8 +307,8 @@ def start_access_review(
             **(via or {}),
         },
     )
-    entries = _entries(session, org, review.id)
-    return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
+    entries = _entries(session, org, review)
+    return AccessReviewOut(**_summary(session, review, entries).model_dump(), entries=entries)
 
 
 @router.get("/access-reviews")
@@ -307,7 +324,7 @@ def access_reviews(session: Session, org: uuid.UUID) -> list[AccessReviewSummary
         .where(AccessReview.organization_id == org)
         .order_by(AccessReview.created_at.desc())
     ).all()
-    latest = _latest_decisions(org)
+    latest = latest_decisions(org)
     counts: dict[uuid.UUID, Counter[str | None]] = defaultdict(Counter)
     for review_id, decision, number in session.execute(
         select(AccessReviewEntry.review_id, latest.c.decision, func.count())
@@ -316,16 +333,23 @@ def access_reviews(session: Session, org: uuid.UUID) -> list[AccessReviewSummary
         .group_by(AccessReviewEntry.review_id, latest.c.decision)
     ):
         counts[review_id][decision] = number
+    closed = [r.id for r in reviews if r.closed_at]
     done = latest_removals(org).subquery()
-    removals: dict[uuid.UUID, Counter[str]] = defaultdict(Counter)
-    for review_id, outcome, number in session.execute(
-        select(AccessReviewEntry.review_id, done.c.outcome, func.count())
-        .join(done, done.c.entry_id == AccessReviewEntry.id)
-        .where(AccessReviewEntry.organization_id == org)
-        .group_by(AccessReviewEntry.review_id, done.c.outcome)
+    checks = removal_checks(session, org)
+    fates: dict[uuid.UUID, Counter[RemovalFate | None]] = defaultdict(Counter)
+    for review_id, entry_id, outcome, done_on in session.execute(
+        select(AccessReviewEntry.review_id, AccessReviewEntry.id, done.c.outcome, done.c.done_on)
+        .join(latest, latest.c.entry_id == AccessReviewEntry.id)
+        .outerjoin(done, done.c.entry_id == AccessReviewEntry.id)
+        .where(
+            AccessReviewEntry.organization_id == org,
+            AccessReviewEntry.review_id.in_(closed),
+            latest.c.decision == "revoke",
+        )
     ):
-        removals[review_id][outcome] = number
-    return [_counted(r, counts[r.id], removals[r.id]) for r in reviews]
+        fates[review_id][fate(outcome, done_on, checks.get(entry_id))] += 1
+    ended = _ended(session, reviews)
+    return [_counted(r, counts[r.id], fates[r.id], ended) for r in reviews]
 
 
 @router.get("/access-reviews/{review_id}")
@@ -337,8 +361,8 @@ def read_access_review(
 
 def access_review(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> AccessReviewOut:
     review = _review(session, org, review_id)
-    entries = _entries(session, org, review_id)
-    return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
+    entries = _entries(session, org, review)
+    return AccessReviewOut(**_summary(session, review, entries).model_dump(), entries=entries)
 
 
 @router.post("/access-reviews/{review_id}/decisions", status_code=201)
@@ -400,8 +424,7 @@ def close_access_review(
     review = _review(session, org, review_id)
     if review.closed_at is not None:
         raise HTTPException(409, detail={"code": "compliance.access_review_closed"})
-    entries = _entries(session, org, review_id)
-    summary = _summary(review, entries)
+    summary = _summary(session, review, _entries(session, org, review))
     if summary.pending:
         raise HTTPException(409, detail={"code": "compliance.access_review_pending"})
     now = datetime.now(UTC)
@@ -443,13 +466,18 @@ def close_access_review(
         metadata={"keep": summary.keep, "revoke": summary.revoke},
     )
     session.refresh(review)
-    return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
+    return access_review(session, org, review_id)
 
 
-def _removed(review: AccessReviewOut) -> tuple[int, int, int, date | None]:
+def _unsettled(review: AccessReviewSummary) -> int:
+    return review.removals_pending + review.removals_contradicted
+
+
+def _removed(review: AccessReviewOut) -> tuple[int, int, int, int, date | None]:
     """What the evidence of the removals says."""
     days = [e.removal.done_on for e in review.entries if e.removal]
-    return review.removals_pending, review.removed, review.kept_after_all, max(days, default=None)
+    counts = (_unsettled(review), review.removed, review.kept_after_all, len(days))
+    return *counts, max(days, default=None)
 
 
 @router.post("/access-reviews/{review_id}/removals", status_code=201)
@@ -460,7 +488,7 @@ def record_access_removals(
     session: DbSession,
 ) -> AccessReviewOut:
     """What became of accounts to remove, once the review is closed. The latest record counts. With
-    none left without one, the evidence is written, and again when a correction changes it."""
+    none left to settle, the evidence is written, and again when a correction changes it."""
     org = member.organization_id
     review = _review(session, org, review_id)
     if review.closed_at is None:
@@ -480,7 +508,7 @@ def record_access_removals(
         actor_user_id=member.user_id,
         metadata={"outcome": body.outcome, "accounts": len(body.entry_ids)},
     )
-    if not after.removals_pending and _removed(before) != _removed(after):
+    if not _unsettled(after) and _removed(before) != _removed(after):
         who, lang = signer(session, org, member.user_id)
         record_attestation(
             session,
@@ -490,11 +518,12 @@ def record_access_removals(
             title=_say(lang, "access_review_title", title=review.title),
             statement=_say(
                 lang,
-                "access_removed",
+                "access_removed_read" if after.removals_read else "access_removed",
                 title=review.title,
                 system=review.system,
                 revoke=after.revoke,
                 removed=after.removed,
+                read=after.removals_read,
                 kept=after.kept_after_all,
                 date=max(e.removal.done_on for e in after.entries if e.removal).isoformat(),
                 who=who,
@@ -680,7 +709,7 @@ def due_items(
     items += [
         DueItem(kind="access_removal", id=r.id, title=r.title, due_on=None, overdue=False)
         for r in access_reviews(session, org)
-        if r.removals_pending and r.closed_at and r.closed_at >= since
+        if _unsettled(r) and r.closed_at and r.closed_at >= since
     ]
     items += [
         DueItem(

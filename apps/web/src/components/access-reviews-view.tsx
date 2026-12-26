@@ -41,7 +41,8 @@ export function AccessReviewsView({ org }: { org: Membership }) {
             <td data-label={t("review")}><Link href={orgAccessReview(org.organization_id, r.id)} className="text-link underline">{r.title}</Link>
               <span className="block text-sm text-muted">{r.system}</span></td>
             <td data-label={t("progress")} className="tabular-nums">{t("decided", { decided: r.total - r.pending, total: r.total })}</td>
-            <td data-label={t("state")}>{r.removals_pending > 0 ? <Badge state="removalMissing">{t("removalsPending", { count: r.removals_pending })}</Badge>
+            <td data-label={t("state")}>{r.removals_contradicted > 0 ? <Badge state="removalContradicted">{t("removalsContradicted", { count: r.removals_contradicted })}</Badge>
+              : r.removals_pending > 0 ? <Badge state="removalMissing">{t("removalsPending", { count: r.removals_pending })}</Badge>
               : r.closed_at ? <Badge state="reviewClosed">{t("closedOn", { date: format.dateTime(new Date(r.closed_at), { dateStyle: "medium" }) })}</Badge>
               : r.due_on ? <Badge state={r.due_on < today ? "reviewLate" : "reviewOpen"}>{t("dueOn", { date: format.dateTime(new Date(`${r.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) })}</Badge>
               : <Badge state="reviewOpen">{t("open")}</Badge>}</td>

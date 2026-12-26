@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from atesta_api.modules.compliance.accounts import account_presence, account_systems
+from atesta_api.modules.compliance.accounts import account_systems
 from atesta_api.modules.scanning.api import FixtureRunner, LocalScanStore, finish_attempt
 from atesta_api.modules.scanning.runners import output_prefix
 from atesta_api.modules.scanning.sealing import (
@@ -77,9 +77,8 @@ def test_a_scan_records_its_accounts_and_forgets_how_to_open_them(
     assert key_of(db_rollback, scan_id) is None
     [system] = account_systems(db_rollback, ORG_A)
     assert (system.state, system.total, system.disabled, system.pending) == ("read", 7, 2, 0)
-    found = account_presence(db_rollback, ORG_A, system.connection_id, "diego@fixture.example")
-    assert found.state == "disabled" and found.read_at is not None
-    assert (datetime.now(UTC) - found.read_at).total_seconds() < 600
+    assert system.read_at is not None
+    assert (datetime.now(UTC) - system.read_at).total_seconds() < 600
     ingest(db_rollback, store, scan_id)  # delivered twice
     assert reading(db_rollback) == {"reason": None, "total": 7}
     stored = store.read(output_prefix(ORG_A, scan_id, 1) + ACCOUNTS_FILE)

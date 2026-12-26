@@ -34,12 +34,14 @@ const YEAR = 365 * 86_400_000;
 
 export function reviewSummary(reviews: AccessReviewSummary[], today: string) {
   const open = reviews.filter((r) => !r.closed_at);
+  const recent = reviews.filter((r) => r.closed_at !== null && Date.parse(today) - Date.parse(r.closed_at) <= YEAR);
   return {
     total: reviews.length, open: open.length, closed: reviews.length - open.length,
     pending: open.reduce((n, r) => n + r.pending, 0),
-    /** Decided to be removed in a review closed in the last 12 months, as the queue asks, with no record of
-     *  what became of them (issue 815). */
-    unproved: reviews.filter((r) => r.closed_at !== null && Date.parse(today) - Date.parse(r.closed_at) <= YEAR).reduce((n, r) => n + r.removals_pending, 0),
+    /** Decided to be removed in a review closed in the last 12 months, as the queue asks: with no record of
+     *  what became of them (issue 815), or still listed after it (issue 858). */
+    unproved: recent.reduce((n, r) => n + r.removals_pending, 0),
+    contradicted: recent.reduce((n, r) => n + r.removals_contradicted, 0),
     lastClosed: lastClosed(reviews),
     late: open.filter((r) => r.due_on !== null && r.due_on !== undefined && r.due_on < today).length,
   };

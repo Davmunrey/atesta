@@ -83,6 +83,11 @@
             "title": "Entries",
             "type": "array"
           },
+          "from_reading": {
+            "default": false,
+            "title": "From Reading",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -101,9 +106,19 @@
             "title": "Pending",
             "type": "integer"
           },
+          "removals_contradicted": {
+            "default": 0,
+            "title": "Removals Contradicted",
+            "type": "integer"
+          },
           "removals_pending": {
             "default": 0,
             "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removals_read": {
+            "default": 0,
+            "title": "Removals Read",
             "type": "integer"
           },
           "removed": {
@@ -175,6 +190,11 @@
             ],
             "title": "Due On"
           },
+          "from_reading": {
+            "default": false,
+            "title": "From Reading",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -193,9 +213,19 @@
             "title": "Pending",
             "type": "integer"
           },
+          "removals_contradicted": {
+            "default": 0,
+            "title": "Removals Contradicted",
+            "type": "integer"
+          },
           "removals_pending": {
             "default": 0,
             "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removals_read": {
+            "default": 0,
+            "title": "Removals Read",
             "type": "integer"
           },
           "removed": {
@@ -1355,6 +1385,16 @@
             "title": "Account",
             "type": "string"
           },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "decided_at": {
             "anyOf": [
               {
@@ -1380,6 +1420,16 @@
           "detail": {
             "title": "Detail",
             "type": "string"
+          },
+          "fate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalFate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "format": "uuid",
@@ -3566,6 +3616,46 @@
         ],
         "type": "string"
       },
+      "RemovalCheck": {
+        "properties": {
+          "gone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gone At"
+          },
+          "read_at": {
+            "format": "date-time",
+            "title": "Read At",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RemovalState"
+          }
+        },
+        "required": [
+          "state",
+          "read_at"
+        ],
+        "title": "RemovalCheck",
+        "type": "object"
+      },
+      "RemovalFate": {
+        "enum": [
+          "pending",
+          "recorded",
+          "read",
+          "contradicted",
+          "kept"
+        ],
+        "type": "string"
+      },
       "RemovalOut": {
         "properties": {
           "done_on": {
@@ -3617,6 +3707,15 @@
         "enum": [
           "removed",
           "kept"
+        ],
+        "type": "string"
+      },
+      "RemovalState": {
+        "enum": [
+          "gone",
+          "disabled",
+          "no_roles",
+          "listed"
         ],
         "type": "string"
       },

@@ -1858,7 +1858,7 @@
         "access_review": "Finish the access review “{title}” by {date}",
         "access_review_overdue": "Finish the access review “{title}” (due {date})",
         "account_changes": "Confirm who joined, left or changed roles in {title}",
-        "access_removal": "Record that the accounts to remove in “{title}” were removed",
+        "access_removal": "Finish removing the accounts that “{title}” decided to remove",
         "training_open": "Get everyone to complete the training “{title}” by {date}",
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
@@ -2086,6 +2086,7 @@
       "state": "Status",
       "decided": "{decided} of {total, plural, one {# account decided} other {# accounts decided}}",
       "closedOn": "Closed on {date}",
+      "removalsContradicted": "{count, plural, one {# account still listed after its removal} other {# accounts still listed after their removal}}",
       "removalsPending": "{count, plural, one {# account to remove with no record} other {# accounts to remove with no record}}",
       "dueOn": "Due {date}",
       "open": "Open",
@@ -2111,6 +2112,18 @@
         "record": "Record removals",
         "column": "Removal",
         "missing": "No record",
+        "gone": "Not in the accounts read on {date}",
+        "contradicted": "Still listed on {date}",
+        "back": "Listed again on {date}",
+        "wasGone": "It was not in the accounts read on {date}",
+        "saidRemoved": "Recorded as removed on {date}",
+        "seen": {
+          "listed": "Still listed when its accounts were read on {date}",
+          "disabled": "Disabled when its accounts were read on {date}",
+          "no_roles": "Still there, without its roles, when its accounts were read on {date}"
+        },
+        "contradictedCount": "{count, plural, one {# account recorded as removed was still listed when Grulla read the system later. Remove it there, or correct its record and say why it stays.} other {# accounts recorded as removed were still listed when Grulla read the system later. Remove them there, or correct their records and say why they stay.}}",
+        "pendingRead": "{count, plural, one {# account was to be removed and is not known to be gone. Remove it in your system: the next reading of its accounts will say whether it is gone. If you disable it or it stays, record it here.} other {# accounts were to be removed and are not known to be gone. Remove them in your system: the next reading of its accounts will say whether they are gone. If you disable them or they stay, record it here.}}",
         "pending": "{count, plural, one {# account was to be removed and nothing says that it was. Remove it in your system, check it, and record it here: an auditor will ask.} other {# accounts were to be removed and nothing says that they were. Remove them in your system, check it, and record it here: an auditor will ask.}}",
         "help": "Grulla removes nothing in your systems. It keeps what you record and who recorded it.",
         "which": "Accounts",
@@ -2140,7 +2153,9 @@
         },
         "proof": "Open the proof",
         "correct": "Correct",
-        "correctFor": "Correct the record of {account}"
+        "correctFor": "Correct the record of {account}",
+        "add": "Add a record",
+        "addFor": "Add a record for {account}"
       }
     },
     "accounts": {
@@ -3418,6 +3433,7 @@
       "policiesUnapproved": "{count, plural, one {# policy not approved} other {# policies not approved}}",
       "accessReviewsOverdue": "{count, plural, one {# overdue access review} other {# overdue access reviews}}",
       "accessRemovals": "{count, plural, one {# account to remove with no record of what became of it} other {# accounts to remove with no record of what became of them}}",
+      "accessContradicted": "{count, plural, one {# account recorded as removed that a later reading of the system still lists} other {# accounts recorded as removed that a later reading of the system still lists}}",
       "trainingsUnclosed": "{count, plural, one {# training course to close} other {# training courses to close}}",
       "incidentClocksOverdue": "{count, plural, one {# missed reporting deadline} other {# missed reporting deadlines}}",
       "suppliersDue": "{count, plural, one {# supplier to review} other {# suppliers to review}}",
@@ -3516,6 +3532,8 @@
     "nextReview": "next review: {date}",
     "accessReviewClosed": "{total, plural, one {# account reviewed} other {# accounts reviewed}} (keep: {keep}; revoke: {revoke}); closed on {date}",
     "accessRemovals": "{removed} of {revoke} removals recorded",
+    "accessRead": "{read} of {revoke} no longer in the accounts read from the system",
+    "accessContradicted": "{count, plural, one {# recorded as removed and still listed in a later reading} other {# recorded as removed and still listed in a later reading}}",
     "accessKept": "{count, plural, one {# kept after all, with its reason} other {# kept after all, with their reasons}}",
     "accessUnproved": "{count, plural, other {# with no record}}",
     "trainingClosed": "{count, plural, one {# confirmation} other {# confirmations}}{shared, plural, =0 {} other {, # through a shared link, where the name is typed and not verified}}; closed on {date}",
@@ -3754,7 +3772,8 @@
       "late": "{count, plural, one {# review past its date} other {# reviews past their date}}",
       "calm": "No open reviews. The last one closed on {date}.",
       "calmOpen": "Every account in the open reviews has a decision.",
-      "unproved": "{count, plural, one {# account to remove with no record that it was} other {# accounts to remove with no record that they were}}"
+      "unproved": "{count, plural, one {# account to remove with no record that it was} other {# accounts to remove with no record that they were}}",
+      "contradicted": "{count, plural, one {# account still listed after its removal was recorded} other {# accounts still listed after their removal was recorded}}"
     },
     "training": {
       "late": "{count, plural, one {# training course ended but not closed} other {# training courses ended but not closed}}",
@@ -6999,6 +7018,7 @@
       "review_expired": "The review of one of its controls expired on {date}.",
       "check_fails": "It is declared as implemented, but an automated check was not passed.",
       "accounts_to_remove": "The access review “{title}”, closed on {date}, decided to remove {count, plural, one {# account with no record of what became of it. What shows that it no longer has access?} other {# accounts with no record of what became of them. What shows that they no longer have access?}}",
+      "accounts_still_listed": "The access review “{title}”, closed on {date}, has {count, plural, one {# account recorded as removed that a later reading of the system still lists. Why does it still have access?} other {# accounts recorded as removed that a later reading of the system still lists. Why do they still have access?}}",
       "training_reach": "The training “{title}” closed on {date} with {count, plural, one {# confirmation} other {# confirmations}}. How many people were meant to complete it?",
       "training_missing": "The training “{title}” closed on {date} with {count, plural, one {# person who had} other {# people who had}} not completed it. What did you do about them?",
       "policy_unapproved": "The policy “{title}” is not approved.",
@@ -7027,6 +7047,7 @@
       "review_expired": "Review the controls of {code} again",
       "check_fails": "Fix what the automated check finds for {code}",
       "accounts_to_remove": "Show that the accounts in “{title}” were removed",
+      "accounts_still_listed": "Remove the accounts of “{title}” that are still listed",
       "training_reach": "Explain who the training “{title}” had to reach",
       "training_missing": "Train whoever did not complete “{title}”",
       "policy_unapproved": "Approve the policy “{title}”",

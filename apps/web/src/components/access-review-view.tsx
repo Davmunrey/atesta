@@ -36,7 +36,8 @@ export function AccessReviewView({ org, reviewId }: { org: Membership; reviewId:
           title={review.pending > 0 ? t("closeBlocked", { count: review.pending }) : undefined}>{t("close")}</button>
         : review.closed_at ? <><Badge state="reviewClosed">{t("closedOn", { date: format.dateTime(new Date(review.closed_at), { dateStyle: "medium" }) })}</Badge>
           {canRecord && review.removals_pending > 0 ? <button type="button" className="button-primary" onClick={() => setRecording("")}>{t("removals.record")}</button> : null}</> : null} />
-    {review.removals_pending > 0 ? <p className="notice" role="status">{t("removals.pending", { count: review.removals_pending })}</p> : null}
+    {review.removals_contradicted > 0 ? <p className="notice" role="status">{t("removals.contradictedCount", { count: review.removals_contradicted })}</p> : null}
+    {review.removals_pending > 0 ? <p className="notice" role="status">{t(review.from_reading ? "removals.pendingRead" : "removals.pending", { count: review.removals_pending })}</p> : null}
     {open && review.pending > 0 ? <p className="text-sm text-muted">{t("closeBlocked", { count: review.pending })}</p> : null}
     {decide.isError ? <ErrorMessage error={decide.error} /> : null}
     {close.isError ? <ErrorMessage error={close.error} /> : null}
@@ -52,11 +53,11 @@ export function AccessReviewView({ org, reviewId }: { org: Membership; reviewId:
                 disabled={decide.isPending} onClick={() => decide.mutate({ entry_id: e.id, decision: d, note: "" })}>{t(d)}</button>)}
             </div>
             : e.decision ? t(e.decision) : <span className="text-muted">{t("pending")}</span>}</td>
-          {toRemove.length > 0 ? <td data-label={t("removals.column")}>{e.decision === "revoke" ? <Removal entry={e} onCorrect={canRecord && e.removal ? () => setRecording(e.id) : undefined} /> : null}</td> : null}
+          {toRemove.length > 0 ? <td data-label={t("removals.column")}>{e.decision === "revoke" ? <Removal entry={e} onRecord={canRecord && e.fate !== "pending" ? () => setRecording(e.id) : undefined} /> : null}</td> : null}
         </tr>)}</tbody>
       </table></div>
     </Panel>
     {recording === null ? null : <RecordRemovals orgId={org.organization_id} reviewId={reviewId} onClose={() => setRecording(null)}
-      entries={recording ? toRemove.filter((e) => e.id === recording) : toRemove.filter((e) => !e.removal)} />}
+      entries={recording ? toRemove.filter((e) => e.id === recording) : toRemove.filter((e) => e.fate === "pending")} />}
   </div>;
 }
