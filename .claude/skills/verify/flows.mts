@@ -116,7 +116,7 @@ await flow("a record reaches everything that reads it", async () => {
 await flow("a third party checks a copy of the dossier", async () => {
   await owner.goto(`${base}/app/dossier?org=${org}&framework=${FRAMEWORK}`);
   await owner.getByRole("button", { name: "Verifiable copy" }).click();
-  await owner.getByRole("radio", { name: /Complete dossier/ }).check();
+  await owner.getByRole("radio", { name: /Complete dossier without/ }).check();
   const [download] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("button", { name: "Create and download" }).click()]);
   const file = JSON.parse(await readFile(await download.path(), "utf8")) as { payload: string };
   const reader = await (await browser.newContext({ locale: "en-GB" })).newPage();
@@ -134,6 +134,33 @@ await flow("a third party checks a copy of the dossier", async () => {
   assert.equal(await reader.getByRole("heading", { name: "Evidence by requirement" }).count(), 0, "a changed copy is shown");
   await reader.context().close();
   return "authentic with no account; one measure changed to implemented is caught";
+});
+
+await flow("a third party checks a dossier with its documents", async () => {
+  type Listed = { controls: { key: string }[] };
+  const control = ((await (await owner.request.get(`${f}/dossier`)).json()).requirements as Listed[]).flatMap((r) => r.controls)[0]!.key;
+  const document = Buffer.from(`Verification ${crypto.randomUUID()}`);
+  const uploaded = await owner.request.post(`${base}/api/v1/orgs/${org}/controls/${control}/evidence/files`, { headers: { origin: base },
+    multipart: { submission_id: crypto.randomUUID(), title: "Restore test", file: { name: "restore.txt", mimeType: "text/plain", buffer: document } } });
+  assert.equal(uploaded.status(), 201, "the document is not uploaded");
+  await owner.goto(`${base}/app/dossier?org=${org}&framework=${FRAMEWORK}`);
+  await owner.getByRole("button", { name: "Verifiable copy" }).click();
+  await owner.getByRole("radio", { name: /with its documents/ }).check();
+  const [download] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("link", { name: "Create and download" }).click()]);
+  const file = await readFile(await download.path());
+  await owner.getByText(/Complete dossier with its documents · \d+ document/).first().waitFor(); // it joins the list by itself
+  const reader = await (await browser.newContext({ locale: "en-GB" })).newPage();
+  reader.setDefaultTimeout(10_000);
+  await reader.goto(`${base}/verify`);
+  const check = (buffer: Buffer) => reader.locator("input[type=file]").first().setInputFiles({ name: "dossier.zip", mimeType: "application/zip", buffer });
+  await check(file);
+  await reader.getByText("None missing", { exact: true }).waitFor();
+  await reader.getByText("See the documents that match").click();
+  await reader.getByText(/^restore\.txt, under/).waitFor();
+  await check(file.subarray(0, file.length - 100));
+  await reader.getByText("This ZIP cannot be opened here.").waitFor();
+  await reader.context().close();
+  return "one file, checked whole with no account; a cut one is said to be unreadable";
 });
 
 /** The guided start (guided-start spec): from sign-up to the first assessed measure in 25 actions

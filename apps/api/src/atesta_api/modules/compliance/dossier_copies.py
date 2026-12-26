@@ -3,6 +3,7 @@
 A copy is a signed file that a third party checks in their own browser, with no account. It holds
 what the dossier page shows, through a closed list of fields, and nothing that the page leaves
 out: the dossier's own answer carries ids of people, internal notes and links. The copy is not kept.
+With the documents that it lists it is the auditor's package (auditor-package spec, #872).
 """
 
 import hashlib
@@ -10,16 +11,22 @@ import json
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from atesta_core.dates import local_day
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.copy_keys import copy_keys
-from atesta_api.modules.compliance.dossier import Dossier, build_dossier
+from atesta_api.modules.compliance.dossier import Dossier, DossierMonths, build_dossier
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
+from atesta_api.modules.evidence.api import documents_zip, evidence_store
 from atesta_api.modules.identity.api import (
+    CurrentCaller,
     Member,
     Role,
+    member_read,
     organization_profile,
     prepared_by,
     require_member,
@@ -29,7 +36,7 @@ from atesta_api.platform.audit import AuditEvent, record
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(
-    prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier/copies",
+    prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier",
     tags=["compliance"],
     dependencies=[Depends(framework_in_plan)],
 )
@@ -38,6 +45,7 @@ public_router = APIRouter(tags=["compliance"])
 FORMAT = 1  # the check page reads every format for good; see the spec before changing it
 ISSUED = "framework.copy_issued"
 LISTED = 20
+COPY_FILE = "verifiable-copy.json"  # the check page looks for this name inside the ZIP
 
 type Contents = Literal["complete", "applicability"]
 type Fields = dict[Any, Any] | bool  # the shape of Pydantic's `include`
@@ -83,6 +91,7 @@ _CONTROL = _of(
     "evidence",
     "evidence_total",
     review={**_REVIEW, "evidence": _each("title")},
+    readings=True,
 )
 _ROUTINES = _of(
     policies=_each(
@@ -172,6 +181,7 @@ _ROUTINES = _of(
 SHOWN: dict[Contents, dict[str, Any]] = {
     "complete": {
         **_IDENTITY,
+        "period": True,
         "summary": _of(
             "routines",
             "review_overlap",
@@ -226,6 +236,7 @@ def shown(dossier: Dossier, contents: Contents) -> dict[str, Any]:
 
 class CopyIn(BaseModel):
     contents: Contents
+    months: DossierMonths = DossierMonths.YEAR  # the period of a complete one
 
 
 class SignedCopy(BaseModel):
@@ -240,6 +251,7 @@ class CopySummary(BaseModel):
     issued_at: datetime
     contents: Contents
     sha256: str  # of the signed payload: the copy's fingerprint
+    documents: int | None = None  # that went with it in one file; None: the copy alone
 
 
 class CopyOut(CopySummary):
@@ -267,49 +279,107 @@ class CopyKeySet(BaseModel):
     keys: list[CopyKey]
 
 
-@router.post("", status_code=201)
+def _signed(
+    framework_key: str, member: Member, session: Session, contents: Contents, months: DossierMonths
+) -> tuple[CopyOut, dict[str, Any]]:
+    """The copy, and what it holds of the dossier."""
+    key = copy_keys().signing
+    if key is None:
+        raise HTTPException(503, detail={"code": "dossier.copies_unavailable"})
+    org = member.organization_id
+    dossier = build_dossier(framework_key, member, session, months)
+    held = shown(dossier, contents)
+    payload = json.dumps(
+        {
+            "format": FORMAT,
+            "contents": contents,
+            "organization": organization_profile(session, org).name,
+            "prepared_by": prepared_by(session, org),
+            "dossier": held,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode()
+    signed, protected, signature = key.sign(payload)
+    copy = CopyOut(
+        issued_at=dossier.generated_at,
+        contents=contents,
+        sha256=hashlib.sha256(payload).hexdigest(),
+        file=SignedCopy(payload=signed, protected=protected, signature=signature),
+    )
+    return copy, held
+
+
+def _record(session: Session, framework_key: str, member: Member, copy: CopySummary) -> None:
+    record(
+        session,
+        organization_id=member.organization_id,
+        action=ISSUED,
+        target_type="framework",
+        target_id=framework_key,
+        actor_user_id=member.user_id,
+        metadata=copy.model_dump(include={"contents", "sha256", "documents"}, exclude_none=True),
+    )
+
+
+@router.post("/copies", status_code=201)
 def issue_copy(
     framework_key: str,
     body: CopyIn,
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> CopyOut:
-    key = copy_keys().signing
-    if key is None:
-        raise HTTPException(503, detail={"code": "dossier.copies_unavailable"})
-    org = member.organization_id
-    dossier = build_dossier(framework_key, member, session)
-    payload = json.dumps(
-        {
-            "format": FORMAT,
-            "contents": body.contents,
-            "organization": organization_profile(session, org).name,
-            "prepared_by": prepared_by(session, org),
-            "dossier": shown(dossier, body.contents),
-        },
-        ensure_ascii=False,
-        separators=(",", ":"),
-    ).encode()
-    fingerprint = hashlib.sha256(payload).hexdigest()
-    signed, protected, signature = key.sign(payload)
-    record(
+    copy, _ = _signed(framework_key, member, session, body.contents, body.months)
+    _record(session, framework_key, member, copy)
+    return copy
+
+
+@router.get("/package", response_class=StreamingResponse)
+def auditor_package(
+    request: Request,
+    framework_key: str,
+    caller: CurrentCaller,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+    months: Annotated[DossierMonths, Query()] = DossierMonths.YEAR,
+) -> StreamingResponse:
+    """A complete copy and the documents it lists, in one ZIP (auditor-package spec)."""
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        # It issues a copy, so a link on somebody else's page does not start it.
+        raise HTTPException(403, detail={"code": "auth.bad_origin"})
+    store = evidence_store(request)
+    if store is None:
+        raise HTTPException(503, detail={"code": "evidence.storage_unavailable"})
+    copy, held = _signed(framework_key, member, session, "complete", months)
+    listed = {
+        piece["sha256"]
+        for measure in held["requirements"]
+        for control in measure["controls"]
+        for piece in control["evidence"]
+        if piece["file_name"] is not None and piece["sha256"] is not None
+    }
+
+    def still_allowed() -> None:
+        with member_read(caller.sub, caller.user_id, member.organization_id, minimum=Role.ADMIN):
+            pass
+
+    def issued(audit: Session, documents: int) -> None:
+        summary = copy.model_copy(update={"documents": documents})
+        _record(audit, framework_key, member, summary)
+
+    return documents_zip(
         session,
-        organization_id=org,
-        action=ISSUED,
-        target_type="framework",
-        target_id=framework_key,
-        actor_user_id=member.user_id,
-        metadata={"contents": body.contents, "sha256": fingerprint},
-    )
-    return CopyOut(
-        issued_at=dossier.generated_at,
-        contents=body.contents,
-        sha256=fingerprint,
-        file=SignedCopy(payload=signed, protected=protected, signature=signature),
+        store,
+        member,
+        listed,
+        name=f"grulla-dossier-{framework_key}-{local_day(copy.issued_at):%Y%m%d}",
+        first=(COPY_FILE, copy.file.model_dump_json().encode()),
+        still_allowed=still_allowed,
+        issued=issued,
     )
 
 
-@router.get("")
+@router.get("/copies")
 def issued_copies(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> CopiesOut:

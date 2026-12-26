@@ -8632,6 +8632,72 @@
         "title": "ControlDetail",
         "type": "object"
       },
+      "ControlReadings": {
+        "description": "What the scans of the period said of an automated control. No verdict on the period.",
+        "properties": {
+          "empty": {
+            "title": "Empty",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/FailingStretch"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "first_at": {
+            "format": "date-time",
+            "title": "First At",
+            "type": "string"
+          },
+          "gap_from": {
+            "format": "date-time",
+            "title": "Gap From",
+            "type": "string"
+          },
+          "gap_until": {
+            "format": "date-time",
+            "title": "Gap Until",
+            "type": "string"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "readings": {
+            "title": "Readings",
+            "type": "integer"
+          },
+          "stretches": {
+            "title": "Stretches",
+            "type": "integer"
+          },
+          "to_judge": {
+            "title": "To Judge",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "readings",
+          "failed",
+          "empty",
+          "to_judge",
+          "first_at",
+          "last_at",
+          "gap_from",
+          "gap_until",
+          "stretches",
+          "failures"
+        ],
+        "title": "ControlReadings",
+        "type": "object"
+      },
       "ControlTitle": {
         "properties": {
           "key": {
@@ -8687,6 +8753,10 @@
         "properties": {
           "contents": {
             "$ref": "#/components/schemas/Contents"
+          },
+          "months": {
+            "$ref": "#/components/schemas/DossierMonths",
+            "default": 12
           }
         },
         "required": [
@@ -8764,6 +8834,17 @@
           "contents": {
             "$ref": "#/components/schemas/Contents"
           },
+          "documents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents"
+          },
           "file": {
             "$ref": "#/components/schemas/SignedCopy"
           },
@@ -8790,6 +8871,17 @@
         "properties": {
           "contents": {
             "$ref": "#/components/schemas/Contents"
+          },
+          "documents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents"
           },
           "issued_at": {
             "format": "date-time",
@@ -10566,6 +10658,16 @@
             "title": "Groups Es",
             "type": "array"
           },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierPeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "requirements": {
             "items": {
               "$ref": "#/components/schemas/DossierRequirement"
@@ -10667,6 +10769,16 @@
               }
             ]
           },
+          "readings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlReadings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "review": {
             "anyOf": [
               {
@@ -10707,6 +10819,49 @@
           "evidence_total"
         ],
         "title": "DossierControl",
+        "type": "object"
+      },
+      "DossierMonths": {
+        "description": "The period that the dossier covers, up to the moment it is generated.",
+        "enum": [
+          3,
+          6,
+          12
+        ],
+        "title": "DossierMonths",
+        "type": "integer"
+      },
+      "DossierPeriod": {
+        "properties": {
+          "controls": {
+            "title": "Controls",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "months": {
+            "$ref": "#/components/schemas/DossierMonths"
+          },
+          "read": {
+            "title": "Read",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "months",
+          "since",
+          "controls",
+          "read",
+          "failed"
+        ],
+        "title": "DossierPeriod",
         "type": "object"
       },
       "DossierRequirement": {
@@ -12537,6 +12692,33 @@
           "renewal"
         ],
         "type": "string"
+      },
+      "FailingStretch": {
+        "properties": {
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "since",
+          "until"
+        ],
+        "title": "FailingStretch",
+        "type": "object"
       },
       "FeedEvent": {
         "properties": {
@@ -42982,6 +43164,15 @@
               "title": "Org Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DossierMonths",
+              "default": 12
+            }
           }
         ],
         "responses": {
@@ -43135,6 +43326,66 @@
           }
         ],
         "summary": "Issue Copy",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier/package": {
+      "get": {
+        "description": "A complete copy and the documents it lists, in one ZIP (auditor-package spec).",
+        "operationId": "auditor_package_api_v1_orgs__org_id__frameworks__framework_key__dossier_package_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DossierMonths",
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Auditor Package",
         "tags": [
           "compliance"
         ]

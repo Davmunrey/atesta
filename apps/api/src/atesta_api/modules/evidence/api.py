@@ -1,7 +1,6 @@
 """Public interface of the evidence module. Planned: store_evidence, build_pack."""
 
 import os
-import re
 import uuid
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -15,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.api import active_control_keys, control_is_active
 from atesta_api.modules.evidence.by_hand import Renewal, renewals
+from atesta_api.modules.evidence.files import evidence_store
+from atesta_api.modules.evidence.files_export import documents_zip
 from atesta_api.modules.evidence.links import (
     CredentialLinkError,
     carries_credential,
@@ -49,10 +50,9 @@ from atesta_api.modules.evidence.store import (
     S3EvidenceStore,
     StoreUnavailableError,
     erasure_stores,
+    storage_key_for,
     store_from_env,
 )
-
-_UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
 
 def install_evidence(app: FastAPI) -> None:
@@ -351,12 +351,6 @@ def evidence_count(session: Session, organization_id: uuid.UUID) -> int:
     ).scalar_one()
 
 
-def storage_key_for(organization_id: uuid.UUID, evidence_id: uuid.UUID, filename: str) -> str:
-    """Server-built S3 key under the tenant prefix (ADR-004). Never accept a client key."""
-    name = _UNSAFE.sub("_", filename).strip("._") or "file"
-    return f"{organization_id}/evidence/{evidence_id}/{name[:120]}"
-
-
 def link_evidence(
     session: Session, organization_id: uuid.UUID, evidence_id: uuid.UUID, control_key: str
 ) -> None:
@@ -511,7 +505,9 @@ __all__ = [
     "StoreUnavailableError",
     "UploadedFile",
     "carries_credential",
+    "documents_zip",
     "erasure_stores",
+    "evidence_store",
     "file_to_scan",
     "has_file_scan",
     "parse_scan_result",
@@ -519,6 +515,7 @@ __all__ = [
     "record_file_scan",
     "refuse_credential_link",
     "renewals",
+    "storage_key_for",
     "store_from_env",
     "wire_evidence",
 ]

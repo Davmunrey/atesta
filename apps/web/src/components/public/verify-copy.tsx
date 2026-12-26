@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { Component, type ReactNode, useId, useRef, useState } from "react";
+import { Component, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@atesta/ui/badge";
 import { DossierDocument } from "@/components/dossier-view";
 import { LanguageSelect, type OutgoingLanguage } from "@/components/outgoing";
@@ -9,34 +9,52 @@ import { copyKeys } from "@/lib/api/copies";
 import type { Dossier } from "@/lib/api/dossier";
 import { OwnSample } from "./own-sample";
 import { RepeatedDraws } from "./repeated-draws";
-import { checkCopy, type CopyCheck, inGroups, type ListedDocument, listedDocuments, MAX_COPY_BYTES, sha256Hex, type VerifiedCopy } from "@/lib/verifiable-copy";
+import { isZip, openZip, type ZipEntry } from "@/lib/document/unzip";
+import { checkCopy, comparePacked, type CopyCheck, documentsOf, inGroups, type ListedDocument, MAX_COPY_BYTES, type Packed, packedCopy, sha256Hex, type VerifiedCopy } from "@/lib/verifiable-copy";
 
-type Result = CopyCheck | { state: "unchecked" };
+type Result = CopyCheck | { state: "unchecked" | "unreadable" };
 const PROVES = ["origin", "whole", "date"] as const;
 const NOT = ["truth", "identity", "current", "legal"] as const;
+
+/** The text of the copy, and what travels with it when the file is a ZIP; null for a ZIP that cannot be read. */
+async function contentOf(file: File): Promise<{ text: string; packed: ZipEntry[] | null } | null> {
+  if (!await isZip(file)) return { text: file.size > MAX_COPY_BYTES ? "" : await file.text(), packed: null };
+  try {
+    const entries = await openZip(file);
+    const copy = packedCopy(entries);
+    return { text: copy ? new TextDecoder().decode(await copy.read(MAX_COPY_BYTES)) : "", packed: entries.filter((e) => e !== copy) };
+  } catch {
+    return null;
+  }
+}
 
 /** /verify (verifiable-dossier spec): someone with no account checks a copy they were sent. The file is read here,
  *  and only the public keys come from Grulla: nothing about the file leaves the browser. */
 export function VerifyCopy() {
   const t = useTranslations("verify");
-  const [checked, setChecked] = useState<{ file: File; result: Result } | null>(null);
+  const [checked, setChecked] = useState<{ turn: number; file: File; result: Result; packed: ZipEntry[] | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const latest = useRef(0);
   const check = async (file: File) => {
     const turn = ++latest.current;
     setBusy(true);
     let result: Result;
+    let packed: ZipEntry[] | null = null;
     try {
+      const read = await contentOf(file);
       // Read at every check: a key added since the page opened would make a genuine copy look foreign.
-      const text = file.size > MAX_COPY_BYTES ? "" : await file.text();
-      const keys = await copyKeys();
-      result = keys.length === 0 ? { state: "unchecked" } : await checkCopy(text, keys);
+      const keys = read && await copyKeys();
+      if (!read || !keys) result = { state: "unreadable" };
+      else {
+        packed = read.packed;
+        result = keys.length === 0 ? { state: "unchecked" } : await checkCopy(read.text, keys);
+      }
     } catch {
       result = { state: "unchecked" };
     }
     if (turn !== latest.current) return; // another file was chosen meanwhile
     setBusy(false);
-    setChecked({ file, result });
+    setChecked({ turn, file, result, packed });
   };
   const result = checked?.result;
   return <>
@@ -50,7 +68,7 @@ export function VerifyCopy() {
       </div>
       <Limits />
     </div>
-    {!busy && result?.state === "authentic" ? <Unreadable key={result.sha256} text={t("state.newer.body")}><Authentic copy={result.copy} sha256={result.sha256} /></Unreadable> : null}
+    {!busy && checked && result?.state === "authentic" ? <Unreadable key={checked.turn} text={t("state.newer.body")}><Authentic copy={result.copy} sha256={result.sha256} packed={checked.packed} /></Unreadable> : null}
   </>;
 }
 
@@ -62,7 +80,7 @@ function FileField({ label, help, multiple, onFiles }: { label: string; help: st
     <p id={`${id}-help`} className="text-sm text-muted">{help}</p></div>;
 }
 
-const SEVERITY = { authentic: "done", newer: "done", changed: "overdue", unknownKey: "overdue", notACopy: "missing", unchecked: "pending" } as const;
+const SEVERITY = { authentic: "done", newer: "done", changed: "overdue", unknownKey: "overdue", notACopy: "missing", unreadable: "missing", unchecked: "pending" } as const;
 
 function Answer({ result, name }: { result: Result; name: string }) {
   const t = useTranslations("verify");
@@ -95,11 +113,12 @@ function Limits() {
   </aside>;
 }
 
-function Authentic({ copy, sha256 }: { copy: VerifiedCopy; sha256: string }) {
+function Authentic({ copy, sha256, packed }: { copy: VerifiedCopy; sha256: string; packed: ZipEntry[] | null }) {
   const t = useTranslations("verify");
   const o = useTranslations("outgoing");
   const [language, setLanguage] = useState<OutgoingLanguage>("en");
   return <>
+    {packed ? <PackedDocuments dossier={copy.dossier} files={packed} /> : null}
     {copy.contents === "complete" ? <><OwnSample dossier={copy.dossier} organization={copy.organization} language={language} /><RepeatedDraws samples={copy.dossier.samples ?? []} /><Documents dossier={copy.dossier} /></> : null}
     <section className="verify-dossier" aria-labelledby="copy-content">
       <div className="verify-dossier-head screen-only"><h2 id="copy-content">{t("content")}</h2>
@@ -116,6 +135,36 @@ function PreparedBy({ by }: { by: VerifiedCopy["prepared_by"] }) {
   return by ? <p><span className="text-sm text-muted">{t("preparedWith")}</span> <strong>{by.name}</strong>{by.contact ? <span className="block text-sm text-muted">{by.contact}</span> : null}</p> : null;
 }
 
+/** What came in the same ZIP, once the signature of the copy holds: which of its documents are here, which are
+ *  not, and which files it does not list (auditor-package spec). */
+function PackedDocuments({ dossier, files }: { dossier: VerifiedCopy["dossier"]; files: ZipEntry[] }) {
+  const t = useTranslations("verify.packed");
+  const d = useTranslations("verify.document");
+  const [done, setDone] = useState(0);
+  const [found, setFound] = useState<Packed | null>(null);
+  useEffect(() => {
+    let waiting = true;
+    void comparePacked(dossier, files, (n) => { if (waiting) setDone(n); return waiting; }).then((p) => { if (waiting) setFound(p); });
+    return () => { waiting = false; };
+  }, [dossier, files]);
+  const blocked = found?.here.filter((x) => x.blocked) ?? [];
+  return <section className="verify-documents screen-only" aria-labelledby="verify-packed">
+    <h2 id="verify-packed">{t("title")}</h2>
+    {found === null ? <p className="tabular-nums">{t("comparing", { done: Math.min(done + 1, files.length), files: files.length })}</p> : null}
+    <div role="status">{found === null ? null : found.total === 0 ? <p>{t("noneListed")}</p> : <>
+      <Badge severity={found.missing.length === 0 ? "done" : "missing"}>{found.missing.length === 0 ? t("all") : t("some", { count: found.missing.length })}</Badge>
+      <p>{t("here", { here: found.total - found.missing.length, total: found.total })}</p></>}</div>
+    {found && blocked.length > 0 ? <div><Badge severity="overdue">{d("blocked")}</Badge><p className="text-sm text-muted">{t("blockedHelp")}</p>
+      <ul className="verify-names">{blocked.map((x) => <li key={`${x.name} ${x.collectedAt}`}>{x.name}</li>)}</ul></div> : null}
+    {found && found.missing.length > 0 ? <div><h3>{t("missing")}</h3><p className="text-sm text-muted">{t("missingHelp")}</p>
+      <ul className="verify-names">{found.missing.map((x) => <li key={`${x.name} ${x.collectedAt}`}>{t("supports", { name: x.name, count: x.measures.length, measures: x.measures.join(", ") })}</li>)}</ul></div> : null}
+    {found && found.foreign.length > 0 ? <div><h3>{t("foreign", { count: found.foreign.length })}</h3><p className="text-sm text-muted">{t("foreignHelp")}</p>
+      <ul className="verify-names">{found.foreign.map((name) => <li key={name}>{name}</li>)}</ul></div> : null}
+    {found && found.here.length > 0 ? <details><summary>{t("see")}</summary>
+      <ul className="verify-names">{found.here.map((x) => <li key={`${x.name} ${x.collectedAt}`}>{t("supports", { name: x.name, count: x.measures.length, measures: x.measures.join(", ") })}</li>)}</ul></details> : null}
+  </section>;
+}
+
 type Found = { name: string; listed: ListedDocument[] | null }; // null: it could not be read
 
 /** The documents travel apart from the dossier: each is compared with the SHA-256 that the signed copy lists. */
@@ -128,7 +177,7 @@ function Documents({ dossier }: { dossier: Dossier }) {
     const turn = ++latest.current;
     const next: Found[] = [];
     for (const file of files) { // one at a time: each is held whole in memory
-      try { next.push({ name: file.name, listed: listedDocuments(dossier, await sha256Hex(await file.arrayBuffer())) }); } catch { next.push({ name: file.name, listed: null }); }
+      try { next.push({ name: file.name, listed: documentsOf(dossier).get(await sha256Hex(await file.arrayBuffer())) ?? [] }); } catch { next.push({ name: file.name, listed: null }); }
     }
     if (turn === latest.current) setFound(next);
   };
