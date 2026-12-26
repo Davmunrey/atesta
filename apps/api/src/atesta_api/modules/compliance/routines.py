@@ -255,9 +255,13 @@ def start_access_review(
     author: uuid.UUID,
     body: AccessReviewIn,
     via: Mapping[str, str] | None = None,
+    reading: tuple[uuid.UUID, uuid.UUID] | None = None,
 ) -> AccessReviewOut:
+    """`reading`: the connection and the reading its accounts come from (account-reading spec)."""
     review = AccessReview(
         organization_id=org,
+        connection_id=reading and reading[0],
+        reading_id=reading and reading[1],
         title=body.title,
         system=body.system,
         due_on=body.due_on,
@@ -280,7 +284,11 @@ def start_access_review(
         target_type="access_review",
         target_id=str(review.id),
         actor_user_id=author,
-        metadata={"accounts": len(body.accounts), **(via or {})},
+        metadata={
+            "accounts": len(body.accounts),
+            **({"connection": str(reading[0])} if reading else {}),
+            **(via or {}),
+        },
     )
     entries = _entries(session, org, review.id)
     return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
@@ -549,6 +557,7 @@ class DueItem(BaseModel):
         "supplier_followup",
         "client_questionnaire",
         "employee_report",
+        "account_changes",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = (
@@ -618,8 +627,8 @@ def due_items(
     """What falls due in the organization, overdue first (the app and API keys share it). The
     portfolio passes the catalog's `clocks`, read once for all its organizations.
     `for_staff` adds what only people of the organization act on, not an auditor or an API key:
-    clients' questionnaires, evidence asked for by link, employees' reports and the steps before an
-    external audit (their specs)."""
+    clients' questionnaires, evidence asked for by link, employees' reports, the steps before an
+    external audit and changes in accounts (their specs)."""
     today = local_today()
     soon = today + timedelta(days=DUE_SOON_DAYS)
     latest = latest_approvals(session, org)
@@ -816,6 +825,13 @@ def due_items(
         if p.due_on is None or p.due_on <= soon
     ]
     if for_staff:
+        # Lazy: accounts starts access reviews, which are above.
+        from atesta_api.modules.compliance.accounts import systems_with_changes  # noqa: PLC0415 - see above
+
+        items += [
+            DueItem(kind="account_changes", id=key, title=name, due_on=None, overdue=False)
+            for key, name in systems_with_changes(session, org)
+        ]
         items += [
             DueItem(
                 kind="client_questionnaire",
@@ -827,7 +843,6 @@ def due_items(
             for q in open_questionnaires(session, org)
             if q.due_on is not None and q.due_on <= soon
         ]
-    if for_staff:
         items += [
             DueItem(
                 kind="evidence_unanswered" if w.unanswered_since else "evidence_answer",

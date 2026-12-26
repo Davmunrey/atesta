@@ -11,6 +11,7 @@ from sqlalchemy import Connection, Engine, text
 
 from atesta_api.platform.context import SETTING_NAMES
 from atesta_api.platform.tables import (
+    AGED_OUT,
     APPEND_ONLY,
     CATALOG,
     OPERATOR_APPEND_ONLY,
@@ -57,6 +58,12 @@ _CHECKS = {
         "   AND p.polname = 'retention' AND p.polcmd = 'd' AND NOT p.polpermissive"
         "   AND 0 = ANY(p.polroles)))"
     ),
+    "can delete from a table with an age limit before its age": (
+        f"{_PUBLIC} WHERE n.nspname = 'public' AND c.relname = ANY(:aged) AND"  # noqa: S608 - constant SQL, no input
+        " NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid"
+        "   AND p.polname = 'retention' AND p.polcmd = 'd' AND NOT p.polpermissive"
+        "   AND 0 = ANY(p.polroles))"
+    ),
     "has a privilege on alembic_version": (
         f"{_PUBLIC} WHERE n.nspname = 'public' AND c.relname = 'alembic_version'"  # noqa: S608 - constant SQL, no input
         " AND (has_table_privilege(c.oid, 'DELETE')"
@@ -78,6 +85,7 @@ def startup_problems(conn: Connection, *, require_tls: bool, role: str = APP_ROL
         # The operator service publishes the status of the service; the customer API only reads it.
         "catalog": sorted(CATALOG | SERVICE_STATUS if role == APP_ROLE else CATALOG),
         "retention": sorted(RETENTION_DAYS),
+        "aged": sorted(AGED_OUT),
     }
     problems = [
         f"runtime role {label}"

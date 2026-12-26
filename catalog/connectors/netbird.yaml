@@ -23,6 +23,14 @@ requests:
   accounts: {path: /api/accounts}
   users: {path: /api/users, query: {service_user: "false"}}
   setup_keys: {path: /api/setup-keys}
+accounts:
+  request: users
+  id: id
+  name: [name]
+  email: email
+  roles: [role]
+  where: [{field: status, not_in: [invited]}]
+  enabled: [{field: is_blocked, is: false}]
 checks:
   - id: netbird_device_approval_required
     title: A new device waits for a person's approval

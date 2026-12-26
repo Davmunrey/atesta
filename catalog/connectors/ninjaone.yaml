@@ -26,6 +26,15 @@ requests:
   organizations: {path: /v2/organizations, pagination: {kind: after, parameter: after, field: id, size_parameter: pageSize, size: 200}}
   devices: {path: /v2/devices, pagination: {kind: after, parameter: after, field: id, size_parameter: pageSize, size: 200}}
   health: {path: /v2/queries/device-health, items: results, pagination: {kind: named, parameter: cursor, field: cursor.name, size_parameter: pageSize, size: 200}}
+accounts:
+  request: technicians
+  id: id
+  name: [firstName, lastName]
+  email: email
+  flags:
+    Administrator: {field: administrator, is: true}
+  where: [{field: invitationStatus, not_in: [PENDING, EXPIRED]}]
+  enabled: [{field: enabled, is: true}]
 checks:
   - id: ninjaone_technicians_two_factor
     title: Every technician has a second factor set up

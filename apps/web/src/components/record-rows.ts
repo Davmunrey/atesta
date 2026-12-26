@@ -7,8 +7,9 @@ import { useMeetings, useObjectives } from "@/lib/api/governance";
 import { usePrivacyRequests, useProcessingRegister } from "@/lib/api/privacy";
 import type { RecordKey } from "@/lib/api/register-hooks";
 import { useRiskRegister } from "@/lib/api/risk-register";
-import { useAccessReviews, useIncidents, usePolicies, useTrainingCampaigns } from "@/lib/api/routines";
+import { systemsChanged, useAccessReviews, useIncidents, usePolicies, useRoutinesDue, useTrainingCampaigns } from "@/lib/api/routines";
 import { useSuppliers } from "@/lib/api/suppliers";
+import { FOR_QUEUE } from "@/lib/late-answers";
 import { orgAccessReviews, orgAssets, orgAudits, orgContinuity, orgGovernance, orgIncidents, orgPolicies, orgPrivacy, orgRisks, orgSuppliers, orgTraining } from "@/lib/org";
 import { type RecordState, useRecordStates } from "./record-summary";
 
@@ -28,6 +29,7 @@ export function useRecordRows(id: string, { assets: withAssets = true } = {}): R
   const states = useRecordStates();
   const policies = usePolicies(id);
   const reviews = useAccessReviews(id);
+  const changed = systemsChanged(useRoutinesDue(id, FOR_QUEUE).data);
   const training = useTrainingCampaigns(id);
   const incidents = useIncidents(id);
   const suppliers = useSuppliers(id);
@@ -44,7 +46,7 @@ export function useRecordRows(id: string, { assets: withAssets = true } = {}): R
     ({ key, name, href, pending: query.isPending && !query.isError, failed: query.isError, state: query.isPending || query.isError ? null : none ? "empty" : read() });
   return [
     row("policies", r("policies.title"), orgPolicies(id), policies, !policies.data?.length, () => states.policies(policies.data!)),
-    row("access_reviews", r("access.title"), orgAccessReviews(id), reviews, !reviews.data?.length, () => states.access(reviews.data!)),
+    row("access_reviews", r("access.title"), orgAccessReviews(id), reviews, !reviews.data?.length && changed === 0, () => states.access(reviews.data!, changed)),
     row("training", r("training.title"), orgTraining(id), training, !training.data?.length, () => states.training(training.data!)),
     row("incidents", r("incidents.title"), orgIncidents(id), incidents, !incidents.data?.length, () => states.incidents(incidents.data!)),
     row("suppliers", r("suppliers.title"), orgSuppliers(id), suppliers, !suppliers.data?.length, () => states.suppliers(suppliers.data!)),

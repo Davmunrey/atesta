@@ -38,6 +38,9 @@ TENANT = frozenset(
         "start_answers",
         "organization_brands",
         "access_reviews",
+        "account_readings",
+        "system_accounts",
+        "account_changes",
         "access_review_entries",
         "access_review_decisions",
         "access_removals",
@@ -170,6 +173,7 @@ APPEND_ONLY = frozenset(
         "access_review_entries",
         "access_review_decisions",
         "access_removals",
+        "account_readings",
         "policies",
         "policy_approvals",
         "policy_texts",
@@ -237,6 +241,9 @@ APPEND_ONLY = frozenset(
 # ADR-012 amendment 9: insert-only until a row reaches this age in days, then atesta_app may
 # delete it. A restrictive DELETE policy named `retention` holds the limit in the database.
 RETENTION_DAYS = {"api_token_usage": 90}
+# ADR-012, account-reading spec: rows that change while they are current and that atesta_app may
+# delete only 24 months after the account was last seen. The same policy name holds the limit.
+AGED_OUT = frozenset({"system_accounts", "account_changes"})
 GLOBAL_IDENTITY = frozenset({"users"})
 # ADR-012 amendments 3 and 8: no RLS, no organization_id foreign key, no privilege for
 # atesta_app. Receipts are written only by the erasure command, as atesta_owner; the other three

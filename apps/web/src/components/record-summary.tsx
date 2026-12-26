@@ -32,9 +32,9 @@ export function useRecordStates() {
       const s = policySummary(list, today);
       return { needs: some(s.overdue > 0 && t("policies.overdue", { count: s.overdue }), s.unapproved > 0 && t("policies.unapproved", { count: s.unapproved }), s.changed > 0 && t("policies.changed", { count: s.changed })), late: s.overdue > 0, calm: t("policies.calm") };
     },
-    access: (list: AccessReviewSummary[]): RecordState => {
+    access: (list: AccessReviewSummary[], changed = 0): RecordState => { // systems with changes that nobody confirmed
       const s = reviewSummary(list, today);
-      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending }), s.unproved > 0 && t("access.unproved", { count: s.unproved })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
+      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending }), s.unproved > 0 && t("access.unproved", { count: s.unproved }), changed > 0 && t("access.changed", { count: changed })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
     },
     training: (list: TrainingCampaign[]): RecordState => {
       const late = overdueTrainings(list, today);

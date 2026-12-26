@@ -36,6 +36,12 @@ requests:
     path: /v3/teammates
     items: result
     pagination: {kind: offset, parameter: offset, size_parameter: limit, size: 100}
+accounts:
+  request: teammates
+  id: username
+  name: [first_name, last_name]
+  email: email
+  roles: [user_type]
 checks:
   - id: sendgrid_tls_required
     title: Mail is delivered over encrypted connections only

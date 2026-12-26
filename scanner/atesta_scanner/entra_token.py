@@ -28,8 +28,8 @@ class TokenTransientError(Exception):
 
 def m365_graph_token(client_id: str, tenant: str, certificate_b64: str) -> str:
     from azure.core.exceptions import (  # type: ignore[import-not-found]  # in the image only
+        AzureError,
         ClientAuthenticationError,
-        ServiceRequestError,
     )
     from azure.identity import CertificateCredential  # type: ignore[import-not-found]  # in the image only
 
@@ -44,11 +44,11 @@ def m365_graph_token(client_id: str, tenant: str, certificate_b64: str) -> str:
             tenant_id=tenant, client_id=client_id, certificate_data=certificate
         )
         return str(credential.get_token(GRAPH_SCOPE).token)
-    except ServiceRequestError:
-        raise TokenTransientError("the token endpoint is unreachable") from None
     except ClientAuthenticationError as refused:
         if any(code in str(refused) for code in _REVOKED):
             raise TokenRevokedError("the tenant removed the app or its consent") from None
         raise TokenUnavailableError("the credential was refused") from None
+    except AzureError:  # no answer, or one cut short
+        raise TokenTransientError("the token endpoint did not answer") from None
     except ValueError:  # a certificate azure-identity cannot load
         raise TokenUnavailableError("the certificate cannot be loaded") from None

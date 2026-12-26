@@ -58,13 +58,13 @@ export function OwnerField({ orgId, id, owner, except, required = false }: { org
 }
 
 /** Who, from when and by when: the same fields to add an action and to change it. Without `start`, it has none. */
-export function PlanFields({ orgId, owner, start, due, id }: Field & { orgId: string }) {
+export function PlanFields({ orgId, owner, start, due, id, required = false }: Field & { orgId: string; required?: boolean }) {
   const t = useTranslations("correctiveActions");
   return <>
-    <OwnerField orgId={orgId} id={id} owner={owner} />
+    <OwnerField orgId={orgId} id={id} owner={owner} required={required} />
     <div className="form-row form-dates">
       {start === undefined ? null : <span><label htmlFor={`${id}-start`}>{t("start")}</label><input id={`${id}-start`} name="start" type="date" defaultValue={start} /></span>}
-      <span><label htmlFor={`${id}-due`}>{t("due")}</label><input id={`${id}-due`} name="due" type="date" defaultValue={due} /></span>
+      <span><label htmlFor={`${id}-due`}>{t("due")}</label><input id={`${id}-due`} name="due" type="date" defaultValue={due} required={required} /></span>
     </div>
   </>;
 }

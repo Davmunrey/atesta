@@ -18,6 +18,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.api import lists_accounts
 from atesta_api.modules.connections.api import (
     AccountInUseError,
     ConnectionStateError,
@@ -59,6 +60,7 @@ from atesta_api.modules.scanning.runners import (
     ScanStore,
     output_prefix,
 )
+from atesta_api.modules.scanning.sealing import new_key, public_half
 from atesta_api.platform.audit import record
 from atesta_api.platform.connectors import definition_of
 from atesta_api.platform.queue import defer
@@ -113,6 +115,7 @@ def _locked(session: Session, scan_id: uuid.UUID) -> Scan:
 
 def _end(session: Session, scan: Scan, status: str, error_code: str | None) -> Event:
     scan.status, scan.error_code, scan.finished_at = status, error_code, func.now()
+    scan.accounts_key = None
     if scan.trigger == "activation":
         verification_ended(session, scan.organization_id, scan.connection_id)
     event_id = record(
@@ -160,11 +163,15 @@ def ended_event(session: Session, scan_id: uuid.UUID) -> Event | None:
 
 
 def _write_job_file(store: ScanStore, key: str, data: bytes) -> None:
-    """Write-once; a redelivered job may find the identical file it wrote before."""
+    """Write-once; a redelivered job may find the file it wrote before. Only its public key may
+    differ: then the list of accounts does not open, and is kept as one that was not read."""
     try:
         store.write(key, data)
     except OutputExistsError:
-        if store.read(key) != data:
+        before, now = json.loads(store.read(key)), json.loads(data)
+        before.pop("accounts_key", None)
+        now.pop("accounts_key", None)
+        if before != now:
             raise
 
 
@@ -231,6 +238,9 @@ def start_attempt(
     if activating and target.consented_by_oid is not None:
         data["admin_oid"] = target.consented_by_oid
     data.update(own)
+    scan.accounts_key = new_key() if lists_accounts(scan.provider) else None
+    if scan.accounts_key is not None:
+        data["accounts_key"] = public_half(scan.accounts_key)
     refs = (
         {"credential_ref": m365_credential_ref}
         if scan.provider == "m365"

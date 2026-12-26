@@ -704,9 +704,18 @@ class AccessReview(TenantMixin, Base):
         CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
         CheckConstraint("length(btrim(system)) BETWEEN 1 AND 200", name="system_length"),
         CheckConstraint("(closed_at IS NULL) = (closed_by IS NULL)", name="closed_together"),
+        ForeignKeyConstraint(
+            ["organization_id", "reading_id"],
+            ["account_readings.organization_id", "account_readings.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("(connection_id IS NULL) = (reading_id IS NULL)", name="reading_together"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # The reading its accounts come from (account-reading spec); None when a person typed them.
+    connection_id: Mapped[uuid.UUID | None]
+    reading_id: Mapped[uuid.UUID | None]
     title: Mapped[str] = mapped_column(Text)
     system: Mapped[str] = mapped_column(Text)
     due_on: Mapped[date | None] = mapped_column(Date)
@@ -787,6 +796,119 @@ class AccessRemoval(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class AccountReading(TenantMixin, Base):
+    """One attempt to read the accounts of a connected system (account-reading spec).
+
+    connection_id and scan_id have no FK: they belong to other modules (ADR-008)."""
+
+    __tablename__ = "account_readings"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "scan_id"),
+        CheckConstraint(
+            "reason IN ('denied', 'transient', 'unanswered', 'too_many', 'empty', 'unsealed')",
+            name="reason",
+        ),
+        CheckConstraint("total >= 0 AND (reason IS NULL OR total = 0)", name="total"),
+        Index("ix_account_readings_latest", "organization_id", "connection_id", "read_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    connection_id: Mapped[uuid.UUID]
+    scan_id: Mapped[uuid.UUID]
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(Text)  # why it was not read whole
+    total: Mapped[int] = mapped_column(Integer)
+
+
+class SystemAccount(TenantMixin, Base):
+    """An account as its system last listed it. Erased 24 months after it was last seen."""
+
+    __tablename__ = "system_accounts"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint(
+            "organization_id", "connection_id", "external_id", name="uq_system_accounts_external"
+        ),
+        CheckConstraint("char_length(external_id) BETWEEN 1 AND 200", name="external_id_length"),
+        CheckConstraint("char_length(name) <= 200", name="name_length"),
+        CheckConstraint("char_length(email) <= 320", name="email_length"),
+        CheckConstraint("first_seen_at <= last_seen_at", name="seen_in_order"),
+        Index("ix_system_accounts_email", "organization_id", text("lower(email)")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    connection_id: Mapped[uuid.UUID]
+    external_id: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    email: Mapped[str] = mapped_column(Text)
+    enabled: Mapped[bool | None]  # None: the system does not say
+    opened_on: Mapped[date | None] = mapped_column(Date)
+    roles: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=_EMPTY_ARRAY)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    gone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AccountChange(TenantMixin, Base):
+    """What a reading found different, and what a person said about it, once."""
+
+    __tablename__ = "account_changes"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "account_id"],
+            ["system_accounts.organization_id", "system_accounts.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "reading_id"],
+            ["account_readings.organization_id", "account_readings.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_id"],
+            ["corrective_actions.organization_id", "corrective_actions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "kind IN ('joined', 'returned', 'left', 'disabled', 'enabled', 'role_gained',"
+            " 'role_lost')",
+            name="kind",
+        ),
+        CheckConstraint("outcome IN ('confirmed', 'unexpected')", name="outcome"),
+        CheckConstraint(
+            "num_nonnulls(outcome, reviewed_by, reviewed_at) IN (0, 3)", name="reviewed_together"
+        ),
+        CheckConstraint(
+            "(outcome IS NOT DISTINCT FROM 'unexpected') = (action_id IS NOT NULL)",
+            name="unexpected_has_action",
+        ),
+        CheckConstraint("settled_at IS NULL OR outcome IS NOT NULL", name="settled_when_reviewed"),
+        Index(
+            "ix_account_changes_open",
+            "organization_id",
+            "connection_id",
+            postgresql_where=text("outcome IS NULL"),
+        ),
+        Index("ix_account_changes_account", "organization_id", "account_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    connection_id: Mapped[uuid.UUID]
+    account_id: Mapped[uuid.UUID]
+    reading_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    roles: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=_EMPTY_ARRAY)
+    detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    outcome: Mapped[str | None] = mapped_column(Text)
+    happened_on: Mapped[date | None] = mapped_column(Date)
+    action_id: Mapped[uuid.UUID | None]
+    reviewed_by: Mapped[uuid.UUID | None]
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Policy(TenantMixin, Base):

@@ -48,6 +48,13 @@ requests:
     for_each: projects
     items: results
     pagination: {kind: page, parameter: pageNum, size_parameter: itemsPerPage, size: 500}
+accounts:
+  request: users
+  id: id
+  name: [firstName, lastName]
+  email: username
+  roles: [roles.*.roleName]
+  opened: createdAt
 checks:
   - id: mongodbatlas_two_factor_required
     title: The organization requires a second factor from everyone

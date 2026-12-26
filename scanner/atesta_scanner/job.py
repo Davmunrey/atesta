@@ -1,5 +1,7 @@
 """The job file a run receives (scanner-connectors spec, Scan lifecycle): ids, never a secret."""
 
+import base64
+import binascii
 import json
 import re
 from collections.abc import Mapping
@@ -66,6 +68,9 @@ class Job:
     # A connector definition's run (connector-definitions spec): what the customer typed about
     # the account, never a secret. `tenant` is empty until the first `ok` reads it.
     account: Mapping[str, str] = field(default_factory=dict)
+    # The attempt's public key: the list of accounts leaves the container encrypted to it
+    # (account-reading spec). None: the list is not read.
+    accounts_key: str | None = None
 
 
 def _google(data: dict[str, Any]) -> dict[str, Any]:
@@ -106,9 +111,22 @@ def _ids(data: dict[str, Any]) -> tuple[str, str, int]:
     return org, scan, attempt
 
 
+def _accounts_key(data: dict[str, Any]) -> str | None:
+    key = data.get("accounts_key")
+    if key is None:
+        return None
+    try:
+        raw = base64.b64decode(key, validate=True) if isinstance(key, str) else b""
+    except (binascii.Error, ValueError):
+        raw = b""
+    if len(raw) != 32:
+        raise JobError("job accounts_key is not a public key")
+    return str(key)
+
+
 def _connector_job(data: dict[str, Any], definition: Definition) -> Job:
     """The job of a connector definition: nothing excluded, one credential, one version."""
-    if data.keys() != _KEYS | {"account", "credential_ref"}:
+    if data.keys() - {"accounts_key"} != _KEYS | {"account", "credential_ref"}:
         raise JobError("job.json has unexpected or missing keys")
     account, tenant, ref = data["account"], data["tenant"], data["credential_ref"]
     if not isinstance(account, dict) or not all(isinstance(v, str) for v in account.values()):
@@ -129,6 +147,7 @@ def _connector_job(data: dict[str, Any], definition: Definition) -> Job:
         definition.version,
         credential_ref=ref,
         account=account,
+        accounts_key=_accounts_key(data),
     )
 
 
@@ -145,7 +164,7 @@ def load_job(raw: bytes, definitions: Mapping[str, Definition] | None = None) ->
         raise JobError("job.json names no known provider")
     required, optional = _ALLOWED[data["provider"]]
     extra = data.keys() - _KEYS - required
-    if not (_KEYS | required) <= data.keys() or not extra <= optional:
+    if not (_KEYS | required) <= data.keys() or not extra <= optional | {"accounts_key"}:
         raise JobError("job.json has unexpected or missing keys")
     admin_oid = data.get("admin_oid")
     # A GUID only: it is placed in a Graph $filter, so nothing else may reach the query.
@@ -180,4 +199,5 @@ def load_job(raw: bytes, definitions: Mapping[str, Definition] | None = None) ->
         **google,
         credential_ref=refs.get("credential_ref"),
         verifier_credential_ref=refs.get("verifier_credential_ref"),
+        accounts_key=_accounts_key(data),
     )

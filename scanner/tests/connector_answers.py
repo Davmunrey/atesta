@@ -214,6 +214,7 @@ def cloudflare(good: bool) -> dict[str, Any]:
                 {
                     "id": "m1",
                     "status": "accepted",
+                    "roles": [{"id": "r1", "name": "Administrator"}],
                     "user": {
                         "email": "a@fixture.example",
                         "two_factor_authentication_enabled": good,
@@ -283,14 +284,27 @@ def sendgrid(good: bool) -> dict[str, Any]:
         "/v3/user/username": {"username": "acme", "user_id": 1},
         "/v3/user/settings/enforced_tls": {"require_tls": good},
         "/v3/teammates": {
-            "result": [{"username": "a", "user_type": "owner" if good else "teammate"}]
+            "result": [
+                {
+                    "username": "a",
+                    "email": "a@fixture.example",
+                    "user_type": "owner" if good else "teammate",
+                }
+            ]
         },
     }
 
 
 def slack(good: bool) -> dict[str, Any]:
     def user(n: int, **more: Any) -> dict[str, Any]:
-        return {"id": f"U{n}", "name": f"u{n}", "is_bot": False, "has_2fa": good, **more}
+        return {
+            "id": f"U{n}",
+            "name": f"u{n}",
+            "profile": {"email": f"{n}@fixture.example"},
+            "is_bot": False,
+            "has_2fa": good,
+            **more,
+        }
 
     return {
         HEADERS: {"x-oauth-scopes": "identify,users:read"},
@@ -342,7 +356,12 @@ def mongodbatlas(good: bool) -> dict[str, Any]:
         f"{org}/settings": {"multiFactorAuthRequired": good, "apiAccessListRequired": good},
         f"{org}/users": {
             "results": [
-                {"id": "u1", "username": "a@fixture.example", "lastAuth": RECENT if good else OLD}
+                {
+                    "id": "u1",
+                    "username": "a@fixture.example",
+                    "lastAuth": RECENT if good else OLD,
+                    "roles": [{"orgId": "a" * 24, "roleName": "ORG_MEMBER"}],
+                }
             ]
         },
         f"{org}/groups": {"results": [{"id": "p1", "name": "production"}]},
@@ -382,6 +401,7 @@ def linode(good: bool) -> dict[str, Any]:
             "data": [
                 {
                     "username": f"u{n}",
+                    "email": f"{n}@fixture.example",
                     "tfa_enabled": good,
                     "restricted": good and n > 0,
                     "last_login": {"login_datetime": RECENT[:19]} if good else None,
@@ -520,6 +540,7 @@ def ninjaone(good: bool) -> dict[str, Any]:
         "/v2/users": [
             {
                 "id": 1,
+                "invitationStatus": "REGISTERED",
                 "email": "a@fixture.example",
                 "enabled": True,
                 "administrator": good,

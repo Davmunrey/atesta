@@ -1,5 +1,6 @@
 """Every shipped definition against synthetic answers, end to end (connector-definitions spec)."""
 
+import base64
 import json
 from collections import Counter
 from collections.abc import Callable
@@ -8,9 +9,11 @@ from typing import Any
 
 import httpx
 import pytest
+from atesta_core.accounts import read_listing
 from atesta_core.manifest import verify_manifest
 from atesta_core.ocsf import parse_findings, pin_tenant
 from atesta_scanner import run as run_module
+from atesta_scanner.accounts import ACCOUNTS_FILE
 from atesta_scanner.definitions import read_definitions
 from atesta_scanner.exits import ExitCode
 from atesta_scanner.job import Job, JobError, load_job
@@ -22,6 +25,8 @@ from atesta_scanner.run import (
     run_connector,
 )
 from connector_answers import ACCOUNTS, ANSWERS, HEADERS, NOW, as_sent
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+from cryptography.hazmat.primitives.hpke import AEAD, KDF, KEM, Suite
 
 SHIPPED = read_definitions(Path(__file__).resolve().parents[2] / "catalog" / "connectors")
 DEFINITIONS = {k: d for k, d in SHIPPED.items() if d.scan is None}  # test_clouds has the others
@@ -329,3 +334,28 @@ def test_a_refused_credential(status: int, code: ExitCode, verdict: str, tmp_pat
 def test_a_job_that_is_not_what_the_worker_writes_is_refused(changes: dict[str, Any]) -> None:
     with pytest.raises(JobError):
         job("sentry", **changes)
+
+
+@pytest.mark.parametrize("key", sorted(k for k, d in DEFINITIONS.items() if d.accounts))
+def test_every_account_list_is_read_whole_and_leaves_sealed(key: str, tmp_path: Path) -> None:
+    private = X25519PrivateKey.generate()
+    public = base64.b64encode(private.public_key().public_bytes_raw()).decode()
+    seen: list[httpx.Request] = []
+    code, _ = execute(key, tmp_path, vendor(ANSWERS[key](True), seen), accounts_key=public)
+    assert code == ExitCode.DONE
+    data = (tmp_path / ACCOUNTS_FILE).read_bytes()
+    suite = Suite(KEM.X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)
+    task = job(key)
+    info = f"accounts/{task.scan_id}/{task.attempt}".encode()
+    found = read_listing(suite.decrypt(data, private, info=info))
+    assert found.reason is None and found.accounts
+    assert any("@fixture.example" in a.email for a in found.accounts)
+    # The checks already read the list: it is not asked for again.
+    without: list[httpx.Request] = []
+    execute(key, tmp_path / "without", vendor(ANSWERS[key](True), without))
+    assert len(seen) == len(without)
+
+
+def test_no_account_list_is_read_unless_the_job_asks(tmp_path: Path) -> None:
+    execute("sentry", tmp_path, vendor(ANSWERS["sentry"](True), []))
+    assert not (tmp_path / ACCOUNTS_FILE).exists()

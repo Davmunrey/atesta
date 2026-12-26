@@ -17,11 +17,13 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
+from atesta_core.accounts import Account
 from atesta_core.connectors.definition import Definition, check_credential
 from atesta_core.manifest import build_manifest
 from atesta_core.ocsf import OcsfError, TenantMismatchError, parse_findings, pin_tenant
 
 from atesta_scanner import connector
+from atesta_scanner.accounts import read_consented, read_described, sealed
 from atesta_scanner.entra_token import (
     TokenRevokedError,
     TokenTransientError,
@@ -55,6 +57,7 @@ SCAN_VERIFICATION_FILE = "scan-verification.json"
 # (job, credential, full): `full` is False in a scan run, where Google re-checks steps 1 and 2
 # with the scan key only (D7); M365 always runs every step.
 type Verifier = Callable[[Job, Mapping[str, str], bool], dict[str, Any]]
+type AccountReader = Callable[[Job, Mapping[str, str], str], list[Account]]
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 
@@ -189,6 +192,11 @@ def run_verification(
     return _verified(job, credential, sink, verifier, full=True)[0]
 
 
+def _write_all(sink: Sink, files: Mapping[str, bytes]) -> None:
+    for name, data in files.items():
+        sink.write(name, data)
+
+
 def run_scan(
     job: Job,
     credential: Mapping[str, str],
@@ -196,6 +204,7 @@ def run_scan(
     work: Path,
     executable: str = "prowler",
     verifier: Verifier | None = None,
+    accounts: AccountReader = read_consented,
 ) -> ExitCode:
     """Step 0 verifies; Prowler runs only after an `ok`."""
     try:
@@ -228,7 +237,10 @@ def run_scan(
         return ExitCode.OUTPUT_INVALID
     sink.write(OCSF_FILE, stripped)
     raw_sha256 = {OCSF_FILE: hashlib.sha256(raw).hexdigest()}
-    sink.write(MANIFEST_FILE, build_manifest({OCSF_FILE: stripped, LOG_FILE: log}, raw_sha256))
+    people = sealed(job, lambda: accounts(job, credential, pin))
+    _write_all(sink, people)
+    outputs = {OCSF_FILE: stripped, LOG_FILE: log, **people}
+    sink.write(MANIFEST_FILE, build_manifest(outputs, raw_sha256))
     return ExitCode.DONE
 
 
@@ -268,12 +280,15 @@ def run_connector(
             return ExitCode.DONE
         try:
             now = datetime.now(UTC)
-            output, empty = connector.findings(definition, rest, result["tenant_id"], now)
+            rows = connector.Rows(definition, rest)
+            output, empty = connector.findings(definition, rows, result["tenant_id"], now)
         except (RestTransientError, RestRevokedError):
             return ExitCode.PROWLER_FAILED
-    files = {CONNECTOR_FILE: output, EMPTY_FILE: json.dumps(empty).encode()}
-    for name, data in files.items():
-        sink.write(name, data)
+        people = {}
+        if definition.accounts is not None:
+            people = sealed(job, lambda: read_described(definition, rows.of, now))
+    files = {CONNECTOR_FILE: output, EMPTY_FILE: json.dumps(empty).encode(), **people}
+    _write_all(sink, files)
     sink.write(MANIFEST_FILE, build_manifest(files))
     return ExitCode.DONE
 
