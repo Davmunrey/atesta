@@ -217,6 +217,71 @@ test("no text of the first scenes crosses a sheet, at any point of the scroll (A
   }
 });
 
+test("the home's story moves sideways too, and nothing crosses the copy or another card on the way (A12, #868)", async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const [width, height] of [[390, 760], [1280, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const film = await page.locator(".story-film").evaluate((el, by) => { const { top, bottom } = el.getBoundingClientRect(); return { from: top + scrollY - by, to: bottom + scrollY }; }, height * 0.4);
+    const lefts = new Set<number>();
+    for (let y = film.from; y <= film.to; y += height * 0.14) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await expect(page.locator(".story-stage")).toHaveAttribute("data-moving", "false");
+      const seen = await page.evaluate(() => {
+        const opacity = (el: Element | null): number => el ? Number(getComputedStyle(el).opacity) * opacity(el.parentElement) : 1;
+        const crosses = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+        const cards = [...document.querySelectorAll(".story-stage :is(.rehearsal-asks, .rehearsal-answers, .rehearsal-again)")].filter((el) => opacity(el) > 0.15).map((el) => el.getBoundingClientRect());
+        // On a phone the copy leaves under the stage's ground, where nobody sees it.
+        const under = document.querySelector(".story-ground")!.getBoundingClientRect().bottom;
+        const range = document.createRange();
+        const crossed = [...document.querySelectorAll(".story-film :is(h2, .story-copy p)")].filter((el) => {
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].some((line) => line.bottom > under && cards.some((card) => crosses(line, card)));
+        }).map((el) => el.textContent!.slice(0, 40));
+        if (cards.some((a, i) => cards.slice(i + 1).some((b) => crosses(a, b)))) crossed.push("one card over another");
+        if (document.documentElement.scrollWidth > innerWidth) crossed.push("the page scrolls sideways");
+        return { crossed, lefts: cards.map((card) => Math.round(card.left)) };
+      });
+      expect(seen.crossed, `${width}x${height} at ${Math.round(y)}`).toEqual([]);
+      for (const left of seen.lefts) lefts.add(left);
+    }
+    expect(Math.max(...lefts) - Math.min(...lefts), `${width}px travels sideways`).toBeGreaterThan(width * 0.5);
+  }
+});
+
+test("the scenes can be read one after another while the story's script has not run (A12, #868)", async ({ page }) => {
+  await page.route("**/*.js", (route) => route.abort());
+  for (const [width, height] of [[390, 760], [1280, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const film = page.locator(".story-film");
+    const { from, to } = await film.evaluate((el) => { const { top, bottom } = el.getBoundingClientRect(); return { from: top + scrollY, to: bottom + scrollY }; });
+    for (let y = from; y < to; y += height * 0.25) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      const boxes = await film.locator("h2").evaluateAll((els) => els.map((el) => { const { top, bottom } = el.getBoundingClientRect(); return [top, bottom] as const; }));
+      for (const [i, [, bottom]] of boxes.slice(0, -1).entries()) expect(boxes[i + 1]![0], `${width}px at ${Math.round(y)}`).toBeGreaterThanOrEqual(bottom);
+    }
+  }
+});
+
+test("copy that does not fit a short phone is read to its end before it passes (A12, #868)", async ({ page }) => {
+  for (const [width, height] of [[320, 568], [360, 640], [375, 667]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const scene of ["question", "answer"]) {
+      const start = await page.locator(sceneTop(scene)).evaluate((el) => el.getBoundingClientRect().top + window.scrollY - innerHeight * 0.5);
+      let read = false;
+      for (let y = 0; y <= height * 0.75 && !read; y += height * 0.05) {
+        await page.evaluate((top) => window.scrollTo(0, top), start + y);
+        await expect(page.locator(".story-stage")).toHaveAttribute("data-moving", "false");
+        const end = (await page.locator(`${sceneTop(scene)} .story-copy-inner > :last-child`).boundingBox())!;
+        read = Math.abs(end.x) < width * 0.1 && end.y >= height * 0.5 && end.y + end.height <= height;
+      }
+      expect(read, `${width}x${height} ${scene}`).toBe(true);
+    }
+  }
+});
+
 test("the 73 measures follow their story on /ens, on a phone and on a desktop (#706)", async ({ page }) => {
   for (const [width, height] of [[390, 664], [1280, 800]] as const) {
     await page.setViewportSize({ width, height });

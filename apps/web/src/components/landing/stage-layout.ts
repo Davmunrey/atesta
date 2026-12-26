@@ -133,10 +133,34 @@ export function pile(count: number, tile: Stage["tile"], view: Viewport): Placem
   return placed;
 }
 
+/** How far outside its place a sheet starts its flight in: away from the copy, which is on the left on a desktop and above on a phone. */
+export function entrance(index: number, view: Pick<Viewport, "width" | "height">): { x: number; y: number } {
+  const wide = view.width >= WIDE;
+  const angle = (noise(index, 21) - 0.5) * Math.PI * (wide ? 1.1 : 0.9) + (wide ? 0 : Math.PI / 2);
+  const reach = 0.45 + noise(index, 22) * 0.4;
+  return { x: Math.cos(angle) * view.width * reach, y: Math.sin(angle) * view.height * reach };
+}
+
+/** A sheet in the air turns about its own two axes and comes nearer. At both ends of the flight it lies flat. */
+export function tumble(index: number, t: number): { x: number; y: number; near: number } {
+  const lift = Math.sin(Math.PI * t);
+  return { x: lift * (noise(index, 23) - 0.5) * 150, y: lift * (noise(index, 24) - 0.5) * 110, near: 1 + lift * noise(index, 25) * 0.3 };
+}
+
+/** A sheet turned over, `t` from 0 to 1: edge on at the half, when it changes its face, so its code never reads backwards. */
+export const flipped = (t: number) => (t < 0.5 ? t : t - 1) * 180;
+
+const eased = (t: number) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+/** Where a scene stands on the film that runs sideways: 0 in view, 1 a whole screen to the right, -1 to the left. */
+export function filmOffset(scene: number, p: number): number {
+  const at = Math.floor(p);
+  return Math.min(1, Math.max(-1, scene - at - eased(p - at)));
+}
+
 /** Eased progress of one tile inside a scene change: the first in reading order leaves first. */
 export function staggered(progress: number, index: number, count: number, spread = 0.45): number {
   const t = Math.min(1, Math.max(0, progress * (1 + spread) - (index / Math.max(1, count - 1)) * spread));
-  return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  return eased(t);
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));

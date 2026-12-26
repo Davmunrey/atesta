@@ -13,6 +13,9 @@ import { type StageScript, useStage } from "./use-stage";
 const MEASURE = SCENES.indexOf("measure");
 const RECORD = SCENES.indexOf("progress");
 
+/** A card that comes up into its place as it shows. */
+const rising = (shown: (p: number) => number, by: number) => (p: number) => ({ opacity: shown(p), y: (1 - shown(p)) * by });
+
 /** What the stage shows at each point: the category's measures marked, one opened, the sample record filling in. */
 function ensScript(story: StoryCatalog, focus: string, category: CategoryIndex): StageScript<Scene> {
   const kinds = story.measures.map((m) => ({ group: m.group, focus: m.code === focus }));
@@ -33,8 +36,8 @@ function ensScript(story: StoryCatalog, focus: string, category: CategoryIndex):
     figure: { at: (p, filled) => assessed.filter((i) => recorded(i, p, filled)).length, rest: assessed.length },
     labels: (p) => Math.max(between(p, 1.6, 2, 3, 3.3), between(p, 4.6, 5, 5.05, 5.35)),
     cards: [
-      { selector: ".story-card", box: () => ({}), fit: "centre", rise: 28, shown: (p) => between(p, 3.55, 3.97, 4.05, 4.4) },
-      { selector: ".story-dossier", box: () => ({}), rise: 40, shown: (p) => ramp(p, 5.45, 6) },
+      { selector: ".story-card", box: () => ({}), fit: "centre", pose: rising((p) => between(p, 3.55, 3.97, 4.05, 4.4), 28) },
+      { selector: ".story-dossier", box: () => ({}), pose: rising((p) => ramp(p, 5.45, 6), 40) },
     ],
   };
 }

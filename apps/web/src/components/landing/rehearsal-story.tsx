@@ -8,7 +8,7 @@ import fixture from "@/content/landing-fixture.json";
 import type { HomeCatalog, Sheet } from "@/lib/catalog/frameworks";
 import { useGuideReference } from "../expected-evidence";
 import { cardBox, layoutRehearsal, REHEARSAL_SCENES, type RehearsalScene } from "./rehearsal-layout";
-import { between, ramp } from "./stage-layout";
+import { filmOffset, ramp, WIDE } from "./stage-layout";
 import { type StageScript, useStage } from "./use-stage";
 
 const { asked, focus, sample, solved, access, training, due } = fixture.rehearsal;
@@ -26,26 +26,59 @@ const ANSWER = REHEARSAL_SCENES.indexOf("answer");
 const REPEAT = REHEARSAL_SCENES.indexOf("repeat");
 const LAST = REHEARSAL_SCENES.indexOf("frameworks");
 
+/** When each of the ten sheets turns over, by its place in the row. */
+const turnAt = {
+  drawn: (slot: number) => 0.6 + slot * 0.02,
+  answered: (slot: number) => ANSWER - 0.6 + slot * 0.04,
+  repeated: (slot: number) => REPEAT - 0.6 + slot * 0.04,
+};
+
+const opening = (t: number) => {
+  const open = 1 - (1 - t) ** 3;
+  return { scale: 0.18 + 0.82 * open, lean: (1 - open) * -38, y: (1 - open) * -30 };
+};
+/** A card on the film: it shares the offset of its scene's copy and leans into the turn. */
+const onFilm = (scene: number, p: number, view: { width: number }) => {
+  // Where a card fills the width, a deep lean would reach the next one.
+  const offset = filmOffset(scene, p);
+  return { opacity: Math.abs(offset) < 1 ? 1 : 0, x: offset * view.width, lean: Math.sin(Math.PI * offset) * (view.width >= WIDE ? 16 : 6) };
+};
+
 function rehearsalScript({ sheets, frameworks }: HomeCatalog): StageScript<RehearsalScene> {
   const tiles = sheets.map((s) => ({ group: s.framework, sampled: s.sampled }));
   const groups = frameworks.map((f) => f.pack);
-  // The last card leaves sooner: the sheets of every framework come out right across it.
+  const slots = new Map(tiles.flatMap((t, i) => t.sampled ? [i] : []).map((i, slot) => [i, slot]));
   return {
     scenes: REHEARSAL_SCENES, count: tiles.length, layout: (view) => layoutRehearsal(tiles, groups, view),
     dress: (i, p) => {
       const sheet = sheets[i]!;
-      const drawn = sheet.sampled && p > 0.55 && p < 1.6;
-      const answered = sheet.sampled && p > ANSWER - 0.45 && p < LAST - 0.6;
+      const slot = slots.get(i) ?? 0;
+      const drawn = sheet.sampled && p > turnAt.drawn(slot) && p < 1.6;
+      const answered = sheet.sampled && p > turnAt.answered(slot) && p < LAST - 0.6;
+      const repeated = p > turnAt.repeated(slot);
       return {
-        tone: drawn || (sheet.code === focus && p >= 1.6 && p < ANSWER - 0.45) ? "focus" : p > 0.2 && p < 1.35 ? "ink" : p > LAST - 0.45 && sheet.shared ? "yours" : "paper",
+        tone: drawn || (sheet.code === focus && p >= 1.6 && !answered && p < LAST - 0.6) ? "focus" : p > 0.2 && p < 1.35 ? "ink" : p > LAST - 0.45 && sheet.shared ? "yours" : "paper",
         off: "false",
-        status: answered ? stateOf(sheet.code, p > REPEAT - 0.45) : "pending",
+        status: answered ? stateOf(sheet.code, repeated) : "pending",
       };
     },
+    // A sheet that is drawn, answered or asked again turns over, one after another.
+    flip: (i, p) => {
+      const slot = slots.get(i);
+      if (slot === undefined) return 0;
+      const changes = raised(sheets[i]!.code) === "missing";
+      const at = p < 1.3 ? turnAt.drawn(slot) : p < ANSWER + 0.3 || !changes ? turnAt.answered(slot) : turnAt.repeated(slot);
+      return ramp(p, at - 0.11, at + 0.11) % 1;
+    },
+    film: ["question", "repeat"],
     labels: (p) => ramp(p, LAST - 0.4, LAST),
     cards: [
-      { selector: ".rehearsal-asks", at: 2 }, { selector: ".rehearsal-answers", at: ANSWER }, { selector: ".rehearsal-again", at: REPEAT },
-    ].map(({ selector, at }) => ({ selector, box: cardBox, fit: "top" as const, rise: 28, shown: (p: number) => between(p, at - 0.4, at - 0.03, at + 0.05, at + (at === REPEAT ? 0.18 : 0.4)) })),
+      // The camera goes into the sheet that is asked about: its card opens from there. Then the film runs sideways.
+      { selector: ".rehearsal-asks", box: cardBox, fit: "top", pose: (p, view) => p < 2 ? { opacity: ramp(p, 1.62, 1.8), ...opening(ramp(p, 1.6, 2)) } : onFilm(2, p, view) },
+      { selector: ".rehearsal-answers", box: cardBox, fit: "top", pose: (p, view) => onFilm(ANSWER, p, view) },
+      // The camera draws back, and the card goes with it.
+      { selector: ".rehearsal-again", box: cardBox, fit: "top", pose: (p, view) => p <= REPEAT ? onFilm(REPEAT, p, view) : { opacity: 1 - ramp(p, REPEAT + 0.05, REPEAT + 0.22), scale: 1 - 0.35 * ramp(p, REPEAT, REPEAT + 0.3) } },
+    ],
   };
 }
 
@@ -203,12 +236,14 @@ export function RehearsalStory({ catalog, mail }: { catalog: HomeCatalog; mail: 
 
     <div className="story-light">
       <div className="story-ground" aria-hidden="true" />
-      {scene("question", <><p className="story-body">{s("question.body")}</p><p className="story-note">{s("question.guide")}</p></>, <AsksCard catalog={catalog} />)}
-      {scene("answer", <>
-        <p className="story-body">{s("answer.body")}</p>
-        <p className="story-tally">{r("counts", { measures: sample.length, raised: ASKED.length, requests: catalog.requests })}. <span className="story-sample">{t("sample")}</span></p>
-      </>, <><StillSample repeated={false} /><AnswersCard /></>)}
-      {scene("repeat", <p className="story-body">{s("repeat.body")}</p>, <><StillSample repeated /><AgainCard /></>)}
+      <div className="story-film">
+        {scene("question", <><p className="story-body">{s("question.body")}</p><p className="story-note">{s("question.guide")}</p></>, <AsksCard catalog={catalog} />)}
+        {scene("answer", <>
+          <p className="story-body">{s("answer.body")}</p>
+          <p className="story-tally">{r("counts", { measures: sample.length, raised: ASKED.length, requests: catalog.requests })}. <span className="story-sample">{t("sample")}</span></p>
+        </>, <><StillSample repeated={false} /><AnswersCard /></>)}
+        {scene("repeat", <p className="story-body">{s("repeat.body")}</p>, <><StillSample repeated /><AgainCard /></>)}
+      </div>
       {scene("frameworks", <><p className="story-body">{s("frameworks.body")}</p><p className="story-note">{s("frameworks.note")}</p></>, <StillFrameworks catalog={catalog} />)}
     </div>
   </div>;

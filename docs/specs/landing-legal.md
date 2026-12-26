@@ -569,6 +569,26 @@ mucho hueco vacío no?").
   asks for original content that is easy to find), a page per control written to rank, and `FAQPage` data.
 - **Copy budget:** `/frameworks` 450 words.
 
+Amendment A12: the home's story moves in every direction (#868). Status: **built** at the owner's request (26/12/2026: "La
+landing es de scrollyteling vertical pero estaria bien dinamismo en todlos los angulos no?").
+
+The reader still scrolls down, with the browser's own scroll. What moves on the stage changes direction, and each movement
+tells its part of the story:
+
+- [x] **From several sides:** the sheets arrive from the right, above and below on a desktop, and from the sides and below on a
+      phone, turning in the air. None crosses the copy.
+- [x] **Turned over:** a sheet of the sample turns over when it is drawn, when it is answered and when the answer changes, one
+      after another. It changes its face edge on, so its code never reads backwards.
+- [x] **Zoom in:** the card with the auditor's question opens out of the sheet that is asked about.
+- [x] **Sideways:** the question, the answer and the repeat pass like a film, from right to left. A scene's copy and its card
+      share one offset, so they never cross, and the ten sheets stay where they are: it is the same sample.
+      Copy taller than a short phone's half goes up with the scroll before it leaves, so its last line is read.
+- [x] **Zoom out:** the last card draws back and the sheets of the six frameworks come in from the edges to their map.
+- [x] **At rest nothing leans:** every sheet and card lies flat when its scene is in place.
+- [x] Nothing crosses the copy, no card crosses another and the page never scrolls sideways, all along the scroll
+      (`landing.spec.ts`). Only transform and opacity move. The still version is the same as before.
+- `/ens` shares the engine: its sheets also arrive from several sides and turn in the air. Its scenes stay as they were.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a
