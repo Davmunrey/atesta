@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -623,3 +624,18 @@ def test_a_test_that_changes_a_server_role_runs_alone(tmp_path: Path) -> None:
     assert [n for t in sorted(root.glob("apps/*/tests")) for n in unmarked_role_changes(t)] == []
     (tmp_path / "test_planted.py").write_text('SQL = "ALTER ROLE atesta_app BYPASSRLS"\n')
     assert unmarked_role_changes(tmp_path) == ["test_planted.py"]
+
+
+def test_a_test_that_changes_a_server_role_is_refused_beside_other_workers() -> None:
+    """The marker alone is easy to forget: `pytest -n 4` without the filter broke other tests at
+    random, far from the cause (#769)."""
+    root = WORKFLOWS.parents[1]
+    marked = [p for p in root.glob("apps/*/tests/**/*.py") if "mark.cluster_roles" in p.read_text()]
+    suite = root / "apps/api/tests"  # the guard is in its conftest
+    guarded = [p for p in marked if p != Path(__file__)]
+    assert guarded and all(p.is_relative_to(suite) for p in guarded)
+    run = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", str(guarded[0])]
+    env = {**os.environ, "PYTEST_XDIST_WORKER": "gw0", "PYTEST_XDIST_WORKER_COUNT": "2"}
+    result = subprocess.run(run, cwd=root, env=env, capture_output=True, text=True)  # noqa: S603
+    assert result.returncode == 1, result.stdout
+    assert '-m "not cluster_roles"' in result.stdout and "1 error" in result.stdout
