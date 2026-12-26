@@ -362,12 +362,12 @@ def test_an_account_and_its_changes_are_erased_after_24_months_and_never_sooner(
 
     def left() -> tuple[int, int]:
         with superuser.connect() as conn:
-            query = "SELECT (SELECT count(*) FROM {0} WHERE organization_id = :o)"
-            accounts, changes = (
-                conn.scalar(text(query.format(t)), {"o": systems.org})
-                for t in ("system_accounts", "account_changes")
+            both = text(
+                "SELECT (SELECT count(*) FROM system_accounts WHERE organization_id = :o),"
+                " (SELECT count(*) FROM account_changes WHERE organization_id = :o)"
             )
-            return int(accounts or 0), int(changes or 0)
+            accounts, changes = conn.execute(both, {"o": systems.org}).one()
+            return accounts, changes
 
     assert left() == (3, 2)
     org = uuid.UUID(systems.org)

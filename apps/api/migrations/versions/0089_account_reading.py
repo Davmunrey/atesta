@@ -20,7 +20,6 @@ depends_on = None
 
 _KINDS = "('joined', 'returned', 'left', 'disabled', 'enabled', 'role_gained', 'role_lost')"
 _REASONS = "('denied', 'transient', 'unanswered', 'too_many', 'empty', 'unsealed')"
-_OLD = "last_seen_at < now() - interval '24 months'"
 # What the retention policies read never moves back, or a row could be made old and then deleted.
 _KEPT = (
     ("system_accounts", "NEW.last_seen_at < OLD.last_seen_at"),
@@ -175,12 +174,14 @@ def upgrade() -> None:
     for table in ("system_accounts", "account_changes"):
         op.execute(rls_v1.grant(table, "SELECT", "INSERT", "UPDATE", "DELETE"))
     op.execute(
-        f"CREATE POLICY retention ON system_accounts AS RESTRICTIVE FOR DELETE USING ({_OLD})"
+        "CREATE POLICY retention ON system_accounts AS RESTRICTIVE FOR DELETE"
+        " USING (last_seen_at < now() - interval '24 months')"
     )
     op.execute(
-        "CREATE POLICY retention ON account_changes AS RESTRICTIVE FOR DELETE USING (EXISTS ("  # noqa: S608 - constant SQL
+        "CREATE POLICY retention ON account_changes AS RESTRICTIVE FOR DELETE USING (EXISTS ("
         " SELECT 1 FROM system_accounts a WHERE a.organization_id = account_changes.organization_id"
-        f" AND a.id = account_changes.account_id AND a.{_OLD}))"
+        " AND a.id = account_changes.account_id"
+        " AND a.last_seen_at < now() - interval '24 months'))"
     )
 
     for table, moved in _KEPT:
