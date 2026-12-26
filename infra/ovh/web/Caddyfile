@@ -1,7 +1,7 @@
 # The public web of production on OVHcloud (eu-hosting spec): what infra/modules/web does with
 # CloudFront. The console and the operator portal are two hosts with nothing shared: each has its own
-# files, its own policy and its own service. infra/tests/test_ovh_web.py runs it and compares it with
-# that module.
+# files, its own policy and its own service. The public site is a third one, with the console's files.
+# infra/tests/test_ovh_web.py runs it and compares it with that module.
 {
 	admin off
 	# No line keeps the query, which carries tokens and searches, nor the headers, which carry a
@@ -24,11 +24,12 @@
 	}
 }
 
-# On every answer, an error page too. Arguments: the policy, and a name for this use of the matcher.
+# On every answer, an error page too. Arguments: the policy, a name for this use of the matcher, and
+# what follows the age of the HTTPS rule.
 (headers) {
 	header {
 		>Content-Security-Policy "{args[0]}"
-		>Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		>Strict-Transport-Security "max-age=63072000{args[2]}"
 		>X-Content-Type-Options nosniff
 		>X-Frame-Options DENY
 		>Referrer-Policy same-origin
@@ -40,10 +41,8 @@
 	header @tokens-{args[1]} >Referrer-Policy no-referrer
 }
 
-# Arguments: folder, service, then the policy its build wrote (the Dockerfile puts it in the file).
-(site) {
-	import headers "{args[2]}" answers
-	# The access line, with the same rule.
+# The access line, with the same rule.
+(access) {
 	log {
 		output stdout
 		format filter {
@@ -52,6 +51,13 @@
 			resp_headers delete
 		}
 	}
+}
+
+# Arguments: folder, service, the policy its build wrote (the Dockerfile puts it in the file), and what
+# follows the age of the HTTPS rule.
+(site) {
+	import headers "{args[2]}" answers "{args[3]}"
+	import access
 
 	# How much one address may ask of the services, over a sliding ten seconds: behind one address
 	# there can be a whole office. What is over it never reaches a service. Slack and Teams send
@@ -79,6 +85,8 @@
 
 	@service path /api/* /auth/*
 	handle @service {
+		# For the alerts (watch.py): this answer took what the service took.
+		log_append service {args[1]}
 		# The API refuses what is too large for each route; this only bounds what reaches it.
 		request_body {
 			max_size 27MB
@@ -115,7 +123,7 @@
 		}
 	}
 	handle_errors {
-		import headers "{args[2]}" errors
+		import headers "{args[2]}" errors "{args[3]}"
 		root * /srv/{args[0]}
 		header >Cache-Control no-cache
 		@missing expression {err.status_code} == 404
@@ -129,9 +137,36 @@
 }
 
 {$ATESTA_WEB_HOST} {
-	import site web api:8000 "WEB_POLICY"
+	import site web api:8000 "WEB_POLICY" "; includeSubDomains"
+}
+
+# The public pages, at the address that canonical links and the site map give. They come in the console's
+# build, but no session begins here: what needs one, or arrives with a private link, goes to the console
+# (a page that is not in apps/web/src/content/pages.json), and only the two public answers that these
+# pages read reach the API. The name is usually the bare domain, so its HTTPS rule covers no other name:
+# someone else may serve one.
+{$ATESTA_SITE_HOST} {
+	@console path /app /app/* /auth/* /signin /invite /unsubscribe /training /report /supplier-questionnaire /evidence /trust
+	redir @console https://{$ATESTA_WEB_HOST}{uri} 302
+	@private {
+		path /api /api/*
+		not {
+			method GET HEAD
+			path /api/v1/status /api/v1/dossier-copy-keys
+		}
+	}
+	handle @private {
+		error 404
+	}
+	import site web api:8000 "WEB_POLICY" ""
+}
+
+www.{$ATESTA_SITE_HOST} {
+	import headers "WEB_POLICY" answers ""
+	import access
+	redir https://{$ATESTA_SITE_HOST}{uri} 308
 }
 
 {$ATESTA_ADMIN_HOST} {
-	import site operator-web operator:8001 "OPERATOR_POLICY"
+	import site operator-web operator:8001 "OPERATOR_POLICY" "; includeSubDomains"
 }

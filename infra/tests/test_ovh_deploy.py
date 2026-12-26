@@ -14,11 +14,13 @@ echo "$@" >>{log}
 case "$*" in
   *"config --services"*) printf 'web\\napi\\n' ;;
   *"--format"*) echo running ;;
+  *"up -d"*) [ -z "$STUCK" ] ;;
 esac
 """
 CURL = """#!/bin/sh
 [ -z "$BROKEN" ] || { echo 502; exit; }
 case "$*" in
+  *https://example.com/) echo "${SITE:-200}" ;;
   *app.example*staff*) echo 404 ;; *"/app") echo 200 ;; *) echo 401 ;;
 esac
 """
@@ -27,6 +29,7 @@ esac
 def images(digest: str) -> str:
     names = ("WEB", "API", "OPERATOR")
     hosts = "ATESTA_WEB_HOST=app.example.com\nATESTA_ADMIN_HOST=admin.example.com\n"
+    hosts += "ATESTA_SITE_HOST=example.com\n"
     return hosts + "".join(f"ATESTA_{n}_IMAGE=registry.example/x@sha256:{digest}\n" for n in names)
 
 
@@ -94,6 +97,12 @@ def test_a_version_that_does_not_answer_goes_back_by_itself(server: Server) -> N
     assert server.current() == images(GOOD)
 
 
+def test_a_version_whose_public_site_does_not_answer_goes_back(server: Server) -> None:
+    assert server.deploy(GOOD).returncode == 0
+    assert server.deploy(BAD, SITE="404").returncode == 1
+    assert server.current() == images(GOOD)
+
+
 def test_the_launcher_gets_both_of_its_images(server: Server) -> None:
     new = server.root / "new.env"
     both = "".join(f"ATESTA_{n}_IMAGE=r/x@sha256:{GOOD}\n" for n in ("EGRESS", "SCAN"))
@@ -127,3 +136,11 @@ def test_only_an_empty_database_that_answers_is_replaced_without_asking(
         "app/restore.sh", "latest"
     )  # it stops at the stand-ins, after or before the question
     assert ("stop postgresql@18-main" in server.log.read_text()) is not asked
+
+
+def test_it_says_so_when_the_version_before_does_not_start_either(server: Server) -> None:
+    assert server.deploy(GOOD).returncode == 0
+    failed = server.deploy(BAD, STUCK="1")
+    assert failed.returncode == 1
+    assert "does not start either" in failed.stderr
+    assert "is back" not in failed.stderr

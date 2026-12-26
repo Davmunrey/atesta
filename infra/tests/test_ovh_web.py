@@ -28,6 +28,8 @@ CLOUDFRONT = (ROOT / "infra" / "modules" / "web" / "main.tf").read_text()
 PLATFORM = (ROOT / "infra" / "modules" / "platform" / "main.tf").read_text()
 IMAGES = re.findall(r"^FROM (\S+)", DOCKERFILE, re.M)
 WEB_CSP = "default-src 'self'; script-src 'self'"
+PAGES = ROOT / "apps" / "web" / "src"
+SHOWN = [p["path"] for p in json.loads((PAGES / "content" / "pages.json").read_text())]
 ADMIN_CSP = "default-src 'self'; script-src 'self' 'sha256-portal'"
 
 
@@ -135,6 +137,8 @@ def web(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Web]:
             "_next/static/a.js": "x" * 5000,
             ".well-known/security.txt": "Contact: ñ",
             "invite.html": "invite",
+            "verify.html": "verify",
+            "sitemap.xml": "map",
         },
         "operator-web": {"index.html": "portal", "404.html": "portal: nothing here"},
     }.items():
@@ -146,19 +150,29 @@ def web(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Web]:
     for service in services:
         threading.Thread(target=service.serve_forever, daemon=True).start()
     settings = CADDYFILE
+    port = free_port()
+    # Without certificates: plain HTTP at a port, where the settings say a name on its own.
+    site = "{$ATESTA_SITE_HOST}"
+    for old, new in {
+        f"\nwww.{site} {{": f"\nhttp://www.site.test:{port} {{",
+        f"https://{site}": site,
+        "https://{$ATESTA_WEB_HOST}": "{$ATESTA_WEB_HOST}",
+    }.items():
+        assert settings.count(old) == 1, old
+        settings = settings.replace(old, new)
     for old, new in {
         '"WEB_POLICY"': f'"{WEB_CSP}"',
         '"OPERATOR_POLICY"': f'"{ADMIN_CSP}"',
         "api:8000": f"127.0.0.1:{services[0].server_port}",
         "operator:8001": f"127.0.0.1:{services[1].server_port}",
     }.items():
-        assert settings.count(old) == 1
+        assert old in settings
         settings = settings.replace(old, new)
     (root / "Caddyfile").write_text(settings)
-    port = free_port()
     name = f"atesta-web-test-{port}"
     run = ["docker", "run", "-d", "--name", name, "--network", "host"]
     run += ["-e", f"ATESTA_WEB_HOST=http://app.test:{port}"]
+    run += ["-e", f"ATESTA_SITE_HOST=http://site.test:{port}"]
     run += ["-e", f"ATESTA_ADMIN_HOST=http://admin.test:{port}"]
     [start] = re.findall(r"^CMD (.*)$", DOCKERFILE, re.M)
     kept = tmp_path_factory.mktemp("kept")
@@ -190,12 +204,12 @@ def web(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Web]:
             service.shutdown()
 
 
-def expected_headers(csp: str) -> dict[str, str]:
+def expected_headers(csp: str, subdomains: str = "; includeSubDomains") -> dict[str, str]:
     """Read from the CloudFront module: the same values, whichever hosting serves the page."""
     age = re.findall(r"access_control_max_age_sec = (\d+)", CLOUDFRONT)[0]
     return {
         "Content-Security-Policy": csp,
-        "Strict-Transport-Security": f"max-age={age}; includeSubDomains",
+        "Strict-Transport-Security": f"max-age={age}{subdomains}",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": re.findall(r'frame_option = "(\w+)"', CLOUDFRONT)[0],
         "Referrer-Policy": "same-origin",
@@ -206,9 +220,12 @@ def expected_headers(csp: str) -> dict[str, str]:
     "path", ["/", "/app", "/nowhere", "/api/v1/me", "/api/missing", "/_next/static/a.js"]
 )
 def test_every_answer_has_the_headers_cloudfront_adds(web: Web, path: str) -> None:
-    for host, csp in (("app.test", WEB_CSP), ("admin.test", ADMIN_CSP)):
+    hosts = {"app.test": WEB_CSP, "site.test": WEB_CSP, "www.site.test": WEB_CSP}
+    for host, csp in (hosts | {"admin.test": ADMIN_CSP}).items():
         answer, _ = web.ask(path, host=host)
-        for name, value in expected_headers(csp).items():
+        # The site is usually the bare domain: it says nothing about names that others may serve.
+        subdomains = "" if "site.test" in host else "; includeSubDomains"
+        for name, value in expected_headers(csp, subdomains).items():
             assert answer.headers.get_all(name) == [value], (host, path, name)
         assert answer.headers["Server"] is None or "Caddy" not in answer.headers["Server"]
 
@@ -249,6 +266,48 @@ def test_each_host_reaches_its_own_service_only(web: Web) -> None:
     assert web.ask("/", host="other.test")[1] == b""
 
 
+def goes_to(web: Web, path: str, host: str = "site.test") -> str | None:
+    answer, _ = web.ask(path, host=host)
+    return answer.headers["Location"] if answer.status in (301, 302, 307, 308) else None
+
+
+def test_the_public_site_has_its_own_address(web: Web) -> None:
+    for path, body in (("/", b"home"), ("/verify", b"verify"), ("/sitemap.xml", b"map")):
+        answer, got = web.ask(path, host="site.test")
+        assert (answer.status, got) == (200, body), path
+    assert web.ask("/_next/static/a.js", host="site.test")[0].status == 200
+    assert web.ask("/nowhere", host="site.test")[0].status == 404
+    www = goes_to(web, "/verify?a=1", host="www.site.test")
+    assert www == f"http://site.test:{web.port}/verify?a=1"
+
+
+def test_what_is_private_goes_from_the_public_site_to_the_console(web: Web) -> None:
+    """Every page that the site map does not list, so that a new one is not forgotten."""
+    app = PAGES / "app"
+    found = {
+        "/" + "/".join(p for p in page.parent.relative_to(app).parts if not p.startswith("("))
+        for page in app.rglob("page.tsx")
+    }
+    private = {path for path in found - set(SHOWN) if "[" not in path}
+    assert {"/app", "/signin", "/invite", "/trust"} <= private
+    for path in [*private, "/auth/login"]:
+        console = f"http://app.test:{web.port}{path}?token=t&x=%2F"
+        assert goes_to(web, f"{path}?token=t&x=%2F") == console
+    for path in SHOWN:
+        assert goes_to(web, path) is None, path
+
+
+def test_the_public_site_only_reads_what_its_pages_need(web: Web) -> None:
+    calls = "".join(p.read_text() for p in (PAGES / "lib" / "api").glob("*.ts"))
+    for path in ("/api/v1/status", "/api/v1/dossier-copy-keys"):
+        assert f'api.GET("{path}")' in calls
+        answer, body = web.ask(path, host="site.test")
+        assert (answer.status, json.loads(body)["path"]) == (200, path)
+        assert web.ask(path, host="site.test", method="POST")[0].status == 404
+    for path in ("/api/v1/me", "/api/v1/status/x", "/api/v1/status/../me", "/api"):
+        assert web.ask(path, host="site.test")[0].status == 404, path
+
+
 def test_the_service_keeps_its_status_body_and_cookies(web: Web) -> None:
     answer, body = web.ask("/api/missing", method="DELETE")
     assert answer.status == 404 and json.loads(body)["method"] == "DELETE"
@@ -275,6 +334,17 @@ def test_text_is_utf_8_and_compressed_and_the_service_is_not(web: Web) -> None:
     answer, body = web.ask("/_next/static/a.js", **packed)
     assert answer.headers["Content-Encoding"] == "gzip" and len(gzip.decompress(body)) == 5000
     assert web.ask("/api/v1/me", **packed)[0].headers["Content-Encoding"] is None
+
+
+def test_the_log_says_which_answers_a_service_gave(web: Web) -> None:
+    """What the alert for a slow service counts: not what Caddy answers by itself."""
+    for host, path in (("app.test", "asked"), ("site.test", "refused")):
+        web.ask(f"/api/v1/{path}-of-a-service", host=host)
+    lines = [json.loads(line) for line in web.logs().splitlines() if "-of-a-service" in line]
+    assert {(line["request"]["uri"].split("-")[0], "service" in line) for line in lines} == {
+        ("/api/v1/asked", True),
+        ("/api/v1/refused", False),
+    }
 
 
 def test_the_log_keeps_no_query_and_no_session(web: Web) -> None:
@@ -305,7 +375,7 @@ def test_the_image_is_pinned_and_a_build_without_a_policy_stops() -> None:
     version = re.fullmatch(r"caddy:([\d.]+)@sha256:[0-9a-f]{64}", runtime)
     assert version and builder.startswith(f"caddy:{version[1]}-builder@sha256:")
     assert re.search(rf"xcaddy build v{version[1]} --with \S+@v[\d.]+$", DOCKERFILE, re.M)
-    assert CADDYFILE.count('"WEB_POLICY"') == CADDYFILE.count('"OPERATOR_POLICY"') == 1
+    assert '"WEB_POLICY"' in CADDYFILE and '"OPERATOR_POLICY"' in CADDYFILE
     assert 'test -n "$policy"' in DOCKERFILE
 
 
@@ -320,7 +390,7 @@ def test_a_console_opened_before_a_deployment_still_finds_its_files(web: Web) ->
 
 
 def test_one_address_can_only_ask_so_much_and_nobody_else_notices(web: Web) -> None:
-    [allowed, chat] = map(int, re.findall(r"events (\d+)", CADDYFILE))
+    allowed, chat = map(int, re.findall(r"events (\d+)", CADDYFILE))
     # A made-up origin does not make it another address.
     asked = [
         web.ask("/api/v1/me", sender="127.0.0.2", **{"X-Forwarded-For": f"203.0.113.{n % 250}"})

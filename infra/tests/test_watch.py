@@ -23,8 +23,9 @@ def load() -> ModuleType:
 watch = load()
 
 
-def hit(age: float, *, status: int = 200, took: float = 0.1, uri: str = "/api/v1/me") -> Any:
-    return {"ts": NOW - age, "status": status, "duration": took, "request": {"uri": uri}}
+def hit(age: float, *, status: int = 200, took: float = 0.1, service: str = "api:8000") -> Any:
+    line = {"ts": NOW - age, "status": status, "duration": took, "request": {"uri": "/api/v1/me"}}
+    return line | ({"service": service} if service else {})
 
 
 def test_five_server_errors_in_five_minutes_speak_and_four_do_not() -> None:
@@ -39,7 +40,11 @@ def test_slowness_is_the_95th_percentile_of_what_a_service_answered() -> None:
     assert len(watch.web_problems(quick + slow, NOW)) == 1
     assert watch.web_problems([hit(600)] * 99 + [hit(600, took=9)], NOW) == []
     assert watch.web_problems([hit(600, took=9)] * 19, NOW) == []  # too few to say
-    assert watch.web_problems([hit(600, took=9, uri="/app")] * 50, NOW) == []
+    assert watch.web_problems([hit(600, took=9, service="")] * 50, NOW) == []
+    unasked = [
+        hit(600, took=0.001, service="")
+    ] * 1000  # what Caddy refuses by itself hides nothing
+    assert len(watch.web_problems(unasked + quick + slow, NOW)) == 1
     assert watch.web_problems([hit(1000, took=9)] * 50, NOW) == []  # too old
 
 

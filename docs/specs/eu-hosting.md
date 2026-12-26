@@ -1,6 +1,6 @@
 # Spec: hosting in the EU, outside AWS
 
-- Issues: #828 (hosting), #831 (staging and the second copy). Decision: ADR-022. Replaces
+- Issues: #828 (hosting), #831 (staging and the second copy), #885 (the public site). Decision: ADR-022. Replaces
   `hosted-environment.md` for production; that spec still describes the AWS code.
 - Status: built, and rehearsed on Debian 13 test machines on 2026-12-25. Nothing is applied, and
   nothing has run at OVHcloud.
@@ -101,6 +101,17 @@ Read in the code on 2026-12-25.
 **Servers**
 - [x] Containers have no write access to their own image, no capabilities and no Docker socket; images are
   pinned by digest. A version that does not answer goes back by itself.
+
+**The public site (#885)**
+- [x] It has a name of its own, `ATESTA_SITE_HOST`, with the console's files, headers and limits. `www.` goes to it.
+- [x] No session begins there: the console, sign-in and every page that opens with a private link go to the console's name, with
+  their path and query. A test compares that list with the pages of `apps/web`, so a new one is not forgotten.
+- [x] A public page links to the console with a plain `<a>`: Next.js would fetch it ahead, and the policy refuses another host.
+- [x] Of the API it reaches two public answers only, those its pages read: the state of the service and the keys that check a copy.
+- [x] A version whose public site does not answer goes back by itself.
+- [x] The site's HTTPS rule (HSTS) covers its own name only, since on a bare domain others may serve names under it.
+- [x] The alerts for errors and slowness count what a service answered, not what Caddy refuses by itself.
+- The console's name still shows the public pages too, because signing out ends there. Their canonical link is the site's.
 
 **Watching**
 - [x] An alert for: 5 or more server errors in 5 minutes; the 95th percentile above 1.5 s for 15

@@ -60,7 +60,9 @@ tofu apply identity.plan
 ```
 
 - `server_addresses` is the `addresses` output of `infra/ovh`: each key works from those addresses only.
-- Publish the `dns_records` output, and point both hosts at `app`. Caddy gets the certificates once the
+- Publish the `dns_records` output, and point the four names at `app`: the console's, the portal's, the public site's
+  and `www.` before it. In production the public site's is the one in `ORIGIN` (`apps/web/src/lib/site.ts`), which canonical
+  links and the site map give, and usually the bare domain. Caddy gets the certificates once the
   names resolve. Publish no `AAAA` record and put no proxy in front: the limits count IPv4 addresses
   as Caddy sees them. Either one needs the limits changed first.
 - Two emails arrive asking to confirm the alarms' address. Until both are confirmed nobody is told.
@@ -85,7 +87,7 @@ Push them, and write one file per server with the digests that `docker push` pri
 
 | Server | File |
 |---|---|
-| `app` | `ATESTA_WEB_HOST`, `ATESTA_ADMIN_HOST`, `ATESTA_WEB_IMAGE`, `ATESTA_API_IMAGE`, `ATESTA_OPERATOR_IMAGE` |
+| `app` | `ATESTA_WEB_HOST` (the console), `ATESTA_SITE_HOST` (the public site, without `www.`), `ATESTA_ADMIN_HOST` (the portal), `ATESTA_WEB_IMAGE`, `ATESTA_API_IMAGE`, `ATESTA_OPERATOR_IMAGE` |
 | `jobs` | `ATESTA_WORKER_IMAGE`, `ATESTA_API_IMAGE`, `ATESTA_EGRESS_IMAGE`, `ATESTA_SCAN_IMAGE` |
 
 `deploy.sh` refuses an image without its digest. Each server signs in to the registry once, as root,

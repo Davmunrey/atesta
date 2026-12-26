@@ -30,6 +30,7 @@ services:
     ports: ["80:80", "443:443"]
     environment:
       ATESTA_WEB_HOST: ${ATESTA_WEB_HOST:?}
+      ATESTA_SITE_HOST: ${ATESTA_SITE_HOST:?}
       ATESTA_ADMIN_HOST: ${ATESTA_ADMIN_HOST:?}
     volumes: ["certificates:/data", "caddy:/config", "kept:/kept"]
     mem_limit: 512m

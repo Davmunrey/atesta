@@ -220,6 +220,9 @@ def package() -> bytes:
 def up(app_images: Path, jobs_images: Path) -> None:
     images = {"app": app_images, "jobs": jobs_images}
     hosts = settings(app_images)
+    # Before anything is made: later, a missing name would stop it with the servers already paid.
+    if missing := {f"ATESTA_{name}_HOST" for name in ("WEB", "SITE", "ADMIN")} - hosts.keys():
+        sys.exit(f"{app_images} has no {', '.join(sorted(missing))}")
     cloud = Tofu("ovh", INFRA)
     cloud.apply(servers=True)
     made = cloud.outputs()
@@ -227,8 +230,9 @@ def up(app_images: Path, jobs_images: Path) -> None:
     identity.apply(server_addresses=made["addresses"])
     known = identity.outputs()
     address = made["addresses"]["app"]
-    names = (hosts["ATESTA_WEB_HOST"], hosts["ATESTA_ADMIN_HOST"])
-    print(f"point {' and '.join(names)} at {address}", flush=True)
+    site = hosts["ATESTA_SITE_HOST"]
+    names = (hosts["ATESTA_WEB_HOST"], hosts["ATESTA_ADMIN_HOST"], site, f"www.{site}")
+    print(f"point {', '.join(names)} at {address}", flush=True)
     with tempfile.TemporaryDirectory() as folder:
         servers = {
             role: Server(where, Path(folder, "known")) for role, where in made["addresses"].items()

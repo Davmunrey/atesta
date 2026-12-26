@@ -22,7 +22,7 @@ RUN set -eu; \
       ! grep -q "\"$name\"" /etc/caddy/Caddyfile; \
       rm "/tmp/$name"; \
     done; \
-    ATESTA_WEB_HOST=app.example.com ATESTA_ADMIN_HOST=admin.example.com \
+    ATESTA_WEB_HOST=app.example.com ATESTA_SITE_HOST=example.com ATESTA_ADMIN_HOST=admin.example.com \
       caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 # A console open during a deployment asks for files of the version it came from. Their names carry
 # their content, so every version adds its own to a volume (about 6 MB) and none is replaced.
