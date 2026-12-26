@@ -1650,6 +1650,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/company-sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Require Company Sign In
+         * @description Whoever turns it on signed in with Microsoft or Google, so an owner can always enter.
+         */
+        put: operations["require_company_sign_in_api_v1_orgs__org_id__company_sign_in_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/connections": {
         parameters: {
             query?: never;
@@ -8661,6 +8681,11 @@ export interface components {
              */
             recorded_at: string;
         };
+        /** CompanySignInOnly */
+        CompanySignInOnly: {
+            /** Company Sign In Only */
+            company_sign_in_only: boolean;
+        };
         /** @enum {string} */
         Conclusion: "sufficient" | "insufficient";
         /**
@@ -12124,6 +12149,8 @@ export interface components {
         LinkPreview: {
             /** Access Expires On */
             access_expires_on: string | null;
+            /** Company Sign In Only */
+            company_sign_in_only: boolean;
             /** Invited By */
             invited_by: string;
             /** Organization Name */
@@ -12688,6 +12715,11 @@ export interface components {
             closure_erase_after?: string | null;
             /** Closure Origin */
             closure_origin?: ("owner" | "operator") | null;
+            /**
+             * Company Sign In Only
+             * @default false
+             */
+            company_sign_in_only: boolean;
             /**
              * Organization Id
              * Format: uuid
@@ -21280,6 +21312,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommitteeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    require_company_sign_in_api_v1_orgs__org_id__company_sign_in_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanySignInOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySignInOnly"];
                 };
             };
             /** @description Validation Error */

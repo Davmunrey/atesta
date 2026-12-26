@@ -357,7 +357,8 @@ def list_messages(
         .order_by(ChatDelivery.created_at.desc(), ChatDelivery.id)
         .limit(SHOWN)
     ).all()
-    emails = {p.user_id: p.email for p in recipients(session, member.organization_id, CONTRIBUTORS)}
+    everyone = recipients(session, member.organization_id, CONTRIBUTORS, even_shut_out=True)
+    emails = {p.user_id: p.email for p in everyone}
     seen: dict[uuid.UUID, list[str]] = {}
     for ack in session.scalars(
         select(ChatAcknowledgement)

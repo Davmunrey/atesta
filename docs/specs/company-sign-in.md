@@ -1,7 +1,7 @@
 # Spec: Sign in with Microsoft and Google
 
 - Requirement ids: FR-22 (brought forward from v2), FR-01, NFR-03, NFR-10
-- Issue: #583. Builds on `identity-auth.md` and `web-shell.md`.
+- Issues: #583 and #846 (an organization that requires it). Builds on `identity-auth.md` and `web-shell.md`.
 - ADRs: ADR-019 (proposed), ADR-007, ADR-012
 - Status: built, never tried against the real Microsoft or Google (the owner's steps are in the
   runbook). Off by default: nothing here runs until a provider is configured.
@@ -76,10 +76,52 @@ rules to it, and removing an employee there does nothing here.
 - [x] A stand-in for both providers runs locally. Its address is accepted only in local, dev or
       test environments.
 
+**An organization that requires it (#846)**
+
+An owner can let in only who signs in with Microsoft or Google. It is a setting of the
+organization, in every plan. A company's own rules (from where, with which second factor, and an
+account that is closed) then apply to its accounts here too.
+
+It does not say which accounts: a personal Google account and any other company's pass. Who belongs
+is decided by the invitations and the members list, and the panel says so.
+
+| Route | Effect |
+|---|---|
+| `PUT /orgs/{org_id}/company-sign-in` `{company_sign_in_only}` | Owner only. 409 `identity.company_sign_in_first` when whoever turns it on signed in with an email and a password |
+| `GET /me` | Each membership adds `company_sign_in_only` |
+| `POST /invitations/link` | Adds `company_sign_in_only`, so the page says it before the sign-in |
+
+- [x] An account with email and password gets 403 `identity.company_sign_in_required` from every
+      route of the organization, whatever its role: external auditors have no exception. Its other
+      organizations stay open to it, and who does not belong still gets 404.
+- [x] It acts on the next request. Nobody's session has to end first.
+- [x] That person can still leave the organization and delete their account, and an owner can still
+      remove them and hand over their work.
+- [x] Somebody can always enter: only owners with a company account count for the rule of the last
+      owner, and only one of them can turn it on.
+- [x] An owner can change it while the organization is read-only (paused, or after the trial).
+      With both providers off no owner can enter to change it: it fails closed (runbook).
+- [x] API keys and agent grants of a person who is left out stop, show as stopped, and work again
+      if the setting is turned off. Slack and Teams refuse that person and say why.
+- [x] An invitation cannot be accepted, nor seen without its link, from an account with email and
+      password.
+- [x] An invitation sent before by someone who is now left out stays valid for a company account:
+      an owner can invite everybody first and turn it on after. The open ones are in Invitations.
+- [x] Before turning it on, the panel names who would be left out. In place of the organization,
+      those people see why, with a button to sign out and one to leave.
+- [x] Turning it on and off is audited: `organization.company_sign_in_required` and
+      `organization.company_sign_in_optional`.
+- [x] Nobody who is left out gets a notice with the organization's content, by email or in their own
+      chat, not even the critical ones. Owners, and administrators for some, still get the service's
+      own: closure, suspension and the like.
+- [x] Links without an account (evidence, training, questionnaires, reports, the trust page) do not
+      change.
+
 ## Out of scope
 
 - SAML, other OIDC providers, SCIM.
-- An organization that requires company sign-in, or that admits only one tenant or domain.
+- An organization that admits only one Microsoft tenant or one domain. The members list decides
+  who belongs; the tenant does not.
 - Joining an existing email account with a Microsoft or Google one. Until then: sign out and use
   the first method, or invite the same address and accept with the new one.
 - Agents that sign in through the hosted MCP server's OAuth: that server trusts Cognito only. API
@@ -105,6 +147,13 @@ would still match; the invitation's secret link is needed as well.
 (ADR-012) and its self-update policy already covers it. `users.cognito_sub` keeps its name and now
 holds any provider's subject.
 
+**Requiring it.** `organizations.company_sign_in_since` (nullable timestamp). The method is read
+from the subject (`users.cognito_sub`), never from the session, so one check at the membership
+covers a browser, a key, an agent and a chat. The grant on the column comes from the frozen helper
+`organizations_v2`. `shut_out` in `company_sign_in.py` is that rule, and
+the only place that has it. It fails closed: if the environment stops offering both providers, the
+organizations that require one stay shut until a provider is back (runbook).
+
 **Sign-out and a database failure.** The browser's cookies are always cleared; the server-side end
 is then best effort and logged by error type, as with Cognito.
 
@@ -127,6 +176,7 @@ is then best effort and logged by error type, as with Cognito.
 |---|---|
 | ID tokens (unit) | wrong signature, key, key issuer, audience, issuer, tenant, nonce, expiry; no `mfa`; unverified email; personal account |
 | Routes (real Postgres) | each provider signs in; each refusal; provider mix-up; open redirect; 12-hour end; sign-out ends a copied cookie; provider turned off; same email twice gives two accounts; invitation accepted |
+| An organization that requires it (real Postgres) | who can turn it on; every organization route refuses; leaving; last owner; keys stop and come back; invitations by both ways; chat |
 | Logs | no code, token, cookie or email |
 | Web | unit for the page; e2e with the stand-in at 1280 and 375 pixels, dark mode, axe |
 | Not covered here | the real Microsoft and Google services: needs the registered apps |

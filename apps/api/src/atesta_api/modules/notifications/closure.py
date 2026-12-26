@@ -82,7 +82,8 @@ def _send(
         origin = "by_atesta" if org.closure_origin == "operator" else "by_owner"
         lines.append(text(f"closure.{origin}", **values))
     done = True
-    for person in recipients(session, org.id, frozenset({Role.OWNER})):
+    owners = recipients(session, org.id, frozenset({Role.OWNER}), even_shut_out=True)
+    for person in owners:
         outcome = deliver(
             session,
             org.id,

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.access import check_end_date, end_date, end_of
 from atesta_api.modules.identity.api_tokens import revoke_tokens_of
-from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
+from atesta_api.modules.identity.company_sign_in import SignInMethod, shut_out, sign_in_method
 from atesta_api.modules.identity.deps import (
     Member,
     error,
@@ -21,6 +21,7 @@ from atesta_api.modules.identity.deps import (
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
+from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/orgs/{org_id}/members")  # mounted under /v1 by routes.py
 
@@ -44,10 +45,11 @@ class RoleIn(BaseModel):
         return self
 
 
-def _lock_target(
+def lock_target(
     session: Session, org_id: uuid.UUID, user_id: uuid.UUID
 ) -> tuple[Role, set[uuid.UUID]]:
-    """Lock the target row and every owner row in one statement, then decide.
+    """Lock the target row and every owner row in one statement, then decide. The owners are those
+    who can enter: not the ones an organization that asks for Microsoft or Google shuts out.
 
     Every decision reads this locked state, so a concurrent promotion, demotion or removal of
     the target is seen. Rows lock in user_id order, so two requests cannot deadlock. The org
@@ -65,7 +67,13 @@ def _lock_target(
     role = next((r for u, r in rows if u == user_id), None)
     if role is None:
         raise error(404, "identity.not_found")
-    return Role(role), {u for u, r in rows if r == Role.OWNER}
+    # Read once the rows are locked: whoever changes the setting holds them too.
+    subjects = session.execute(
+        select(User.id, User.cognito_sub, Organization.company_sign_in_since)
+        .join(Organization, Organization.id == org_id)
+        .where(User.id.in_([u for u, r in rows if r == Role.OWNER]))
+    ).all()
+    return Role(role), {u for u, subject, since in subjects if not shut_out(since, subject)}
 
 
 @router.get("")
@@ -107,7 +115,7 @@ def change_role(
     session: DbSession,
 ) -> MemberOut:
     org_id = member.organization_id
-    current, owners = _lock_target(session, org_id, user_id)
+    current, owners = lock_target(session, org_id, user_id)
     if current == Role.OWNER and body.role != Role.OWNER and owners <= {user_id}:
         raise error(409, "identity.last_owner")
     session.execute(
@@ -150,7 +158,7 @@ def detach_member(session: Session, member: Member, user_id: uuid.UUID) -> None:
     leaving = user_id == member.user_id
     if not leaving and member.role not in (Role.OWNER, Role.ADMIN):
         raise error(403, "identity.forbidden")
-    target, owners = _lock_target(session, org_id, user_id)
+    target, owners = lock_target(session, org_id, user_id)
     if not leaving and target not in (Role.MEMBER, Role.AUDITOR) and member.role != Role.OWNER:
         raise error(403, "identity.forbidden")
     if target == Role.OWNER and owners <= {user_id}:

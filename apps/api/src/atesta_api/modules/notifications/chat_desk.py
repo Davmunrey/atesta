@@ -48,6 +48,7 @@ _REFUSALS = {
     "identity.organization_suspended": "suspended",
     "billing.trial_ended": "trial_ended",
     "identity.organization_paused": "paused",
+    "identity.company_sign_in_required": "company_sign_in",
 }
 
 

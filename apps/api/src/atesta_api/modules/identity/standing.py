@@ -12,7 +12,7 @@ API-key check call it after entering the organization's context, so no route can
   `billing.trial_ended`; owners can still close or ask for 7 more days (#720), and anyone keeps
   their notification choices and can write to Atesta.
 While read-only, by either rule, an administrator can still disconnect a service, which deletes
-its key.
+its key, and an owner decides who may enter (#846): or nobody could, once a provider is off.
 """
 
 import re
@@ -47,7 +47,8 @@ OWNERS_WHILE_SUSPENDED = frozenset(
 )
 END_PAUSE = ("DELETE", f"{ORG}/pause")
 EXTEND_TRIAL = ("POST", f"{ORG}/trial/extension")
-OWNER_WRITES_WHEN_READ_ONLY = frozenset({*CLOSURE, END_PAUSE, EXTEND_TRIAL})
+COMPANY_SIGN_IN = ("PUT", f"{ORG}/company-sign-in")  # who may enter is never read-only
+OWNER_WRITES_WHEN_READ_ONLY = frozenset({*CLOSURE, END_PAUSE, EXTEND_TRIAL, COMPANY_SIGN_IN})
 DESTINATION = "/chat/{destination_id}"  # notices in Slack or Teams
 WRITES_WHEN_READ_ONLY = frozenset(  # what each person is told, and where
     {

@@ -57,6 +57,13 @@ it("keeps the other rows when one organization could not be read, in English", a
   expect(await screen.findByText("Could not load")).toBeTruthy();
 });
 
+it("says why an organization that asks for Microsoft or Google is not read (issue 846)", async () => {
+  stubApi({ "GET /api/v1/portfolio": [200, { not_shown: 0, next_offset: null, rows: [row("a", "Alfa", "owner", null)] }] });
+  renderWithProviders(<Portfolio signIn="email" memberships={[{ ...m("a", "Alfa"), company_sign_in_only: true }]} />);
+  expect(await screen.findByText("Only with Microsoft or Google")).toBeTruthy();
+  expect(screen.queryByText("Could not load")).toBeNull();
+});
+
 it("says how many organizations the server left out, and counts them", async () => {
   stubApi({ "GET /api/v1/portfolio": [200, { not_shown: 2, next_offset: null, rows: [row("a", "Alfa", "owner", summary(0, 0, 0, 0))] }] });
   renderWithProviders(<Portfolio memberships={[m("a", "Alfa"), m("b", "Beta"), m("c", "Gamma")]} />);

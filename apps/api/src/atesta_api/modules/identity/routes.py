@@ -16,6 +16,7 @@ from atesta_api.modules.identity.brand import router as brand_router
 from atesta_api.modules.identity.closure import erase_after
 from atesta_api.modules.identity.closure import router as closure_router
 from atesta_api.modules.identity.cognito import IdentityProvider
+from atesta_api.modules.identity.company_only import router as company_only_router
 from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
 from atesta_api.modules.identity.context import ContextReason, enter_org_context
 from atesta_api.modules.identity.deps import (
@@ -47,6 +48,7 @@ router.include_router(accept_router)
 router.include_router(api_tokens_router)
 router.include_router(org_profile_router)
 router.include_router(trial_router)
+router.include_router(company_only_router)
 router.include_router(brand_router)
 router.include_router(page_faults_router)
 
@@ -61,6 +63,7 @@ class MembershipOut(BaseModel):
     organization_locale: Language = "en"  # of what employees, auditors and clients read
     paused_at: datetime | None = None  # by an owner: read-only until they end it
     suspended: bool = False
+    company_sign_in_only: bool = False  # accounts with email and password cannot enter
     suspended_at: datetime | None = None
     suspension_reason: str | None = None  # owners only: the other roles read the generic text
 
@@ -120,6 +123,7 @@ def me(
             Organization.suspended_at,
             Organization.suspension_reason,
             Organization.paused_at,
+            Organization.company_sign_in_since,
         )
         .join(Organization, Organization.id == Membership.organization_id)
         .where(Membership.user_id == caller.user_id)
@@ -146,10 +150,11 @@ def me(
                 organization_locale="es" if loc == "es" else "en",
                 paused_at=paused,
                 suspended=since is not None,
+                company_sign_in_only=company_only is not None,
                 suspended_at=since,
                 suspension_reason=reason if r == Role.OWNER else None,
             )
-            for o, n, r, x, c, loc, origin, since, reason, paused in rows
+            for o, n, r, x, c, loc, origin, since, reason, paused, company_only in rows
         ],
     )
 

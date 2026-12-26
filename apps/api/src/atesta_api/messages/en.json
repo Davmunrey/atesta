@@ -272,6 +272,7 @@
       "suspended": "Your organization is suspended in Grulla. Talk to whoever administers it.",
       "trial_ended": "The Grulla trial has ended and your organization is read-only. Nothing was saved.",
       "paused": "Your organization is paused and read-only. Nothing was saved. An owner can resume it.",
+      "company_sign_in": "Your organization only lets in who signs in to Grulla with Microsoft or Google, and this account uses an email and a password. Nothing was saved.",
       "managers_only": "Only an owner or admin of the organization in Grulla can assign measures and change dates.",
       "no_access": "This account no longer has access to that organization in Grulla. Nothing was saved.",
       "no_measures": "There are no measures left to assign. If you have not set the scope of a framework yet, do it in Grulla.",

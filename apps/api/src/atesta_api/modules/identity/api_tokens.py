@@ -24,7 +24,7 @@ from starlette.types import ASGIApp, Receive, Send
 from starlette.types import Scope as Scope_
 
 from atesta_api.modules.identity.agent_oauth import AgentOAuth, grant_digest
-from atesta_api.modules.identity.company_sign_in import sign_in_method
+from atesta_api.modules.identity.company_sign_in import shut_out, sign_in_method
 from atesta_api.modules.identity.context import (
     ContextReason,
     enter_api_token_context,
@@ -45,6 +45,7 @@ from atesta_api.modules.identity.standing import enforce
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import message
+from atesta_api.platform.tenancy import Organization
 
 router = APIRouter()  # mounted under /v1 by routes.py
 
@@ -179,8 +180,16 @@ def list_tokens(
 ) -> list[TokenOut]:
     now = datetime.now(UTC)
     rows = session.execute(
-        select(ApiToken, User.email, Membership.role, Membership.access_expires_at)
+        select(
+            ApiToken,
+            User.email,
+            User.cognito_sub,
+            Organization.company_sign_in_since,
+            Membership.role,
+            Membership.access_expires_at,
+        )
         .join(User, User.id == ApiToken.created_by)
+        .join(Organization, Organization.id == ApiToken.organization_id)
         .outerjoin(
             Membership,
             and_(
@@ -192,8 +201,8 @@ def list_tokens(
         .order_by(ApiToken.created_at.desc(), ApiToken.id)
     )
     return [
-        _out(row, email, stopped=not _administers(role, until, now))
-        for row, email, role, until in rows
+        _out(row, email, stopped=not _administers(role, until, now) or shut_out(since, subject))
+        for row, email, subject, since, role, until in rows
     ]
 
 
@@ -474,14 +483,27 @@ def _administers(role: str | None, access_expires_at: datetime | None, now: date
 
 def _creator_administers(session: Session, row: ApiToken, now: datetime) -> bool:
     """A key and a grant act for the person who created them, so both need that person to be an
-    owner or admin of the organization today (request-size-and-key-standing spec)."""
+    owner or admin of the organization today (request-size-and-key-standing spec), and to sign in
+    as the organization asks (company-sign-in spec)."""
     standing = session.execute(
-        select(Membership.role, Membership.access_expires_at).where(
+        select(
+            Membership.role,
+            Membership.access_expires_at,
+            Organization.company_sign_in_since,
+            User.cognito_sub,
+        )
+        .join(Organization, Organization.id == Membership.organization_id)
+        .join(User, User.id == Membership.user_id)
+        .where(
             Membership.organization_id == row.organization_id,
             Membership.user_id == row.created_by,
         )
     ).first()
-    return standing is not None and _administers(*standing, now)
+    return (
+        standing is not None
+        and _administers(standing.role, standing.access_expires_at, now)
+        and not shut_out(standing.company_sign_in_since, standing.cognito_sub)
+    )
 
 
 def require_api_token(request: Request, session: DbSession) -> ApiCaller:

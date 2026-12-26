@@ -38,3 +38,6 @@ Atesta already validates Microsoft ID tokens itself, to connect Microsoft 365.
 - Removing an employee in Microsoft or Google takes up to 12 hours to end an open session.
 - Microsoft and Google learn that a person signs in to Atesta. Both process it for the customer's
   own account, outside ADR-007's EU rule for what Atesta stores; the privacy notice must name them.
+- An organization can require it (#846): accounts with email and password then stay out of it, by
+  the same subject that identifies them. It depends on the providers more: with both off, nobody
+  enters that organization.

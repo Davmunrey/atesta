@@ -90,6 +90,8 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/connectors/{{connector_key}}"),
     ("POST", f"{ORG}/connectors/{{connector_key}}/connections"),
     ("PUT", f"{ORG}/connections/{{connection_id}}/key"),
+    # who may enter is an owner's decision (#846)
+    ("PUT", f"{ORG}/company-sign-in"),
     # an owner's pause (#719)
     ("POST", f"{ORG}/pause"),
     ("DELETE", f"{ORG}/pause"),

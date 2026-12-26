@@ -6692,6 +6692,19 @@
         "title": "CommitteeVersionOut",
         "type": "object"
       },
+      "CompanySignInOnly": {
+        "properties": {
+          "company_sign_in_only": {
+            "title": "Company Sign In Only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "company_sign_in_only"
+        ],
+        "title": "CompanySignInOnly",
+        "type": "object"
+      },
       "Conclusion": {
         "enum": [
           "sufficient",
@@ -16478,6 +16491,10 @@
             ],
             "title": "Access Expires On"
           },
+          "company_sign_in_only": {
+            "title": "Company Sign In Only",
+            "type": "boolean"
+          },
           "invited_by": {
             "title": "Invited By",
             "type": "string"
@@ -16499,7 +16516,8 @@
           "invited_by",
           "role",
           "access_expires_on",
-          "sent_to"
+          "sent_to",
+          "company_sign_in_only"
         ],
         "title": "LinkPreview",
         "type": "object"
@@ -17996,6 +18014,11 @@
               }
             ],
             "title": "Closure Origin"
+          },
+          "company_sign_in_only": {
+            "default": false,
+            "title": "Company Sign In Only",
+            "type": "boolean"
           },
           "organization_id": {
             "format": "uuid",
@@ -38639,6 +38662,65 @@
         "summary": "Change Committee",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/company-sign-in": {
+      "put": {
+        "description": "Whoever turns it on signed in with Microsoft or Google, so an owner can always enter.",
+        "operationId": "require_company_sign_in_api_v1_orgs__org_id__company_sign_in_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanySignInOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanySignInOnly"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Require Company Sign In",
+        "tags": [
+          "identity"
         ]
       }
     },

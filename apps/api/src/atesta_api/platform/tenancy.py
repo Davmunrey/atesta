@@ -69,6 +69,8 @@ class Organization(Base):
     suspension_reason: Mapped[str | None] = mapped_column(Text)
     # Customer-experience spec (#719): the owner's own pause, read-only until they end it.
     paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Company-sign-in spec (#846): since when only Microsoft or Google sign-ins may enter.
+    company_sign_in_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Owner answer 1 (2026-11-24): a 14-day full trial, then read-only until a plan is set.
     trial_ends_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now() + interval '14 days'")

@@ -1,7 +1,7 @@
 import type { components } from "@/lib/api/schema";
 
 type MembershipOut = components["schemas"]["MembershipOut"];
-type Defaulted = "organization_locale" | "suspended" | "paused_at";
+type Defaulted = "organization_locale" | "suspended" | "paused_at" | "company_sign_in_only";
 /** The API always sends these; they are optional here so fixtures and older caches stay valid. */
 export type Membership = Omit<MembershipOut, Defaulted> & Partial<Pick<MembershipOut, Defaulted>>;
 
@@ -10,9 +10,13 @@ export function selectOrg(memberships: Membership[], requested: string | null): 
   return memberships.find((m) => m.organization_id === requested) ?? null;
 }
 
+/** Whether the organization lets in only Microsoft or Google accounts and this one is neither (company-sign-in spec). */
+export const shutOut = (org: Membership | null, signIn: string | undefined): boolean =>
+  Boolean(org?.company_sign_in_only) && signIn === "email";
+
 /** The organizations whose brand this person may set (consultancy-brand spec). */
-export const brandable = (memberships: Membership[]): Membership[] =>
-  memberships.filter((m) => (m.role === "owner" || m.role === "admin") && !m.suspended);
+export const brandable = (memberships: Membership[], signIn?: string): Membership[] =>
+  memberships.filter((m) => (m.role === "owner" || m.role === "admin") && !m.suspended && !shutOut(m, signIn));
 
 /** Opens the guided start's questions on the home (guided-start spec). */
 export const START_HASH = "#start";

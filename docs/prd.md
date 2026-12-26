@@ -78,7 +78,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-19 | Import CCN CLARA reports for Windows computers | Could, v2 | Not built |
 | FR-20 | Fill in a client's supplier questionnaire from recorded evidence | Could, v2 | Built, without an AI model; a draft of the text by AI is built and off ([client-questionnaires](specs/client-questionnaires.md)) |
 | FR-21 | Public trust page for each customer | Could, v2 | Built ([trust-page](specs/trust-page.md)). It shows what an admin picks and the records still support; no own domain and no documents on request |
-| FR-22 | Single sign-on | Could, v2 | Partial. Microsoft and Google are built and off by default ([company-sign-in](specs/company-sign-in.md)); SAML is not |
+| FR-22 | Single sign-on | Could, v2 | Partial. Microsoft and Google are built and off by default, and an organization can require them ([company-sign-in](specs/company-sign-in.md)); SAML is not |
 
 ## Multi-framework requirements
 

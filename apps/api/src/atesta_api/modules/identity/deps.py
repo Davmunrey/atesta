@@ -35,7 +35,7 @@ from atesta_api.modules.identity.cognito import (
     TokenVerifier,
     UserInfo,
 )
-from atesta_api.modules.identity.company_sign_in import sign_in_method
+from atesta_api.modules.identity.company_sign_in import shut_out, sign_in_method
 from atesta_api.modules.identity.context import (
     ContextReason,
     enter_chat_account_context,
@@ -314,8 +314,9 @@ def require_member_to_remove(
     session: DbSession,
 ) -> Member:
     """`require_member_in_dialogue` for the removal of another person. One's own membership can
-    always end: with the access expired, and with the organization suspended, paused or after its
-    trial (account-deletion spec), or its account could never be deleted."""
+    always end: with the access expired, shut out by how they sign in, and with the organization
+    suspended, paused or after its trial (account-deletion spec), or its account could never be
+    deleted."""
     if user_id != caller.user_id:
         return require_member_in_dialogue(org_id, request, caller, session)
     role = session.scalar(
@@ -332,42 +333,48 @@ def require_member_to_remove(
 def _enter_as_member(
     session: Session, org_id: uuid.UUID, user_id: uuid.UUID, *, writing: bool
 ) -> Member:
-    """The one membership check: found, not expired, and an auditor only reads."""
-    row = session.execute(
-        select(Membership.role, Membership.access_expires_at).where(
-            Membership.organization_id == org_id, Membership.user_id == user_id
-        )
-    ).first()
-    if row is None:
-        raise error(404, "identity.not_found")
-    role, expires_at = Role(row.role), row.access_expires_at
-    if expires_at is not None and expires_at <= datetime.now(UTC):
-        raise error(403, "identity.access_expired")
+    """The one membership check: found, not expired, signed in as the organization asks, and an
+    auditor only reads."""
+    role = _admitted(session, org_id, user_id)
     if role == Role.AUDITOR and writing:
         raise error(403, "identity.forbidden")
     enter_org_context(session, org_id, ContextReason.MEMBERSHIP)
     return Member(user_id=user_id, organization_id=org_id, role=role)
 
 
-def chat_member(
-    session: Session, org_id: uuid.UUID, user_id: uuid.UUID, *, writing: bool
-) -> Member:
-    """The person behind a linked Slack or Teams account, with what `require_member` checks for a
-    session: membership, end of access, suspension and the ended trial. An auditor has no chat."""
-    enter_org_context(session, org_id, ContextReason.CHAT_ACTION)
+def _admitted(session: Session, org_id: uuid.UUID, user_id: uuid.UUID) -> Role:
     row = session.execute(
-        select(Membership.role, Membership.access_expires_at).where(
-            Membership.organization_id == org_id, Membership.user_id == user_id
+        select(
+            Membership.role,
+            Membership.access_expires_at,
+            Organization.company_sign_in_since,
+            User.cognito_sub,
         )
+        .join(Organization, Organization.id == Membership.organization_id)
+        .join(User, User.id == Membership.user_id)
+        .where(Membership.organization_id == org_id, Membership.user_id == user_id)
     ).first()
     if row is None:
         raise error(404, "identity.not_found")
     if row.access_expires_at is not None and row.access_expires_at <= datetime.now(UTC):
         raise error(403, "identity.access_expired")
-    if Role(row.role) == Role.AUDITOR:
+    if shut_out(row.company_sign_in_since, row.cognito_sub):
+        raise error(403, "identity.company_sign_in_required")
+    return Role(row.role)
+
+
+def chat_member(
+    session: Session, org_id: uuid.UUID, user_id: uuid.UUID, *, writing: bool
+) -> Member:
+    """The person behind a linked Slack or Teams account, with what `require_member` checks for a
+    session: membership, end of access, how they sign in, suspension and the ended trial. An auditor
+    has no chat."""
+    enter_org_context(session, org_id, ContextReason.CHAT_ACTION)
+    role = _admitted(session, org_id, user_id)
+    if role == Role.AUDITOR:
         raise error(403, "identity.forbidden")
     enforce(session, org_id, method="POST" if writing else "GET", path="", owner=False)
-    return Member(user_id=user_id, organization_id=org_id, role=Role(row.role))
+    return Member(user_id=user_id, organization_id=org_id, role=role)
 
 
 def chat_account_read[*Ts](account: str, links: Select[*Ts]) -> list[Row[*Ts]]:

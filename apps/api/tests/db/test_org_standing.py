@@ -59,6 +59,7 @@ WRITES_AFTER_TRIAL = {
     ("POST", CLOSURE),
     ("DELETE", CLOSURE),
     ("DELETE", PAUSE),
+    ("PUT", "/api/v1/orgs/{org_id}/company-sign-in"),
     ("POST", "/api/v1/orgs/{org_id}/trial/extension"),
     ("PUT", "/api/v1/orgs/{org_id}/notifications/preferences"),
     ("PUT", "/api/v1/orgs/{org_id}/chat/{destination_id}"),

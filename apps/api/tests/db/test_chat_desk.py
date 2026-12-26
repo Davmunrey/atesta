@@ -424,6 +424,10 @@ def test_a_mention_in_a_teams_channel_is_answered_without_data(chat: Chat) -> No
             "suspended",
         ),
         (
+            "UPDATE organizations SET company_sign_in_since = now() WHERE id = :o",
+            "with Microsoft or Google",
+        ),
+        (
             "DELETE FROM memberships WHERE organization_id = :o AND user_id = :u",
             "Link your account",
         ),

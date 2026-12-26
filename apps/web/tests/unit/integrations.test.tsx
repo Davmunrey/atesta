@@ -51,7 +51,7 @@ it("shows revoked and expired tokens, and revokes an active one", async () => {
   expect(await screen.findByText("Revoked on 10 Nov 2026")).toBeTruthy();
   expect(screen.getByText("Expired on 2 Nov 2026")).toBeTruthy();
   expect(screen.getAllByRole("button", { name: /^Revoke the token/ })).toHaveLength(3);
-  expect(screen.getByText("Stopped: its creator is no longer an administrator")).toBeTruthy();
+  expect(screen.getByText("Stopped: its creator can no longer administer the organization")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Revoke the token GitHub Actions" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "DELETE")) throw new Error("no DELETE"); });
 });
