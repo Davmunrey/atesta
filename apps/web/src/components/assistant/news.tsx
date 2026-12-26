@@ -3,7 +3,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import releases from "@/content/news.json";
 
-type Item = "policies" | "import" | "risks" | "audits" | "continuity" | "governance" | "documents" | "batch";
+type Item = "policies" | "import" | "risks" | "audits" | "continuity" | "governance" | "documents" | "batch"
+  | "queue" | "rehearsal" | "verifiable" | "questionnaires" | "connections" | "privacy" | "training" | "trust";
 
 /** What each published version brought, in the reader's words (customer-experience spec). A test holds the newest one
  *  equal to CHANGELOG.md, so a release cannot leave this behind. */

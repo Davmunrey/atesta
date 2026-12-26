@@ -7460,7 +7460,15 @@
       "continuity": "Record the impact analysis, the plan and the continuity tests of each service.",
       "governance": "Manage objectives, committees, minutes and the management review.",
       "documents": "Upload a certificate, a contract or a policy, and Grulla proposes its details with the page they come from.",
-      "batch": "Assess measures one after another and assign several at once."
+      "batch": "Assess measures one after another and assign several at once.",
+      "queue": "Start from a queue of tasks: each one you finish leads to the next.",
+      "rehearsal": "Rehearse an audit: Grulla picks the measures and says what an auditor would object to.",
+      "verifiable": "Create a copy of the dossier that whoever receives it can check has not been changed.",
+      "questionnaires": "Answer the security questionnaires your clients send you from what you have already recorded.",
+      "connections": "Connect more applications by pasting a read-only key.",
+      "privacy": "Keep the GDPR records: processing activities, impact assessments, rights requests and breaches.",
+      "training": "Train employees by name, without an account for each one.",
+      "trust": "Publish a trust page with the frameworks, certificates and policies you choose."
     }
   },
   "recordLinks": {

@@ -1,5 +1,10 @@
 [
   {
+    "version": "v1.0.0",
+    "date": "2026-12-26",
+    "items": ["queue", "rehearsal", "verifiable", "questionnaires", "connections", "privacy", "training", "trust"]
+  },
+  {
     "version": "v2026.12.1",
     "date": "2026-12-25",
     "items": ["policies", "import", "risks", "audits", "continuity", "governance", "documents", "batch"]

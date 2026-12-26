@@ -18,11 +18,11 @@ using or auditing Grulla, then `(#<issue>)`, then at most a few sentences more.
 
 ## Cut a release
 
-`uv run python -m apps.api.devtools.changes release --version vYYYY.MM.N` checks every fragment,
+`uv run python -m apps.api.devtools.changes release --version vMAJOR.MINOR.PATCH` checks every fragment,
 writes them into `CHANGELOG.md` under the version, grouped by kind, and deletes them. Then add the version to
 `apps/web/src/content/news.json` with what a customer will notice, in the words of `news.items`: the help
 panel shows it, and a test fails while the newest version is missing. The owner
-chooses the version and merges the release pull request (GOVERNANCE.md).
+chooses the version, and GOVERNANCE.md says what each number means.
 
 ## Why a folder
 
@@ -36,4 +36,4 @@ written description, which is what change management asks for (ENS op.exp.5).
 on every pull request (`ci.yml`, job `changes`). It fails when the pull request adds no
 fragment, when a fragment is misnamed or malformed, when a fragment's issue is not one the body
 fixes, or when a pull request other than a release edits `CHANGELOG.md`. A release pull request carries
-a `Release: vYYYY.MM.N` line in its body. Dependabot is exempt.
+a `Release: vMAJOR.MINOR.PATCH` line in its body. Dependabot is exempt.
