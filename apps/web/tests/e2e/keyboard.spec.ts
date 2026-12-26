@@ -97,13 +97,14 @@ test("a saved measure that leaves the list, a link to one and a new page all kee
   await page.waitForURL(/\/app\/frameworks/);
   await expect(page.getByRole("main")).toBeFocused();
   await expect(page).toHaveTitle("Frameworks · Grulla");
+  // What a screen reader says on arrival. It is written a moment after the title, from
+  // whatever the title is then, so it is read before the heading changes below.
+  await expect.poll(() => page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Frameworks · Grulla");
   // A heading with two spaces together: the browser reads its title back with one, and the page must not hang on it.
   await page.evaluate(() => { document.querySelector("h1")!.textContent = "Frameworks  and  more"; });
   await expect(page).toHaveTitle("Frameworks and more · Grulla");
   await page.evaluate(() => { document.querySelector("h1")!.textContent = "Frameworks"; });
   await expect(page).toHaveTitle("Frameworks · Grulla");
-  // What a screen reader says on arrival. It is written a moment after the title.
-  await expect.poll(() => page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Frameworks · Grulla");
 });
 
 test("axe finds nothing on the journey with every rule on", async ({ page }) => {
