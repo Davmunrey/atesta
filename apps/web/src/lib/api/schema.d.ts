@@ -2075,6 +2075,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/evidence-by-hand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Services
+         * @description Services Grulla does not connect to: what to upload from each, and what was uploaded.
+         */
+        get: operations["list_services_api_v1_orgs__org_id__evidence_by_hand_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/evidence-by-hand/{service_key}/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop Renewing
+         * @description The organization no longer uploads it: nothing falls due. The evidence stays.
+         */
+        delete: operations["stop_renewing_api_v1_orgs__org_id__evidence_by_hand__service_key___document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/evidence-requests": {
         parameters: {
             query?: never;
@@ -7905,6 +7945,12 @@ export interface components {
                 [key: string]: "name" | "starts_on" | "expires_on";
             };
         };
+        /** ByHand */
+        ByHand: {
+            file_uploads: components["schemas"]["FileUploads"];
+            /** Services */
+            services: components["schemas"]["GuideService"][];
+        };
         /** CampaignDetail */
         CampaignDetail: {
             /** Acknowledged */
@@ -10036,7 +10082,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "evidence_renewal" | "supplier_followup" | "client_questionnaire" | "employee_report";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -11082,6 +11128,26 @@ export interface components {
             /** Title En */
             title_en?: string | null;
         };
+        /** GuideDocument */
+        GuideDocument: {
+            /** Control Key */
+            control_key: string;
+            /** Control Title */
+            control_title: string;
+            /** Documentation */
+            documentation: string;
+            /** Every Months */
+            every_months: number;
+            /** Id */
+            id: string;
+            last: components["schemas"]["LastUpload"] | null;
+            /** Needs */
+            needs: string | null;
+            /** Steps */
+            steps: string[];
+            /** Title */
+            title: string;
+        };
         /** GuideExample */
         GuideExample: {
             /** Lesson */
@@ -11141,6 +11207,22 @@ export interface components {
             page: number;
             /** Section */
             section: string;
+        };
+        /** GuideService */
+        GuideService: {
+            /** Category */
+            category: string;
+            /** Documents */
+            documents: components["schemas"]["GuideDocument"][];
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Read On
+             * Format: date
+             */
+            read_on: string;
         };
         /** GuideStepOut */
         GuideStepOut: {
@@ -11917,6 +11999,26 @@ export interface components {
         Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "work_assigned" | "auditor_question" | "employee_report" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
         /** @enum {string} */
         Language: "es" | "en";
+        /** LastUpload */
+        LastUpload: {
+            /**
+             * Evidence Id
+             * Format: uuid
+             */
+            evidence_id: string;
+            /** Overdue */
+            overdue: boolean;
+            /**
+             * Renew On
+             * Format: date
+             */
+            renew_on: string;
+            /**
+             * Uploaded On
+             * Format: date
+             */
+            uploaded_on: string;
+        };
         /**
          * LastVerification
          * @description What the last verification found missing or extra, and what it cannot read.
@@ -21916,6 +22018,7 @@ export interface operations {
                 "multipart/form-data": {
                     /** Format: binary */
                     file: string;
+                    guide?: string;
                     /** Format: uuid */
                     submission_id: string;
                     title: string;
@@ -22202,6 +22305,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IncidentOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_services_api_v1_orgs__org_id__evidence_by_hand_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ByHand"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_renewing_api_v1_orgs__org_id__evidence_by_hand__service_key___document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_key: string;
+                document_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

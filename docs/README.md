@@ -128,6 +128,7 @@ Start with the question you have.
 - [log-redaction](specs/log-redaction.md)
 - [management-report](specs/management-report.md)
 - [manual-control-review](specs/manual-control-review.md)
+- [manual-evidence-guides](specs/manual-evidence-guides.md)
 - [mcp-oauth](specs/mcp-oauth.md)
 - [mcp-server](specs/mcp-server.md)
 - [nis2-transposition](specs/nis2-transposition.md)

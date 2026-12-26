@@ -9,7 +9,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAudits, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAudits, orgAuditQuestions, orgClientQuestionnaire, orgConnections, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { MINUTE } from "@atesta/ui/deadline";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
@@ -84,7 +84,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
     law_change: () => orgLawChanges(id),
     supplier_assessment: (d: string, item: string) => orgSupplierAssessment(id, item), supplier_evaluation: (d: string, item: string) => orgSupplierAssessment(id, item),
-    evidence_answer: () => orgEvidenceRequests(id), evidence_unanswered: () => orgEvidenceRequests(id),
+    evidence_answer: () => orgEvidenceRequests(id), evidence_unanswered: () => orgEvidenceRequests(id), evidence_renewal: () => `${orgConnections(id)}#by-hand`,
     supplier_followup: (d: string) => `${orgSupplier(id, d)}#followups`,
     internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
     external_audit: (d: string) => orgAudit(id, d), audit_finding_check: (d: string) => orgAudit(id, d), audit_certificate: (d: string) => orgAudit(id, d), audit_step: (d: string) => orgAudit(id, d),
@@ -100,7 +100,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
   } as const;
   const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", access_removal: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
-    supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks", evidence_answer: "frameworks", evidence_unanswered: "frameworks",
+    supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks", evidence_answer: "frameworks", evidence_unanswered: "frameworks", evidence_renewal: "frameworks",
     internal_audit: "audits", audit_finding: "audits", external_audit: "audits", audit_finding_check: "audits", audit_next: "audits", audit_certificate: "audits", audit_step: "audits",
     continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
     risk_review: "risks", register_risk_review: "risks", register_risk_unevaluated: "risks", objective: "governance", objective_check: "governance", meeting: "governance",

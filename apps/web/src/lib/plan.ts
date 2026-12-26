@@ -1,6 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import { addDays } from "@/lib/today";
-import { orgAccessReview, orgActivityRecord, orgAudit, orgClientQuestionnaire, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { orgAccessReview, orgActivityRecord, orgAudit, orgClientQuestionnaire, orgConnections, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 
 /** The plan's arithmetic (work-plan spec): dates are ISO days, compared as text and placed as percentages. */
 export type PlanItem = components["schemas"]["PlanItem"];
@@ -129,6 +129,6 @@ export function placeOf(orgId: string, i: PlanItem): string | null {
   if (i.kind === "measure") return orgMeasure(orgId, i.framework_key!, i.code!);
   if (i.risk_id) return `${orgRisk(orgId, i.risk_id)}#tasks`;
   if (i.framework_key) return `${orgFramework(orgId, i.framework_key)}#corrective-actions`;
-  const places: Record<string, (orgId: string) => string> = { control_review: orgFrameworks, law_change: orgLawChanges, privacy_register_review: orgPrivacy };
+  const places: Record<string, (orgId: string) => string> = { control_review: orgFrameworks, law_change: orgLawChanges, privacy_register_review: orgPrivacy, evidence_renewal: (org) => `${orgConnections(org)}#by-hand` };
   return places[i.kind]?.(orgId) ?? null;
 }

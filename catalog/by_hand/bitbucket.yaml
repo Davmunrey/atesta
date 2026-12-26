@@ -1,0 +1,43 @@
+key: bitbucket
+name: Bitbucket
+category: code
+read_on: 2026-12-26
+documents:
+  - id: people
+    title: People with access to the workspace
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://support.atlassian.com/bitbucket-cloud/kb/exporting-user-list-from-your-workspace/
+    steps:
+      - In Bitbucket, select the gear icon in the top-right corner, then Workspace settings.
+      - Under Access management, open User directory.
+      - Select Export. The CSV file lists each person, their last login and whether they have two-step verification on.
+  - id: groups
+    title: Groups and what each one can do
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://support.atlassian.com/bitbucket-cloud/docs/organize-workspace-members-into-groups/
+    steps:
+      - In Bitbucket, open Settings, then Workspace settings.
+      - Select User groups in the sidebar.
+      - Open each group and take a screenshot of its permissions, members and repositories.
+  - id: two_step
+    title: Two-step verification required
+    control: ctl.authentication_review
+    every_months: 6
+    needs: Bitbucket Cloud Premium
+    documentation: https://support.atlassian.com/bitbucket-cloud/docs/control-access-to-private-content-in-a-workspace/
+    steps:
+      - In Bitbucket, open Settings, then Workspace settings.
+      - Under Access management, open Access controls.
+      - Take a screenshot that shows Require two-step verification selected.
+  - id: audit_log
+    title: Activity in the audit log
+    control: ctl.activity_logging_review
+    every_months: 6
+    needs: A workspace administrator
+    documentation: https://support.atlassian.com/bitbucket-cloud/kb/bitbucket-cloud-audit-log-events/
+    steps:
+      - In Bitbucket, open Workspace settings.
+      - Under Security, open Audit log.
+      - Take a screenshot of the latest events.

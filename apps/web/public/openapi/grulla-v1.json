@@ -1287,6 +1287,7 @@
               "supplier_evaluation",
               "evidence_answer",
               "evidence_unanswered",
+              "evidence_renewal",
               "supplier_followup",
               "client_questionnaire",
               "employee_report"

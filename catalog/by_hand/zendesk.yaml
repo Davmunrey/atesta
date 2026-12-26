@@ -1,0 +1,35 @@
+key: zendesk
+name: Zendesk
+category: support
+read_on: 2026-12-26
+documents:
+  - id: team_members
+    title: Team members and their roles
+    control: ctl.access_review
+    every_months: 3
+    needs: An administrator
+    documentation: https://support.zendesk.com/hc/en-us/articles/5407034434842-Exporting-team-member-data
+    steps:
+      - In Admin Center, select People in the sidebar, then Team and Team members.
+      - Open the Actions menu and select Export team members.
+      - Zendesk emails you a link to the CSV file. Before you upload it, delete the columns you do not need, such as notes and profile details.
+  - id: two_factor
+    title: Two-factor authentication required
+    control: ctl.authentication_review
+    every_months: 6
+    needs: An administrator
+    documentation: https://support.zendesk.com/hc/en-us/articles/4408826974874-Managing-two-factor-authentication
+    steps:
+      - In Admin Center, select Account in the sidebar, then Security and Advanced, and open the Authentication tab.
+      - Take a screenshot that shows two-factor authentication required for team members.
+      - To show who uses it, select Generate 2FA status report. Zendesk emails you a link to a CSV file, which you can upload here too.
+  - id: audit_log
+    title: Changes in the audit log
+    control: ctl.activity_logging_review
+    every_months: 6
+    needs: The Enterprise plan or higher
+    documentation: https://support.zendesk.com/hc/en-us/articles/4408828001434-Viewing-the-audit-log-for-changes-to-your-account
+    steps:
+      - In Admin Center, select Account in the sidebar, then Logs and Audit log.
+      - Filter the log to the last months and select Email CSV.
+      - Zendesk emails you the file. Upload it here.

@@ -14,6 +14,7 @@ from sqlalchemy import case, exists, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.api import active_control_keys, control_is_active
+from atesta_api.modules.evidence.by_hand import Renewal, renewals
 from atesta_api.modules.evidence.links import (
     CredentialLinkError,
     carries_credential,
@@ -55,6 +56,7 @@ _UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
 
 def install_evidence(app: FastAPI) -> None:
+    from atesta_api.modules.evidence.by_hand_routes import router as by_hand_router
     from atesta_api.modules.evidence.files import router as files_router
     from atesta_api.modules.evidence.files_export import router as files_export_router
     from atesta_api.modules.evidence.ingest import router as ingest_router
@@ -66,6 +68,7 @@ def install_evidence(app: FastAPI) -> None:
     app.include_router(router)
     app.include_router(files_router)
     app.include_router(files_export_router)
+    app.include_router(by_hand_router)
     app.include_router(ingest_router)
     app.include_router(token_router)
     app.include_router(requests_router)
@@ -500,6 +503,7 @@ __all__ = [
     "ObjectMissingError",
     "ObjectRefusedError",
     "RecordedScan",
+    "Renewal",
     "SCAN_RESULTS",
     "ScanEvent",
     "ScanStatus",
@@ -514,6 +518,7 @@ __all__ = [
     "record_attestation",
     "record_file_scan",
     "refuse_credential_link",
+    "renewals",
     "store_from_env",
     "wire_evidence",
 ]

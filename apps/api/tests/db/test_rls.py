@@ -111,6 +111,8 @@ WITH d AS (INSERT INTO evidence (id, organization_id, kind, title, storage_key, 
   'application/pdf', 1, 'upload', :u, now()) RETURNING id)
 INSERT INTO evidence_file_scans (organization_id, evidence_id, status)
   SELECT :o, id, 'threats_found' FROM d;
+INSERT INTO evidence_renewals (id, organization_id, service, document, recorded_by)
+  VALUES (gen_random_uuid(), :o, 'vendor', 'people', :u);
 INSERT INTO score_snapshots (id, organization_id, framework_key, framework_version,
   catalog_version, scan_id, passed, failed, manual, not_applicable, requirement_results)
   VALUES (gen_random_uuid(), :o, 'fw_rls', '1', 'r1', gen_random_uuid(), 0, 0, 0, 0, '{}');
@@ -437,6 +439,7 @@ def test_every_rls_table_fails_closed_and_shows_one_tenant(
                 "evidence_controls",
                 "evidence_statements",
                 "evidence_file_scans",
+                "evidence_renewals",
                 "connections",
                 "scans",
                 "scan_check_results",

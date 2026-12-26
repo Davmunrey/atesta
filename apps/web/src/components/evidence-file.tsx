@@ -39,8 +39,9 @@ function refusal(file: File, limits: Limits): ApiError | null {
   return null;
 }
 
-/** Upload one file as evidence of a control (evidence-file-uploads spec). */
-export function EvidenceFileForm({ orgId, controlKey, limits, onDone }: Context & { limits: Limits; onDone: (saved: boolean) => void }) {
+/** Upload one file as evidence of a control (evidence-file-uploads spec), following a guide or not
+ *  (manual-evidence-guides spec). */
+export function EvidenceFileForm({ orgId, controlKey, limits, guide, onDone }: Context & { limits: Limits; guide?: { id: string; title: string }; onDone: (saved: boolean) => void }) {
   const t = useTranslations("evidence");
   const format = useFormatter();
   const locale = useLocale();
@@ -49,7 +50,7 @@ export function EvidenceFileForm({ orgId, controlKey, limits, onDone }: Context 
   // One submission id per file and title, so a retry after an uncertain failure is the same upload.
   const attempt = useRef<{ file: File; title: string; id: string } | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(guide?.title ?? "");
   const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => { fileInput.current?.focus(); }, []);
   const refused = file ? refusal(file, limits) : null;
@@ -64,7 +65,7 @@ export function EvidenceFileForm({ orgId, controlKey, limits, onDone }: Context 
     if (!ready) return;
     const name = title.trim();
     if (attempt.current?.file !== file || attempt.current.title !== name) attempt.current = { file, title: name, id: crypto.randomUUID() };
-    mutation.mutate({ submissionId: attempt.current.id, title: name, file }, { onSuccess: () => onDone(true) });
+    mutation.mutate({ submissionId: attempt.current.id, title: name, file, ...(guide ? { guide: guide.id } : {}) }, { onSuccess: () => onDone(true) });
   };
   return <form className="evidence-form" onSubmit={submit}>
     <fieldset disabled={mutation.isPending}>

@@ -1,0 +1,23 @@
+key: vultr
+name: Vultr
+category: cloud
+read_on: 2026-12-26
+documents:
+  - id: users
+    title: Users of the organization
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://docs.vultr.com/platform/iam/organizations/how-to-list-all-users-in-an-organization
+    steps:
+      - In the Vultr Console, select the organization name in the top bar, then Manage Organization.
+      - Open Users in the left menu.
+      - Take a screenshot of the list, with each user's type and status.
+  - id: activity
+    title: Activity in the account
+    control: ctl.activity_logging_review
+    every_months: 6
+    documentation: https://docs.vultr.com/platform/other/account-logs
+    steps:
+      - In the Vultr Console, select the organization name in the top bar, then Manage Organization.
+      - Open Account Activity in the left menu.
+      - Take a screenshot of the latest events.

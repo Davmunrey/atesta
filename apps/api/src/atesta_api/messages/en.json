@@ -189,7 +189,8 @@
       "objective": "Objective “{title}”: due on {date}",
       "objective_check": "Objective “{title}”: a new value is due on {date}",
       "meeting": "Meeting “{title}”: planned for {date}",
-      "client_questionnaire": "Questionnaire from “{title}”: answer by {date}"
+      "client_questionnaire": "Questionnaire from “{title}”: answer by {date}",
+      "evidence_renewal": "Evidence “{title}”: upload it again by {date}"
     },
     "weekly": {
       "subject": "Grulla: weekly summary",
