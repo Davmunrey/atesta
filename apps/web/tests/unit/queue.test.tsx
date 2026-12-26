@@ -199,6 +199,16 @@ describe("from one task to the next", () => {
     expect(within(bar()!).getByRole("link", { name: "Next task" }).className).toBe("button-primary");
   });
 
+  it("brings to the menu the register that has just had its first record (#844)", async () => {
+    function Save() { const m = useMutation({ mutationFn: async () => 1 }); return <button type="button" onClick={() => m.mutate()}>Save it</button>; }
+    const suppliers = (used: boolean): [number, unknown] => [200, [{ key: "suppliers", needed: false, used }]];
+    show("/app/policies?org=primary", { [`GET ${orgs}/record-use`]: [suppliers(false), suppliers(true)], page: <Save /> });
+    const nav = await menu();
+    await waitFor(() => expect(within(nav).queryByRole("link", { name: "Suppliers" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Save it" }));
+    expect(await within(nav).findByRole("link", { name: "Suppliers" })).toBeTruthy();
+  });
+
   it("opens another task of the framework on the screen, and reads again what it is about", async () => {
     const alpha = { ...readiness, unowned_open: 3, unevidenced: 2 };
     function Visits() { return <p>{`visit ${useVisit()} ${window.location.hash}`}</p>; }

@@ -2008,7 +2008,8 @@
       "compliance": "Compliance",
       "risks": "Risks",
       "people": "People",
-      "audit": "Audit"
+      "audit": "Audit",
+      "yours": "In use or asked for"
     },
     "searchLabel": "Search Grulla",
     "searchPlaceholder": "Search measures, frameworks and pages",
@@ -2055,7 +2056,8 @@
     "rehearsals": "Rehearsal",
     "assets": "Assets",
     "clientQuestionnaires": "Client questionnaires",
-    "trust": "Trust page"
+    "trust": "Trust page",
+    "allRecords": "All records"
   },
   "routines": {
     "access": {
@@ -3631,7 +3633,8 @@
       "summary": "Summary",
       "clear": "Nothing pending",
       "none": "No records",
-      "failed": "Could not load."
+      "failed": "Could not load.",
+      "all": "All records"
     },
     "policies": {
       "overdue": "{count, plural, one {# policy past its review date} other {# policies past their review date}}",
@@ -8170,5 +8173,17 @@
       "recorded": "Only what people or other tools recorded",
       "none": "Nothing recorded"
     }
+  },
+  "recordsPage": {
+    "title": "Records",
+    "help": "Every register and how it stands. Each row says what its own page leads with.",
+    "act": "{count, plural, one {# record needs action} other {# records need action}}",
+    "toStart": "{count, plural, one {# record is empty though a framework may ask for it} other {# records are empty though a framework may ask for them}}",
+    "calm": "No record has anything pending.",
+    "partial": "Some records did not load, so there is no total.",
+    "spare": "Not asked for yet",
+    "empty": "Nothing recorded yet.",
+    "started": "In use. Open it to see what it holds.",
+    "emptyAsked": "Nothing recorded yet. A framework you follow may ask for it."
   }
 }

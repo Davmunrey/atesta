@@ -14,7 +14,7 @@ import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
 import { Loading } from "@atesta/ui/page-frame";
-import { type Membership, orgAccessReviews, orgActivity, orgAssets, orgAuditQuestions, orgAudits, orgClientQuestionnaires, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, orgTrust, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAssets, orgAuditQuestions, orgAudits, orgClientQuestionnaires, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRecords, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, orgTrust, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { TopbarBrand } from "./brand";
 import { useMe } from "./auth-gate";
@@ -60,13 +60,14 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/privacy-request": "/app/privacy",
   "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/training-people", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/assets", "/app/asset", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/client-questionnaires", "/app/client-questionnaire", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions", "/app/evidence-requests", "/app/trust"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/training-people", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/records", "/app/assets", "/app/asset", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/client-questionnaires", "/app/client-questionnaire", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions", "/app/evidence-requests", "/app/trust"];
 /** The entry of the menu that a page belongs to. */
 function sectionOf(pathname: string, params: { has: (name: string) => boolean; get: (name: string) => string | null }): string {
   if (pathname === "/app/import") return params.has("framework") ? "/app/frameworks" : params.has("analysis") ? "/app/risk-analyses" : "/app/suppliers";
   return pathname === "/app/read-document" && params.get("for") === "policy" ? "/app/policies" : DETAIL_PAGES[pathname] ?? pathname;
 }
 type Section = NavItem & { record?: RecordKey };
+type Sections = { group: string; tab: Tab; items: Section[]; folded?: boolean }[];
 
 /** Whether what decides the entries of the menu has answered once, even with an error. Until then it is
  *  not shown: an entry must not move from under the person who is about to press it (issue 700). Asking
@@ -85,7 +86,7 @@ export type Tab = "queue" | "records" | "audit";
 
 /** The menu (console-navigation spec, which keeps the table of entries): three loose entries, five
  *  sections, and the records nobody needs yet folded at the end. */
-export function useSections(org: Membership | null): (NavGroup & { tab: Tab })[] {
+export function useSections(org: Membership | null): Sections {
   const t = useTranslations("org");
   const c = useTranslations("console");
   const use = useRecordUse(org?.organization_id ?? "", org !== null);
@@ -96,7 +97,7 @@ export function useSections(org: Membership | null): (NavGroup & { tab: Tab })[]
   const id = org.organization_id;
   const contributor = isContributor(org.role);
   const admin = canReviewControls(org.role);
-  const groups: { group: string; tab: Tab; items: Section[] }[] = [
+  const groups: Sections = [
     { group: "", tab: "queue", items: [
       { key: "/app/org", label: t("overview"), href: orgHome(id), icon: "home" },
       ...(contributor ? [{ key: "/app/my-work", label: t("myWork"), href: orgMyWork(id), icon: "work" },
@@ -137,12 +138,26 @@ export function useSections(org: Membership | null): (NavGroup & { tab: Tab })[]
   ];
   // If the answer fails, nothing is folded: the menu never hides an entry by mistake.
   const spare = new Set((use.data ?? []).filter((r) => !r.needed && !r.used).map((r) => r.key));
-  const folds = (s: Section) => s.record !== undefined && spare.has(s.record);
+  // The place Audit is short: whoever has places keeps its record there (queue spec, part 2).
+  const folds = (s: Section) => s.record !== undefined && spare.has(s.record) && !(contributor && s.record === "audits");
   const folded = groups.flatMap((g) => g.items.filter(folds));
   return [
     ...groups.map((g) => ({ ...g, items: g.items.filter((s) => !folds(s)) })).filter((g) => g.items.length > 0),
     ...(folded.length > 0 ? [{ group: c("groups.more", { count: folded.length }), tab: "records" as const, items: folded, folded: true }] : []),
   ];
+}
+
+/** What the place Records shows (queue spec, part 2): the page of all of them, the ones in use or asked for in
+ *  one list, and the organization's own entries. The rest are only on the page, except the one that is open. */
+function recordsMenu(sections: Sections, orgId: string, current: string, text: { all: string; yours: string; organization: string }): NavGroup[] {
+  const records = sections.filter((g) => g.tab === "records");
+  const inView = records.flatMap((g) => (g.folded ? g.items.filter((i) => i.key === current) : g.items));
+  const [frameworks, others] = [inView.filter((i) => i.key === "/app/frameworks"), inView.filter((i) => !i.record && i.key !== "/app/frameworks")];
+  return [
+    { group: "", items: [{ key: "/app/records", label: text.all, href: orgRecords(orgId), icon: "records" }, ...frameworks] },
+    { group: text.yours, items: inView.filter((i) => i.record) },
+    { group: text.organization, items: others },
+  ].filter((g) => g.items.length > 0);
 }
 
 /** The console frame (console-shell spec): the shared shell (@atesta/ui) with the organization's
@@ -151,6 +166,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const t = useTranslations("org");
   const a = useTranslations("app");
   const q = useTranslations("queue");
+  const c = useTranslations("console");
   const { memberships, email } = useMe();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -183,18 +199,20 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     label: q("tabs"), value: place.tab, onChange: (key) => place.choose(key as Tab),
     items: [
       { key: "queue", label: q("tab.queue"), icon: "work", href: orgHome(worker.organization_id), count: queue.settled ? { value: queue.items.length, label: q("waiting", { count: queue.items.length }) } : undefined },
-      { key: "records", label: q("tab.records"), icon: "records" },
+      { key: "records", label: q("tab.records"), icon: "records", href: orgRecords(worker.organization_id) },
       { key: "audit", label: q("tab.audit"), icon: "audits" },
     ],
     marked: queue.items.some((i) => place.held !== null && isHeld(i, place.held)),
     panel: inQueue ? (onNavigate) => <QueueList queue={queue} current={place.held?.key ?? null} onNavigate={onNavigate} /> : undefined,
   } : undefined;
+  const menu = !worker ? groups : place.tab === "records" ? recordsMenu(groups, worker.organization_id, current, { all: c("allRecords"), yours: c("groups.yours"), organization: c("groups.organization") })
+    : groups.filter((g) => g.tab === place.tab);
   // The page keeps its place, unseen, until its panels and the notices above it are known: nothing
   // moves from under the person who is about to press it (issues 700 and 723).
   const record = ["id", "framework", "measure"].map((name) => params.get(name) ?? "");
   const opened = usePagePhase([pathname, org?.organization_id ?? "", ...record].join("|"));
   const phase = navigable ? opened : "shown";
-  return <FromQueueProvider value={fromQueue}><AppShell home="/app" nav={navigable ? groups.filter((g) => !worker || g.tab === place.tab) : null} navSettled={worker && inQueue ? queue.settled : menuSettled}
+  return <FromQueueProvider value={fromQueue}><AppShell home="/app" nav={navigable ? menu : null} navSettled={worker && inQueue ? queue.settled : menuSettled}
     navLabel={t("sections")} tabs={tabs} current={current} bar={worker && after ? <NextInQueue org={worker} {...after} /> : null}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <TopbarBrand orgId={org.organization_id} /> : null}
@@ -226,6 +244,7 @@ function OrgSwitcher({ org, memberships }: { org: Membership; memberships: Membe
       : pathname === "/app/my-work" && isContributor(target.role) ? orgMyWork
       : pathname === "/app/plan" && isContributor(target.role) ? (next: string) => orgPlan(next)
       : pathname === "/app/invitations" && canInvite(target.role) ? orgInvitations
+      : pathname === "/app/records" ? orgRecords
       : pathname === "/app/frameworks" ? orgFrameworks : orgHome;
     router.push(destination(next));
   }
@@ -269,7 +288,7 @@ function GlobalSearch({ org }: { org: Membership }) {
   const c = useTranslations("console");
   const t = useTranslations("org");
   const router = useRouter();
-  const sections = [...useSections(org).flatMap((g) => g.items),
+  const sections = [...useSections(org).flatMap((g) => g.items), { key: "/app/records", label: c("allRecords"), href: orgRecords(org.organization_id) },
     ...(canInvite(org.role) ? [{ key: "/app/invitations", label: t("invitations"), href: orgInvitations(org.organization_id) }] : [])];
   const overview = useOverview(org.organization_id, FOR_FRAME);
   const [query, setQuery] = useState("");

@@ -34,7 +34,7 @@ it("groups the navigation with drawn icons and marks the current page", async ()
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
   const entries = (tab: string) => { fireEvent.click(within(nav).getByRole("button", { name: tab })); return within(nav).getAllByRole("link").map((l) => l.textContent); };
   expect(within(nav).getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
-  expect([...entries("Records"), ...entries("Audit")]).toEqual(["Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Continuity", "Incidents", "Members", "Training", "Access reviews", "Connections", "Trust page", "Integrations", "Settings", "Audits", "Rehearsal", "Client questionnaires", "Monthly report", "Activity"]);
+  expect([...entries("Records"), ...entries("Audit")]).toEqual(["All records", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Members", "Connections", "Trust page", "Integrations", "Settings", "Audits", "Rehearsal", "Client questionnaires", "Monthly report", "Activity"]);
   expect(nav.querySelectorAll("a > svg[aria-hidden='true']")).toHaveLength(5);
 });
 

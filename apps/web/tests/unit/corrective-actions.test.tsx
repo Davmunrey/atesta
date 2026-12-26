@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { type ReactNode, useEffect, useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { CorrectiveActions } from "@/components/corrective-actions";
+import { CorrectiveActions, TrackedItem } from "@/components/corrective-actions";
 import { MyWorkView } from "@/components/my-work-view";
 import type { Role } from "@/lib/permissions";
 import type { CorrectiveAction } from "@/lib/api/corrective-actions";
@@ -97,4 +98,24 @@ it("lists my open actions in Mi trabajo, linked to their detail in the plan", as
   const link = await screen.findByRole("link", { name: "Activar MFA" });
   expect(link.getAttribute("href")).toBe("/app/plan?org=primary&task=a");
   expect(screen.getByText("Overdue")).toBeTruthy();
+});
+
+it("puts the form away with the state it changed, and keeps the note when the change is refused (#849)", async () => {
+  stubApi({ "GET /api/v1/orgs/primary/members": [200, members] });
+  type Change = Parameters<typeof TrackedItem>[0]["change"];
+  const at = (status: "open" | "done", change: Partial<Change>) => <TrackedItem item={action("a", { status })} origin={null} orgId="primary" {...admin}
+    change={{ isPending: false, isError: false, error: null, reset: () => {}, mutate: () => {}, ...change } as Change} />;
+  let next: (now: ReactNode) => void = () => {};
+  function Shown() { const [now, setNow] = useState<ReactNode>(at("open", {})); useEffect(() => { next = setNow; }, []); return now; }
+  renderWithProviders(<Shown />);
+  const rerender = (now: ReactNode) => act(() => next(now));
+  fireEvent.click(await screen.findByRole("button", { name: "Finish: Acción a" }));
+  const note = () => screen.queryByRole<HTMLTextAreaElement>("textbox", { name: "What was done, or why it was dropped" });
+  fireEvent.change(note()!, { target: { value: "Activado" } });
+  rerender(at("open", { isPending: true }));
+  expect(note()).not.toBeNull();
+  rerender(at("done", { isPending: true })); // the lists are still being read again
+  expect(note()).toBeNull();
+  rerender(at("done", { isError: true, error: new Error("refused") } as Partial<Change>)); // somebody else had closed it
+  expect(note()!.value).toBe("Activado");
 });
