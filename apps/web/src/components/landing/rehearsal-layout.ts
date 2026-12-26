@@ -53,6 +53,15 @@ export function layoutRehearsal(tiles: readonly SheetTile[], groups: readonly st
   };
   const heap = pile(tiles.length, tile, drawnOver);
   const sample = heap.map((p, i) => tiles[i]!.sampled ? drawn(i) : p);
-  const kept = grid.map((p, i) => tiles[i]!.sampled ? at(i) : { ...p, y: p.y + 24, scale: 0.94, opacity: 0 });
-  return { wide, tile, region, labels, scenes: { hero: loose(tiles.length, tile, view), sample, question: kept, answer: kept, repeat: kept, frameworks: grid } };
+  // Those not drawn fall away under the edge, and come back at the end from every side but the copy's.
+  const kept = heap.map((p, i) => tiles[i]!.sampled ? at(i) : { ...p, x: p.x + (p.x + tile.width / 2 - view.width / 2) * 0.35, y: p.y + view.height * (0.35 + noise(i, 13) * 0.3), turn: (noise(i, 14) - 0.5) * 60, opacity: 0 });
+  const around = grid.map((p, i) => {
+    if (tiles[i]!.sampled) return at(i);
+    const side = noise(i, 15);
+    const aside = side < 0.4 ? view.width * 0.35 : !wide && side > 0.6 ? -view.width * 0.35 : 0;
+    // On a phone the copy is under the sheets, so none comes from below.
+    const down = side < 0.25 ? 0 : wide && side > 0.7 ? view.height * 0.6 : -view.height * 0.45;
+    return { x: p.x + aside, y: p.y + down, turn: (noise(i, 16) - 0.5) * 90, scale: wide ? 2 : 1.4, opacity: 0 };
+  });
+  return { wide, tile, region, labels, scenes: { hero: loose(tiles.length, tile, view), sample, question: kept, answer: kept, repeat: around, frameworks: grid } };
 }

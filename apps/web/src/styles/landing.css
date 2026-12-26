@@ -289,6 +289,15 @@
     .story-ground { position: sticky; top: 0; z-index: 1; height: 50svh; background: var(--color-bg); }
     .story-scene { display: block; min-height: 125svh; padding-block: 0; scroll-margin-top: 0; }
     .story-scene + .story-scene { border-top: 0; }
+    /* The scenes that pass sideways. Each lasts until the film ends, so that its copy holds its height while
+       use-stage.ts moves it to the left; the next one comes in from the bottom right. Until that script runs
+       (`data-live`) the scenes follow one another, with the same height. */
+    .story { overflow: clip; }
+    .story[data-live] .story-film { display: grid; grid-template: repeat(3, 125svh) / minmax(0, 1fr); justify-items: center; }
+    .story[data-live] .story-film > :nth-child(1) { grid-area: 1 / 1 / 4; }
+    .story[data-live] .story-film > :nth-child(2) { grid-area: 2 / 1 / 4; }
+    .story[data-live] .story-film > :nth-child(3) { grid-area: 3 / 1 / 4; }
+    .story-stage .rehearsal-asks { transform-origin: 15% 0; }
     .story-copy { position: sticky; top: 50svh; min-height: 50svh; padding-top: 0.75rem; }
     .story-copy-inner { gap: 0.75rem; }
 
@@ -313,6 +322,9 @@
       .story-tender-copy { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
       .story-ground { display: none; }
       .story-scene { min-height: 170svh; }
+      .story-film > .story-scene { min-height: 145svh; }
+      .story[data-live] .story-film { grid-template-rows: repeat(3, 145svh); }
+      .story-stage .rehearsal-asks { transform-origin: 30% 0; }
       .story-scene[data-scene="progress"] { min-height: 210svh; }
       .story-copy { z-index: 3; top: 0; display: grid; align-content: center; width: 40%; min-height: 100svh; padding-block: 5rem 2rem; }
       .story-copy-inner { gap: 1.5rem; }
