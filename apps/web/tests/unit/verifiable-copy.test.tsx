@@ -204,7 +204,7 @@ it("downloads the package with the period of the dossier, and says it was issued
   link.addEventListener("click", (e) => e.preventDefault()); // jsdom does not download
   fireEvent.click(link);
   const ready = await dialog.findByRole("group", { name: /Downloading/ });
-  expect(document.activeElement).toBe(ready);
+  await waitFor(() => expect(document.activeElement).toBe(ready)); // the effect that moves it comes after the paint
   expect(within(ready).getByText(/and its documents, in one ZIP file.+\/verify: open the file there without unzipping it/)).toBeTruthy();
   expect(await dialog.findByText(/Complete dossier with its documents · 3 documents/, {}, { timeout: 5000 })).toBeTruthy();
 });

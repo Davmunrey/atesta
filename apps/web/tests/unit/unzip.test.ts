@@ -1,11 +1,13 @@
-import { deflateRawSync } from "node:zlib";
-import { expect, it } from "vitest";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
+import { afterEach, expect, it, vi } from "vitest";
 import { isZip, openZip } from "@/lib/document/unzip";
 import { zip } from "@/lib/document/zip";
 
+afterEach(() => vi.unstubAllGlobals());
+
 /** One deflated entry, as a program that writes while it compresses leaves it: no sizes in its first header. */
-function streamed(name: string, content: string, { zip64 = false, flags = 8 } = {}) {
-  const data = deflateRawSync(content);
+function streamed(name: string, content: string, { zip64 = false, flags = 8, level = 6, after: junk = new Uint8Array() } = {}) {
+  const data = Buffer.concat([deflateRawSync(content, { level }), junk]);
   const path = Buffer.from(name);
   const real = Buffer.byteLength(content);
   const local = Buffer.alloc(30);
@@ -79,6 +81,27 @@ it("says so when a file could be another one in another program", async () => {
   await expect(names(from64(CASES.record))).rejects.toThrow();
   expect((await names(from64(CASES.path))).at(-1)).toEqual(["__MACOSX/._x", false, true]);
   expect((await names(from64(CASES.data))).at(-1)).toEqual(["__MACOSX/._x", true, false]); // and it counts as a foreign file
+});
+
+it("finds bytes after the data in a browser that ignores them", async () => {
+  vi.stubGlobal("DecompressionStream", class {
+    constructor() {
+      return new TransformStream<Uint8Array, Uint8Array>({ transform: (data, out) => { try { out.enqueue(new Uint8Array(inflateRawSync(data))); } catch (e) { out.error(e); } } });
+    }
+  });
+  expect((await names(from64(CASES.data))).at(-1)).toEqual(["__MACOSX/._x", true, false]);
+  const other = zip([["b.txt", "dos"]]);
+  for (const name of ["__MACOSX/._x", "a.txt"]) {
+    expect((await names(new Uint8Array(streamed(name, "uno"))))[0]![2], name).toBe(true);
+    expect((await names(new Uint8Array(streamed(name, "uno", { after: other }))))[0]![2], name).toBe(false);
+  }
+  // The same four bytes inside a document's own data are no other file.
+  const inside = "PK\u0003\u0004".repeat(3) + "x";
+  expect((await names(new Uint8Array(streamed("a.txt", inside, { level: 0 }))))[0]).toEqual(["a.txt", false, true]);
+});
+
+it("hides no name that Windows would cut in two", async () => {
+  expect(await names(zip([["__MACOSX/._a\\report.pdf", "x"]]))).toEqual([["__MACOSX/._a\\report.pdf", false, true]]);
 });
 
 it("takes the sizes of an entry from one place only", async () => {

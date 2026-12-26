@@ -92,6 +92,13 @@ function extraFields(view: DataView, from: number, to: number, values: number[])
   return { values: wide, clear: clear && at === to };
 }
 
+/** Whether the first bytes of an entry, "PK" 3 4, are anywhere in these. */
+function holdsEntry(data: ArrayBuffer) {
+  const bytes = new Uint8Array(data);
+  for (let at = bytes.indexOf(0x50); at >= 0; at = bytes.indexOf(0x50, at + 1)) if (bytes[at + 1] === 0x4b && bytes[at + 2] === 3 && bytes[at + 3] === 4) return true;
+  return false;
+}
+
 type Listed = { name: string; clear: boolean; path: Uint8Array; flags: number; method: number; compressed: number; real: number; start: number };
 
 /** The entries of the directory, folders included. */
@@ -146,6 +153,7 @@ async function placed(file: Blob, entries: Listed[], until: number) {
 const unseen = ({ name, clear, real, flags, method, compressed }: Listed) => {
   // Stored with its size after it: a program that reads from the first byte on cannot tell where it ends.
   if (!clear || ((flags & 8) !== 0 && method === 0 && compressed > 0)) return false;
+  if (name.includes("\\")) return false; // on Windows it separates folders
   const last = name.split("/").at(-1)!;
   return (last === "" && real === 0) || last === ".DS_Store" || (name.startsWith("__MACOSX/") && last.startsWith("._"));
 };
@@ -158,6 +166,10 @@ export async function openZip(file: Blob): Promise<ZipEntry[]> {
   return entries.map((e) => ({ name: e.name, hidden: unseen(e), read: async (max) => {
     if ((e.flags & 1) !== 0 || e.compressed > max || (e.method !== 0 && e.method !== 8)) throw damaged();
     const bytes = (await part(file, data.get(e)!, e.compressed)).buffer;
+    if (e.method === 8 && holdsEntry(bytes)) {
+      // Not every browser refuses bytes after the data, and there could be another file in them.
+      if (unseen(e) || await inflate(bytes.slice(0, -1), max).then(() => true, () => false)) throw damaged();
+    }
     const whole = e.method === 0 ? new Uint8Array(bytes) : await inflate(bytes, max);
     if (whole.length !== e.real) throw damaged();
     return whole;
