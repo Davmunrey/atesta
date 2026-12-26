@@ -215,6 +215,8 @@ def test_each_owner_gets_a_certificate_and_their_address_is_forgotten(
     assert mails[0]["Subject"] == "Certificate of erasure of Org"
     assert f"Receipt number: {receipt}" in body
     assert "Records deleted: " in body and "Files deleted, with every version: 0" in body
+    assert "nothing is left in the service: " in body
+    assert "copies of the database made before the deletion" in " ".join(body.split())  # (#877)
     assert _waiting(superuser, request) is None
     output = capsys.readouterr().out
     assert not any(address in output for address in owners)  # rule 2

@@ -76,7 +76,7 @@ resource "ovh_cloud_storage_object_bucket" "backups" {
 
 # The backup tool deletes a copy after 5 weeks, which here only hides it: a version is left. Seven days
 # later the youngest it can have deleted (29 days) is past its lock, and it goes for good. So what an
-# organization erases leaves the copies in about 7 weeks at most.
+# organization erases leaves the copies in about 6 weeks, or 7 if a weekly copy is missed. Customers read 8.
 resource "ovh_cloud_storage_object_bucket_lifecycle" "backups" {
   service_name = var.project_id
   bucket_id    = ovh_cloud_storage_object_bucket.backups.id

@@ -3,6 +3,7 @@
 It reads the files; docs/runbooks/deploy-ovh.md says what was tried on a real Debian 13."""
 
 import ipaddress
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -203,3 +204,28 @@ def test_the_copies_are_encrypted_before_they_leave_and_kept_35_days() -> None:
     assert "repo1-cipher-type=aes-256-cbc" in conf
     assert "repo1-retention-full=5" in conf  # one a week
     assert "key" not in "".join(line for line in conf.splitlines() if not line.startswith("#"))
+
+
+def test_what_customers_read_about_the_copies_is_never_shorter_than_they_last() -> None:
+    """An erased organization stays in the copies until they go (#877)."""
+    conf = (FILES / "app" / "pgbackrest.conf").read_text()
+    [weekly_copies] = re.findall(r"^repo1-retention-full=(\d+)$", conf, re.M)
+    full = (FILES / "app" / "atesta-backup-full.timer").read_text()
+    assert "OnCalendar=Sun " in full  # one a week
+    storage = (FILES.parent / "storage.tf").read_text()
+    [hidden_days] = re.findall(r"noncurrent_days = (\d+)", storage)
+    aws = (ROOT / "infra/envs/prod/main.tf").read_text()
+    [aws_days] = re.findall(r"backup_retention_days = (\d+)", aws)
+    # A deleted copy is hidden first. One missed weekly copy holds everything back for a week.
+    longest = max((int(weekly_copies) + 1) * 7 + int(hidden_days), int(aws_days))
+
+    email = json.loads((ROOT / "apps/api/src/atesta_api/messages/en.json").read_text())
+    app = json.loads((ROOT / "apps/web/messages/en.json").read_text())
+    texts = (
+        email["notifications"]["certificate"]["backups"],
+        app["settings"]["closeCopies"],
+        (ROOT / "docs/data-model.md").read_text(),
+    )
+    for said in texts:
+        [weeks] = re.findall(r"copies.*?within (\d+) weeks", said, re.S)
+        assert longest < int(weeks) * 7 <= longest + 7

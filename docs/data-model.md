@@ -119,6 +119,8 @@ attempt and is cleared when the scan ends.
 | --- | --- | --- |
 | An organization's records | Database rows: until it closes, then erased 30 days after the request | [organization-closure](specs/organization-closure.md) |
 | Evidence files and scan outputs in AWS | Until the organization closes, then erased 30 days after the request, with its rows. Until then no version can be deleted for 365 days | [organization-closure](specs/organization-closure.md), [hosted-environment](specs/hosted-environment.md) |
+| Encrypted copies of the database | They hold what was erased until they go: the last one made before an erasure is gone within 8 weeks of it. A copy is deleted after 5 weeks and hidden for 7 days more, and one missed weekly copy delays it by a week; in AWS, 35 days. | `infra/ovh/storage.tf`, `infra/ovh/files/app/pgbackrest.conf`, `infra/envs/prod` |
+| Server logs | 365 days at most. They hold IP addresses, and no customer content (AGENTS.md rule 2) | `infra/ovh/files/both/journald.conf`, `log_retention_days` in AWS |
 | Usage log of API keys | 90 days | [api-keys-v2](specs/api-keys-v2.md) |
 | Accounts read from the systems, with their changes | 24 months after the account was last seen | [account-reading](specs/account-reading.md), ADR-012 |
 | Erasure receipts | Kept: ids, dates and counts of rows and files, no names | ADR-012 amendment 3 |
