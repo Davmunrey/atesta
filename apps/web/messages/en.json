@@ -7897,7 +7897,7 @@
     "create": "Create and download",
     "withDocuments": "{count, plural, =0 {none to include} one {# document} other {# documents}}",
     "packageStarted": "Downloading.",
-    "packageFailed": "The file has not started to download, and no copy was issued. Try again in a few minutes.",
+    "packageFailed": "The file has not started to download, and no copy was issued. If the organization is not paused or read-only, try again in a few minutes.",
     "packageHelp": "With many documents it can take a few minutes. Send the ZIP file together with this message. Grulla does not keep it.",
     "ready": "Copy downloaded.",
     "readyHelp": "Send {file} together with this message. Grulla does not keep the file.",
@@ -7936,6 +7936,7 @@
       "missing": "Not in the file",
       "missingHelp": "Grulla leaves out a document that it blocked, or had not checked for viruses yet. Ask the organization about any other.",
       "foreign": "{count, plural, one {# file that the copy does not list} other {# files that the copy does not list}}",
+      "more": "{count, plural, one {and # more} other {and # more}}",
       "foreignHelp": "Somebody added or changed them after the copy was issued, or they cannot be read. The signature says nothing about them.",
       "see": "See the documents that match",
       "supports": "{name}, under {count, plural, one {measure} other {measures}} {measures}"

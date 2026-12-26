@@ -51,6 +51,7 @@ from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession, transaction
 
 FORMAT = "grulla-files-export/1"
+MALWARE = "evidence.file_malware_found"  # as a single download answers
 _CHUNK = 1024 * 1024
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["evidence"])
 
@@ -245,13 +246,15 @@ def documents_zip(
     issued: Callable[[Session, int], None],
 ) -> StreamingResponse:
     """The auditor's package (#872): `first`, and the documents with those SHA-256, each once and
-    only if a single download would give it. `issued` records it, once something is on its way,
-    with how many documents were asked for. Ends the request's transaction."""
+    only if a single download would give it and the scan blocked no other upload of it. `issued`
+    records it, once something is on its way, with how many documents were asked for. Ends the
+    request's transaction."""
     org = member.organization_id
     uploads = _uploads(
         session, org, store, lambda e, n: f"documents/{(e.sha256 or '')[:12]}/{n}", sha256s
     )
-    files = [file for file in uploads if file.left_out is None]
+    blocked = {file.sha256 for file in uploads if file.left_out == MALWARE}
+    files = [f for f in uploads if f.left_out is None and f.sha256 not in blocked]
     session.commit()  # the store can be slow, and the parts below take a connection of their own
     parts = _zip(store, files, org, member.user_id, still_allowed, first, once=True)
     try:

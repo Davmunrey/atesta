@@ -31,6 +31,7 @@ from atesta_api.modules.identity.api import (
     prepared_by,
     require_member,
     require_role,
+    require_writer,
 )
 from atesta_api.platform.audit import AuditEvent, record
 from atesta_api.platform.db import DbSession
@@ -339,7 +340,7 @@ def auditor_package(
     request: Request,
     framework_key: str,
     caller: CurrentCaller,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    member: Annotated[Member, Depends(require_writer(Role.ADMIN))],
     session: DbSession,
     months: Annotated[DossierMonths, Query()] = DossierMonths.YEAR,
 ) -> StreamingResponse:

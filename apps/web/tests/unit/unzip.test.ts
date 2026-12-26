@@ -10,7 +10,10 @@ function streamed(name: string, content: string, { zip64 = false, flags = 8 } = 
   const real = Buffer.byteLength(content);
   const local = Buffer.alloc(30);
   local.writeUInt32LE(0x04034b50); local.writeUInt16LE(flags, 6); local.writeUInt16LE(8, 8); local.writeUInt16LE(path.length, 26);
-  const from = local.length + path.length + data.length;
+  const after = Buffer.alloc((flags & 8) === 0 ? 0 : 16);
+  if (after.length > 0) after.writeUInt32LE(0x08074b50);
+  else { local.writeUInt32LE(data.length, 18); local.writeUInt32LE(real, 22); }
+  const from = local.length + path.length + data.length + after.length;
   const extra = Buffer.alloc(zip64 ? 28 : 0);
   if (zip64) { extra.writeUInt16LE(1); extra.writeUInt16LE(24, 2); extra.writeBigUInt64LE(BigInt(real), 4); extra.writeBigUInt64LE(BigInt(data.length), 12); }
   const central = Buffer.alloc(46);
@@ -19,12 +22,12 @@ function streamed(name: string, content: string, { zip64 = false, flags = 8 } = 
   const size = central.length + path.length + extra.length;
   const wide = Buffer.alloc(zip64 ? 76 : 0);
   if (zip64) {
-    wide.writeUInt32LE(0x06064b50); wide.writeBigUInt64LE(BigInt(size), 40); wide.writeBigUInt64LE(BigInt(from), 48);
+    wide.writeUInt32LE(0x06064b50); wide.writeBigUInt64LE(44n, 4); wide.writeBigUInt64LE(1n, 32); wide.writeBigUInt64LE(BigInt(size), 40); wide.writeBigUInt64LE(BigInt(from), 48);
     wide.writeUInt32LE(0x07064b50, 56); wide.writeBigUInt64LE(BigInt(from + size), 64);
   }
   const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50); end.writeUInt32LE(zip64 ? 0xffffffff : size, 12); end.writeUInt32LE(zip64 ? 0xffffffff : from, 16);
-  return Buffer.concat([local, path, data, central, path, extra, wide, end]);
+  end.writeUInt32LE(0x06054b50); end.writeUInt16LE(1, 10); end.writeUInt32LE(zip64 ? 0xffffffff : size, 12); end.writeUInt32LE(zip64 ? 0xffffffff : from, 16);
+  return Buffer.concat([local, path, data, after, central, path, extra, wide, end]);
 }
 const read = async (bytes: BlobPart, max = 1000) => Promise.all((await openZip(new Blob([bytes]))).map(async (e) => [e.name, new TextDecoder().decode(await e.read(max))]));
 
@@ -42,6 +45,27 @@ it("stops at what expands too far, is encrypted or is cut", async () => {
   for (let cut = 1; cut < whole.length; cut += 3) await expect(read(whole.subarray(0, whole.length - cut)), String(cut)).rejects.toThrow();
   // A byte changed anywhere gives an answer or an error, never a loop.
   for (let at = 0; at < whole.length; at++) { const bad = Buffer.from(whole); bad[at] = bad[at]! ^ 0xff; await read(bad).catch(() => undefined); }
+});
+
+it("lists every file that another program would take out", async () => {
+  expect((await read(zip([["__MACOSX/report.pdf", "x"], ["folder/", "x"]]))).map(([name]) => name)).toEqual(["__MACOSX/report.pdf", "folder/"]);
+  const good = Buffer.from(zip([["a.txt", "uno"]])), other = Buffer.from(zip([["b.txt", "dos"]]));
+  const directoryAt = good.length - 22 - 51;
+  const moved = Buffer.from(good.subarray(directoryAt));
+  const hidden = other.subarray(0, 30 + 5 + 3); // an entry that the directory does not name
+  moved.writeUInt32LE(directoryAt + hidden.length, moved.length - 6);
+  const comment = Buffer.from(good); comment.writeUInt16LE(other.length, good.length - 2);
+  const renamed = Buffer.from(good); renamed.write("z", 30);
+  const counted = Buffer.from(good); counted.writeUInt16LE(2, good.length - 12);
+  const resized = Buffer.from(good); resized.writeUInt32LE(2, 18);
+  for (const [what, bytes] of Object.entries({ hidden: Buffer.concat([good.subarray(0, directoryAt), hidden, moved]), first: Buffer.concat([other, good]),
+    comment: Buffer.concat([comment, other]), trailing: Buffer.concat([good, Buffer.from("x")]), renamed, counted, resized }))
+    await expect(read(bytes), what).rejects.toThrow();
+  expect(await read(good)).toEqual([["a.txt", "uno"]]);
+});
+
+it("refuses more entries than a dossier can have", async () => {
+  await expect(openZip(new Blob([zip(Array.from({ length: 10_001 }, (_, i) => [`${i}`, ""]))]))).rejects.toThrow();
 });
 
 it("tells a ZIP by its first bytes", async () => {

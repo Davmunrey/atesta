@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import zipfile
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -23,6 +24,7 @@ from .test_evidence_files import store as store
 from .test_files_export import REMOVED
 from .test_files_export import scanned as scanned
 from .test_members import events, org_with
+from .test_org_standing import end_trial, pause
 from .test_overview import overview_catalog as overview_catalog
 from .test_rbac import _add, _future
 from .test_requirement_register import base
@@ -128,6 +130,50 @@ def test_what_a_download_refuses_is_left_out(
                 )
     _, held = opened(package(client, org, framework, subs["owner"]))
     assert list(held.values()) == [b"clean.txt"]
+
+
+def test_a_document_blocked_in_another_upload_is_left_out(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str], scanned: LocalEvidenceStore
+) -> None:
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    for status in ("no_threats_found", "threats_found"):
+        item = upload(client, org, control, subs["owner"]).json()
+        with superuser.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO evidence_file_scans (organization_id, evidence_id, status)"
+                    " VALUES (:o, :e, :s)"
+                ),
+                {"o": org, "e": item["id"], "s": status},
+            )
+    _, held = opened(package(client, org, framework, subs["owner"]))
+    assert held == {}
+
+
+@pytest.mark.parametrize(
+    ("change", "refusal"),
+    [
+        (pause, "identity.organization_paused"),
+        (None, "billing.trial_ended"),
+    ],
+)
+def test_an_organization_that_cannot_write_issues_no_package(
+    client: TestClient,
+    superuser: Engine,
+    mapped: tuple[str, str],
+    store: LocalEvidenceStore,
+    change: Callable[[TestClient, str, str], None] | None,
+    refusal: str,
+) -> None:
+    org, subs = org_with(client, superuser)
+    if change:
+        change(client, org, subs["owner"])
+    else:
+        end_trial(superuser, org)
+    refused = package(client, org, mapped[0], subs["owner"])
+    assert (refused.status_code, code(refused)) == (403, refusal)
+    assert events(superuser, org, "framework.copy_issued") == 0
 
 
 def test_an_altered_document_is_left_out_and_audited(

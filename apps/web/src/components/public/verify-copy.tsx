@@ -12,6 +12,7 @@ import { RepeatedDraws } from "./repeated-draws";
 import { isZip, openZip, type ZipEntry } from "@/lib/document/unzip";
 import { checkCopy, comparePacked, type CopyCheck, documentsOf, inGroups, type ListedDocument, MAX_COPY_BYTES, type Packed, packedCopy, sha256Hex, type VerifiedCopy } from "@/lib/verifiable-copy";
 
+const NAMES = 100; // of the files that the copy does not list: anyone may have made the ZIP
 type Result = CopyCheck | { state: "unchecked" | "unreadable" };
 const PROVES = ["origin", "whole", "date"] as const;
 const NOT = ["truth", "identity", "current", "legal"] as const;
@@ -159,7 +160,7 @@ function PackedDocuments({ dossier, files }: { dossier: VerifiedCopy["dossier"];
     {found && found.missing.length > 0 ? <div><h3>{t("missing")}</h3><p className="text-sm text-muted">{t("missingHelp")}</p>
       <ul className="verify-names">{found.missing.map((x) => <li key={`${x.name} ${x.collectedAt}`}>{t("supports", { name: x.name, count: x.measures.length, measures: x.measures.join(", ") })}</li>)}</ul></div> : null}
     {found && found.foreign.length > 0 ? <div><h3>{t("foreign", { count: found.foreign.length })}</h3><p className="text-sm text-muted">{t("foreignHelp")}</p>
-      <ul className="verify-names">{found.foreign.map((name) => <li key={name}>{name}</li>)}</ul></div> : null}
+      <ul className="verify-names">{found.foreign.slice(0, NAMES).map((name, i) => <li key={i}>{name}</li>)}{found.foreign.length > NAMES ? <li>{t("more", { count: found.foreign.length - NAMES })}</li> : null}</ul></div> : null}
     {found && found.here.length > 0 ? <details><summary>{t("see")}</summary>
       <ul className="verify-names">{found.here.map((x) => <li key={`${x.name} ${x.collectedAt}`}>{t("supports", { name: x.name, count: x.measures.length, measures: x.measures.join(", ") })}</li>)}</ul></details> : null}
   </section>;
