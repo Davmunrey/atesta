@@ -8,7 +8,7 @@ import { type DocumentFile, fileName, type Format, FORMATS, saveDocument } from 
 
 /** Saves the document on screen in the chosen format (document-downloads spec). Its cover names who
  *  helped to prepare it (consultancy-brand spec), so nothing is saved until that is known. */
-export function DownloadDocument({ orgId, describe }: { orgId: string; describe: () => DocumentFile }) {
+export function DownloadDocument({ orgId, describe, waiting = false }: { orgId: string; describe: () => DocumentFile; waiting?: boolean }) {
   const t = useTranslations("download");
   const brand = useBrand(orgId).data;
   const [format, setFormat] = useState<Format>("docx");
@@ -25,7 +25,7 @@ export function DownloadDocument({ orgId, describe }: { orgId: string; describe:
     <select id={id} value={format} onChange={(e) => setFormat(e.target.value as Format)}>
       {FORMATS.map((f) => <option key={f} value={f}>{t(`formats.${f}`)}</option>)}
     </select>
-    <button type="button" className="dashboard-button" onClick={save} disabled={brand === undefined}>{t("action")}</button>
+    <button type="button" className="dashboard-button" onClick={save} disabled={waiting || brand === undefined}>{t("action")}</button>
     <span role="status" className="sr-only">{saved ? t("saved", { name: saved }) : ""}</span>
   </div>;
 }

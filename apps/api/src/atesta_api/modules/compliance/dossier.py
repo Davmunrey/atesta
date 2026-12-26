@@ -5,11 +5,14 @@ with a summary for management. Counts and dates only, never a score (ADR-005, cl
 import uuid
 from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+from enum import IntEnum
+from types import MappingProxyType
 from typing import Annotated
 
-from atesta_core.dates import local_day
-from fastapi import APIRouter, Depends
+from atesta_core.dates import MADRID, add_months, local_day
+from atesta_core.readings import Readings
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -69,6 +72,7 @@ from atesta_api.modules.evidence.api import (
     pieces_by_id,
 )
 from atesta_api.modules.identity.api import Author, Member, Role, authors, require_member
+from atesta_api.modules.scanning.api import control_readings
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
@@ -80,6 +84,15 @@ router = APIRouter(
 )
 
 RECENT = timedelta(days=365)
+STRETCHES = 10  # the newest ones listed for each control; the rest are counted
+
+
+class DossierMonths(IntEnum):
+    """The period that the dossier covers, up to the moment it is generated."""
+
+    QUARTER = 3
+    HALF = 6
+    YEAR = 12
 
 
 class RoutineState(BaseModel):
@@ -146,6 +159,34 @@ class EvidenceItem(BaseModel):
     recorded_by: RecordedBy | None = None  # None: a tool sent it
 
 
+class FailingStretch(BaseModel):
+    since: datetime  # the first reading that failed
+    until: datetime | None  # the first that did not; None: the last one still failed
+
+
+class ControlReadings(BaseModel):
+    """What the scans of the period said of an automated control. No verdict on the period."""
+
+    readings: int
+    failed: int
+    empty: int  # there was nothing to check
+    to_judge: int  # its checks left it to a person
+    first_at: datetime
+    last_at: datetime
+    gap_from: datetime  # the longest time without a reading, between two or since the last one
+    gap_until: datetime
+    stretches: int
+    failures: list[FailingStretch]  # the newest ones, oldest first
+
+
+class DossierPeriod(BaseModel):
+    months: DossierMonths
+    since: date
+    controls: int  # the automated ones of the measures below
+    read: int  # at least once
+    failed: int  # at some point
+
+
 class DossierControl(BaseModel):
     key: str
     title_es: str
@@ -153,6 +194,7 @@ class DossierControl(BaseModel):
     manual: bool
     observed_status: Observation | None
     observed_at: datetime | None = None  # the oldest scan behind that status
+    readings: ControlReadings | None = None  # None: not read in the period, or not automated
     review: ReviewOut | None
     reviewed_by: RecordedBy | None = None
     evidence: list[EvidenceItem]  # the newest ones
@@ -203,6 +245,7 @@ class Dossier(BaseModel):
     framework_status: str  # a `draft` is not validated, and the document says so
     catalog_version: str | None
     generated_at: datetime
+    period: DossierPeriod | None = None  # a copy issued before has none
     statement: str = NOT_A_CERTIFICATION
     signer: dict[str, str | None]
     summary: DossierSummary
@@ -234,14 +277,35 @@ def _item(e: EvidenceView, people: Mapping[uuid.UUID, Author]) -> EvidenceItem:
     )
 
 
+def _readings(found: Readings | None) -> ControlReadings | None:
+    if found is None:
+        return None
+    return ControlReadings(
+        readings=found.readings,
+        failed=found.failed,
+        empty=found.empty,
+        to_judge=found.to_judge,
+        first_at=found.first_at,
+        last_at=found.last_at,
+        gap_from=found.gap_from,
+        gap_until=found.gap_until,
+        stretches=len(found.failures),
+        failures=[
+            FailingStretch(since=s.since, until=s.until) for s in found.failures[-STRETCHES:]
+        ],
+    )
+
+
 def dossier_requirements(
     session: Session,
     organization_id: uuid.UUID,
     framework_key: str,
     requirements: Sequence[RequirementDetail],
     statement: Sequence[ApplicabilityRow],
+    readings: Mapping[str, Readings] = MappingProxyType({}),
 ) -> list[DossierRequirement]:
-    """Each measure as the dossier shows it. An audit rehearsal reads its sample here too (#744)."""
+    """Each measure as the dossier shows it. An audit rehearsal reads its sample here too (#744),
+    without the readings of a period."""
     keys = {c.key for r in requirements for c in r.controls}
     evidence = evidence_by_control(session, organization_id, keys)
     rows = {row.code: row for row in statement}
@@ -292,6 +356,7 @@ def dossier_requirements(
                     manual=c.manual,
                     observed_status=c.observed_status,
                     observed_at=c.observed_at,
+                    readings=_readings(readings.get(c.key)),
                     review=c.review,
                     reviewed_by=_named(people, c.review.reviewed_by) if c.review else None,
                     evidence=[_item(e, people) for e in found.items] if found else [],
@@ -312,9 +377,12 @@ def dossier_requirements(
 
 @router.get("/dossier")
 def dossier(
-    framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
+    framework_key: str,
+    member: Annotated[Member, Depends(require_member)],
+    session: DbSession,
+    months: Annotated[DossierMonths, Query()] = DossierMonths.YEAR,
 ) -> Dossier:
-    found = build_dossier(framework_key, member, session)
+    found = build_dossier(framework_key, member, session, months)
     record(
         session,
         organization_id=member.organization_id,
@@ -341,7 +409,9 @@ def _overlap(
     return ReviewOverlap(assessed=len(by), by_reviewer=by.count(review.recorded_by))
 
 
-def build_dossier(framework_key: str, member: Member, session: Session) -> Dossier:
+def build_dossier(
+    framework_key: str, member: Member, session: Session, months: DossierMonths = DossierMonths.YEAR
+) -> Dossier:
     """Also read by a verifiable copy (dossier_copies.py): what the page shows is chosen there."""
     org = member.organization_id
     require_feature(session, org, Feature.EVIDENCE_EXPORT)
@@ -373,12 +443,15 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
     assessments_pending = due["supplier_evaluation"] + sum(
         1 for i in due_items if i.kind == "supplier_assessment" and i.overdue
     )
+    measures = [r for r in detail.requirements if r.in_current_catalog]
+    now = datetime.now().astimezone()
+    first_day = add_months(local_day(now), -months)
+    automated = {c.key for r in measures for c in r.controls if not c.manual}
+    readings = control_readings(
+        session, org, automated, datetime.combine(first_day, time.min, MADRID), now
+    )
     requirements = dossier_requirements(
-        session,
-        org,
-        framework_key,
-        [r for r in detail.requirements if r.in_current_catalog],
-        statement.rows,
+        session, org, framework_key, measures, statement.rows, readings
     )
     since = datetime.now(UTC) - RECENT
     reviews = [
@@ -392,7 +465,14 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         framework_version=detail.version,
         framework_status=detail.status,
         catalog_version=detail.catalog_version,
-        generated_at=datetime.now().astimezone(),
+        generated_at=now,
+        period=DossierPeriod(
+            months=months,
+            since=first_day,
+            controls=len(automated),
+            read=len(readings),
+            failed=sum(1 for r in readings.values() if r.failed),
+        ),
         signer=statement.signer,
         summary=DossierSummary(
             counts=counts,

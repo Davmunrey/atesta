@@ -63,6 +63,7 @@ Start with the question you have.
 - [assistant](specs/assistant.md)
 - [audit-rehearsal](specs/audit-rehearsal.md)
 - [auditor-dossier](specs/auditor-dossier.md)
+- [auditor-package](specs/auditor-package.md)
 - [auditor-questions](specs/auditor-questions.md)
 - [billing-entitlements](specs/billing-entitlements.md)
 - [brand-grulla](specs/brand-grulla.md)

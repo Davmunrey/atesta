@@ -448,3 +448,17 @@ def require_role(minimum: Role) -> Callable[[Member], Member]:
         return member
 
     return check
+
+
+def require_writer(minimum: Role) -> Callable[[Member, Session], Member]:
+    """`require_role` for a GET that records something of its own, because the browser takes its
+    answer as a download: it needs an organization that can write, as a POST does."""
+
+    def check(
+        member: Annotated[Member, Depends(require_role(minimum))], session: DbSession
+    ) -> Member:
+        owner = member.role == Role.OWNER
+        enforce(session, member.organization_id, method="POST", path="", owner=owner)
+        return member
+
+    return check

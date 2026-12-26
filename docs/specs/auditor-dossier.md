@@ -35,7 +35,8 @@ the pieces on separate pages, and assembling them by hand takes days.
   Each state carries its icon. On a phone each measure shows its code, state and name, and one button
   shows every decision and justification; paper always prints them.
 - [ ] **Evidence by requirement:** for each requirement, its common controls, with:
-  - the latest scan observation of each automated control;
+  - the latest scan observation of each automated control, and what the scans of the period said of it
+    (issue #871, `auditor-package.md`);
   - the latest review of each manual control: its result, its date, until when it holds and the
     reasoning. An expired one says that it no longer counts (issue #668);
   - the evidence linked to each control: statements (title, date, source, text, link) and uploaded

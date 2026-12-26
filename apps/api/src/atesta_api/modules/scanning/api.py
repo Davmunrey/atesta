@@ -50,6 +50,7 @@ from atesta_api.modules.scanning.queries import (
     scan_activity,
     scan_counts,
 )
+from atesta_api.modules.scanning.readings import control_readings
 from atesta_api.modules.scanning.regressions import (
     MeasuredControl,
     OpenRegression,
@@ -84,6 +85,7 @@ __all__ = [
     "MeasuredControl",
     "measured_controls",
     "open_regressions",
+    "control_readings",
     "ENGINE_VERSION",
     "INGEST_TASK",
     "MANUAL_SCANS_PER_DAY",
