@@ -49,13 +49,14 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-/** Runs frames, 16 ms apart, until the story has settled. */
+/** Runs frames until the story has settled. The engine follows the time, not the count of frames, so they are 48 ms
+ *  apart, as on a slow phone: jsdom parses every style of each one, and a third of them is a third of the wait. */
 function settle() {
   let steps = 0;
   while (frames.size > 0 && steps < 1000) {
     const [[key, run]] = [...frames] as [[number, FrameRequestCallback]];
     frames.delete(key);
-    clock += 16;
+    clock += 48;
     act(() => run(clock));
     steps += 1;
   }

@@ -53,8 +53,8 @@ found each gap listed below.
 - [x] "Dejar Atesta" lists what to take: each framework's dossier (Word, Excel), the files, the full export, and how to remove
   Atesta's access in Microsoft 365 or Google when there is a connection.
 - [x] Owners get an email when the closure starts or is cancelled, and 7 days and 1 day before the erasure.
-- [x] When the erasure is complete, whoever were its owners get a certificate by email with the dates, the counts and the receipt's
-  id. Their addresses are kept only until it is sent.
+- [x] When the erasure is complete, whoever were its owners get a certificate by email with the dates, the counts, the receipt's
+  id and how long the encrypted copies last (#877). Their addresses are kept only until it is sent.
 
 **The trial (#720)**
 - [x] Owners and administrators get an email 3 days before the end and one when it has ended.

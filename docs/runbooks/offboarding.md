@@ -108,7 +108,9 @@ period ends. Until the adviser answers, erasure deletes them.
 
 ## What erasure does not reach yet
 
-- **Backups** age out under the backup retention policy stated in the DPA; they are not edited.
+- **Backups** are not edited. The last copy made before the erasure is gone within 8 weeks, and the certificate says so (#877). That
+  allows for one missed weekly copy: if two are missed, tell the customer the new date.
+  After a restore, repeat the erasures (`deploy-ovh.md`, section 9).
 - **A file the store refuses to delete.** The runner deletes every stored version, locked ones
   included (issue 690). If one stays, the receipt says how many are left, the log says
   `erasure.files_left`, the run fails, so the alarm goes off, and the request is not executed until
