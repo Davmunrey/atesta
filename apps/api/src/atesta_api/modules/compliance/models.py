@@ -580,7 +580,7 @@ class CorrectiveActionUpdate(TenantMixin, Base):
 RECORD_KIND_SQL = (
     "record_kind IN ('policy', 'access_review', 'training', 'supplier', 'internal_audit',"
     " 'continuity', 'risk_analysis', 'incident', 'meeting', 'privacy_request',"
-    " 'processing_activity', 'client_questionnaire')"
+    " 'processing_activity', 'client_questionnaire', 'ai_system')"
 )
 
 

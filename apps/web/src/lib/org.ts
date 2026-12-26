@@ -68,6 +68,9 @@ export const orgRecords = (orgId: string): string => `/app/records?org=${encodeU
 export const orgAssets = (orgId: string): string => `/app/assets?org=${encodeURIComponent(orgId)}`;
 export const orgAsset = (orgId: string, id: string): string =>
   `/app/asset?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgAiSystems = (orgId: string): string => `/app/ai-systems?org=${encodeURIComponent(orgId)}`;
+export const orgAiSystem = (orgId: string, id: string): string =>
+  `/app/ai-system?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

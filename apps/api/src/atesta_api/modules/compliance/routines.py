@@ -27,6 +27,7 @@ from atesta_api.modules.compliance.access_removals import (
     record_removals,
     removals_of,
 )
+from atesta_api.modules.compliance.ai_systems import ai_system_dues
 from atesta_api.modules.compliance.audit_steps import step_dues
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
@@ -587,6 +588,9 @@ class DueItem(BaseModel):
         "client_questionnaire",
         "employee_report",
         "account_changes",
+        "ai_system_assessment",
+        "ai_system_stopped",
+        "ai_system_review",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = (
@@ -637,6 +641,9 @@ RECORD_OF: dict[str, RecordKind] = {
     "impact_assessment": "processing_activity",
     "impact_review": "processing_activity",
     "client_questionnaire": "client_questionnaire",
+    "ai_system_assessment": "ai_system",
+    "ai_system_stopped": "ai_system",
+    "ai_system_review": "ai_system",
 }
 
 
@@ -852,6 +859,17 @@ def due_items(
         )
         for p in privacy_dues(session, org)
         if p.due_on is None or p.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind=a.kind,
+            id=a.id,
+            title=a.title,
+            due_on=a.due_on,
+            overdue=a.due_on is not None and a.due_on < today,
+        )
+        for a in ai_system_dues(session, org)
+        if a.due_on is None or a.due_on <= soon
     ]
     if for_staff:
         # Lazy: accounts starts access reviews, which are above.

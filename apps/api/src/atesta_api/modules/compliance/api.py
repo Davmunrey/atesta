@@ -158,6 +158,7 @@ def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
     from atesta_api.modules.compliance.accounts import router as accounts_router
     from atesta_api.modules.compliance.ai_drafts import router as ai_drafts_router
+    from atesta_api.modules.compliance.ai_systems import router as ai_systems_router
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.asset_import import router as asset_import_router
@@ -290,6 +291,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(followups_router)
     app.include_router(maturity_router)
     app.include_router(assets_router)
+    app.include_router(ai_systems_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)
     app.include_router(forms_router)

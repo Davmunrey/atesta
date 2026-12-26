@@ -14,7 +14,7 @@ export function RecordsGlance({ org }: { org: Membership }) {
   const app = useTranslations("app");
   const sentence = useRecordSentence();
   // Optional: governance joins the table once an objective or a meeting is recorded (governance spec).
-  const rows = useRecordRows(org.organization_id, { assets: false }).filter((row) => row.key !== "governance" || (row.state !== null && row.state !== "empty"));
+  const rows = useRecordRows(org.organization_id, { every: false }).filter((row) => row.key !== "governance" || (row.state !== null && row.state !== "empty"));
   // Only what needs something or is under way takes a row; a badge marks what is late or on a legal clock (issue 756).
   const listed = rows.filter((row) => row.state === null || (row.state !== "empty" && (row.state.needs.length > 0 || row.state.clock || row.state.open)));
   const quiet = { clear: rows.filter((row) => row.state !== null && row.state !== "empty" && !listed.includes(row)), none: rows.filter((row) => row.state === "empty") };

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useAiSystems } from "@/lib/api/ai-systems";
 import { useAssets } from "@/lib/api/assets";
 import { useAudits } from "@/lib/api/audits";
 import { useContinuity } from "@/lib/api/continuity";
@@ -10,7 +11,7 @@ import { useRiskRegister } from "@/lib/api/risk-register";
 import { systemsChanged, useAccessReviews, useIncidents, usePolicies, useRoutinesDue, useTrainingCampaigns } from "@/lib/api/routines";
 import { useSuppliers } from "@/lib/api/suppliers";
 import { FOR_QUEUE } from "@/lib/late-answers";
-import { orgAccessReviews, orgAssets, orgAudits, orgContinuity, orgGovernance, orgIncidents, orgPolicies, orgPrivacy, orgRisks, orgSuppliers, orgTraining } from "@/lib/org";
+import { orgAccessReviews, orgAiSystems, orgAssets, orgAudits, orgContinuity, orgGovernance, orgIncidents, orgPolicies, orgPrivacy, orgRisks, orgSuppliers, orgTraining } from "@/lib/org";
 import { type RecordState, useRecordStates } from "./record-summary";
 
 /** One register: where it is and how it stands, with the reading its own page leads with (console-unification spec).
@@ -19,8 +20,8 @@ export type RecordRow = { key: RecordKey; name: string; href: string; pending: b
 
 type Asked = Pick<UseQueryResult, "isPending" | "isError">;
 
-/** Every register of the organization, for the home's table and the page of records. `assets`: the home leaves them out, and does not ask. */
-export function useRecordRows(id: string, { assets: withAssets = true } = {}): RecordRow[] {
+/** Every register of the organization, for the home's table and the page of records. `every`: the home leaves the inventories out, and does not ask. */
+export function useRecordRows(id: string, { every = true } = {}): RecordRow[] {
   const r = useTranslations("routines");
   const names = useTranslations("console");
   const privacyText = useTranslations("privacy");
@@ -36,7 +37,8 @@ export function useRecordRows(id: string, { assets: withAssets = true } = {}): R
   const audits = useAudits(id);
   const continuity = useContinuity(id);
   const risks = useRiskRegister(id);
-  const assets = useAssets(id, withAssets);
+  const assets = useAssets(id, every);
+  const aiSystems = useAiSystems(id, every);
   const register = useProcessingRegister(id);
   const requests = usePrivacyRequests(id);
   const objectives = useObjectives(id);
@@ -55,6 +57,7 @@ export function useRecordRows(id: string, { assets: withAssets = true } = {}): R
     row("risks", riskText("title"), orgRisks(id), risks, !risks.data || risks.data.risks.length + risks.data.analyses.length === 0, () => states.register(risks.data!)),
     row("privacy", privacyText("title"), orgPrivacy(id), both(register, requests), !register.data?.activities.length && !requests.data?.length, () => states.privacy(register.data!, requests.data!)),
     row("governance", governanceText("title"), orgGovernance(id), both(objectives, meetings), !objectives.data?.length && !meetings.data?.length, () => states.governance(objectives.data!, meetings.data!)),
-    ...(withAssets ? [row("assets", names("assets"), orgAssets(id), assets, !assets.data?.assets.length, () => states.assets(assets.data!))] : []),
+    ...(every ? [row("assets", names("assets"), orgAssets(id), assets, !assets.data?.assets.length, () => states.assets(assets.data!)),
+      row("ai_systems", names("aiSystems"), orgAiSystems(id), aiSystems, !aiSystems.data?.length, () => states.aiSystems(aiSystems.data!))] : []),
   ];
 }

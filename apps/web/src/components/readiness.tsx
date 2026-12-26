@@ -9,7 +9,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgAccessReviews, orgActivityRecord, orgAudit, orgAudits, orgAuditQuestions, orgClientQuestionnaire, orgConnections, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgAiSystem, orgAccessReviews, orgActivityRecord, orgAudit, orgAudits, orgAuditQuestions, orgClientQuestionnaire, orgConnections, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { MINUTE } from "@atesta/ui/deadline";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
@@ -26,7 +26,7 @@ export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export";
  * One task on the home (console-unification spec). `group` orders the list: 0 running legal
  * clocks, 1 overdue, 2 my measures due this week, 3 the rest; `due` (epoch ms) orders a group.
  */
-type Area = "frameworks" | "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people" | "audits" | "continuity" | "risks" | "governance" | "privacy" | "clients";
+type Area = "frameworks" | "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people" | "audits" | "continuity" | "risks" | "governance" | "privacy" | "clients" | "aiSystems";
 export type Attention = {
   key: string; severity: "clock" | "overdue" | "missing" | "pending"; text: ReactNode; href: string;
   group: 0 | 1 | 2 | 3; due: number; dueAt?: string; label?: string;
@@ -69,7 +69,7 @@ export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" ||
 const mineKey = (i: MyWorkItem) => `mine:${i.framework_key}:${i.code}`;
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "access_removal", "supplier_unreviewed", "supplier_evaluation", "account_changes", "evidence_answer", "law_change", "audit_finding", "audit_finding_check", "audit_next", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach", "employee_report"]);
+const NEVER_DONE = new Set(["policy_unapproved", "access_removal", "supplier_unreviewed", "supplier_evaluation", "account_changes", "evidence_answer", "law_change", "audit_finding", "audit_finding_check", "audit_next", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach", "employee_report", "ai_system_assessment", "ai_system_stopped"]);
 
 /** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
 export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled?: boolean } = {}): Attention[] {
@@ -97,6 +97,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     privacy_request: (d: string) => orgPrivacyRequest(id, d), privacy_register_review: () => orgPrivacy(id),
     impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
     client_questionnaire: (d: string) => orgClientQuestionnaire(id, d), employee_report: () => orgEmployeeReports(id),
+    ai_system_assessment: (d: string) => orgAiSystem(id, d), ai_system_stopped: (d: string) => orgAiSystem(id, d), ai_system_review: (d: string) => orgAiSystem(id, d),
   } as const;
   const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", access_removal: "access", account_changes: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
@@ -104,7 +105,8 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     internal_audit: "audits", audit_finding: "audits", external_audit: "audits", audit_finding_check: "audits", audit_next: "audits", audit_certificate: "audits", audit_step: "audits",
     continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
     risk_review: "risks", register_risk_review: "risks", register_risk_unevaluated: "risks", objective: "governance", objective_check: "governance", meeting: "governance",
-    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients", employee_report: "incidents" } as const satisfies Record<keyof typeof hrefs, Area>;
+    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients", employee_report: "incidents",
+    ai_system_assessment: "aiSystems", ai_system_stopped: "aiSystems", ai_system_review: "aiSystems" } as const satisfies Record<keyof typeof hrefs, Area>;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {
       const title = d.title_en ?? d.title;

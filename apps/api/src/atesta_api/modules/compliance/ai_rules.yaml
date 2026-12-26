@@ -1,0 +1,1259 @@
+# AI rules: the roles, categories and official texts the register of AI systems reads (ai-systems spec).
+# Every text_es and text_en is copied from the source named in `sources`, whitespace aside, never written
+# from memory (rule 10). The titles are Grulla's own short labels. `reviewed_by` names the qualified person
+# who reviewed the labels and the selection; until then the app says it is pending legal review.
+reviewed_by: null
+verified_on: '2026-12-26'
+sources:
+- name_es: Reglamento (UE) 2024/1689 (Reglamento de IA, RIA), texto consolidado de 27.7.2026
+  name_en: Regulation (EU) 2024/1689 (AI Act), consolidated text of 27.7.2026
+  url: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:02024R1689-20260727
+  sha256:
+  - 6983066fd7657913f0d34d3fde51b79f53b2ceb21ce3c7acb80e51d9a79949af
+  - 5e7719f77e8a606b257dc25958ee3222c4383300a5a34270a5b850a2ce8b8715
+definition:
+  key: definition
+  title_es: Qué es un sistema de IA
+  title_en: What an AI system is
+  cite_es: art. 3.1 RIA
+  cite_en: Art. 3(1) AI Act
+  text_es: '1) «sistema de IA»: un sistema basado en una máquina que está diseñado para funcionar con
+    distintos niveles de autonomía y que pueda mostrar capacidad de adaptación tras el despliegue, y que,
+    para objetivos explícitos o implícitos, infiere de la información de entrada que recibe la manera
+    de generar resultados de salida, como predicciones, contenidos, recomendaciones o decisiones, que
+    pueden influir en entornos físicos o virtuales;'
+  text_en: (1) ‘AI system’ means a machine-based system that is designed to operate with varying levels
+    of autonomy and that may exhibit adaptiveness after deployment, and that, for explicit or implicit
+    objectives, infers, from the input it receives, how to generate outputs such as predictions, content,
+    recommendations, or decisions that can influence physical or virtual environments;
+roles:
+- key: provider
+  title_es: Proveedor
+  title_en: Provider
+  cite_es: art. 3.3 RIA
+  cite_en: Art. 3(3) AI Act
+  text_es: '3) «proveedor»: una persona física o jurídica, autoridad pública, órgano u organismo que desarrolle
+    un sistema de IA o un modelo de IA de uso general o para el que se desarrolle un sistema de IA o un
+    modelo de IA de uso general y lo introduzca en el mercado o ponga en servicio el sistema de IA con
+    su propio nombre o marca, previo pago o gratuitamente;'
+  text_en: (3) ‘provider’ means a natural or legal person, public authority, agency or other body that
+    develops an AI system or a general-purpose AI model or that has an AI system or a general-purpose
+    AI model developed and places it on the market or puts the AI system into service under its own name
+    or trademark, whether for payment or free of charge;
+- key: deployer
+  title_es: Responsable del despliegue
+  title_en: Deployer
+  cite_es: art. 3.4 RIA
+  cite_en: Art. 3(4) AI Act
+  text_es: '4) «responsable del despliegue»: una persona física o jurídica, o autoridad pública, órgano
+    u organismo que utilice un sistema de IA bajo su propia autoridad, salvo cuando su uso se enmarque
+    en una actividad personal de carácter no profesional;'
+  text_en: (4) ‘deployer’ means a natural or legal person, public authority, agency or other body using
+    an AI system under its authority except where the AI system is used in the course of a personal non-professional
+    activity;
+- key: authorised_representative
+  title_es: Representante autorizado
+  title_en: Authorised representative
+  cite_es: art. 3.5 RIA
+  cite_en: Art. 3(5) AI Act
+  text_es: '5) «representante autorizado»: una persona física o jurídica ubicada o establecida en la Unión
+    que haya recibido y aceptado el mandato por escrito de un proveedor de un sistema de IA o de un modelo
+    de IA de uso general para cumplir las obligaciones y llevar a cabo los procedimientos establecidos
+    en el presente Reglamento en representación de dicho proveedor;'
+  text_en: (5) ‘authorised representative’ means a natural or legal person located or established in the
+    Union who has received and accepted a written mandate from a provider of an AI system or a general-purpose
+    AI model to, respectively, perform and carry out on its behalf the obligations and procedures established
+    by this Regulation;
+- key: importer
+  title_es: Importador
+  title_en: Importer
+  cite_es: art. 3.6 RIA
+  cite_en: Art. 3(6) AI Act
+  text_es: '6) «importador»: una persona física o jurídica ubicada o establecida en la Unión que introduzca
+    en el mercado un sistema de IA que lleve el nombre o la marca de una persona física o jurídica establecida
+    en un tercer país;'
+  text_en: (6) ‘importer’ means a natural or legal person located or established in the Union that places
+    on the market an AI system that bears the name or trademark of a natural or legal person established
+    in a third country;
+- key: distributor
+  title_es: Distribuidor
+  title_en: Distributor
+  cite_es: art. 3.7 RIA
+  cite_en: Art. 3(7) AI Act
+  text_es: '7) «distribuidor»: una persona física o jurídica que forme parte de la cadena de suministro,
+    distinta del proveedor o el importador, que comercialice un sistema de IA en el mercado de la Unión;'
+  text_en: (7) ‘distributor’ means a natural or legal person in the supply chain, other than the provider
+    or the importer, that makes an AI system available on the Union market;
+prohibited:
+- key: art5_a
+  title_es: Técnicas subliminales o engañosas que causan perjuicio
+  title_en: Subliminal or deceptive techniques that cause harm
+  cite_es: art. 5.1.a) RIA
+  cite_en: Art. 5(1)(a) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    a) la introducción en el mercado, la puesta en servicio o la utilización de un sistema de IA que se
+    sirva de técnicas subliminales que trasciendan la conciencia de una persona o de técnicas deliberadamente
+    manipuladoras o engañosas con el objetivo o el efecto de alterar de manera sustancial el comportamiento
+    de una persona o un colectivo de personas, mermando de manera apreciable su capacidad para tomar una
+    decisión informada y haciendo que tomen una decisión que de otro modo no habrían tomado, de un modo
+    que provoque, o sea razonablemente probable que provoque, perjuicios considerables a esa persona,
+    a otra persona o a un colectivo de personas;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal
+    techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques, with
+    the objective, or the effect of materially distorting the behaviour of a person or a group of persons
+    by appreciably impairing their ability to make an informed decision, thereby causing them to take
+    a decision that they would not have otherwise taken in a manner that causes or is reasonably likely
+    to cause that person, another person or group of persons significant harm;'
+- key: art5_b
+  title_es: Explotar la vulnerabilidad de las personas
+  title_en: Exploiting people’s vulnerabilities
+  cite_es: art. 5.1.b) RIA
+  cite_en: Art. 5(1)(b) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    b) la introducción en el mercado, la puesta en servicio o la utilización de un sistema de IA que explote
+    alguna de las vulnerabilidades de una persona física o un determinado colectivo de personas derivadas
+    de su edad o discapacidad, o de una situación social o económica específica, con la finalidad o el
+    efecto de alterar de manera sustancial el comportamiento de dicha persona o de una persona que pertenezca
+    a dicho colectivo de un modo que provoque, o sea razonablemente probable que provoque, perjuicios
+    considerables a esa persona o a otra;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (b) the placing on the market, the putting into service or the use of an AI system that exploits any
+    of the vulnerabilities of a natural person or a specific group of persons due to their age, disability
+    or a specific social or economic situation, with the objective, or the effect, of materially distorting
+    the behaviour of that person or a person belonging to that group in a manner that causes or is reasonably
+    likely to cause that person or another person significant harm;'
+- key: art5_ba
+  title_es: Imágenes íntimas de una persona sin su consentimiento
+  title_en: Intimate images of a person without their consent
+  cite_es: art. 5.1.b bis) RIA
+  cite_en: Art. 5(1)(ba) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    b bis) la introducción en el mercado, la puesta en servicio o la utilización de un sistema de IA que
+    genere o manipule imágenes, vídeos o audios realistas o material similar de las partes íntimas de
+    una persona física identificable, o de una persona física identificable que participe en actividades
+    sexualmente explícitas, sin el consentimiento libre, específico, informado e inequívoco y explícito
+    de dicha persona para tal generación o manipulación;
+
+
+    1 bis. A efectos del apartado 1, párrafo primero, letras b bis) y b ter):
+
+
+    a) la introducción en el mercado o la puesta en servicio de un sistema de IA que genere o manipule
+    el material o los espectáculos a que se refiere el apartado 1, párrafo primero, letras b bis) o b
+    ter), solo estará prohibida cuando:
+
+
+    i) dicha generación o manipulación sea la finalidad prevista del sistema de IA, o
+
+
+    ii) el diseño, el entrenamiento, la arquitectura, las capacidades o las funcionalidades orientadas
+    al usuario del sistema hagan que esa generación o manipulación sea un resultado razonablemente previsible
+    y reproducible, sin requerir modificaciones técnicas sustanciales, y el sistema no disponga de medidas
+    técnicas de seguridad razonables y adecuadas y de otras salvaguardias para evitar de forma fiable
+    dicha generación o manipulación, tomando en consideración un uso indebido razonablemente previsible,
+    ni para corregir el uso indebido observado o notificado;
+
+
+    b) la utilización de un sistema de IA que genere o manipule el material o los espectáculos a que se
+    refiere el apartado 1, párrafo primero, letras b bis) y b ter), solo está prohibida cuando el responsable
+    del despliegue utilice el sistema con el fin de generar o manipular dicho material o espectáculos.
+
+
+    1 ter. A efectos del apartado 1, párrafo primero, letra b bis), no constituirán manipulación los sistemas
+    de IA que manipulen el material en un modo que no aumente la exposición de ninguna parte íntima representada
+    ni altere la naturaleza de ninguna actividad sexualmente explícita representada.'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (ba) the placing on the market, the putting into service or the use of an AI system that generates
+    or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s
+    intimate parts, or of an identifiable natural person engaged in sexually explicit activities, without
+    that person’s freely-given, specific, informed, unambiguous and explicit consent for that generation
+    or manipulation;
+
+
+    1a. For the purposes of paragraph 1, first subparagraph, points (ba) and (bb):
+
+
+    (a) the placing on the market or putting into service of an AI system that generates or manipulates
+    the material or performance referred to in paragraph 1, first subparagraph, point (ba) or (bb) is
+    only prohibited where:
+
+
+    (i) that generation or manipulation is the intended purpose of the AI system; or
+
+
+    (ii) the system’s design, training, architecture, capabilities or user-facing functionalities make
+    that generation or manipulation a reasonably foreseeable and reproducible outcome, without requiring
+    significant technical modification, and the system does not have reasonable and adequate technical
+    safety measures and other safeguards to reliably prevent that generation or manipulation, taking into
+    account reasonably foreseeable misuse, and to correct observed or reported misuse;
+
+
+    (b) the use of an AI system that generates or manipulates the material or performance referred to
+    in paragraph 1, first subparagraph, points (ba) and (bb) is only prohibited where the deployer uses
+    the system for the purpose of generating or manipulating such material or performance.
+
+
+    1b. For the purposes of paragraph 1, first subparagraph, point (ba), an AI system that manipulates
+    material in a way that does not increase the exposure of any depicted intimate parts or alter the
+    nature of any depicted sexually explicit activities shall not constitute manipulation.'
+- key: art5_bb
+  title_es: Material de abuso sexual de menores
+  title_en: Child sexual abuse material
+  cite_es: art. 5.1.b ter) RIA
+  cite_en: Art. 5(1)(bb) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    b ter) la introducción en el mercado, la puesta en servicio o la utilización de un sistema de IA que
+    genere o manipule material o espectáculos en el sentido del artículo 2, letras c) y e), de la Directiva
+    2011/93/UE, excepto cuando se aplique una defensa de «forma ilícita» en virtud del Derecho nacional;
+
+
+    1 bis. A efectos del apartado 1, párrafo primero, letras b bis) y b ter):
+
+
+    a) la introducción en el mercado o la puesta en servicio de un sistema de IA que genere o manipule
+    el material o los espectáculos a que se refiere el apartado 1, párrafo primero, letras b bis) o b
+    ter), solo estará prohibida cuando:
+
+
+    i) dicha generación o manipulación sea la finalidad prevista del sistema de IA, o
+
+
+    ii) el diseño, el entrenamiento, la arquitectura, las capacidades o las funcionalidades orientadas
+    al usuario del sistema hagan que esa generación o manipulación sea un resultado razonablemente previsible
+    y reproducible, sin requerir modificaciones técnicas sustanciales, y el sistema no disponga de medidas
+    técnicas de seguridad razonables y adecuadas y de otras salvaguardias para evitar de forma fiable
+    dicha generación o manipulación, tomando en consideración un uso indebido razonablemente previsible,
+    ni para corregir el uso indebido observado o notificado;
+
+
+    b) la utilización de un sistema de IA que genere o manipule el material o los espectáculos a que se
+    refiere el apartado 1, párrafo primero, letras b bis) y b ter), solo está prohibida cuando el responsable
+    del despliegue utilice el sistema con el fin de generar o manipular dicho material o espectáculos.'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (bb) the placing on the market, the putting into service or the use of an AI system that generates
+    or manipulates material or performance within the meaning of Article 2, points (c) and (e), of Directive
+    2011/93/EU, except where a ‘without right’ defence applies under national law;
+
+
+    1a. For the purposes of paragraph 1, first subparagraph, points (ba) and (bb):
+
+
+    (a) the placing on the market or putting into service of an AI system that generates or manipulates
+    the material or performance referred to in paragraph 1, first subparagraph, point (ba) or (bb) is
+    only prohibited where:
+
+
+    (i) that generation or manipulation is the intended purpose of the AI system; or
+
+
+    (ii) the system’s design, training, architecture, capabilities or user-facing functionalities make
+    that generation or manipulation a reasonably foreseeable and reproducible outcome, without requiring
+    significant technical modification, and the system does not have reasonable and adequate technical
+    safety measures and other safeguards to reliably prevent that generation or manipulation, taking into
+    account reasonably foreseeable misuse, and to correct observed or reported misuse;
+
+
+    (b) the use of an AI system that generates or manipulates the material or performance referred to
+    in paragraph 1, first subparagraph, points (ba) and (bb) is only prohibited where the deployer uses
+    the system for the purpose of generating or manipulating such material or performance.'
+- key: art5_c
+  title_es: Puntuación social
+  title_en: Social scoring
+  cite_es: art. 5.1.c) RIA
+  cite_en: Art. 5(1)(c) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    c) la introducción en el mercado, la puesta en servicio o la utilización de sistemas de IA para evaluar
+    o clasificar a personas físicas o a colectivos de personas durante un período determinado de tiempo
+    atendiendo a su comportamiento social o a características personales o de su personalidad conocidas,
+    inferidas o predichas, de forma que la puntuación ciudadana resultante provoque una o varias de las
+    situaciones siguientes:
+
+
+    i) un trato perjudicial o desfavorable hacia determinadas personas físicas o colectivos de personas
+    en contextos sociales que no guarden relación con los contextos donde se generaron o recabaron los
+    datos originalmente,
+
+
+    ii) un trato perjudicial o desfavorable hacia determinadas personas físicas o colectivos de personas
+    que sea injustificado o desproporcionado con respecto a su comportamiento social o la gravedad de
+    este;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (c) the placing on the market, the putting into service or the use of AI systems for the evaluation
+    or classification of natural persons or groups of persons over a certain period of time based on their
+    social behaviour or known, inferred or predicted personal or personality characteristics, with the
+    social score leading to either or both of the following:
+
+
+    (i) detrimental or unfavourable treatment of certain natural persons or groups of persons in social
+    contexts that are unrelated to the contexts in which the data was originally generated or collected;
+
+
+    (ii) detrimental or unfavourable treatment of certain natural persons or groups of persons that is
+    unjustified or disproportionate to their social behaviour or its gravity;'
+- key: art5_d
+  title_es: Predecir delitos solo por el perfil de la persona
+  title_en: Predicting offences from a person’s profile alone
+  cite_es: art. 5.1.d) RIA
+  cite_en: Art. 5(1)(d) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    d) la introducción en el mercado, la puesta en servicio para este fin específico o el uso de un sistema
+    de IA para realizar evaluaciones de riesgos de personas físicas con el fin de valorar o predecir el
+    riesgo de que una persona física cometa un delito basándose únicamente en la elaboración del perfil
+    de una persona física o en la evaluación de los rasgos y características de su personalidad; esta
+    prohibición no se aplicará a los sistemas de IA utilizados para apoyar la valoración humana de la
+    implicación de una persona en una actividad delictiva que ya se base en hechos objetivos y verificables
+    directamente relacionados con una actividad delictiva;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (d) the placing on the market, the putting into service for this specific purpose, or the use of an
+    AI system for making risk assessments of natural persons in order to assess or predict the risk of
+    a natural person committing a criminal offence, based solely on the profiling of a natural person
+    or on assessing their personality traits and characteristics; this prohibition shall not apply to
+    AI systems used to support the human assessment of the involvement of a person in a criminal activity,
+    which is already based on objective and verifiable facts directly linked to a criminal activity;'
+- key: art5_e
+  title_es: Bases de reconocimiento facial con imágenes extraídas sin selección
+  title_en: Facial recognition databases from untargeted scraping
+  cite_es: art. 5.1.e) RIA
+  cite_en: Art. 5(1)(e) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    e) la introducción en el mercado, la puesta en servicio para este fin específico o el uso de sistemas
+    de IA que creen o amplíen bases de datos de reconocimiento facial mediante la extracción no selectiva
+    de imágenes faciales de internet o de circuitos cerrados de televisión;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (e) the placing on the market, the putting into service for this specific purpose, or the use of AI
+    systems that create or expand facial recognition databases through the untargeted scraping of facial
+    images from the internet or CCTV footage;'
+- key: art5_f
+  title_es: Inferir emociones en el trabajo o en la educación
+  title_en: Inferring emotions at work or in education
+  cite_es: art. 5.1.f) RIA
+  cite_en: Art. 5(1)(f) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    f) la introducción en el mercado, la puesta en servicio para este fin específico o el uso de sistemas
+    de IA para inferir las emociones de una persona física en los lugares de trabajo y en los centros
+    educativos, excepto cuando el sistema de IA esté destinado a ser instalado o introducido en el mercado
+    por motivos médicos o de seguridad;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (f) the placing on the market, the putting into service for this specific purpose, or the use of AI
+    systems to infer emotions of a natural person in the areas of workplace and education institutions,
+    except where the use of the AI system is intended to be put in place or into the market for medical
+    or safety reasons;'
+- key: art5_g
+  title_es: Deducir datos sensibles de los biométricos
+  title_en: Inferring sensitive traits from biometric data
+  cite_es: art. 5.1.g) RIA
+  cite_en: Art. 5(1)(g) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    g) la introducción en el mercado, la puesta en servicio para este fin específico o el uso de sistemas
+    de categorización biométrica que clasifiquen individualmente a las personas físicas sobre la base
+    de sus datos biométricos para deducir o inferir su raza, opiniones políticas, afiliación sindical,
+    convicciones religiosas o filosóficas, vida sexual u orientación sexual; esta prohibición no incluye
+    el etiquetado o filtrado de conjuntos de datos biométricos adquiridos lícitamente, como imágenes,
+    basado en datos biométricos ni la categorización de datos biométricos en el ámbito de la garantía
+    del cumplimiento del Derecho;'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (g) the placing on the market, the putting into service for this specific purpose, or the use of biometric
+    categorisation systems that categorise individually natural persons based on their biometric data
+    to deduce or infer their race, political opinions, trade union membership, religious or philosophical
+    beliefs, sex life or sexual orientation; this prohibition does not cover any labelling or filtering
+    of lawfully acquired biometric datasets, such as images, based on biometric data or categorizing of
+    biometric data in the area of law enforcement;'
+- key: art5_h
+  title_es: Identificación biométrica en tiempo real por la policía
+  title_en: Real-time biometric identification for law enforcement
+  cite_es: art. 5.1.h) RIA
+  cite_en: Art. 5(1)(h) AI Act
+  text_es: '1. Quedan prohibidas las siguientes prácticas de IA:
+
+
+    h) el uso de sistemas de identificación biométrica remota «en tiempo real» en espacios de acceso público
+    con fines de garantía del cumplimiento del Derecho, salvo y en la medida en que dicho uso sea estrictamente
+    necesario para alcanzar uno o varios de los objetivos siguientes:
+
+
+    i) la búsqueda selectiva de víctimas concretas de secuestro, trata de seres humanos o explotación
+    sexual de seres humanos, así como la búsqueda de personas desaparecidas,
+
+
+    ii) la prevención de una amenaza específica, importante e inminente para la vida o la seguridad física
+    de las personas físicas o de una amenaza real y actual o real y previsible de un atentado terrorista,
+
+
+    iii) la localización o identificación de una persona sospechosa de haber cometido un delito a fin
+    de llevar a cabo una investigación o un enjuiciamiento penales o de ejecutar una sanción penal por
+    alguno de los delitos mencionados en el anexo II que en el Estado miembro de que se trate se castigue
+    con una pena o una medida de seguridad privativas de libertad cuya duración máxima sea de al menos
+    cuatro años.
+
+
+    El párrafo primero, letra h), se entiende sin perjuicio de lo dispuesto en el artículo 9 del Reglamento
+    (UE) 2016/679 en lo que respecta al tratamiento de datos biométricos con fines distintos de la garantía
+    del cumplimiento del Derecho.'
+  text_en: '1. The following AI practices shall be prohibited:
+
+
+    (h) the use of ‘real-time’ remote biometric identification systems in publicly accessible spaces for
+    the purposes of law enforcement, unless and in so far as such use is strictly necessary for one of
+    the following objectives:
+
+
+    (i) the targeted search for specific victims of abduction, trafficking in human beings or sexual exploitation
+    of human beings, as well as the search for missing persons;
+
+
+    (ii) the prevention of a specific, substantial and imminent threat to the life or physical safety
+    of natural persons or a genuine and present or genuine and foreseeable threat of a terrorist attack;
+
+
+    (iii) the localisation or identification of a person suspected of having committed a criminal offence,
+    for the purpose of conducting a criminal investigation or prosecution or executing a criminal penalty
+    for offences referred to in Annex II and punishable in the Member State concerned by a custodial sentence
+    or a detention order for a maximum period of at least four years.
+
+
+    Point (h) of the first subparagraph is without prejudice to Article 9 of Regulation (EU) 2016/679
+    for the processing of biometric data for purposes other than law enforcement.'
+high_risk:
+- key: art6_1
+  title_es: Componente de seguridad o producto regulado
+  title_en: Safety component or regulated product
+  cite_es: art. 6.1 RIA
+  cite_en: Art. 6(1) AI Act
+  text_es: '1. Con independencia de si se ha introducido en el mercado o se ha puesto en servicio sin
+    estar integrado en los productos que se mencionan en las letras a) y b), un sistema de IA se considerará
+    de alto riesgo cuando reúna las dos condiciones que se indican a continuación:
+
+
+    a) que el sistema de IA esté destinado a ser utilizado como componente de seguridad de un producto
+    que entre en el ámbito de aplicación de los actos legislativos de armonización de la Unión enumerados
+    en el anexo I, o que el propio sistema de IA sea uno de dichos productos, y
+
+
+    b) que el producto del que el sistema de IA sea componente de seguridad con arreglo a la letra a),
+    o el propio sistema de IA como producto, deba someterse a una evaluación de la conformidad de terceros
+    para su introducción en el mercado o puesta en servicio con arreglo a los actos legislativos de armonización
+    de la Unión enumerados en el anexo I.
+
+
+    1 bis. A efectos del presente Reglamento, incluido el apartado 1 del presente artículo, los sistemas
+    de IA que se utilicen únicamente para aspectos no relacionados con la seguridad en los ámbitos de
+    la asistencia al usuario, la optimización del rendimiento, la eficiencia del servicio, la automatización,
+    la comodidad o el control de calidad no se considerarán componentes de seguridad.
+
+
+    1 ter. No obstante lo dispuesto en el apartado 1 bis, los sistemas de IA cuyo fallo o defecto de funcionamiento
+    pueda poner en peligro la salud y la seguridad se considerarán componentes de seguridad.
+
+
+    1 quater. Se considerará que no cumplen la condición establecida en el apartado 1, letra b), los productos
+    que deban someterse a una evaluación de la conformidad de terceros únicamente debido a riesgos distintos
+    de los riesgos para la salud y la seguridad, en particular los riesgos relacionados con la distribución
+    del espectro radioeléctrico o las interferencias electromagnéticas que no afecten a la salud y la
+    seguridad.'
+  text_en: '1. Irrespective of whether an AI system is placed on the market or put into service independently
+    of the products referred to in points (a) and (b), that AI system shall be considered to be high-risk
+    where both of the following conditions are fulfilled:
+
+
+    (a) the AI system is intended to be used as a safety component of a product, or the AI system is itself
+    a product, covered by the Union harmonisation legislation listed in Annex I;
+
+
+    (b) the product whose safety component pursuant to point (a) is the AI system, or the AI system itself
+    as a product, is required to undergo a third-party conformity assessment, with a view to the placing
+    on the market or the putting into service of that product pursuant to the Union harmonisation legislation
+    listed in Annex I.
+
+
+    1a. For the purposes of this Regulation, including paragraph 1 of this Article, AI systems that are
+    solely used for non-safety related aspects of user assistance, performance optimisation, service efficiency,
+    automation or convenience or quality control shall not qualify as safety components.
+
+
+    1b. Notwithstanding paragraph 1a, AI systems the failure or malfunctioning of which would endanger
+    health and safety shall qualify as safety components.
+
+
+    1c. A product that is required to undergo a third-party conformity assessment solely due to risks
+    other than risks to health and safety, in particular risks relating to the distribution of radio spectrum
+    or electromagnetic interference that do not affect health and safety, shall not be considered as fulfilling
+    the condition in paragraph 1, point (b).'
+- key: annex3_1
+  title_es: Biometría
+  title_en: Biometrics
+  cite_es: anexo III, punto 1 RIA
+  cite_en: Annex III, point 1 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    1. Biometría, en la medida en que su uso esté permitido por el Derecho de la Unión o nacional aplicable:
+
+
+    a) Sistemas de identificación biométrica remota
+
+
+    Quedan excluidos los sistemas de IA destinados a ser utilizados con fines de verificación biométrica
+    cuya única finalidad sea confirmar que una persona física concreta es la persona que afirma ser
+
+
+    b) Sistemas de IA destinados a ser utilizados para la categorización biométrica en función de atributos
+    o características sensibles o protegidos basada en la inferencia de dichos atributos o características
+
+
+    c) Sistemas de IA destinados a ser utilizados para el reconocimiento de emociones'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    1. Biometrics, in so far as their use is permitted under relevant Union or national law:
+
+
+    (a) remote biometric identification systems.
+
+
+    This shall not include AI systems intended to be used for biometric verification the sole purpose
+    of which is to confirm that a specific natural person is the person he or she claims to be;
+
+
+    (b) AI systems intended to be used for biometric categorisation, according to sensitive or protected
+    attributes or characteristics based on the inference of those attributes or characteristics;
+
+
+    (c) AI systems intended to be used for emotion recognition.'
+- key: annex3_2
+  title_es: Infraestructuras críticas
+  title_en: Critical infrastructure
+  cite_es: anexo III, punto 2 RIA
+  cite_en: Annex III, point 2 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    2. Infraestructuras críticas: Sistemas de IA destinados a ser utilizados como componentes de seguridad
+    en la gestión y el funcionamiento de las infraestructuras digitales críticas, del tráfico rodado o
+    del suministro de agua, gas, calefacción o electricidad'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    2. Critical infrastructure: AI systems intended to be used as safety components in the management
+    and operation of critical digital infrastructure, road traffic, or in the supply of water, gas, heating
+    or electricity.'
+- key: annex3_3
+  title_es: Educación y formación
+  title_en: Education and training
+  cite_es: anexo III, punto 3 RIA
+  cite_en: Annex III, point 3 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    3. Educación y formación profesional:
+
+
+    a) Sistemas de IA destinados a ser utilizados para determinar el acceso o la admisión de personas
+    físicas a centros educativos y de formación profesional a todos los niveles o para distribuir a las
+    personas físicas entre dichos centros
+
+
+    b) Sistemas de IA destinados a ser utilizados para evaluar los resultados del aprendizaje, también
+    cuando dichos resultados se utilicen para orientar el proceso de aprendizaje de las personas físicas
+    en centros educativos y de formación profesional a todos los niveles
+
+
+    c) Sistemas de IA destinados a ser utilizados para evaluar el nivel de educación adecuado que recibirá
+    una persona o al que podrá acceder, en el contexto de los centros educativos y de formación profesional
+    o dentro de estos a todos los niveles
+
+
+    d) Sistemas de IA destinados a ser utilizados para el seguimiento y la detección de comportamientos
+    prohibidos por parte de los estudiantes durante los exámenes en el contexto de los centros educativos
+    y de formación profesional o dentro de estos a todos los niveles'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    3. Education and vocational training:
+
+
+    (a) AI systems intended to be used to determine access or admission or to assign natural persons to
+    educational and vocational training institutions at all levels;
+
+
+    (b) AI systems intended to be used to evaluate learning outcomes, including when those outcomes are
+    used to steer the learning process of natural persons in educational and vocational training institutions
+    at all levels;
+
+
+    (c) AI systems intended to be used for the purpose of assessing the appropriate level of education
+    that an individual will receive or will be able to access, in the context of or within educational
+    and vocational training institutions at all levels;
+
+
+    (d) AI systems intended to be used for monitoring and detecting prohibited behaviour of students during
+    tests in the context of or within educational and vocational training institutions at all levels.'
+- key: annex3_4
+  title_es: Empleo y gestión de trabajadores
+  title_en: Employment and managing workers
+  cite_es: anexo III, punto 4 RIA
+  cite_en: Annex III, point 4 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    4. Empleo, gestión de los trabajadores y acceso al autoempleo:
+
+
+    a) Sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas,
+    en particular para publicar anuncios de empleo específicos, analizar y filtrar las solicitudes de
+    empleo y evaluar a los candidatos
+
+
+    b) Sistemas de IA destinados a ser utilizados para tomar decisiones que afecten a las condiciones
+    de las relaciones de índole laboral o a la promoción o rescisión de relaciones contractuales de índole
+    laboral, para la asignación de tareas a partir de comportamientos individuales o rasgos o características
+    personales o para supervisar y evaluar el rendimiento y el comportamiento de las personas en el marco
+    de dichas relaciones'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    4. Employment, workers’ management and access to self-employment:
+
+
+    (a) AI systems intended to be used for the recruitment or selection of natural persons, in particular
+    to place targeted job advertisements, to analyse and filter job applications, and to evaluate candidates;
+
+
+    (b) AI systems intended to be used to make decisions affecting terms of work-related relationships,
+    the promotion or termination of work-related contractual relationships, to allocate tasks based on
+    individual behaviour or personal traits or characteristics or to monitor and evaluate the performance
+    and behaviour of persons in such relationships.'
+- key: annex3_5
+  title_es: Servicios esenciales, crédito y seguros
+  title_en: Essential services, credit and insurance
+  cite_es: anexo III, punto 5 RIA
+  cite_en: Annex III, point 5 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    5. Acceso a servicios privados esenciales y a servicios y prestaciones públicos esenciales y disfrute
+    de estos servicios y prestaciones:
+
+
+    a) Sistemas de IA destinados a ser utilizados por las autoridades públicas o en su nombre para evaluar
+    la admisibilidad de las personas físicas para beneficiarse de servicios y prestaciones esenciales
+    de asistencia pública, incluidos los servicios de asistencia sanitaria, así como para conceder, reducir
+    o retirar dichos servicios y prestaciones o reclamar su devolución
+
+
+    b) Sistemas de IA destinados a ser utilizados para evaluar la solvencia de personas físicas o establecer
+    su calificación crediticia, salvo los sistemas de IA utilizados al objeto de detectar fraudes financieros
+
+
+    c) Sistemas de IA destinados a ser utilizados para la evaluación de riesgos y la fijación de precios
+    en relación con las personas físicas en el caso de los seguros de vida y de salud
+
+
+    d) Sistemas de IA destinados a ser utilizados para la evaluación y la clasificación de las llamadas
+    de emergencia realizadas por personas físicas o para el envío o el establecimiento de prioridades
+    en el envío de servicios de primera intervención en situaciones de emergencia, por ejemplo, policía,
+    bomberos y servicios de asistencia médica, y en sistemas de triaje de pacientes en el contexto de
+    la asistencia sanitaria de urgencia'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    5. Access to and enjoyment of essential private services and essential public services and benefits:
+
+
+    (a) AI systems intended to be used by public authorities or on behalf of public authorities to evaluate
+    the eligibility of natural persons for essential public assistance benefits and services, including
+    healthcare services, as well as to grant, reduce, revoke, or reclaim such benefits and services;
+
+
+    (b) AI systems intended to be used to evaluate the creditworthiness of natural persons or establish
+    their credit score, with the exception of AI systems used for the purpose of detecting financial fraud;
+
+
+    (c) AI systems intended to be used for risk assessment and pricing in relation to natural persons
+    in the case of life and health insurance;
+
+
+    (d) AI systems intended to evaluate and classify emergency calls by natural persons or to be used
+    to dispatch, or to establish priority in the dispatching of, emergency first response services, including
+    by police, firefighters and medical aid, as well as of emergency healthcare patient triage systems.'
+- key: annex3_6
+  title_es: Aplicación de la ley
+  title_en: Law enforcement
+  cite_es: anexo III, punto 6 RIA
+  cite_en: Annex III, point 6 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    6. Garantía del cumplimiento del Derecho, en la medida en que su uso esté permitido por el Derecho
+    de la Unión o nacional aplicable:
+
+
+    a) Sistemas de IA destinados a ser utilizados por las autoridades garantes del cumplimiento del Derecho,
+    o en su nombre, o por las instituciones, órganos y organismos de la Unión en apoyo de las autoridades
+    garantes del cumplimiento del Derecho, o en su nombre, para evaluar el riesgo de que una persona física
+    sea víctima de delitos
+
+
+    b) Sistemas de IA destinados a ser utilizados por las autoridades garantes del cumplimiento del Derecho,
+    o en su nombre, o por las instituciones, órganos y organismos de la Unión en apoyo de las autoridades
+    garantes del cumplimiento del Derecho como polígrafos o herramientas similares
+
+
+    c) Sistemas de IA destinados a ser utilizados por las autoridades garantes del cumplimiento del Derecho,
+    o en su nombre, o por las instituciones, órganos y organismos de la Unión en apoyo de las autoridades
+    garantes del cumplimiento del Derecho para evaluar la fiabilidad de las pruebas durante la investigación
+    o el enjuiciamiento de delitos
+
+
+    d) Sistemas de IA destinados a ser utilizados por las autoridades garantes del cumplimiento del Derecho,
+    o en su nombre, o por las instituciones, órganos y organismos de la Unión en apoyo de las autoridades
+    garantes del cumplimiento del Derecho para evaluar el riesgo de que una persona física cometa un delito
+    o reincida en la comisión de un delito atendiendo no solo a la elaboración de perfiles de personas
+    físicas mencionada en el artículo 3, punto 4, de la Directiva (UE) 2016/680 o para evaluar rasgos
+    y características de la personalidad o comportamientos delictivos pasados de personas físicas o colectivos
+
+
+    e) Sistemas de IA destinados a ser utilizados por las autoridades garantes del cumplimiento del Derecho,
+    o en su nombre, o por las instituciones, órganos y organismos de la Unión en apoyo de las autoridades
+    garantes del cumplimiento del Derecho para elaborar perfiles de personas físicas, como se menciona
+    en el artículo 3, punto 4, de la Directiva (UE) 2016/680, durante la detección, la investigación o
+    el enjuiciamiento de delitos'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    6. Law enforcement, in so far as their use is permitted under relevant Union or national law:
+
+
+    (a) AI systems intended to be used by or on behalf of law enforcement authorities, or by Union institutions,
+    bodies, offices or agencies in support of law enforcement authorities or on their behalf to assess
+    the risk of a natural person becoming the victim of criminal offences;
+
+
+    (b) AI systems intended to be used by or on behalf of law enforcement authorities or by Union institutions,
+    bodies, offices or agencies in support of law enforcement authorities as polygraphs or similar tools;
+
+
+    (c) AI systems intended to be used by or on behalf of law enforcement authorities, or by Union institutions,
+    bodies, offices or agencies, in support of law enforcement authorities to evaluate the reliability
+    of evidence in the course of the investigation or prosecution of criminal offences;
+
+
+    (d) AI systems intended to be used by law enforcement authorities or on their behalf or by Union institutions,
+    bodies, offices or agencies in support of law enforcement authorities for assessing the risk of a
+    natural person offending or re-offending not solely on the basis of the profiling of natural persons
+    as referred to in Article 3(4) of Directive (EU) 2016/680, or to assess personality traits and characteristics
+    or past criminal behaviour of natural persons or groups;
+
+
+    (e) AI systems intended to be used by or on behalf of law enforcement authorities or by Union institutions,
+    bodies, offices or agencies in support of law enforcement authorities for the profiling of natural
+    persons as referred to in Article 3(4) of Directive (EU) 2016/680 in the course of the detection,
+    investigation or prosecution of criminal offences.'
+- key: annex3_7
+  title_es: Migración, asilo y fronteras
+  title_en: Migration, asylum and borders
+  cite_es: anexo III, punto 7 RIA
+  cite_en: Annex III, point 7 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    7. Migración, asilo y gestión del control fronterizo, en la medida en que su uso esté permitido por
+    el Derecho de la Unión o nacional aplicable:
+
+
+    a) Sistemas de IA destinados a ser utilizados por las autoridades públicas competentes, o en su nombre,
+    o por las instituciones, órganos y organismos de la Unión, como polígrafos o herramientas similares
+
+
+    b) Sistemas de IA destinados a ser utilizados por las autoridades públicas competentes, o en su nombre,
+    o por las instituciones, órganos y organismos de la Unión para evaluar un riesgo, por ejemplo, un
+    riesgo para la seguridad, la salud o de migración irregular, que plantee una persona física que tenga
+    la intención de entrar en el territorio de un Estado miembro o haya entrado en él
+
+
+    c) Sistemas de IA destinados a ser utilizados por las autoridades públicas competentes, o en su nombre,
+    o por las instituciones, órganos y organismos de la Unión para ayudar a las autoridades públicas competentes
+    a examinar las solicitudes de asilo, visado o permiso de residencia y las reclamaciones conexas con
+    el fin de determinar si las personas físicas solicitantes reúnen los requisitos necesarios para que
+    se conceda su solicitud, con inclusión de la evaluación conexa de la fiabilidad de las pruebas
+
+
+    d) Sistemas de IA destinados a ser utilizados por las autoridades públicas competentes, o en su nombre,
+    o por las instituciones, órganos y organismos de la Unión, en el contexto de la migración, el asilo
+    o la gestión del control fronterizo, con el fin de detectar, reconocer o identificar a personas físicas,
+    con excepción de la verificación de documentos de viaje'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    7. Migration, asylum and border control management, in so far as their use is permitted under relevant
+    Union or national law:
+
+
+    (a) AI systems intended to be used by or on behalf of competent public authorities or by Union institutions,
+    bodies, offices or agencies as polygraphs or similar tools;
+
+
+    (b) AI systems intended to be used by or on behalf of competent public authorities or by Union institutions,
+    bodies, offices or agencies to assess a risk, including a security risk, a risk of irregular migration,
+    or a health risk, posed by a natural person who intends to enter or who has entered into the territory
+    of a Member State;
+
+
+    (c) AI systems intended to be used by or on behalf of competent public authorities or by Union institutions,
+    bodies, offices or agencies to assist competent public authorities for the examination of applications
+    for asylum, visa or residence permits and for associated complaints with regard to the eligibility
+    of the natural persons applying for a status, including related assessments of the reliability of
+    evidence;
+
+
+    (d) AI systems intended to be used by or on behalf of competent public authorities, or by Union institutions,
+    bodies, offices or agencies, in the context of migration, asylum or border control management, for
+    the purpose of detecting, recognising or identifying natural persons, with the exception of the verification
+    of travel documents.'
+- key: annex3_8
+  title_es: Justicia y procesos democráticos
+  title_en: Justice and democratic processes
+  cite_es: anexo III, punto 8 RIA
+  cite_en: Annex III, point 8 AI Act
+  text_es: 'Los sistemas de IA de alto riesgo con arreglo al artículo 6, apartado 2, son los sistemas
+    de IA que formen parte de cualquiera de los ámbitos siguientes:
+
+
+    8. Administración de justicia y procesos democráticos:
+
+
+    a) Sistemas de IA destinados a ser utilizados por una autoridad judicial, o en su nombre, para ayudar
+    a una autoridad judicial en la investigación e interpretación de hechos y de la ley, así como en la
+    garantía del cumplimiento del Derecho a un conjunto concreto de hechos, o a ser utilizados de forma
+    similar en una resolución alternativa de litigios;
+
+
+    b) Sistemas de IA destinados a ser utilizados para influir en el resultado de una elección o referéndum
+    o en el comportamiento electoral de personas físicas que ejerzan su derecho de voto en elecciones
+    o referendos. Quedan excluidos los sistemas de IA a cuyos resultados de salida no estén directamente
+    expuestos las personas físicas, como las herramientas utilizadas para organizar, optimizar o estructurar
+    campañas políticas desde un punto de vista administrativo o logístico.'
+  text_en: 'High-risk AI systems pursuant to Article 6(2) are the AI systems listed in any of the following
+    areas:
+
+
+    8. Administration of justice and democratic processes:
+
+
+    (a) AI systems intended to be used by a judicial authority or on their behalf to assist a judicial
+    authority in researching and interpreting facts and the law and in applying the law to a concrete
+    set of facts, or to be used in a similar way in alternative dispute resolution;
+
+
+    (b) AI systems intended to be used for influencing the outcome of an election or referendum or the
+    voting behaviour of natural persons in the exercise of their vote in elections or referenda. This
+    does not include AI systems to the output of which natural persons are not directly exposed, such
+    as tools used to organise, optimise or structure political campaigns from an administrative or logistical
+    point of view.'
+transparency:
+- key: art50_1
+  title_es: Habla o interactúa con personas
+  title_en: Talks or interacts with people
+  cite_es: art. 50.1 RIA
+  cite_en: Art. 50(1) AI Act
+  text_es: 1. Los proveedores garantizarán que los sistemas de IA destinados a interactuar directamente
+    con personas físicas se diseñen y desarrollen de forma que las personas físicas de que se trate estén
+    informadas de que están interactuando con un sistema de IA, excepto cuando resulte evidente desde
+    el punto de vista de una persona física razonablemente informada, atenta y perspicaz, teniendo en
+    cuenta las circunstancias y el contexto de utilización. Esta obligación no se aplicará a los sistemas
+    de IA autorizados por ley para detectar, prevenir, investigar o enjuiciar delitos, con sujeción a
+    las garantías adecuadas para los derechos y libertades de terceros, salvo que estos sistemas estén
+    a disposición del público para denunciar un delito penal.
+  text_en: 1. Providers shall ensure that AI systems intended to interact directly with natural persons
+    are designed and developed in such a way that the natural persons concerned are informed that they
+    are interacting with an AI system, unless this is obvious from the point of view of a natural person
+    who is reasonably well-informed, observant and circumspect, taking into account the circumstances
+    and the context of use. This obligation shall not apply to AI systems authorised by law to detect,
+    prevent, investigate or prosecute criminal offences, subject to appropriate safeguards for the rights
+    and freedoms of third parties, unless those systems are available for the public to report a criminal
+    offence.
+- key: art50_2
+  title_es: Genera audio, imagen, vídeo o texto
+  title_en: Generates audio, images, video or text
+  cite_es: art. 50.2 RIA
+  cite_en: Art. 50(2) AI Act
+  text_es: 2. Los proveedores de sistemas de IA, entre los que se incluyen los sistemas de IA de uso general,
+    que generen contenido sintético de audio, imagen, vídeo o texto, velarán por que los resultados de
+    salida del sistema de IA estén marcados en un formato legible por máquina y que sea posible detectar
+    que han sido generados o manipulados de manera artificial. Los proveedores velarán por que sus soluciones
+    técnicas sean eficaces, interoperables, sólidas y fiables en la medida en que sea técnicamente viable,
+    teniendo en cuenta las particularidades y limitaciones de los diversos tipos de contenido, los costes
+    de aplicación y el estado actual de la técnica generalmente reconocido, según se refleje en las normas
+    técnicas pertinentes. Esta obligación no se aplicará en la medida en que los sistemas de IA desempeñen
+    una función de apoyo a la edición estándar o no alteren sustancialmente los datos de entrada facilitados
+    por el responsable del despliegue o su semántica, o cuando estén autorizados por ley para detectar,
+    prevenir, investigar o enjuiciar delitos.
+  text_en: 2. Providers of AI systems, including general-purpose AI systems, generating synthetic audio,
+    image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable
+    format and detectable as artificially generated or manipulated. Providers shall ensure their technical
+    solutions are effective, interoperable, robust and reliable as far as this is technically feasible,
+    taking into account the specificities and limitations of various types of content, the costs of implementation
+    and the generally acknowledged state of the art, as may be reflected in relevant technical standards.
+    This obligation shall not apply to the extent the AI systems perform an assistive function for standard
+    editing or do not substantially alter the input data provided by the deployer or the semantics thereof,
+    or where authorised by law to detect, prevent, investigate or prosecute criminal offences.
+- key: art50_3
+  title_es: Reconoce emociones o clasifica por datos biométricos
+  title_en: Recognises emotions or categorises by biometric data
+  cite_es: art. 50.3 RIA
+  cite_en: Art. 50(3) AI Act
+  text_es: 3. Los responsables del despliegue de un sistema de reconocimiento de emociones o de un sistema
+    de categorización biométrica informarán del funcionamiento del sistema a las personas físicas expuestas
+    a él y tratarán sus datos personales de conformidad con los Reglamentos (UE) 2016/679 y (UE) 2018/1725
+    y con la Directiva (UE) 2016/680, según corresponda. Esta obligación no se aplicará a los sistemas
+    de IA utilizados para la categorización biométrica y el reconocimiento de emociones que hayan sido
+    autorizados por ley para detectar, prevenir e investigar delitos, con sujeción a las garantías adecuadas
+    para los derechos y libertades de terceros y de conformidad con el Derecho de la Unión.
+  text_en: 3. Deployers of an emotion recognition system or a biometric categorisation system shall inform
+    the natural persons exposed thereto of the operation of the system, and shall process the personal
+    data in accordance with Regulations (EU) 2016/679 and (EU) 2018/1725 and Directive (EU) 2016/680,
+    as applicable. This obligation shall not apply to AI systems used for biometric categorisation and
+    emotion recognition, which are permitted by law to detect, prevent or investigate criminal offences,
+    subject to appropriate safeguards for the rights and freedoms of third parties, and in accordance
+    with Union law.
+- key: art50_4_deep_fake
+  title_es: Publica ultrasuplantaciones
+  title_en: Publishes deep fakes
+  cite_es: art. 50.4, párrafo primero RIA
+  cite_en: Art. 50(4), first subparagraph AI Act
+  text_es: 4. Los responsables del despliegue de un sistema de IA que genere o manipule imágenes o contenidos
+    de audio o vídeo que constituyan una ultrafalsificación harán público que estos contenidos o imágenes
+    han sido generados o manipulados de manera artificial. Esta obligación no se aplicará cuando la ley
+    autorice su uso para para detectar, prevenir, investigar o enjuiciar delitos. Cuando el contenido
+    forme parte de una obra o programa manifiestamente creativos, satíricos, artísticos, de ficción o
+    análogos, las obligaciones de transparencia establecidas en el presente apartado se limitarán a la
+    obligación de hacer pública la existencia de dicho contenido generado o manipulado artificialmente
+    de una manera adecuada que no dificulte la exhibición o el disfrute de la obra.
+  text_en: 4. Deployers of an AI system that generates or manipulates image, audio or video content constituting
+    a deep fake, shall disclose that the content has been artificially generated or manipulated. This
+    obligation shall not apply where the use is authorised by law to detect, prevent, investigate or prosecute
+    criminal offence. Where the content forms part of an evidently artistic, creative, satirical, fictional
+    or analogous work or programme, the transparency obligations set out in this paragraph are limited
+    to disclosure of the existence of such generated or manipulated content in an appropriate manner that
+    does not hamper the display or enjoyment of the work.
+- key: art50_4_text
+  title_es: Publica textos sobre asuntos de interés público
+  title_en: Publishes texts on matters of public interest
+  cite_es: art. 50.4, párrafo segundo RIA
+  cite_en: Art. 50(4), second subparagraph AI Act
+  text_es: Los responsables del despliegue de un sistema de IA que genere o manipule texto que se publique
+    con el fin de informar al público sobre asuntos de interés público divulgarán que el texto se ha generado
+    o manipulado de manera artificial. Esta obligación no se aplicará cuando el uso esté autorizado por
+    ley para detectar, prevenir, investigar o enjuiciar delitos, o cuando el contenido generado por IA
+    haya sido sometido a un proceso de revisión humana o de control editorial y cuando una persona física
+    o jurídica tenga la responsabilidad editorial por la publicación del contenido.
+  text_en: Deployers of an AI system that generates or manipulates text which is published with the purpose
+    of informing the public on matters of public interest shall disclose that the text has been artificially
+    generated or manipulated. This obligation shall not apply where the use is authorised by law to detect,
+    prevent, investigate or prosecute criminal offences or where the AI-generated content has undergone
+    a process of human review or editorial control and where a natural or legal person holds editorial
+    responsibility for the publication of the content.
+high_risk_exception:
+  key: art6_3
+  title_es: Cuándo un sistema del anexo III no es de alto riesgo
+  title_en: When an Annex III system is not high-risk
+  cite_es: art. 6, apartados 3 y 4 RIA
+  cite_en: Art. 6(3) and (4) AI Act
+  text_es: '3. No obstante lo dispuesto en el apartado 2, un sistema de IA a que se refiere el anexo III
+    no se considerará de alto riesgo cuando no plantee un riesgo importante de causar un perjuicio a la
+    salud, la seguridad o los derechos fundamentales de las personas físicas, también al no influir sustancialmente
+    en el resultado de la toma de decisiones.
+
+
+    El párrafo primero se aplicará cuando se cumpla cualquiera de las condiciones siguientes:
+
+
+    a) que el sistema de IA esté destinado a realizar una tarea de procedimiento limitada;
+
+
+    b) que el sistema de IA esté destinado a mejorar el resultado de una actividad humana previamente
+    realizada;
+
+
+    c) que el sistema de IA esté destinado a detectar patrones de toma de decisiones o desviaciones con
+    respecto a patrones de toma de decisiones anteriores y no esté destinado a sustituir la valoración
+    humana previamente realizada sin una revisión humana adecuada, ni a influir en ella, o
+
+
+    d) que el sistema de IA esté destinado a realizar una tarea preparatoria para una evaluación que sea
+    pertinente a efectos de los casos de uso enumerados en el anexo III.
+
+
+    No obstante lo dispuesto en el párrafo primero, los sistemas de IA a que se refiere el anexo III siempre
+    se considerarán de alto riesgo cuando el sistema de IA efectúe la elaboración de perfiles de personas
+    físicas.
+
+
+    4. El proveedor que considere que un sistema de IA contemplado en el anexo III no es de alto riesgo
+    documentará su evaluación antes de que dicho sistema sea introducido en el mercado o puesto en servicio.
+    Dicho proveedor estará sujeto a la obligación de registro establecida en el artículo 49, apartado
+    2. A petición de las autoridades nacionales competentes, el proveedor facilitará la documentación
+    de la evaluación.'
+  text_en: '3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered
+    to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental
+    rights of natural persons, including by not materially influencing the outcome of decision making.
+
+
+    The first subparagraph shall apply where any of the following conditions is fulfilled:
+
+
+    (a) the AI system is intended to perform a narrow procedural task;
+
+
+    (b) the AI system is intended to improve the result of a previously completed human activity;
+
+
+    (c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making
+    patterns and is not meant to replace or influence the previously completed human assessment, without
+    proper human review; or
+
+
+    (d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes
+    of the use cases listed in Annex III.
+
+
+    Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered
+    to be high-risk where the AI system performs profiling of natural persons.
+
+
+    4. A provider who considers that an AI system referred to in Annex III is not high-risk shall document
+    its assessment before that system is placed on the market or put into service. Such provider shall
+    be subject to the registration obligation set out in Article 49(2). Upon request of national competent
+    authorities, the provider shall provide the documentation of the assessment.'
+impact:
+  key: art27
+  title_es: Evaluación de impacto en los derechos fundamentales
+  title_en: Fundamental rights impact assessment
+  cite_es: art. 27, apartados 1 a 4 RIA
+  cite_en: Art. 27(1) to (4) AI Act
+  text_es: '1. Antes de desplegar uno de los sistemas de IA de alto riesgo a que se refiere el artículo
+    6, apartado 2, con excepción de los sistemas de IA de alto riesgo destinados a ser utilizados en el
+    ámbito enumerado en el anexo III, punto 2, los responsables del despliegue que sean organismos de
+    Derecho público, o entidades privadas que prestan servicios públicos, y los responsable del despliegue
+    de sistemas de IA de alto riesgo a que se refiere el anexo III, punto 5, letras b) y c), llevarán
+    a cabo una evaluación del impacto que la utilización de dichos sistemas puede tener en los derechos
+    fundamentales. A tal fin, los responsables del despliegue llevarán a cabo una evaluación que consistirá
+    en:
+
+
+    a) una descripción de los procesos del responsable del despliegue en los que se utilizará el sistema
+    de IA de alto riesgo en consonancia con su finalidad prevista;
+
+
+    b) una descripción del período de tiempo durante el cual se prevé utilizar cada sistema de IA de alto
+    riesgo y la frecuencia con la que está previsto utilizarlo;
+
+
+    c) las categorías de personas físicas y colectivos que puedan verse afectados por su utilización en
+    el contexto específico;
+
+
+    d) los riesgos de perjuicio específicos que puedan afectar a las categorías de personas físicas y
+    colectivos determinadas con arreglo a la letra c) del presente apartado, teniendo en cuenta la información
+    facilitada por el proveedor con arreglo al artículo 13;
+
+
+    e) una descripción de la aplicación de medidas de supervisión humana, de acuerdo con las instrucciones
+    de uso;
+
+
+    f) las medidas que deben adoptarse en caso de que dichos riesgos se materialicen, incluidos los acuerdos
+    de gobernanza interna y los mecanismos de reclamación.
+
+
+    2. La obligación descrita con arreglo al apartado 1 se aplicará al primer uso del sistema de IA de
+    alto riesgo. En casos similares, el responsable del despliegue podrá basarse en evaluaciones de impacto
+    relativas a los derechos fundamentales realizadas previamente o a evaluaciones de impacto existentes
+    realizadas por los proveedores. Si, durante el uso del sistema de IA de alto riesgo, el responsable
+    del despliegue considera que alguno de los elementos enumerados en el apartado 1 ha cambiado o ha
+    dejado de estar actualizado, adoptará las medidas necesarias para actualizar la información.
+
+
+    3. Una vez realizada la evaluación a que se refiere el apartado 1 del presente artículo, el responsable
+    del despliegue notificará sus resultados a la autoridad de vigilancia del mercado, presentando el
+    modelo cumplimentado a que se refiere el apartado 5 del presente artículo. En el caso contemplado
+    en el artículo 46, apartado 1, los responsables del despliegue podrán quedar exentos de esta obligación
+    de notificación.
+
+
+    4. Si ya se cumplen cualesquiera de las obligaciones establecidas en el presente artículo mediante
+    la evaluación de impacto relativa a la protección de datos realizada en virtud del artículo 35 del
+    Reglamento (UE) 2016/679 o del artículo 27 de la Directiva (UE) 2016/680, el responsable del despliegue
+    podrá, al llevar a cabo la evaluación de impacto relativa a los derechos fundamentales a que se refiere
+    el apartado 1 del presente artículo, incluir referencias cruzadas a las secciones pertinentes de dicha
+    evaluación de impacto relativa a la protección de datos o incluir las partes pertinentes de esta en
+    la evaluación de impacto relativa a los derechos fundamentales.'
+  text_en: '1. Prior to deploying a high-risk AI system referred to in Article 6(2), with the exception
+    of high-risk AI systems intended to be used in the area listed in point 2 of Annex III, deployers
+    that are bodies governed by public law, or are private entities providing public services, and deployers
+    of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment
+    of the impact on fundamental rights that the use of such system may produce. For that purpose, deployers
+    shall perform an assessment consisting of:
+
+
+    (a) a description of the deployer’s processes in which the high-risk AI system will be used in line
+    with its intended purpose;
+
+
+    (b) a description of the period of time within which, and the frequency with which, each high-risk
+    AI system is intended to be used;
+
+
+    (c) the categories of natural persons and groups likely to be affected by its use in the specific
+    context;
+
+
+    (d) the specific risks of harm likely to have an impact on the categories of natural persons or groups
+    of persons identified pursuant to point (c) of this paragraph, taking into account the information
+    given by the provider pursuant to Article 13;
+
+
+    (e) a description of the implementation of human oversight measures, according to the instructions
+    for use;
+
+
+    (f) the measures to be taken in the case of the materialisation of those risks, including the arrangements
+    for internal governance and complaint mechanisms.
+
+
+    2. The obligation laid down in paragraph 1 applies to the first use of the high-risk AI system. The
+    deployer may, in similar cases, rely on previously conducted fundamental rights impact assessments
+    or existing impact assessments carried out by provider. If, during the use of the high-risk AI system,
+    the deployer considers that any of the elements listed in paragraph 1 has changed or is no longer
+    up to date, the deployer shall take the necessary steps to update the information.
+
+
+    3. Once the assessment referred to in paragraph 1 of this Article has been performed, the deployer
+    shall notify the market surveillance authority of its results, submitting the filled-out template
+    referred to in paragraph 5 of this Article as part of the notification. In the case referred to in
+    Article 46(1), deployers may be exempt from that obligation to notify.
+
+
+    4. If any of the obligations laid down in this Article is already met through the data protection
+    impact assessment conducted pursuant to Article 35 of Regulation (EU) 2016/679 or Article 27 of Directive
+    (EU) 2016/680, the deployer may, when conducting the fundamental rights impact assessment referred
+    to in paragraph 1 of this Article, include cross-references to the relevant sections of that data
+    protection impact assessment or include relevant parts thereof in the fundamental rights impact assessment.'
+application:
+  key: art113
+  title_es: Desde cuándo se aplica
+  title_en: When it applies
+  cite_es: art. 113 RIA
+  cite_en: Art. 113 AI Act
+  text_es: 'El presente Reglamento entrará en vigor a los veinte días de su publicación en el Diario Oficial
+    de la Unión Europea.
+
+
+    Será aplicable a partir del 2 de agosto de 2026.
+
+
+    No obstante:
+
+
+    a) los capítulos I y II serán aplicables a partir del 2 de febrero de 2025, a excepción del artículo
+    5, apartado 1, párrafo primero, letras b bis) y b ter), y el artículo 5, apartado 1 bis, y apartado
+    1 ter, que serán aplicables a partir del 2 de diciembre de 2026;
+
+
+    b) el capítulo III, sección 4, el capítulo V, el capítulo VII y el capítulo XII y el artículo 78 serán
+    aplicables a partir del 2 de agosto de 2025, a excepción del artículo 101;
+
+
+    c) el capítulo III, secciones 1, 2 y 3, con excepción de su artículo 6, apartado 5, será aplicable
+    a partir del:
+
+
+    i) 2 de diciembre de 2027 en lo que respecta a los sistemas de IA clasificados como de alto riesgo
+    en virtud del artículo 6, apartado 2, y el anexo III, y
+
+
+    ii) 2 de agosto de 2028 en lo que respecta a los sistemas de IA clasificados como de alto riesgo en
+    virtud del artículo 6, apartado 1, y al anexo I;
+
+
+    d) los artículos 102 a 110 serán aplicables a partir del 27 de julio de 2026.'
+  text_en: 'This Regulation shall enter into force on the twentieth day following that of its publication
+    in the Official Journal of the European Union.
+
+
+    It shall apply from 2 August 2026.
+
+
+    However:
+
+
+    (a) Chapters I and II shall apply from 2 February 2025, with the exception of Article 5(1), first
+    subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026;
+
+
+    (b) Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from
+    2 August 2025, with the exception of Article 101;
+
+
+    (c) Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5), shall apply from:
+
+
+    (i) 2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex
+    III; and
+
+
+    (ii) 2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex
+    I;
+
+
+    (d) Articles 102 to 110 shall apply from 27 July 2026.'

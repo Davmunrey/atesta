@@ -69,6 +69,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |
 | Privacy | `privacy_profiles`, `privacy_reviews`, `processing_activities`, `processing_activity_versions`, `supplier_processing`, `impact_screenings`, `impact_assessments`, `impact_decisions`, `privacy_requests`, `privacy_request_updates`, `incident_breaches` |
 | Assets and links | `assets`, `asset_versions`, `asset_reviews`, `record_links` (which record names which: a service its suppliers and assets, an incident what it is about; the latest row of each pair stands) |
+| AI systems | `ai_systems`, `ai_system_versions`, `ai_system_assessments` (what an administrator decided about one version) |
 | Regulatory watch | `law_change_reviews` |
 | Risk | `risk_analyses`, `risk_asset_revisions`, `risk_threat_revisions`, `risks`, `risk_versions`, `risk_evaluations`, `risk_appetites` |
 

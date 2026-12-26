@@ -58,6 +58,7 @@ Start with the question you have.
 
 - [account-deletion](specs/account-deletion.md)
 - [ai-drafts](specs/ai-drafts.md)
+- [ai-systems](specs/ai-systems.md)
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [assistant](specs/assistant.md)

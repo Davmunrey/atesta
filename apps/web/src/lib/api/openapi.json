@@ -1786,6 +1786,142 @@
         "title": "AgentClient",
         "type": "object"
       },
+      "AiAssessmentIn": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Categories",
+            "type": "array"
+          },
+          "decided_on": {
+            "format": "date",
+            "title": "Decided On",
+            "type": "string"
+          },
+          "effects": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Effects",
+            "type": "string"
+          },
+          "measures": {
+            "default": "",
+            "maxLength": 5000,
+            "title": "Measures",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AiSystemOutcome"
+          },
+          "reasoning": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "effects",
+          "outcome",
+          "reasoning",
+          "decided_on"
+        ],
+        "title": "AiAssessmentIn",
+        "type": "object"
+      },
+      "AiAssessmentOut": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "decided_on": {
+            "format": "date",
+            "title": "Decided On",
+            "type": "string"
+          },
+          "effects": {
+            "title": "Effects",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AiSystemOutcome"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version_id",
+          "categories",
+          "effects",
+          "measures",
+          "outcome",
+          "reasoning",
+          "decided_on",
+          "next_review_on",
+          "recorded_at"
+        ],
+        "title": "AiAssessmentOut",
+        "type": "object"
+      },
       "AiDraft": {
         "description": "A proposal: nothing of it is recorded.",
         "properties": {
@@ -1874,6 +2010,88 @@
         "title": "AiDraftSource",
         "type": "object"
       },
+      "AiRules": {
+        "additionalProperties": false,
+        "properties": {
+          "application": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "high_risk": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "High Risk",
+            "type": "array"
+          },
+          "high_risk_exception": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "prohibited": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Prohibited",
+            "type": "array"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RuleSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "transparency": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Transparency",
+            "type": "array"
+          },
+          "verified_on": {
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewed_by",
+          "verified_on",
+          "sources",
+          "definition",
+          "roles",
+          "prohibited",
+          "high_risk",
+          "transparency",
+          "high_risk_exception",
+          "impact",
+          "application"
+        ],
+        "title": "AiRules",
+        "type": "object"
+      },
       "AiSettingIn": {
         "properties": {
           "enabled": {
@@ -1952,6 +2170,702 @@
           "available"
         ],
         "title": "AiStatus",
+        "type": "object"
+      },
+      "AiSystemChangeIn": {
+        "properties": {
+          "data": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "model": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "oversight": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Oversight",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Owner",
+            "type": "string"
+          },
+          "people": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "People",
+            "type": "string"
+          },
+          "personal_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Data"
+          },
+          "purpose": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Roles",
+            "type": "array"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "version_id"
+        ],
+        "title": "AiSystemChangeIn",
+        "type": "object"
+      },
+      "AiSystemDetail": {
+        "properties": {
+          "assessments": {
+            "items": {
+              "$ref": "#/components/schemas/AiAssessmentOut"
+            },
+            "title": "Assessments",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "oversight": {
+            "title": "Oversight",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "personal_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Data"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AiSystemState"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "use": {
+            "$ref": "#/components/schemas/AiSystemUse"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/AiSystemVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "roles",
+          "supplier_id",
+          "model",
+          "data",
+          "personal_data",
+          "people",
+          "owner",
+          "oversight",
+          "started_on",
+          "ended_on",
+          "id",
+          "version_id",
+          "supplier_name",
+          "use",
+          "state",
+          "categories",
+          "next_review_on",
+          "versions",
+          "assessments"
+        ],
+        "title": "AiSystemDetail",
+        "type": "object"
+      },
+      "AiSystemIn": {
+        "properties": {
+          "data": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "model": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "oversight": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Oversight",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Owner",
+            "type": "string"
+          },
+          "people": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "People",
+            "type": "string"
+          },
+          "personal_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Data"
+          },
+          "purpose": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Roles",
+            "type": "array"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          }
+        },
+        "required": [
+          "name",
+          "purpose"
+        ],
+        "title": "AiSystemIn",
+        "type": "object"
+      },
+      "AiSystemOut": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "oversight": {
+            "title": "Oversight",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "personal_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Data"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AiSystemState"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "use": {
+            "$ref": "#/components/schemas/AiSystemUse"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "roles",
+          "supplier_id",
+          "model",
+          "data",
+          "personal_data",
+          "people",
+          "owner",
+          "oversight",
+          "started_on",
+          "ended_on",
+          "id",
+          "version_id",
+          "supplier_name",
+          "use",
+          "state",
+          "categories",
+          "next_review_on"
+        ],
+        "title": "AiSystemOut",
+        "type": "object"
+      },
+      "AiSystemOutcome": {
+        "enum": [
+          "proceed",
+          "stop"
+        ],
+        "type": "string"
+      },
+      "AiSystemState": {
+        "enum": [
+          "unassessed",
+          "changed",
+          "proceed",
+          "stop"
+        ],
+        "type": "string"
+      },
+      "AiSystemUse": {
+        "enum": [
+          "planned",
+          "in_use",
+          "ended"
+        ],
+        "type": "string"
+      },
+      "AiSystemVersionOut": {
+        "properties": {
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "oversight": {
+            "title": "Oversight",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "personal_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Data"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "roles",
+          "supplier_id",
+          "model",
+          "data",
+          "personal_data",
+          "people",
+          "owner",
+          "oversight",
+          "started_on",
+          "ended_on",
+          "id",
+          "supplier_name",
+          "recorded_at"
+        ],
+        "title": "AiSystemVersionOut",
         "type": "object"
       },
       "Amount": {
@@ -11188,7 +12102,10 @@
               "supplier_followup",
               "client_questionnaire",
               "employee_report",
-              "account_changes"
+              "account_changes",
+              "ai_system_assessment",
+              "ai_system_stopped",
+              "ai_system_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -21398,7 +22315,8 @@
               "meeting",
               "privacy_request",
               "processing_activity",
-              "client_questionnaire"
+              "client_questionnaire",
+              "ai_system"
             ],
             "title": "Kind",
             "type": "string"
@@ -23786,7 +24704,8 @@
                   "meeting",
                   "privacy_request",
                   "processing_activity",
-                  "client_questionnaire"
+                  "client_questionnaire",
+                  "ai_system"
                 ],
                 "type": "string"
               },
@@ -24728,7 +25647,8 @@
               "meeting",
               "privacy_request",
               "processing_activity",
-              "client_questionnaire"
+              "client_questionnaire",
+              "ai_system"
             ],
             "title": "Kind",
             "type": "string"
@@ -24764,6 +25684,7 @@
           "key": {
             "enum": [
               "access_reviews",
+              "ai_systems",
               "assets",
               "audits",
               "continuity",
@@ -36691,6 +37612,356 @@
         "summary": "Set Ai",
         "tags": [
           "ai"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/ai-rules": {
+      "get": {
+        "description": "The official texts behind the register, for its page to quote.",
+        "operationId": "read_ai_rules_api_v1_orgs__org_id__ai_rules_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiRules"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Ai Rules",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/ai-systems": {
+      "get": {
+        "operationId": "list_ai_systems_api_v1_orgs__org_id__ai_systems_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSystemOut"
+                  },
+                  "title": "Response List Ai Systems Api V1 Orgs  Org Id  Ai Systems Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ai Systems",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_ai_system_api_v1_orgs__org_id__ai_systems_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSystemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSystemDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Ai System",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/ai-systems/{system_id}": {
+      "get": {
+        "operationId": "read_ai_system_api_v1_orgs__org_id__ai_systems__system_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "system_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "System Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSystemDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Ai System",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole system as a new version; saving without a change records nothing.",
+        "operationId": "change_ai_system_api_v1_orgs__org_id__ai_systems__system_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "system_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "System Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSystemChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSystemDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Ai System",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/ai-systems/{system_id}/assessments": {
+      "post": {
+        "operationId": "assess_ai_system_api_v1_orgs__org_id__ai_systems__system_id__assessments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "system_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "System Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiAssessmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSystemDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Assess Ai System",
+        "tags": [
+          "compliance"
         ]
       }
     },

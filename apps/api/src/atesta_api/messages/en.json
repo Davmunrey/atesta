@@ -197,6 +197,7 @@
       "privacy_request": "Rights request “{title}”: time limit {date}",
       "privacy_register_review": "Record of processing activities: confirm it by {date}",
       "impact_review": "Impact assessment of “{title}”: review on {date}",
+      "ai_system_review": "AI system “{title}”: review its assessment on {date}",
       "objective": "Objective “{title}”: due on {date}",
       "objective_check": "Objective “{title}”: a new value is due on {date}",
       "meeting": "Meeting “{title}”: planned for {date}",
@@ -794,6 +795,18 @@
   "assets": {
     "title": "Asset inventory: review",
     "reviewed": "{reviewer} reviewed the asset inventory on {date}. Assets in use: {in_use}; without an owner: {unowned}. Recorded by {who}."
+  },
+  "ai_systems": {
+    "title": "AI system assessed: {name}",
+    "assessed": "Assessment of the AI system “{name}”. Decision: {outcome}. Decided on {date}; recorded by {who}.",
+    "categories": "Official categories that apply, as a person recorded them: {categories}.",
+    "no_categories": "The person recorded that none of the official categories applies.",
+    "reasons": "Reasons: {text}",
+    "next_review": "Next review: {date}.",
+    "outcome": {
+      "proceed": "go ahead",
+      "stop": "do not use it"
+    }
   },
   "client_answers": {
     "yes": "Yes",

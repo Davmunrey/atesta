@@ -8,7 +8,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const org = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const base = "/api/v1/orgs/primary";
-const KEYS = ["access_reviews", "assets", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"];
+const KEYS = ["access_reviews", "ai_systems", "assets", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"];
 const recordUse = (needed: string[], used: string[] = []) => KEYS.map((key) => ({ key, needed: needed.includes(key), used: used.includes(key) }));
 const policy = { id: "p", title: "p", location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: null, next_review_on: null };
 const closed = { id: "t", title: "t", material_url: "https://example.com", closes_on: "2026-11-02", created_at: "2026-11-01T00:00:00Z", closed_at: "2026-11-02T00:00:00Z", acknowledged: 1 };
@@ -18,6 +18,7 @@ function show(answers: Record<string, [number, unknown]> = {}) {
     ...Object.fromEntries(["policies", "access-reviews", "training-campaigns", "incidents", "suppliers", "internal-audits", "continuity", "objectives", "meetings", "privacy/requests"].map((p) => [`GET ${base}/${p}`, [200, []]])),
     [`GET ${base}/risks`]: [200, { risks: [], analyses: [], supplier_candidates: [], appetite: null }],
     [`GET ${base}/assets`]: [200, { assets: [], reviews: [], missing: [] }],
+    [`GET ${base}/ai-systems`]: [200, []],
     [`GET ${base}/privacy/register`]: [200, { profile: null, activities: [], reviews: [], next_review_on: null, processors: [] }],
     [`GET ${base}/record-use`]: [200, recordUse(KEYS)],
     ...answers,
@@ -37,11 +38,11 @@ it("lists every register once in the order of the menu, with what each needs", a
   const asked = "Nothing recorded yet. A framework you follow may ask for it.";
   expect(await table()).toEqual([
     ["Compliance"], ["Policies", "1 policy not approved.", "Needs action"], ["Governance", asked, ""], ["Privacy", asked, ""],
-    ["Risks"], ["Risks", asked, ""], ["Assets", asked, ""], ["Suppliers", asked, ""], ["Business continuity", asked, ""], ["Incidents", asked, ""],
+    ["Risks"], ["Risks", asked, ""], ["Assets", asked, ""], ["AI systems", asked, ""], ["Suppliers", asked, ""], ["Business continuity", asked, ""], ["Incidents", asked, ""],
     ["People"], ["Training", "No open training courses. The last one closed on 2 Nov 2026.", "Nothing pending"], ["Access reviews", asked, ""],
     ["Audit"], ["Audits", asked, ""],
   ]);
-  expect(standing()).toBe("Needs action 1 record needs action and 9 records are empty though a framework may ask for them.");
+  expect(standing()).toBe("Needs action 1 record needs action and 10 records are empty though a framework may ask for them.");
   expect(screen.getByRole("link", { name: "Assets" }).getAttribute("href")).toBe("/app/assets?org=primary");
 });
 
@@ -50,7 +51,7 @@ it("puts at the end what is empty and nothing asks for, never what holds somethi
     [`GET ${base}/training-campaigns`]: [200, [closed]], [`GET ${base}/access-reviews`]: [200, [{ id: "a", title: "a", system: "M365", due_on: null, created_at: "2024-03-01T00:00:00Z", closed_at: "2024-03-02T12:00:00Z", total: 1, keep: 1, revoke: 0, pending: 0 }]] });
   const rows = await table();
   expect(rows.map(([name]) => name)).toEqual(["Compliance", "Policies", "People", "Training", "Access reviews", "Not asked for yet",
-    "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Business continuity", "Incidents", "Audits"]);
+    "Governance", "Privacy", "Risks", "Assets", "AI systems", "Suppliers", "Business continuity", "Incidents", "Audits"]);
   expect(rows.at(-1)).toEqual(["Audits", "Nothing recorded yet.", ""]);
 });
 

@@ -1017,6 +1017,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/ai-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Ai Rules
+         * @description The official texts behind the register, for its page to quote.
+         */
+        get: operations["read_ai_rules_api_v1_orgs__org_id__ai_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai-systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ai Systems */
+        get: operations["list_ai_systems_api_v1_orgs__org_id__ai_systems_get"];
+        put?: never;
+        /** Create Ai System */
+        post: operations["create_ai_system_api_v1_orgs__org_id__ai_systems_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai-systems/{system_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Ai System */
+        get: operations["read_ai_system_api_v1_orgs__org_id__ai_systems__system_id__get"];
+        /**
+         * Change Ai System
+         * @description The whole system as a new version; saving without a change records nothing.
+         */
+        put: operations["change_ai_system_api_v1_orgs__org_id__ai_systems__system_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai-systems/{system_id}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assess Ai System */
+        post: operations["assess_ai_system_api_v1_orgs__org_id__ai_systems__system_id__assessments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/api-tokens": {
         parameters: {
             query?: never;
@@ -7015,6 +7091,67 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AiAssessmentIn */
+        AiAssessmentIn: {
+            /** Categories */
+            categories?: string[];
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+            /** Effects */
+            effects: string;
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            /** Next Review On */
+            next_review_on?: string | null;
+            outcome: components["schemas"]["AiSystemOutcome"];
+            /** Reasoning */
+            reasoning: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** AiAssessmentOut */
+        AiAssessmentOut: {
+            /** Categories */
+            categories: string[];
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+            /** Effects */
+            effects: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Measures */
+            measures: string;
+            /** Next Review On */
+            next_review_on: string | null;
+            outcome: components["schemas"]["AiSystemOutcome"];
+            /** Reasoning */
+            reasoning: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
         /**
          * AiDraft
          * @description A proposal: nothing of it is recorded.
@@ -7049,6 +7186,27 @@ export interface components {
             id: string;
             /** Text */
             text: string;
+        };
+        /** AiRules */
+        AiRules: {
+            application: components["schemas"]["Rule"];
+            definition: components["schemas"]["Rule"];
+            /** High Risk */
+            high_risk: components["schemas"]["Rule"][];
+            high_risk_exception: components["schemas"]["Rule"];
+            impact: components["schemas"]["Rule"];
+            /** Prohibited */
+            prohibited: components["schemas"]["Rule"][];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Roles */
+            roles: components["schemas"]["Rule"][];
+            /** Sources */
+            sources: components["schemas"]["RuleSource"][];
+            /** Transparency */
+            transparency: components["schemas"]["Rule"][];
+            /** Verified On */
+            verified_on: string;
         };
         /** AiSettingIn */
         AiSettingIn: {
@@ -7085,6 +7243,234 @@ export interface components {
              * @default 0
              */
             used_percent: number;
+        };
+        /** AiSystemChangeIn */
+        AiSystemChangeIn: {
+            /**
+             * Data
+             * @default
+             */
+            data: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /** Name */
+            name: string;
+            /**
+             * Oversight
+             * @default
+             */
+            oversight: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /**
+             * People
+             * @default
+             */
+            people: string;
+            /** Personal Data */
+            personal_data?: boolean | null;
+            /** Purpose */
+            purpose: string;
+            /** Roles */
+            roles?: string[];
+            /** Started On */
+            started_on?: string | null;
+            /** Supplier Id */
+            supplier_id?: string | null;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** AiSystemDetail */
+        AiSystemDetail: {
+            /** Assessments */
+            assessments: components["schemas"]["AiAssessmentOut"][];
+            /** Categories */
+            categories: string[];
+            /** Data */
+            data: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string;
+            /** Name */
+            name: string;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Oversight */
+            oversight: string;
+            /** Owner */
+            owner: string;
+            /** People */
+            people: string;
+            /** Personal Data */
+            personal_data: boolean | null;
+            /** Purpose */
+            purpose: string;
+            /** Roles */
+            roles: string[];
+            /** Started On */
+            started_on: string | null;
+            state: components["schemas"]["AiSystemState"];
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            use: components["schemas"]["AiSystemUse"];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Versions */
+            versions: components["schemas"]["AiSystemVersionOut"][];
+        };
+        /** AiSystemIn */
+        AiSystemIn: {
+            /**
+             * Data
+             * @default
+             */
+            data: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /** Name */
+            name: string;
+            /**
+             * Oversight
+             * @default
+             */
+            oversight: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /**
+             * People
+             * @default
+             */
+            people: string;
+            /** Personal Data */
+            personal_data?: boolean | null;
+            /** Purpose */
+            purpose: string;
+            /** Roles */
+            roles?: string[];
+            /** Started On */
+            started_on?: string | null;
+            /** Supplier Id */
+            supplier_id?: string | null;
+        };
+        /** AiSystemOut */
+        AiSystemOut: {
+            /** Categories */
+            categories: string[];
+            /** Data */
+            data: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string;
+            /** Name */
+            name: string;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Oversight */
+            oversight: string;
+            /** Owner */
+            owner: string;
+            /** People */
+            people: string;
+            /** Personal Data */
+            personal_data: boolean | null;
+            /** Purpose */
+            purpose: string;
+            /** Roles */
+            roles: string[];
+            /** Started On */
+            started_on: string | null;
+            state: components["schemas"]["AiSystemState"];
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            use: components["schemas"]["AiSystemUse"];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** @enum {string} */
+        AiSystemOutcome: "proceed" | "stop";
+        /** @enum {string} */
+        AiSystemState: "unassessed" | "changed" | "proceed" | "stop";
+        /** @enum {string} */
+        AiSystemUse: "planned" | "in_use" | "ended";
+        /** AiSystemVersionOut */
+        AiSystemVersionOut: {
+            /** Data */
+            data: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string;
+            /** Name */
+            name: string;
+            /** Oversight */
+            oversight: string;
+            /** Owner */
+            owner: string;
+            /** People */
+            people: string;
+            /** Personal Data */
+            personal_data: boolean | null;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Roles */
+            roles: string[];
+            /** Started On */
+            started_on: string | null;
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
         };
         Amount: number | string;
         /** AnalysesSummary */
@@ -10340,7 +10726,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "evidence_renewal" | "supplier_followup" | "client_questionnaire" | "employee_report" | "account_changes";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "evidence_renewal" | "supplier_followup" | "client_questionnaire" | "employee_report" | "account_changes" | "ai_system_assessment" | "ai_system_stopped" | "ai_system_review";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -13925,7 +14311,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire";
+            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire" | "ai_system";
         };
         /** @enum {string} */
         Platform: "slack" | "teams";
@@ -14764,7 +15150,7 @@ export interface components {
             /** Record Id */
             record_id?: string | null;
             /** Record Kind */
-            record_kind?: ("policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire") | null;
+            record_kind?: ("policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire" | "ai_system") | null;
             /** Title */
             title?: string | null;
         };
@@ -15139,7 +15525,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire";
+            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire" | "ai_system";
             /** Owner User Id */
             owner_user_id: string | null;
             /**
@@ -15154,7 +15540,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "access_reviews" | "assets" | "audits" | "continuity" | "governance" | "incidents" | "policies" | "privacy" | "risks" | "suppliers" | "training";
+            key: "access_reviews" | "ai_systems" | "assets" | "audits" | "continuity" | "governance" | "incidents" | "policies" | "privacy" | "risks" | "suppliers" | "training";
             /** Needed */
             needed: boolean;
             /** Used */
@@ -20115,6 +20501,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_ai_rules_api_v1_orgs__org_id__ai_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiRules"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ai_systems_api_v1_orgs__org_id__ai_systems_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSystemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ai_system_api_v1_orgs__org_id__ai_systems_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSystemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSystemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_ai_system_api_v1_orgs__org_id__ai_systems__system_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                system_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSystemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_ai_system_api_v1_orgs__org_id__ai_systems__system_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                system_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSystemChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSystemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assess_ai_system_api_v1_orgs__org_id__ai_systems__system_id__assessments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                system_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiAssessmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSystemDetail"];
                 };
             };
             /** @description Validation Error */

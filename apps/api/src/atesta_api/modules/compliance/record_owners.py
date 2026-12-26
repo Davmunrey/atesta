@@ -13,6 +13,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.ai_system_models import AiSystem
 from atesta_api.modules.compliance.corrective import check_owner, handed_on
 from atesta_api.modules.compliance.models import (
     AccessReview,
@@ -48,6 +49,7 @@ RecordKind = Literal[
     "privacy_request",
     "processing_activity",
     "client_questionnaire",
+    "ai_system",
 ]
 type RecordRef = tuple[RecordKind, uuid.UUID]
 
@@ -65,6 +67,7 @@ _TABLES: dict[RecordKind, Any] = {
     "privacy_request": PrivacyRequest,
     "processing_activity": ProcessingActivity,
     "client_questionnaire": ClientQuestionnaire,
+    "ai_system": AiSystem,
 }
 
 

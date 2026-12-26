@@ -1321,7 +1321,10 @@
               "supplier_followup",
               "client_questionnaire",
               "employee_report",
-              "account_changes"
+              "account_changes",
+              "ai_system_assessment",
+              "ai_system_stopped",
+              "ai_system_review"
             ],
             "title": "Kind",
             "type": "string"

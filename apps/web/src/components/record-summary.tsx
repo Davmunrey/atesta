@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
+import type { AiSystem } from "@/lib/api/ai-systems";
 import type { AssetInventory } from "@/lib/api/assets";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
@@ -89,6 +90,15 @@ export function useRecordStates() {
     assets: ({ assets }: AssetInventory): RecordState => {
       const unowned = assets.filter((a) => !a.ended_on && !a.owner).length;
       return { needs: some(unowned > 0 && t("assets.unowned", { count: unowned })), late: false, calm: t("assets.calm") };
+    },
+    aiSystems: (list: AiSystem[]): RecordState => {
+      const used = list.filter((s) => s.use === "in_use");
+      const count = (state: AiSystem["state"]) => used.filter((s) => s.state === state).length;
+      const late = list.filter((s) => !s.ended_on && s.next_review_on !== null && s.next_review_on < today).length;
+      const unowned = list.filter((s) => !s.ended_on && !s.owner).length;
+      const [stopped, unassessed, changed] = [count("stop"), count("unassessed"), count("changed")];
+      return { needs: some(stopped > 0 && t("aiSystems.stopped", { count: stopped }), unassessed > 0 && t("aiSystems.unassessed", { count: unassessed }), changed > 0 && t("aiSystems.changed", { count: changed }),
+        late > 0 && t("aiSystems.late", { count: late }), unowned > 0 && t("aiSystems.unowned", { count: unowned })), late: stopped > 0 || late > 0, calm: t(used.length === 0 ? "aiSystems.calmNone" : "aiSystems.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());
