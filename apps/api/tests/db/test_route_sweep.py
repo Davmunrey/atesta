@@ -349,6 +349,9 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/suppliers/import/template.xlsx"),
     ("POST", f"{ORG}/suppliers/import/preview"),
     ("POST", f"{ORG}/suppliers/import/apply"),
+    # evidence uploaded by hand from services without a connector (manual-evidence-guides spec)
+    ("GET", f"{ORG}/evidence-by-hand"),
+    ("DELETE", f"{ORG}/evidence-by-hand/{{service_key}}/{{document_id}}"),
     # guided start and the consultancy's brand (guided-start, consultancy-brand specs)
     ("DELETE", f"{ORG}/brand"),
     ("GET", f"{ORG}/brand"),

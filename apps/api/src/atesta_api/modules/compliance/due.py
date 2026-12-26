@@ -46,6 +46,7 @@ from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.training import open_campaigns
+from atesta_api.modules.evidence.api import renewals
 from atesta_api.modules.identity.api import contributors
 from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, LawNotice
 
@@ -438,6 +439,20 @@ def _client_questionnaires(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _evidence_renewals(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="evidence_renewal",
+            title_es=r.title,
+            title_en=None,
+            due_on=r.renew_on,
+            owner_user_id=r.uploaded_by,
+            path=f"/app/connections?org={org}#by-hand",
+        )
+        for r in renewals(session, org)
+    ]
+
+
 def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
     """What falls due in the records, each with the person in charge of it, if any."""
     items = [
@@ -453,6 +468,7 @@ def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_continuity(session, org),
         *_governance(session, org),
         *_privacy(session, org),
+        *_evidence_renewals(session, org),
     ]
     owners = record_owners(session, org)
     here = contributors(session, org, {i.owner_user_id for i in items if i.owner_user_id})

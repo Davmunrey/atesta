@@ -14,6 +14,8 @@ import { CopyButton } from "./copy-button";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ByHandGuide, ByHandPanel } from "./by-hand";
+import { useByHand } from "@/lib/api/by-hand";
 import { ConnectorLogo } from "./connector-logo";
 import { ConnectKey, ConnectorAccess, ReplaceKey, ServiceList, WhyNotVerified } from "./connector-forms";
 import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
@@ -43,13 +45,15 @@ export function ConnectionsView({ org, focus = null, error = null, navigate = (u
   const t = useTranslations("connections");
   const list = useConnections(org.organization_id);
   const admin = canReviewControls(org.role);
+  const h = useTranslations("byHand");
   const form = useCreatePanel();
+  const [chosen, setChosen] = useState<Chosen>(null);
   const shown = list.data?.filter((c) => c.status !== "disconnected") ?? [];
   const focused = shown.find((c) => c.id === focus) ?? null;
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
-      actions={admin ? <CreateButton panel={form}>{t("add")}</CreateButton> : null} />
-    {admin ? <Add orgId={org.organization_id} panel={form} /> : null}
+      actions={<CreateButton panel={form} secondary={!admin}>{admin ? t("add") : h("add")}</CreateButton>} />
+    <Add orgId={org.organization_id} admin={admin} panel={form} chosen={chosen} onChoose={setChosen} />
     {error !== null ? <ErrorMessage error={new ApiError(400, error)} />
       : focused?.consented && ONBOARDING.has(focused.status) ? <p className="notice" role="status"><Icon name="done" />{t("consented", { name: focused.display_name })}</p> : null}
     <Panel title={t("list")}>
@@ -62,6 +66,7 @@ export function ConnectionsView({ org, focus = null, error = null, navigate = (u
         </table></div>}
       <Announcer connections={shown} />
     </Panel>
+    <ByHandPanel orgId={org.organization_id} onUpload={(service, document) => { setChosen({ service, document }); form.show(); }} />
   </div>;
 }
 
@@ -237,17 +242,21 @@ function Announcer({ connections }: { connections: Connection[] }) {
   return <p className="sr-only" role="status" aria-live="polite">{message}</p>;
 }
 
-/** First which service, then what that service needs. */
-function Add({ orgId, panel }: { orgId: string; panel: CreateState }) {
+type Chosen = { service: string; document?: string } | null;
+
+/** First which service, then what that service needs: its access, or the evidence to upload by hand. */
+function Add({ orgId, admin, panel, chosen, onChoose }: { orgId: string; admin: boolean; panel: CreateState; chosen: Chosen; onChoose: (chosen: Chosen) => void }) {
   const t = useTranslations("connections");
+  const h = useTranslations("byHand");
   const d = useTranslations("dashboard");
-  const [service, setService] = useState<string | null>(null);
-  const closing = { ...panel, close: () => { setService(null); panel.close(); } };
-  const guided = PROVIDERS.find((p) => p === service);
-  return <CreatePanel panel={closing} title={t("add")} description={service === null ? t("addHelp") : undefined}>
-    {service === null ? <ServiceList orgId={orgId} guided={PROVIDERS.map((p) => ({ key: p, name: d(`providers.${p}`) }))} onChoose={setService} /> : <>
-      <CreateFrom><button type="button" className="text-link underline" onClick={() => setService(null)}>{t("otherService")}</button></CreateFrom>
-      {guided ? <AddGuided orgId={orgId} provider={guided} onDone={closing.close} /> : <ConnectKey orgId={orgId} connector={service} onDone={closing.close} />}
+  const byHand = useByHand(orgId).data?.services.some((s) => s.key === chosen?.service);
+  const closing = { ...panel, close: () => { onChoose(null); panel.close(); } };
+  const guided = PROVIDERS.find((p) => p === chosen?.service);
+  return <CreatePanel panel={closing} title={admin && !byHand ? t("add") : h("add")} description={chosen ? undefined : admin ? t("addHelp") : h("addHelp")}>
+    {chosen === null ? <ServiceList orgId={orgId} readable={admin} guided={PROVIDERS.map((p) => ({ key: p, name: d(`providers.${p}`) }))} onChoose={(service) => onChoose({ service })} /> : <>
+      <CreateFrom><button type="button" className="text-link underline" onClick={() => onChoose(null)}>{t("otherService")}</button></CreateFrom>
+      {byHand ? <ByHandGuide orgId={orgId} service={chosen.service} open={chosen.document} />
+        : guided ? <AddGuided orgId={orgId} provider={guided} onDone={closing.close} /> : <ConnectKey orgId={orgId} connector={chosen.service} onDone={closing.close} />}
     </>}
   </CreatePanel>;
 }

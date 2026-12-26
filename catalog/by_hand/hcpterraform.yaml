@@ -1,0 +1,22 @@
+key: hcpterraform
+name: HCP Terraform
+category: cloud
+read_on: 2026-12-26
+documents:
+  - id: teams
+    title: Teams, their members and what they can do
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/teams/manage
+    steps:
+      - In HCP Terraform, choose your organization and open Settings, then Teams.
+      - Open each team and take a screenshot of its settings and current members.
+  - id: two_factor
+    title: Two-factor authentication required
+    control: ctl.authentication_review
+    every_months: 6
+    needs: An organization owner
+    documentation: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/2fa
+    steps:
+      - In HCP Terraform, choose your organization and open Settings, then Authentication.
+      - Take a screenshot that shows two-factor authentication required for the organization.

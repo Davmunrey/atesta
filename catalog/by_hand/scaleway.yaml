@@ -1,0 +1,23 @@
+key: scaleway
+name: Scaleway
+category: cloud
+read_on: 2026-12-26
+documents:
+  - id: members
+    title: Members, their permissions and their second factor
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://www.scaleway.com/en/docs/iam/how-to/manage-members/
+    steps:
+      - In the Scaleway console, open the menu in the top-right corner and select IAM & API keys. The Users tab opens.
+      - Take a screenshot of the list.
+      - "Open each member and take a screenshot of the Overview tab: it shows whether multifactor authentication is on, the last login and the permissions."
+  - id: audit_trail
+    title: Activity in Audit Trail
+    control: ctl.activity_logging_review
+    every_months: 6
+    documentation: https://www.scaleway.com/en/docs/audit-trail/how-to/use-audit-trail/
+    steps:
+      - In the Scaleway console, open Audit Trail in the Monitoring section of the side menu.
+      - Choose the region and the date range, then select Filter.
+      - Take a screenshot of the events. Repeat it for each region you use.

@@ -6,33 +6,41 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading } from "@atesta/ui/page-frame";
 import type { Connection } from "@/lib/api/connections";
 import { ConnectorLogo } from "./connector-logo";
+import { useByHand } from "@/lib/api/by-hand";
 import { useConnection } from "@/lib/api/connections";
 import { type Connector, type ConnectorDetail, useConnector, useConnectors, useLastScan, useStoreKey } from "@/lib/api/connectors";
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** The services Grulla reads: the two it guides step by step, then every application with a key. */
-export function ServiceList({ orgId, guided, onChoose }: { orgId: string; guided: Pick<Connector, "key" | "name">[]; onChoose: (key: string) => void }) {
+/** The services Grulla reads: the two it guides step by step, then every application with a key. Last,
+ *  marked as such, those whose evidence is uploaded by hand; `readable` is false for who cannot connect. */
+export function ServiceList({ orgId, readable, guided, onChoose }: { orgId: string; readable: boolean; guided: Pick<Connector, "key" | "name">[]; onChoose: (key: string) => void }) {
   const t = useTranslations("connections");
-  const list = useConnectors(orgId, true);
+  const h = useTranslations("byHand");
+  const connectors = useConnectors(orgId, readable);
+  const byHand = useByHand(orgId);
+  const lists = readable ? [connectors, byHand] : [byHand];
+  const pending = lists.some((l) => l.isPending);
+  const failed = lists.filter((l) => l.isError);
   const [search, setSearch] = useState("");
   const id = useId();
   const words = plain(search).split(/\s+/).filter(Boolean);
   const matches = (name: string, category: string) => words.every((w) => plain(`${name} ${category}`).includes(w));
   const category = (c: string) => t(`categories.${c as "cloud"}`);
   const items = [
-    ...guided.map((s) => ({ ...s, detail: t("guided") })),
-    ...(list.data?.enabled ? list.data.items : []).map((c) => ({ key: c.key, name: c.name, detail: `${category(c.category)} · ${t("checks", { count: c.checks })}` })),
+    ...(readable ? guided : []).map((s) => ({ ...s, detail: t("guided") })),
+    ...(connectors.data?.enabled ? connectors.data.items : []).map((c) => ({ key: c.key, name: c.name, detail: `${category(c.category)} · ${t("checks", { count: c.checks })}` })),
+    ...(byHand.data?.services ?? []).map((s) => ({ key: s.key, name: s.name, detail: `${category(s.category)} · ${h("mark")}` })),
   ].filter((s) => matches(s.name, s.detail));
   return <>
     <label htmlFor={id} className="dashboard-search-label">{t("searchService")}</label>
     <input id={id} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" spellCheck={false} />
-    <p className="sr-only" role="status">{list.isPending ? "" : t("servicesFound", { count: items.length })}</p>
+    <p className="sr-only" role="status">{pending ? "" : t("servicesFound", { count: items.length })}</p>
     {items.length > 0 ? <ul className="service-list">{items.map((s) => <li key={s.key}>
       <button type="button" onClick={() => onChoose(s.key)}><span className="service-name"><ConnectorLogo provider={s.key} />{s.name}</span><span className="text-sm text-muted">{s.detail}</span></button>
-    </li>)}</ul> : list.isPending ? null : <Empty>{t("noService")}</Empty>}
-    {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-      : !list.data.enabled ? <p className="mt-4 text-sm text-muted">{t("keysUnavailable")}</p> : null}
+    </li>)}</ul> : pending ? null : <Empty>{t("noService")}</Empty>}
+    {pending ? <Loading label={t("loading")} /> : failed[0] ? <LoadError error={failed[0].error} onRetry={() => failed.forEach((l) => void l.refetch())} /> : null}
+    {connectors.data?.enabled === false ? <p className="mt-4 text-sm text-muted">{t("keysUnavailable")}</p> : null}
     <p className="service-marks">{t("trademarks")}</p>
   </>;
 }

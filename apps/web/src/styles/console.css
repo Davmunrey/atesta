@@ -522,6 +522,8 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 .service-marks { margin-top: 1rem; font-size: 0.8125rem; color: var(--color-muted); }
 .connector-steps { display: grid; gap: 0.75rem; margin-block: 0.75rem 1.25rem; }
 .connector-steps .setup-steps { gap: 0.5rem; }
+.by-hand-documents { margin-block: 1rem; border-block-end: 1px solid var(--color-border-subtle); }
+.by-hand-documents > .row-section { margin-top: 0; }
 .connector-reads { display: grid; gap: 0.5rem; max-width: 72ch; }
 .side-panel .connector-reads { margin-top: 1.5rem; padding-top: 1.25rem; border-block-start: 1px solid var(--color-border-subtle); }
 .delegation-entry { display: grid; gap: 0.25rem; }

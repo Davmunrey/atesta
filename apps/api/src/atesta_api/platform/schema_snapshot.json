@@ -523,6 +523,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "evidence_renewals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "evidence_request_answers",
    "tenant_isolation",
    "ALL",
@@ -1759,6 +1768,12 @@
   ],
   [
    "evidence_file_scans",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "evidence_renewals",
    "",
    "atesta_app",
    "INSERT,SELECT"

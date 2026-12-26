@@ -51,7 +51,7 @@ from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import open_campaigns
 from atesta_api.modules.compliance.worsened import worsened_controls
-from atesta_api.modules.evidence.api import record_attestation, waiting_requests
+from atesta_api.modules.evidence.api import record_attestation, renewals, waiting_requests
 from atesta_api.modules.identity.api import (
     Member,
     Role,
@@ -545,6 +545,7 @@ class DueItem(BaseModel):
         "supplier_evaluation",
         "evidence_answer",
         "evidence_unanswered",
+        "evidence_renewal",
         "supplier_followup",
         "client_questionnaire",
         "employee_report",
@@ -838,6 +839,18 @@ def due_items(
             )
             for w in waiting_requests(session, org, today)
         ]
+    items += [
+        DueItem(
+            kind="evidence_renewal",
+            id=r.evidence_id,
+            title=r.title,
+            due_on=r.renew_on,
+            overdue=r.renew_on < today,
+            owner_user_id=r.uploaded_by,
+        )
+        for r in renewals(session, org)
+        if r.renew_on <= soon
+    ]
     reports = waiting_reports(session, org) if for_staff else []
     if reports:  # one item for all: its title is how many wait
         report_id, received_at = reports[0]

@@ -270,6 +270,7 @@
   "evidence.file_too_large",
   "evidence.file_type_not_allowed",
   "evidence.length_required",
+  "evidence.renewal_not_found",
   "evidence.request_already_answered",
   "evidence.request_answered",
   "evidence.request_closed",
