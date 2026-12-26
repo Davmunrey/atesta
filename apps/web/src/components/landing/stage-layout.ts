@@ -150,6 +150,9 @@ export function tumble(index: number, t: number): { x: number; y: number; near: 
 /** A sheet turned over, `t` from 0 to 1: edge on at the half, when it changes its face, so its code never reads backwards. */
 export const flipped = (t: number) => (t < 0.5 ? t : t - 1) * 180;
 
+/** A sheet that turns over in the air. The more it turns, the less it tumbles, so together they never show its back. */
+export const tipped = (tumbling: number, over: number) => over + tumbling * (1 - Math.abs(over) / 90);
+
 const eased = (t: number) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 /** Where a scene stands on the film that runs sideways: 0 in view, 1 a whole screen to the right, -1 to the left. */
 export function filmOffset(scene: number, p: number): number {

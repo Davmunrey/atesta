@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entrance, filmOffset, flipped, tumble, WIDE } from "@/components/landing/stage-layout";
+import { entrance, filmOffset, flipped, tipped, tumble, WIDE } from "@/components/landing/stage-layout";
 
 const sheets = Array.from({ length: 80 }, (_, i) => i);
 
@@ -31,6 +31,13 @@ describe("the movements of the stories (landing-legal A12)", () => {
     expect(Math.abs(flipped(0.499))).toBeGreaterThan(89);
     expect(Math.abs(flipped(0.5))).toBe(90);
     for (let t = 0; t <= 1; t += 0.05) expect(Math.abs(flipped(t))).toBeLessThanOrEqual(90);
+  });
+
+  it("never shows the back of a sheet that turns over while it flies", () => {
+    for (const i of sheets) for (let flight = 0; flight <= 1; flight += 0.05) for (let turn = 0; turn <= 1; turn += 0.05) {
+      expect(Math.abs(tipped(tumble(i, flight).x, flipped(turn)))).toBeLessThanOrEqual(90);
+      expect(Math.abs(tumble(i, flight).y)).toBeLessThan(90);
+    }
   });
 
   it("keeps two scenes of the film exactly one screen apart", () => {

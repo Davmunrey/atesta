@@ -186,30 +186,16 @@ it("passes the question, the answer and the repeat sideways, each with its copy,
   const left = (el: HTMLElement) => Number(/translate3d\((-?[\d.]+)px/.exec(el.style.transform)?.[1]);
   const copy = (scene: string) => document.querySelector<HTMLElement>(`[data-scene="${scene}"] .story-copy-inner`)!;
   const film = [["question", "asks"], ["answer", "answers"], ["repeat", "again"]] as const;
-  const check = (shown: number) => film.forEach(([scene, name], i) => {
-    const at = Math.sign(i - shown) * 1280;
-    expect(left(copy(scene)), `${scene} copy`).toBeCloseTo(at);
-    expect(card(name).style.visibility, name).toBe(i === shown ? "visible" : "hidden");
-    if (i === shown) expect(left(card(name)), name).toBeCloseTo(0);
-  });
+  const check = (shown: number) => {
+    expect(tiles().filter((t) => t.style.transform.includes("rotateX")).length, "at rest every sheet is flat").toBe(0);
+    film.forEach(([scene, name], i) => {
+      const at = Math.sign(i - shown) * 1280;
+      expect(left(copy(scene)), `${scene} copy`).toBeCloseTo(at);
+      expect(card(name).style.visibility, name).toBe(i === shown ? "visible" : "hidden");
+      if (i === shown) expect(left(card(name)), name).toBeCloseTo(0);
+    });
+  };
   for (const shown of [0, 1, 2, 1, 0]) { readAt(film[shown]![0]); check(shown); }
-});
-
-it("never shows the back of a sheet, while it is drawn (A12)", () => {
-  ORDER = REHEARSAL_SCENES;
-  renderWithProviders(<LandingPage catalog={home} />);
-  settle();
-  // Drawn sheets turn over while they fly: one frame for each short step of the scroll.
-  for (let y = 1200; y <= SCENE + 200; y += 6) {
-    vi.stubGlobal("scrollY", y);
-    fireEvent.scroll(window);
-    const [[key, run]] = [...frames] as [[number, FrameRequestCallback]];
-    frames.delete(key);
-    clock += 16;
-    run(clock);
-    const over = tiles().map((t) => Math.abs(Number(/rotateX\((-?[\d.]+)deg/.exec(t.style.transform)?.[1] ?? 0)));
-    expect(Math.max(...over), `at ${y}`).toBeLessThanOrEqual(90);
-  }
 });
 
 it("lays the film's scenes over one another only while it runs (A12)", () => {
@@ -224,14 +210,4 @@ it("lays the film's scenes over one another only while it runs (A12)", () => {
   live = false;
   act(() => changed());
   expect(story.hasAttribute("data-live")).toBe(false);
-});
-
-it("leaves every sheet flat once it rests (A12)", () => {
-  ORDER = REHEARSAL_SCENES;
-  renderWithProviders(<LandingPage catalog={home} />);
-  settle();
-  for (const scene of REHEARSAL_SCENES) {
-    readAt(scene);
-    expect(tiles().filter((t) => t.style.transform.includes("rotateX")).map((t) => t.textContent), scene).toEqual([]);
-  }
 });

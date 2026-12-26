@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import { between, type Box, entrance, filmOffset, flipped, ramp, type Stage, staggered, tumble, type Viewport, WIDE } from "./stage-layout";
+import { between, type Box, entrance, filmOffset, flipped, ramp, type Stage, staggered, tipped, tumble, type Viewport, WIDE } from "./stage-layout";
 
 /** The same condition as the live layout in landing.css: motion allowed and a screen tall enough. */
 export const LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 30rem)";
@@ -155,8 +155,7 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
         const x = a.x + (b.x - a.x) * along + (away ? away.x * (1 - arrive) : 0);
         const air = away ? tumble(i, arrive) : t > 0 && t < 1 && (a.x !== b.x || a.y !== b.y) ? tumble(i, t) : null;
         const over = flip ? flipped(flip(i, p)) : 0;
-        // The more a sheet turns over, the less it tumbles: together they never show its back.
-        const tilt = air || over ? ` perspective(800px) rotateX(${(over + (air?.x ?? 0) * (1 - Math.abs(over) / 90)).toFixed(1)}deg) rotateY(${(air?.y ?? 0).toFixed(1)}deg)` : "";
+        const tilt = air || over ? ` perspective(800px) rotateX(${tipped(air?.x ?? 0, over).toFixed(1)}deg) rotateY(${(air?.y ?? 0).toFixed(1)}deg)` : "";
         const transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${tilt} rotate(${((a.turn + (b.turn - a.turn) * t) * (2 - arrive)).toFixed(2)}deg) scale(${((a.scale + (b.scale - a.scale) * t) * (air?.near ?? 1)).toFixed(3)})`;
         const opacity = Math.min(arrive, a.opacity + (b.opacity - a.opacity) * t).toFixed(3);
         if (written[i] !== transform + opacity) {
