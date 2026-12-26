@@ -123,6 +123,13 @@ it("checks a package at once: the copy first, and then every document in it", as
   expect(screen.getByText("Dossier/documents/politica.pdf")).toBeTruthy();
 });
 
+it("names a file of a Mac that cannot be read as one that the copy does not list", async () => {
+  const entry = (name: string, hidden: boolean, content: string | null) => ({ name, hidden, read: async () => { if (content === null) throw new Error("x"); return new TextEncoder().encode(content); } });
+  const { copy } = await checkCopy(text(fixture.complete), [key!]) as { copy: VerifiedCopy };
+  const found = await comparePacked(copy.dossier, [entry("__MACOSX/._a", true, "x"), entry("__MACOSX/._b", true, null)], () => true);
+  expect(found?.foreign).toEqual(["__MACOSX/._b"]);
+});
+
 it("compares nothing of a package whose copy does not hold, and tells a damaged one from a foreign one", async () => {
   stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
   renderWithProviders(<VerifyCopy />);
@@ -220,7 +227,7 @@ it("says that a package did not start when its copy never joins the list", async
 it("marks a blocked document that somebody put back in the package", async () => {
   const { dossier } = decode(fixture.complete.payload) as { dossier: Dossier };
   for (const r of dossier.requirements) for (const c of r.controls) for (const e of c.evidence) if (e.sha256) e.scan_status = "threats_found";
-  const found = await comparePacked(dossier, [{ name: "a.pdf", read: () => Promise.resolve(new TextEncoder().encode(fixture.document)) }], () => true);
+  const found = await comparePacked(dossier, [{ hidden: false, name: "a.pdf", read: () => Promise.resolve(new TextEncoder().encode(fixture.document)) }], () => true);
   expect(found?.here).toMatchObject([{ name: "politica.pdf", blocked: true }]);
 });
 

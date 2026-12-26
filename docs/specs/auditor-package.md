@@ -50,7 +50,7 @@ one, without knowing which are missing.
 - [x] Nothing of a ZIP whose copy does not hold is shown or compared.
 - [x] A ZIP that somebody unpacked and packed again still checks, inside a folder too. One without a copy is
   "not a verifiable copy". The ZIP is read strictly: its directory and its entries must agree, and every file in it is
-  accounted for, except what a Mac adds by itself. A damaged file, or one that expands past the size of an upload, is said to be unreadable.
+  accounted for, except what a Mac adds by itself, when it can be read whole. A damaged file, or one that expands past the size of an upload, is said to be unreadable.
 - [x] What unpacked by itself (Safari does it) still works: the copy first, then the documents, as before.
 
 ## Out of scope

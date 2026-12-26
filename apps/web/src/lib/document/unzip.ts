@@ -2,9 +2,11 @@
  *  its directory and the entry asked for are in memory. Stored and deflated entries, ZIP64 included.
  *  It is strict: every program that opens the ZIP finds the files that this one lists, or it is not read. */
 
-export type ZipEntry = { name: string; read: (max: number) => Promise<Uint8Array<ArrayBuffer>> };
+/** `hidden`: an empty folder or what a Mac adds by itself. It is only that if it can also be read. */
+export type ZipEntry = { name: string; hidden: boolean; read: (max: number) => Promise<Uint8Array<ArrayBuffer>> };
 
 const LOCAL = 0x04034b50, CENTRAL = 0x02014b50, END = 0x06054b50, END64 = 0x06064b50, LOCATOR64 = 0x07064b50;
+const UNICODE_PATH = 0x7075; // another name for the same file: Info-ZIP writes it for accents
 const FULL = 0xffffffff; // the real value is in the ZIP64 part
 const MAX_DIRECTORY = 50_000_000;
 const MAX_ENTRIES = 10_000;
@@ -25,15 +27,21 @@ async function directory(file: Blob) {
   let at = tail.byteLength - 22;
   while (at >= 0 && tail.getUint32(at, true) !== END) at--;
   if (at < 0 || at + 22 + tail.getUint16(at + 20, true) !== tail.byteLength) throw damaged();
-  let found = { count: tail.getUint16(at + 10, true), size: tail.getUint32(at + 12, true), from: tail.getUint32(at + 16, true) };
+  const plain = { disk: tail.getUint16(at + 4, true), first: tail.getUint16(at + 6, true), here: tail.getUint16(at + 8, true),
+    count: tail.getUint16(at + 10, true), size: tail.getUint32(at + 12, true), from: tail.getUint32(at + 16, true) };
+  let found = plain;
   let after = file.size - tail.byteLength + at;
   if (at >= 20 && tail.getUint32(at - 20, true) === LOCATOR64) {
     const where = long(tail, at - 12);
     const end = await part(file, where, 56);
-    if (end.getUint32(0, true) !== END64 || where + 12 + long(end, 4) !== after - 20) throw damaged();
-    found = { count: long(end, 32), size: long(end, 40), from: long(end, 48) };
+    if (end.getUint32(0, true) !== END64 || long(end, 4) !== 44 || where + 56 !== after - 20) throw damaged();
+    found = { disk: end.getUint32(16, true), first: end.getUint32(20, true), here: long(end, 24), count: long(end, 32), size: long(end, 40), from: long(end, 48) };
+    // Some programs read only the plain record: it says the same, or that the value did not fit.
+    for (const key of ["disk", "first", "here", "count"] as const) if (![found[key], 0xffff].includes(plain[key])) throw damaged();
+    for (const key of ["size", "from"] as const) if (![found[key], FULL].includes(plain[key])) throw damaged();
     after = where;
   }
+  if (found.disk !== 0 || found.first !== 0 || found.here !== found.count) throw damaged(); // in one piece
   if (found.from + found.size !== after || found.count > MAX_ENTRIES || found.size > MAX_DIRECTORY) throw damaged();
   return found;
 }
@@ -61,7 +69,30 @@ async function inflate(data: ArrayBuffer, max: number) {
   return whole;
 }
 
-type Listed = { name: string; path: Uint8Array; flags: number; method: number; compressed: number; real: number; start: number };
+/** The extra fields between two offsets: `values` with the ones that did not fit taken from the ZIP64 field, in its order,
+ *  and whether any field could make another program see another name or other sizes. */
+function extraFields(view: DataView, from: number, to: number, values: number[]) {
+  const wide = [...values];
+  let clear = true, at = from, seen = false;
+  while (at + 4 <= to) {
+    const id = view.getUint16(at, true), next = at + 4 + view.getUint16(at + 2, true);
+    if (next > to) break;
+    if (id === UNICODE_PATH || (id === 1 && seen)) clear = false;
+    if (id === 1 && !seen) {
+      seen = true;
+      let o = at + 4;
+      for (const [i, value] of wide.entries()) if (value === FULL) {
+        if (o + 8 > next) throw damaged();
+        wide[i] = long(view, o);
+        o += 8;
+      }
+    }
+    at = next;
+  }
+  return { values: wide, clear: clear && at === to };
+}
+
+type Listed = { name: string; clear: boolean; path: Uint8Array; flags: number; method: number; compressed: number; real: number; start: number };
 
 /** The entries of the directory, folders included. */
 function listed(view: DataView<ArrayBuffer>, count: number): Listed[] {
@@ -70,24 +101,14 @@ function listed(view: DataView<ArrayBuffer>, count: number): Listed[] {
   while (at < view.byteLength) {
     if (at + 46 > view.byteLength || view.getUint32(at, true) !== CENTRAL || entries.length === count) throw damaged();
     const [named, extra, comment] = [28, 30, 32].map((o) => view.getUint16(at + o, true)) as [number, number, number];
-    let compressed = view.getUint32(at + 20, true), real = view.getUint32(at + 24, true), start = view.getUint32(at + 42, true);
     const extras = at + 46 + named;
     const next = extras + extra + comment;
     if (next > view.byteLength) throw damaged();
-    for (let x = extras; x + 4 <= extras + extra;) {
-      const [id, length] = [view.getUint16(x, true), view.getUint16(x + 2, true)];
-      if (id === 1) { // ZIP64: only the values that did not fit, in this order
-        let o = x + 4;
-        const end = Math.min(o + length, extras + extra);
-        const take = () => { if (o + 8 > end) throw damaged(); o += 8; return long(view, o - 8); };
-        if (real === FULL) real = take();
-        if (compressed === FULL) compressed = take();
-        if (start === FULL) start = take();
-      }
-      x += 4 + length;
-    }
+    const { values, clear } = extraFields(view, extras, extras + extra, [24, 20, 42].map((o) => view.getUint32(at + o, true)));
+    const [real, compressed, start] = values as [number, number, number];
     const path = new Uint8Array(view.buffer, view.byteOffset + at + 46, named);
-    entries.push({ name: new TextDecoder().decode(path), path, flags: view.getUint16(at + 8, true), method: view.getUint16(at + 10, true), compressed, real, start });
+    if (path.some((b) => b < 32 || b === 127)) throw damaged(); // a program may end the name there
+    entries.push({ name: new TextDecoder().decode(path), clear, path, flags: view.getUint16(at + 8, true), method: view.getUint16(at + 10, true), compressed, real, start });
     at = next;
   }
   if (entries.length !== count) throw damaged();
@@ -106,9 +127,11 @@ async function placed(file: Blob, entries: Listed[], until: number) {
     const same = head.getUint32(0, true) === LOCAL && head.getUint16(6, true) === e.flags && head.getUint16(8, true) === e.method
       && head.getUint16(26, true) === e.path.length && e.path.every((b, n) => head.getUint8(30 + n) === b);
     const later = (e.flags & 8) !== 0; // its sizes come after the data
-    const sizes = [[18, e.compressed], [22, e.real]] as const;
-    if (!same || sizes.some(([o, size]) => ![size, FULL, ...(later ? [0] : [])].includes(head.getUint32(o, true)))) throw damaged();
     const from = e.start + head.byteLength + head.getUint16(28, true);
+    const extra = await part(file, e.start + head.byteLength, head.getUint16(28, true));
+    const { values, clear } = extraFields(extra, 0, extra.byteLength, [22, 18].map((o) => head.getUint32(o, true)));
+    if (!same || [e.real, e.compressed].some((size, n) => values[n] !== size && !(later && values[n] === 0))) throw damaged();
+    e.clear &&= clear;
     const next = inOrder[i + 1]?.start ?? until;
     const gap = next - from - e.compressed;
     if (later ? !DESCRIPTORS.includes(gap) : gap !== 0) throw damaged();
@@ -120,7 +143,9 @@ async function placed(file: Blob, entries: Listed[], until: number) {
 }
 
 /** An empty folder, and what a Mac adds by itself: its companion files begin with "._". */
-const unseen = ({ name, real }: Listed) => {
+const unseen = ({ name, clear, real, flags, method, compressed }: Listed) => {
+  // Stored with its size after it: a program that reads from the first byte on cannot tell where it ends.
+  if (!clear || ((flags & 8) !== 0 && method === 0 && compressed > 0)) return false;
   const last = name.split("/").at(-1)!;
   return (last === "" && real === 0) || last === ".DS_Store" || (name.startsWith("__MACOSX/") && last.startsWith("._"));
 };
@@ -130,7 +155,7 @@ export async function openZip(file: Blob): Promise<ZipEntry[]> {
   const { count, size, from } = await directory(file);
   const entries = listed(await part(file, from, size), count);
   const data = await placed(file, entries, from);
-  return entries.filter((e) => !unseen(e)).map((e) => ({ name: e.name, read: async (max) => {
+  return entries.map((e) => ({ name: e.name, hidden: unseen(e), read: async (max) => {
     if ((e.flags & 1) !== 0 || e.compressed > max || (e.method !== 0 && e.method !== 8)) throw damaged();
     const bytes = (await part(file, data.get(e)!, e.compressed)).buffer;
     const whole = e.method === 0 ? new Uint8Array(bytes) : await inflate(bytes, max);

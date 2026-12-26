@@ -95,6 +95,7 @@ export async function comparePacked(dossier: Dossier | DossierExtract, files: Zi
   for (const [i, file] of files.entries()) { // one at a time: each is held whole in memory
     if (!progress(i)) return null; // nobody is waiting any more
     const sha256 = await file.read(MAX_COPY_BYTES).then(sha256Hex, () => null);
+    if (sha256 !== null && file.hidden) continue; // it holds what it says, and nothing after it
     if (sha256 !== null && listed.has(sha256)) seen.add(sha256);
     else foreign.push(file.name);
   }
