@@ -8,17 +8,17 @@ import { useDossierText } from "@/lib/dossier-document";
 type Control = Dossier["requirements"][number]["controls"][number];
 
 /** One control as the dossier prints it: its result, then its evidence. */
-export function ControlRecord({ c }: { c: Control }) {
-  return <div className="dossier-control"><ControlResult c={c} /><ControlEvidence c={c} /></div>;
+export function ControlRecord({ c, period }: { c: Control; period: Dossier["period"] }) {
+  return <div className="dossier-control"><ControlResult c={c} period={period} /><ControlEvidence c={c} /></div>;
 }
 
 type Mark<A extends unknown[]> = (...about: [...A, ReactNode]) => ReactNode;
 
 /** Apart from the evidence, because an audit rehearsal reads the same words with an objection
  *  between them (queue spec, part 3). `mark` wraps the sentence that it objects to. */
-export function ControlResult({ c, mark = (text) => text }: { c: Control; mark?: Mark<[]> }) {
+export function ControlResult({ c, period = null, mark = (text) => text }: { c: Control; period?: Dossier["period"]; mark?: Mark<[]> }) {
   const text = useDossierText();
-  const lines = [text.reviewer(c), text.rationale(c), text.citation(c)].filter((x) => x !== null);
+  const lines = [text.readings(c, period), text.reviewer(c), text.rationale(c), text.citation(c)].filter((x) => x !== null);
   return <>
     <p><strong>{text.title(c)}</strong> · {mark(text.control(c))}</p>
     {lines.map((x) => <p key={x} className="text-sm">{x}</p>)}

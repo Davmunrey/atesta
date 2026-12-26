@@ -26,7 +26,6 @@ from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from atesta_api.modules.compliance.api import control_is_visible
-from atesta_api.modules.evidence.api import storage_key_for
 from atesta_api.modules.evidence.by_hand import find_document, record_renewal
 from atesta_api.modules.evidence.malware import (
     NOT_SCANNED,
@@ -40,6 +39,7 @@ from atesta_api.modules.evidence.store import (
     EvidenceStore,
     ObjectMissingError,
     StoreUnavailableError,
+    storage_key_for,
 )
 from atesta_api.modules.identity.api import Member, require_member, without_connection
 from atesta_api.platform.audit import record

@@ -5,6 +5,7 @@ and is never echoed in an error: it carries a file name (rule 2).
 """
 
 import base64
+import re
 import shutil
 import uuid
 from collections import Counter
@@ -23,6 +24,13 @@ from atesta_api.platform.devenv import require_dev
 from atesta_api.platform.object_storage import s3_client
 
 _CHUNK = 1024 * 1024
+_UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
+
+
+def storage_key_for(organization_id: uuid.UUID, evidence_id: uuid.UUID, filename: str) -> str:
+    """Server-built S3 key under the tenant prefix (ADR-004). Never accept a client key."""
+    name = _UNSAFE.sub("_", filename).strip("._") or "file"
+    return f"{organization_id}/evidence/{evidence_id}/{name[:120]}"
 
 
 class StoreUnavailableError(Exception):

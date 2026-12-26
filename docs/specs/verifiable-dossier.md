@@ -67,7 +67,7 @@ line on the way. They ask for access, for screenshots, or take it on trust.
 
 ## Out of scope
 
-- A ZIP with the evidence files: the documents travel apart and are checked one by one.
+- A ZIP with the evidence files. Built later: `auditor-package.md` (#872).
 - A qualified electronic seal or time stamp (eIDAS): it needs a trust service provider.
 - Revoking a copy. The page has no way to know that a later one exists, and says so.
 - Signing the Word, Excel or PDF files, which are made in the browser: Atesta would be signing

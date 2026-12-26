@@ -428,6 +428,7 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier/copies"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/dossier/copies"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier/package"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/incidents.xml"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/applicability.csv"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/maturity.csv"),

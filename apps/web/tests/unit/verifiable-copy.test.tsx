@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { DossierDocument } from "@/components/dossier-view";
 import { OwnSample } from "@/components/public/own-sample";
@@ -7,7 +7,8 @@ import { RepeatedDraws } from "@/components/public/repeated-draws";
 import { VerifyCopy } from "@/components/public/verify-copy";
 import { VerifiableCopies } from "@/components/verifiable-copies";
 import type { Dossier } from "@/lib/api/dossier";
-import { checkCopy, inGroups, type VerifiedCopy } from "@/lib/verifiable-copy";
+import { zip } from "@/lib/document/zip";
+import { checkCopy, comparePacked, inGroups, type VerifiedCopy } from "@/lib/verifiable-copy";
 import fixture from "../fixtures/verifiable-copy.json";
 import { renderWithProviders, stubApi } from "./render";
 
@@ -20,6 +21,9 @@ const decode = (part: string) => JSON.parse(Buffer.from(part, "base64url").toStr
 const changed = { ...fixture.complete, payload: encode({ ...decode(fixture.complete.payload), organization: "Otra S.A." }) };
 
 beforeAll(() => { // jsdom's File does not read itself
+  if (!("arrayBuffer" in Blob.prototype)) Object.defineProperty(Blob.prototype, "arrayBuffer", { configurable: true, value(this: Blob) {
+    return new Promise((done) => { const r = new FileReader(); r.onload = () => done(r.result as ArrayBuffer); r.readAsArrayBuffer(this); });
+  } });
   for (const [name, read] of [["text", (b: ArrayBuffer) => new TextDecoder().decode(b)], ["arrayBuffer", (b: ArrayBuffer) => b]] as const)
     if (!(name in File.prototype)) Object.defineProperty(File.prototype, name, { configurable: true, value(this: File) {
       return new Promise((done) => { const r = new FileReader(); r.onload = () => done(read(r.result as ArrayBuffer)); r.readAsArrayBuffer(this); });
@@ -27,7 +31,7 @@ beforeAll(() => { // jsdom's File does not read itself
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-const open = (label: string, content: string, name = "copia.json") =>
+const open = (label: string, content: BlobPart, name = "copia.json") =>
   fireEvent.change(screen.getByLabelText(label), { target: { files: [new File([content], name)] } });
 
 it("tells the six answers apart, and gives the content of an authentic copy only", async () => {
@@ -100,6 +104,45 @@ it("compares a document with the ones the copy lists", async () => {
   expect(screen.queryByText("It is the same document")).toBeNull();
 });
 
+const COPY = "verifiable-copy.json";
+const packed = (entries: [string, string][]) => new File([zip(entries)], "dossier.zip");
+const outcome = async (file: File) => { open(screen.queryByLabelText("Verifiable copy") ? "Verifiable copy" : "Check another copy", await file.arrayBuffer(), file.name); };
+
+it("checks a package at once: the copy first, and then every document in it", async () => {
+  stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  await outcome(packed([[COPY, text(fixture.complete)], ["documents/77977dea80ed/politica.pdf", fixture.document]]));
+  expect(await screen.findByText("Authentic")).toBeTruthy();
+  expect(await screen.findByText("None missing")).toBeTruthy();
+  expect(screen.getByText("Found byte for byte: 1 of 1 document that the copy lists.")).toBeTruthy();
+  // Packed again in a folder by a Mac, with the document changed and a file of its own.
+  await outcome(packed([["Dossier/", ""], [`Dossier/${COPY}`, text(fixture.complete)], [`__MACOSX/Dossier/._${COPY}`, "x"], ["Dossier/documents/politica.pdf", `${fixture.document}.`]]));
+  expect(await screen.findByText("1 missing")).toBeTruthy();
+  expect(screen.getByText("politica.pdf, under measures op.acc.6, org.1")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "1 file that the copy does not list" })).toBeTruthy();
+  expect(screen.getByText("Dossier/documents/politica.pdf")).toBeTruthy();
+});
+
+it("names a file of a Mac that cannot be read as one that the copy does not list", async () => {
+  const entry = (name: string, hidden: boolean, content: string | null) => ({ name, hidden, read: async () => { if (content === null) throw new Error("x"); return new TextEncoder().encode(content); } });
+  const { copy } = await checkCopy(text(fixture.complete), [key!]) as { copy: VerifiedCopy };
+  const found = await comparePacked(copy.dossier, [entry("__MACOSX/._a", true, "x"), entry("__MACOSX/._b", true, null)], () => true);
+  expect(found?.foreign).toEqual(["__MACOSX/._b"]);
+});
+
+it("compares nothing of a package whose copy does not hold, and tells a damaged one from a foreign one", async () => {
+  stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  await outcome(packed([[COPY, text(changed)], ["documents/politica.pdf", fixture.document]]));
+  expect(await screen.findByText("This file is not the one Grulla issued.")).toBeTruthy();
+  expect(screen.queryByText("The documents in the file")).toBeNull();
+  await outcome(packed([["informe.docx", "x"]]));
+  expect(await screen.findByText(/not a verifiable copy/i)).toBeTruthy();
+  const whole = await packed([[COPY, text(fixture.complete)]]).arrayBuffer();
+  await outcome(new File([whole.slice(0, whole.byteLength - 60)], "cut.zip"));
+  expect(await screen.findByText("This ZIP cannot be opened here.")).toBeTruthy();
+});
+
 /** Records every field that is read and is not there. */
 function watched<T>(value: T, path: string, absent: Set<string>): T {
   if (typeof value !== "object" || value === null) return value;
@@ -111,7 +154,7 @@ function watched<T>(value: T, path: string, absent: Set<string>): T {
 }
 
 // Fields the page learnt to read after format 1 was fixed: optional there, and listed in the API's `SHOWN`.
-const LATER = ["dossier.framework_status", "dossier.routines.trainings.completed", "dossier.samples", "dossier.summary.review_overlap", "dossier.summary.routines.access_removals_pending", "dossier.routines.access_reviews.removals_pending", "dossier.summary.routines.access_removals_contradicted", "dossier.routines.access_reviews.removals_read", "dossier.routines.access_reviews.removals_contradicted", ...["assessed_by", "assessed_at", "controls.observed_at", "controls.reviewed_by", "controls.evidence.recorded_by", "one_person", "old_evidence"].map((f) => `dossier.requirements.${f}`)];
+const LATER = ["dossier.framework_status", "dossier.period", "dossier.requirements.controls.readings", "dossier.routines.trainings.completed", "dossier.samples", "dossier.summary.review_overlap", "dossier.summary.routines.access_removals_pending", "dossier.routines.access_reviews.removals_pending", "dossier.summary.routines.access_removals_contradicted", "dossier.routines.access_reviews.removals_read", "dossier.routines.access_reviews.removals_contradicted", ...["assessed_by", "assessed_at", "controls.observed_at", "controls.reviewed_by", "controls.evidence.recorded_by", "one_person", "old_evidence"].map((f) => `dossier.requirements.${f}`)];
 
 it.each(["complete", "applicability"] as const)("draws the %s copy without reading a field that it does not hold", (contents) => {
   const copy = decode(fixture[contents].payload);
@@ -126,7 +169,7 @@ it.each(["complete", "applicability"] as const)("draws the %s copy without readi
 const org = { organization_id: "primary", organization_name: "Pruebas S.L.", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const url = "/api/v1/orgs/primary/frameworks/ens/dossier/copies";
 const panel = (role: "owner" | "auditor" = "owner", language: "en" | "es" = "en") => {
-  renderWithProviders(<VerifiableCopies org={{ ...org, role } as Parameters<typeof VerifiableCopies>[0]["org"]} frameworkKey="ens" frameworkName="ENS" language={language} />);
+  renderWithProviders(<VerifiableCopies org={{ ...org, role } as Parameters<typeof VerifiableCopies>[0]["org"]} frameworkKey="ens" frameworkName="ENS" language={language} months={6} />);
   fireEvent.click(screen.getByRole("button", { name: "Verifiable copy" }));
   return within(screen.getByRole("dialog"));
 };
@@ -144,12 +187,48 @@ it("issues a copy, saves its file and gives the message to send with it", async 
   fireEvent.click(dialog.getByRole("button", { name: "Create and download" }));
   const ready = await dialog.findByRole("group", { name: /Copy downloaded/ });
   expect(document.activeElement).toBe(ready);
-  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ contents: "applicability" });
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ contents: "applicability", months: 6 });
   expect(saved).toEqual(["verifiable-applicability-ens-pruebas-s-l-2026-12-25.json"]);
   expect(within(ready).getByText(/^Here is the statement of applicability of Pruebas S\.L\. \(ENS\)\. .+\/verify: open the file there/)).toBeTruthy();
   expect(await dialog.findByText(inGroups(summary.sha256))).toBeTruthy();
   fireEvent.click(dialog.getByRole("button", { name: "Create another copy" }));
   await waitFor(() => expect(document.activeElement).toBe(dialog.getByRole("radio", { name: /Only the statement of applicability/ })));
+});
+
+it("downloads the package with the period of the dossier, and says it was issued", async () => {
+  const summary = { issued_at: "2026-12-25T09:30:00Z", contents: "complete", sha256: "ef".repeat(32), documents: 3 };
+  stubApi({ [`GET ${url}`]: [[200, { available: true, copies: [] }], [200, { available: true, copies: [summary] }]] });
+  const dialog = panel();
+  const link = await dialog.findByRole("link", { name: "Create and download" });
+  expect(link.getAttribute("href")).toBe("/api/v1/orgs/primary/frameworks/ens/dossier/package?months=6");
+  link.addEventListener("click", (e) => e.preventDefault()); // jsdom does not download
+  fireEvent.click(link);
+  const ready = await dialog.findByRole("group", { name: /Downloading/ });
+  await waitFor(() => expect(document.activeElement).toBe(ready)); // the effect that moves it comes after the paint
+  expect(within(ready).getByText(/and its documents, in one ZIP file.+\/verify: open the file there without unzipping it/)).toBeTruthy();
+  expect(await dialog.findByText(/Complete dossier with its documents · 3 documents/, {}, { timeout: 5000 })).toBeTruthy();
+});
+
+it("says that a package did not start when its copy never joins the list", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  stubApi({ [`GET ${url}`]: [200, { available: true, copies: [] }] });
+  const dialog = panel();
+  const link = await dialog.findByRole("link", { name: "Create and download" });
+  link.addEventListener("click", (e) => e.preventDefault());
+  fireEvent.click(link);
+  expect(await dialog.findByRole("group", { name: /Downloading/ })).toBeTruthy();
+  await act(() => vi.advanceTimersByTimeAsync(91_000));
+  expect(dialog.getByRole("alert").textContent).toMatch(/no copy was issued/);
+  fireEvent.click(dialog.getByRole("button", { name: "Create another copy" }));
+  expect(dialog.getByRole("link", { name: "Create and download" })).toBeTruthy();
+  vi.useRealTimers();
+});
+
+it("marks a blocked document that somebody put back in the package", async () => {
+  const { dossier } = decode(fixture.complete.payload) as { dossier: Dossier };
+  for (const r of dossier.requirements) for (const c of r.controls) for (const e of c.evidence) if (e.sha256) e.scan_status = "threats_found";
+  const found = await comparePacked(dossier, [{ hidden: false, name: "a.pdf", read: () => Promise.resolve(new TextEncoder().encode(fixture.document)) }], () => true);
+  expect(found?.here).toMatchObject([{ name: "politica.pdf", blocked: true }]);
 });
 
 it("saves the file even if the panel closes first, and keeps the copy on screen when the list fails to refresh", async () => {
@@ -159,7 +238,8 @@ it("saves the file even if the panel closes first, and keeps the copy on screen 
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
   vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => undefined }));
   const dialog = panel();
-  fireEvent.click(await dialog.findByRole("button", { name: "Create and download" }));
+  fireEvent.click(await dialog.findByRole("radio", { name: /Complete dossier without/ }));
+  fireEvent.click(dialog.getByRole("button", { name: "Create and download" }));
   expect(await dialog.findByRole("group", { name: /Copy downloaded/ })).toBeTruthy();
   await waitFor(() => expect(requests.filter((r) => r.method === "GET")).toHaveLength(2));
   await new Promise((done) => setTimeout(done, 50));
@@ -169,7 +249,8 @@ it("saves the file even if the panel closes first, and keeps the copy on screen 
 
   stubApi(routes);
   const closing = panel();
-  fireEvent.click(await closing.findByRole("button", { name: "Create and download" }));
+  fireEvent.click(await closing.findByRole("radio", { name: /Complete dossier without/ }));
+  fireEvent.click(closing.getByRole("button", { name: "Create and download" }));
   cleanup();
   await waitFor(() => expect(click).toHaveBeenCalledTimes(2));
 });

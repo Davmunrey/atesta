@@ -350,3 +350,19 @@ it("has no section for samples without one", async () => {
   await screen.findByRole("heading", { name: "Recurring records (last 12 months)" });
   expect(screen.queryByText("Samples of the external auditor")).toBeNull();
 });
+
+const readings = { readings: 340, failed: 4, empty: 0, to_judge: 0, first_at: "2025-12-01T06:00:00Z", last_at: "2026-11-23T06:00:00Z", gap_from: "2026-03-01T06:00:00Z", gap_until: "2026-03-08T06:00:00Z", stretches: 12,
+  failures: [{ since: "2026-05-01T06:00:00Z", until: "2026-05-03T06:00:00Z" }, { since: "2026-11-22T06:00:00Z", until: null }] };
+const overPeriod = (months: number, found: object | null = readings) => ({ ...dossier, period: { months, since: "2025-11-23", controls: 1, read: found ? 1 : 0, failed: found ? 1 : 0 },
+  requirements: dossier.requirements.map((r) => ({ ...r, controls: r.controls.map((c) => ({ ...c, readings: found })) })) });
+
+it("says how each automated control did over the period, and changes the period", async () => {
+  const requests = stubApi({ [`GET ${url}`]: [[200, overPeriod(12)], [200, overPeriod(3, null)]] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  expect(await screen.findByText("In the last 12 months, Grulla read 1 of 1 automated control behind these measures. 1 failed at some point.")).toBeTruthy();
+  expect(screen.getByText("Read 340 times in the period, from 1 Dec 2025 to 23 Nov 2026. 4 readings failed, in 12 stretches: 10 earlier, 1 May 2026 to 3 May 2026 and since 22 Nov 2026. Longest time without a reading: 7 days, from 1 Mar 2026 to 8 Mar 2026.")).toBeTruthy();
+  expect(screen.getByText(/^1 implemented measure with a control that failed at some point/).parentElement?.textContent).toContain("op.acc.6");
+  fireEvent.change(screen.getByLabelText("Period"), { target: { value: "3" } });
+  expect(await screen.findByText("No reading in the last 3 months.")).toBeTruthy();
+  expect(requests.filter((r) => r.url.includes("/dossier")).map((r) => new URL(r.url).search)).toEqual(["?months=12", "?months=3"]);
+});

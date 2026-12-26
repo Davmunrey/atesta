@@ -52,7 +52,7 @@ test("the dossier print view is polished at 375 and 1280 px", async ({ page }) =
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización impresa");
   const org = new URL(page.url()).searchParams.get("org")!;
-  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/dossier", (route) => route.fulfill({ json: dossier }));
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/dossier?*", (route) => route.fulfill({ json: dossier }));
   await page.goto(`/app/dossier?org=${org}&framework=synthetic_alpha`);
   await expect(page.getByRole("heading", { name: "Management summary" })).toBeVisible();
   await page.emulateMedia({ media: "print" });

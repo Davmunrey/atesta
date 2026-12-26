@@ -2678,6 +2678,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Auditor Package
+         * @description A complete copy and the documents it lists, in one ZIP (auditor-package spec).
+         */
+        get: operations["auditor_package_api_v1_orgs__org_id__frameworks__framework_key__dossier_package_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/exclusions": {
         parameters: {
             query?: never;
@@ -9844,6 +9864,44 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /**
+         * ControlReadings
+         * @description What the scans of the period said of an automated control. No verdict on the period.
+         */
+        ControlReadings: {
+            /** Empty */
+            empty: number;
+            /** Failed */
+            failed: number;
+            /** Failures */
+            failures: components["schemas"]["FailingStretch"][];
+            /**
+             * First At
+             * Format: date-time
+             */
+            first_at: string;
+            /**
+             * Gap From
+             * Format: date-time
+             */
+            gap_from: string;
+            /**
+             * Gap Until
+             * Format: date-time
+             */
+            gap_until: string;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Readings */
+            readings: number;
+            /** Stretches */
+            stretches: number;
+            /** To Judge */
+            to_judge: number;
+        };
         /** ControlTitle */
         ControlTitle: {
             /** Key */
@@ -9863,6 +9921,8 @@ export interface components {
         /** CopyIn */
         CopyIn: {
             contents: components["schemas"]["Contents"];
+            /** @default 12 */
+            months: components["schemas"]["DossierMonths"];
         };
         /**
          * CopyKey
@@ -9908,6 +9968,8 @@ export interface components {
         /** CopyOut */
         CopyOut: {
             contents: components["schemas"]["Contents"];
+            /** Documents */
+            documents?: number | null;
             file: components["schemas"]["SignedCopy"];
             /**
              * Issued At
@@ -9920,6 +9982,8 @@ export interface components {
         /** CopySummary */
         CopySummary: {
             contents: components["schemas"]["Contents"];
+            /** Documents */
+            documents?: number | null;
             /**
              * Issued At
              * Format: date-time
@@ -10567,6 +10631,7 @@ export interface components {
             generated_at: string;
             /** Groups Es */
             groups_es: components["schemas"]["GroupTitle"][];
+            period?: components["schemas"]["DossierPeriod"] | null;
             /** Requirements */
             requirements: components["schemas"]["DossierRequirement"][];
             routines: components["schemas"]["DossierRoutines"];
@@ -10599,12 +10664,34 @@ export interface components {
             /** Observed At */
             observed_at?: string | null;
             observed_status: components["schemas"]["Observation"] | null;
+            readings?: components["schemas"]["ControlReadings"] | null;
             review: components["schemas"]["ReviewOut"] | null;
             reviewed_by?: components["schemas"]["RecordedBy"] | null;
             /** Title En */
             title_en: string;
             /** Title Es */
             title_es: string;
+        };
+        /**
+         * DossierMonths
+         * @description The period that the dossier covers, up to the moment it is generated.
+         * @enum {integer}
+         */
+        DossierMonths: 3 | 6 | 12;
+        /** DossierPeriod */
+        DossierPeriod: {
+            /** Controls */
+            controls: number;
+            /** Failed */
+            failed: number;
+            months: components["schemas"]["DossierMonths"];
+            /** Read */
+            read: number;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
         };
         /** DossierRequirement */
         DossierRequirement: {
@@ -11208,6 +11295,16 @@ export interface components {
         };
         /** @enum {string} */
         ExternalKind: "certification" | "surveillance" | "renewal";
+        /** FailingStretch */
+        FailingStretch: {
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Until */
+            until: string | null;
+        };
         /** FeedEvent */
         FeedEvent: {
             /** Action */
@@ -24229,7 +24326,9 @@ export interface operations {
     };
     dossier_api_v1_orgs__org_id__frameworks__framework_key__dossier_get: {
         parameters: {
-            query?: never;
+            query?: {
+                months?: components["schemas"]["DossierMonths"];
+            };
             header?: never;
             path: {
                 framework_key: string;
@@ -24315,6 +24414,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CopyOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    auditor_package_api_v1_orgs__org_id__frameworks__framework_key__dossier_package_get: {
+        parameters: {
+            query?: {
+                months?: components["schemas"]["DossierMonths"];
+            };
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

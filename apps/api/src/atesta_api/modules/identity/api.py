@@ -95,6 +95,7 @@ from atesta_api.modules.identity.deps import (
     require_member,
     require_member_in_dialogue,
     require_role,
+    require_writer,
     without_connection,
 )
 from atesta_api.modules.identity.erasure import (
@@ -347,6 +348,7 @@ __all__ = [
     "require_member",
     "require_member_in_dialogue",
     "require_role",
+    "require_writer",
     "require_scope",
     "install_identity",
     "can_contribute",
