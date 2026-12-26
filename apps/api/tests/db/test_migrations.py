@@ -9,6 +9,8 @@ from atesta_api.platform.db import NAMING_CONVENTION, Base, make_engine
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.engine import URL
 
+from .conftest import fresh_database
+
 API_DIR = Path(__file__).resolve().parents[2]
 
 
@@ -74,6 +76,37 @@ def test_migrated_schema_equals_the_models(database: URL, superuser: Engine) -> 
         models.dispose()
         with superuser.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             conn.exec_driver_sql(f'DROP DATABASE "{name}" WITH (FORCE)')
+
+
+def test_a_plan_already_set_moves_to_its_size_of_staff() -> None:
+    """0085: each old name has a new one, in the same order, and nothing else changes."""
+    old = {"starter": "under_20", "pro": "from_20_to_49", "business": "from_50"}
+    rows = text(
+        "SELECT o.name, s.plan, s.addons, s.note, s.updated_at FROM subscriptions s"
+        " JOIN organizations o ON o.id = s.organization_id ORDER BY o.name"
+    )
+    with fresh_database("0084") as url:
+        engine = make_engine(url, sslmode="disable", null_pool=True)
+        with engine.begin() as conn:
+            for name in old:
+                conn.execute(
+                    text(
+                        "WITH o AS (INSERT INTO organizations (id, name)"
+                        " VALUES (gen_random_uuid(), :n) RETURNING id)"
+                        " INSERT INTO subscriptions (organization_id, plan, addons, note)"
+                        " SELECT id, :n, '{trust_center}', 'signed' FROM o"
+                    ),
+                    {"n": name},
+                )
+            before = conn.execute(rows).all()
+        config = Config(str(API_DIR / "alembic.ini"))
+        config.set_main_option("sqlalchemy.url", url.render_as_string(hide_password=False))
+        config.attributes["role"] = "atesta_owner"
+        command.upgrade(config, "0085")
+        with engine.connect() as conn:
+            after = conn.execute(rows).all()
+        engine.dispose()
+    assert [(r.name, old[r.plan], *r[2:]) for r in before] == [tuple(r) for r in after]
 
 
 def test_naming_convention_is_frozen_for_migrations() -> None:

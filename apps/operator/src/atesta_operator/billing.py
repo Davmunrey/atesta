@@ -17,7 +17,7 @@ from atesta_api.modules.billing.api import (
     billing_profile,
     connector_limit,
     has_feature,
-    known_addons,
+    offered_addons,
     plan_frameworks,
     set_billing_profile,
     set_subscription,
@@ -69,7 +69,7 @@ class PlansOut(BaseModel):
 @router.get("/plans")
 def plans(staff: CurrentStaff) -> PlansOut:
     """What the plan editor offers: plans with their limits, features and frameworks, and
-    every add-on, with the frameworks a framework add-on grants (issue 495)."""
+    the add-ons that some plan lacks, with the frameworks a framework add-on grants (issue 495)."""
     return PlansOut(
         plans=[
             PlanInfo(
@@ -80,7 +80,7 @@ def plans(staff: CurrentStaff) -> PlansOut:
             )
             for p in Plan
         ],
-        addons=sorted(known_addons()),
+        addons=sorted(offered_addons()),
         framework_addons=[
             AddonFrameworksOut(addon=addon, frameworks=[FrameworkOut.of(g) for g in grants])
             for addon, grants in addon_frameworks().items()

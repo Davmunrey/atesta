@@ -49,7 +49,7 @@ def test_filters_by_state_plan_health_and_billing(
         superuser, f"Paused {tag}", suspended_at=seed.NOW, suspension_reason="non_payment"
     )
     closing = seed.org(superuser, f"Closing {tag}", closure_requested_at=seed.NOW)
-    seed.subscription(superuser, suspended, "pro")
+    seed.subscription(superuser, suspended, "from_20_to_49")
     seed.billing(superuser, plain)
     seed.billing(superuser, closing, complete=False)
     seed.connection(superuser, closing, "revoked")
@@ -65,7 +65,7 @@ def test_filters_by_state_plan_health_and_billing(
     assert listed(state="suspended") == [suspended.name]
     assert listed(state="closing") == [closing.name]
     assert listed(state="active") == [plain.name]
-    assert listed(plan="pro") == [suspended.name]
+    assert listed(plan="from_20_to_49") == [suspended.name]
     assert listed(plan="default") == sorted([plain.name, closing.name])
     assert listed(health="attention") == [closing.name]
     assert listed(billing="missing") == sorted([suspended.name, closing.name])
@@ -77,7 +77,7 @@ def test_rows_carry_the_list_columns(client: TestClient, superuser: Engine, as_r
     o = seed.org(superuser, f"Columns {tag}")
     seed.add_user(superuser, o, "admin")
     seed.connection(superuser, o, "active")
-    seed.subscription(superuser, o, "starter")
+    seed.subscription(superuser, o, "under_20")
     body = client.get("/api/v1/organizations", params={"q": tag}, headers=as_role("support")).json()
     assert body["total"] == 1 and body["page"] == 1 and body["page_size"] == 50
     row = body["rows"][0]
@@ -87,7 +87,7 @@ def test_rows_carry_the_list_columns(client: TestClient, superuser: Engine, as_r
     }  # fmt: skip
     assert row["id"] == str(o.id) and row["state"] == "active"
     assert (row["plan"], row["plan_default"], row["members"], row["health"]) == (
-        "starter", False, 2, "ok",
+        "under_20", False, 2, "ok",
     )  # fmt: skip
 
 
@@ -153,7 +153,7 @@ def rich(superuser: Engine) -> seed.Org:
     seed.connection(superuser, o, "over_privileged", provider="google_workspace")
     seed.connection(superuser, o, "disconnected")
     seed.scan(superuser, o, "succeeded")
-    seed.subscription(superuser, o, "pro", ("trust_center",))
+    seed.subscription(superuser, o, "from_20_to_49", ("trust_center",))
     seed.billing(superuser, o)
     return o
 
@@ -167,12 +167,12 @@ def test_detail_has_every_metadata_field(client: TestClient, as_role: Any, rich:
     }  # fmt: skip
     assert body["state"] == "closing" and body["closure"]["origin"] == "operator"
     assert body["plan"] == {
-        "plan": "pro", "default": False, "addons": ["trust_center"], "note": "",
+        "plan": "from_20_to_49", "default": False, "addons": ["trust_center"], "note": "",
         "updated_at": body["plan"]["updated_at"],
     }  # fmt: skip
     assert body["members"] == {"owner": 1, "admin": 1, "member": 1}
     assert body["connections"]["health"] == "attention"
-    assert body["connections"]["in_use"] == 2 and body["connections"]["limit"] == 3
+    assert body["connections"]["in_use"] == 2 and body["connections"]["limit"] is None
     assert body["connections"]["by_provider"]["m365"] == {"active": 1, "disconnected": 1}
     assert body["scans"]["last_30_days"] == {"succeeded": 1}
     assert body["trial_ended"] is False

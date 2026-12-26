@@ -1,8 +1,8 @@
 """Public interface of the billing module.
 
-The entitlement checks below are the ONLY place the API and UI decide access (ADR-009). Prices
-and plan contents are hypotheses from the business plan. Framework grants are data in
-catalog/plans.yaml, so selling a new pack or level needs no code change (MF-03, rule 9).
+The entitlement checks below are the ONLY place the API and UI decide access (ADR-009). A plan
+says how many people work in the organization, and every plan has everything (amendment 4).
+Framework grants are data in catalog/plans.yaml (MF-03, rule 9).
 Routes enforce them with the require_* checks (billing-entitlements spec).
 """
 
@@ -33,9 +33,11 @@ from atesta_api.platform.content import catalog_dir
 
 
 class Plan(StrEnum):
-    STARTER = "starter"
-    PRO = "pro"
-    BUSINESS = "business"
+    """By the size of the organization's staff, never by its people in Grulla."""
+
+    UNDER_20 = "under_20"
+    FROM_20_TO_49 = "from_20_to_49"
+    FROM_50 = "from_50"
 
 
 class Feature(StrEnum):
@@ -48,23 +50,13 @@ class Feature(StrEnum):
     TRUST_CENTER = "trust_center"
 
 
-PLAN_FEATURES: dict[Plan, frozenset[Feature]] = {
-    Plan.STARTER: frozenset(),
-    Plan.PRO: frozenset(
-        {Feature.DAILY_MONITORING, Feature.EVIDENCE_EXPORT, Feature.POLICY_AI_REVIEW}
-    ),
-    Plan.BUSINESS: frozenset(Feature),
-}
+PLAN_FEATURES: dict[Plan, frozenset[Feature]] = {plan: frozenset(Feature) for plan in Plan}
 
-PLAN_CONNECTOR_LIMIT: dict[Plan, int | None] = {
-    Plan.STARTER: 1,
-    Plan.PRO: 3,
-    Plan.BUSINESS: None,
-}
+PLAN_CONNECTOR_LIMIT: dict[Plan, int | None] = dict.fromkeys(Plan)  # None: no limit
 
-# An organization without a subscription row: every pilot organization created before
-# enforcement keeps everything it used (owner decision, 2026-11-23).
-DEFAULT_PLAN = Plan.BUSINESS
+# What an organization without a subscription row may use: everything (owner decision,
+# 2026-11-23). It says nothing about its size: the portal shows that no plan is set.
+DEFAULT_PLAN = Plan.FROM_50
 
 FrameworkGrants = Mapping[str, str | frozenset[str]]
 Grants = Mapping[str, FrameworkGrants | Literal["all"]]
@@ -230,6 +222,12 @@ def known_addons() -> frozenset[str]:
     return frozenset(f.value for f in Feature) | frozenset(_grants()[1])
 
 
+def offered_addons() -> frozenset[str]:
+    """The add-ons that give some plan what it does not have already."""
+    in_every_plan = {f.value for f in Feature if all(has_feature(p, f) for p in Plan)}
+    return known_addons() - in_every_plan
+
+
 @dataclass(frozen=True, slots=True)
 class FrameworkGrant:
     key: str
@@ -329,6 +327,7 @@ __all__ = [
     "has_framework",
     "has_plan",
     "known_addons",
+    "offered_addons",
     "plan_frameworks",
     "require_connector_slot",
     "require_feature",

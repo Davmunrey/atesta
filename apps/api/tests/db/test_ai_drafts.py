@@ -112,7 +112,7 @@ def customer(superuser: Engine, org: str) -> None:
     """With a plan: a trial spends nothing."""
     with superuser.begin() as conn:
         conn.execute(
-            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'business')"),
+            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'from_50')"),
             {"o": org},
         )
 

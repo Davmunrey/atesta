@@ -106,8 +106,8 @@ def test_a_framework_outside_the_plan_shows_identifiers_only(
     pack, other = related
     org, subs = org_with(client, superuser)
     client.post(base(org, other) + "/register/R.1", json=assessment(), headers=auth(subs["owner"]))
-    _plan(superuser, org, "starter")
-    raw = {"plans": {"starter": {pack: "all"}, "pro": {pack: "all"}, "business": "all"}}
+    _plan(superuser, org, "under_20")
+    raw = {"plans": {"under_20": {pack: "all"}, "from_20_to_49": {pack: "all"}, "from_50": "all"}}
     parsed = billing.parse_grants(raw, frozenset({pack, other}))
     monkeypatch.setattr(billing, "_grants", lambda: parsed)
     found = _read(client, org, pack, subs["owner"])

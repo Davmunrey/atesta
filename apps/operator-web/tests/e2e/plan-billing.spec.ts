@@ -7,18 +7,14 @@ test("billing staff change a plan and correct billing details the API refused", 
   await page.getByRole("link", { name: "Test organization 07" }).click();
   await page.getByRole("link", { name: "Change the plan" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Change the plan" })).toBeVisible();
-  await page.getByLabel("Plan", { exact: true }).selectOption("starter");
+  await page.getByLabel("Plan", { exact: true }).selectOption("under_20");
   const preview = page.getByRole("region", { name: "What changes" });
-  await expect(preview.getByText("no limit → 1 connection")).toBeVisible();
-  await expect(preview.getByText("ENS · RD 311/2022 (down to BÁSICA only)")).toBeVisible();
-  await expect(preview.getByText("NIS2", { exact: true })).toBeVisible();
-  await page.getByLabel("Trust center").check();
+  await expect(preview.getByText("no limit", { exact: true })).toBeVisible(); // every plan has everything
   await page.getByLabel("Internal reason").fill("Contract signed on 25 November");
   await everyView(page, "plan editor");
   await page.getByRole("button", { name: "Save the plan" }).click();
   const plan = page.getByRole("region", { name: "Plan" });
-  await expect(plan.getByText("Starter", { exact: true })).toBeVisible();
-  await expect(plan.getByText("Trust center")).toBeVisible();
+  await expect(plan.getByText("Fewer than 20 people", { exact: true })).toBeVisible();
 
   await page.getByRole("region", { name: "Billing details" }).getByRole("link", { name: "Edit" }).click();
   await page.getByLabel("Legal name").fill("Organization de Prueba Siete S.L.");

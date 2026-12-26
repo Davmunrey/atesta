@@ -8,7 +8,7 @@ export type OrganizationDetail = components["schemas"]["OrganizationDetail"];
 export type OrgState = components["schemas"]["State"];
 export type Health = components["schemas"]["Health"];
 export const STATES: OrgState[] = ["active", "suspended", "closing"];
-export const PLANS = ["starter", "pro", "business", "default"] as const;
+export const PLANS = ["under_20", "from_20_to_49", "from_50", "default"] as const;
 export const SORTS = ["name", "created", "activity"] as const;
 
 /** The list's search, filters, sort and page, kept in the page's address (operator-portal spec,

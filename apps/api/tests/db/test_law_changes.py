@@ -226,8 +226,8 @@ def test_a_framework_outside_the_plan_brings_no_change(
     client: TestClient, superuser: Engine, watched: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     org, subs = org_with(client, superuser)
-    _plan(superuser, org, "starter")
-    monkeypatch.setattr(billing, "_grants", lambda: ({billing.Plan.STARTER: {}}, {}))
+    _plan(superuser, org, "under_20")
+    monkeypatch.setattr(billing, "_grants", lambda: ({billing.Plan.UNDER_20: {}}, {}))
     assert read(client, org, subs["owner"]) == {"acts": [], "unwatched": [], "changes": []}
 
 

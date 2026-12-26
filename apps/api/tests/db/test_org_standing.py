@@ -245,7 +245,11 @@ def test_a_plan_set_by_the_operator_ends_the_read_only_state(
     assert trial["ended"] is True and trial["ends_at"] is not None
     locale = f"/api/v1/orgs/{org}/locale"
     assert _call(client, "PUT", locale, owner) == TRIAL_ENDED
-    _sql(superuser, "INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'pro')", o=org)
+    _sql(
+        superuser,
+        "INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'from_20_to_49')",
+        o=org,
+    )
     assert client.put(locale, json={"locale": "en"}, headers=owner).status_code == 200
     assert client.get(f"/api/v1/orgs/{org}/trial", headers=owner).json() == {
         "ends_at": None,

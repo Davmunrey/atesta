@@ -12,7 +12,9 @@ from atesta_api.platform.db import Base
 
 class Subscription(Base):
     __tablename__ = "subscriptions"
-    __table_args__ = (CheckConstraint("plan IN ('starter', 'pro', 'business')", name="plan"),)
+    __table_args__ = (
+        CheckConstraint("plan IN ('under_20', 'from_20_to_49', 'from_50')", name="plan"),
+    )
 
     organization_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("organizations.id", ondelete="RESTRICT"), primary_key=True

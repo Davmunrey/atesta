@@ -17,6 +17,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from atesta_api.main import app
+from atesta_api.modules.billing import api as billing
 from atesta_api.modules.identity.bff import SessionCrypto, TokenSet
 from atesta_api.modules.identity.cognito import (
     AccessToken,
@@ -48,8 +49,8 @@ def load_rls() -> ModuleType:
 
 
 @contextmanager
-def fresh_database() -> Iterator[URL]:
-    """A new database with roles and every migration; dropped on exit."""
+def fresh_database(revision: str = "head") -> Iterator[URL]:
+    """A new database with roles and every migration up to `revision`; dropped on exit."""
     admin_url = os.environ.get("ATESTA_TEST_DATABASE_URL")
     if not admin_url:
         pytest.skip("ATESTA_TEST_DATABASE_URL not set")
@@ -72,7 +73,7 @@ def fresh_database() -> Iterator[URL]:
     config = Config(str(API_DIR / "alembic.ini"))
     config.set_main_option("sqlalchemy.url", url.render_as_string(hide_password=False))
     config.attributes["role"] = "atesta_owner"
-    command.upgrade(config, "head")
+    command.upgrade(config, revision)
     yield url
     with server.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
         conn.exec_driver_sql(f'DROP DATABASE "{name}" WITH (FORCE)')
@@ -275,3 +276,14 @@ def auth(sub: str) -> dict[str, str]:
 
 def new_sub() -> str:
     return f"sub-{uuid.uuid4().hex[:8]}"
+
+
+@pytest.fixture
+def small_plan_limited(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every plan has everything (ADR-009 amendment 4). To test the checks that stay, the smallest
+    one gets no framework, no feature and one connection."""
+    small = billing.Plan.UNDER_20
+    monkeypatch.setitem(billing.PLAN_FEATURES, small, frozenset())
+    monkeypatch.setitem(billing.PLAN_CONNECTOR_LIMIT, small, 1)
+    grants: billing.Grants = {plan: "all" for plan in billing.Plan} | {small: {}}
+    monkeypatch.setattr(billing, "_grants", lambda: (grants, {}))

@@ -207,6 +207,7 @@ def test_only_what_is_left_to_do_is_offered(desk: Chat, pack: str) -> None:
     assert "No framework has been started" in fake_chat.words(answered(desk, "ana"))
 
 
+@pytest.mark.usefixtures("small_plan_limited")
 def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, pack: str) -> None:
     dated = {
         "requirement_codes": ["m.dim"],
@@ -218,7 +219,7 @@ def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, p
     assert made.status_code == 201, made.text
     assert "m.dim" in fake_chat.words(answered(desk, "ana"))
     press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")  # open meanwhile
-    _plan(desk.superuser, desk.org, "starter")
+    _plan(desk.superuser, desk.org, "under_20")
     owner = uid(desk.client, desk.subs["owner"])
     refused = desk.sim.submit_slack("ana", {"measure": f"{pack}|m.cat", "owner": owner})
     assert "There are no measures left" in json.dumps(refused, ensure_ascii=False)
