@@ -11,8 +11,8 @@ def pytest_configure(config: pytest.Config) -> None:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_runtest_setup(item: pytest.Item) -> None:
-    """A role belongs to the whole Postgres server, so changing one beside other workers breaks their
-    tests at random (#769)."""
+    """A role belongs to the whole Postgres server, so changing one beside other workers breaks
+    their tests at random (#769)."""
     workers = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "1"))
     if workers > 1 and item.get_closest_marker("cluster_roles"):
         pytest.fail(

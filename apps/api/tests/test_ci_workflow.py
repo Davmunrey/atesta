@@ -642,7 +642,7 @@ def test_a_test_that_changes_a_server_role_is_refused_beside_other_workers() -> 
 
 
 def test_a_failed_browser_test_leaves_what_its_page_showed_in_the_log(tmp_path: Path) -> None:
-    """A failure seen once in CI can be explained only from what the run left behind (#652, #644)."""
+    """A failure seen once in CI is explained only by what the run left behind (#652, #644)."""
     kept = []
     for name in ("ci.yml", "browsers.yml"):
         for job, spec in yaml.safe_load((WORKFLOWS / name).read_text())["jobs"].items():
