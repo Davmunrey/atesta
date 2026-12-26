@@ -38,6 +38,16 @@ def test_every_message_is_a_non_empty_string(language: str) -> None:
         assert isinstance(value, str) and value.strip(), key
 
 
+@pytest.mark.parametrize("language", ["en", "spanish"])
+def test_what_an_auditor_reads_carries_no_members_email(language: str) -> None:
+    """#851: only messages to the organization's own people do, and the answer of someone outside
+    it, whom the email identifies."""
+    found = {k for k, v in _load(language).items() if "{email}" in str(v)}
+    assert {k for k in found if not k.startswith("notifications.")} == {
+        "evidence_request.statement"
+    }
+
+
 def test_a_missing_key_is_a_bug() -> None:
     assert message("applicability.yes") == words("en", "applicability.yes") == "Yes"
     assert spanish("applicability.yes") == words("es", "applicability.yes") == "Sí"

@@ -127,7 +127,7 @@ class RecordedBy(BaseModel):
     """Whoever recorded something, for a reader who does not see the list of members. Both are
     None once they have left the organization."""
 
-    name: str | None  # their email when they gave no name
+    name: str | None  # None without one, and never their email
     role: Role | None  # today's
 
 

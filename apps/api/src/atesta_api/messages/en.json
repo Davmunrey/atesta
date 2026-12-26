@@ -47,18 +47,26 @@
     "yes": "Yes",
     "no": "No"
   },
+  "people": {
+    "named": "{name} ({role})",
+    "unnamed": "someone who gave no name ({role})",
+    "owner": "owner",
+    "admin": "admin",
+    "member": "contributor",
+    "auditor": "external auditor"
+  },
   "routines": {
     "access_review_title": "Access review: {title}",
-    "access_review_closed": "Access review “{title}” ({system}). Accounts reviewed: {total}; keep: {keep}; revoke: {revoke}. Closed on {date} by {email}.",
-    "access_removed": "Access review “{title}” ({system}). Accounts to remove: {revoke}; removed: {removed}; kept after all, with a reason: {kept}. Every one has its record, the latest dated {date}. Recorded by {email}.",
+    "access_review_closed": "Access review “{title}” ({system}). Accounts reviewed: {total}; keep: {keep}; revoke: {revoke}. Closed on {date} by {who}.",
+    "access_removed": "Access review “{title}” ({system}). Accounts to remove: {revoke}; removed: {removed}; kept after all, with a reason: {kept}. Every one has its record, the latest dated {date}. Recorded by {who}.",
     "policy_title": "Policy approval: {title}",
-    "policy_approved": "Policy “{title}”, version {version}, approved by {approver} on {date}. Recorded by {email}.",
+    "policy_approved": "Policy “{title}”, version {version}, approved by {approver} on {date}. Recorded by {who}.",
     "policy_text": " Text kept in Grulla, number {number}.",
     "policy_hash": " Document SHA-256: {sha256}.",
     "training_title": "Training course: {title}",
-    "training_closed": "Training course “{title}”. Read confirmations: {count}. Closed on {date} by {email}.",
+    "training_closed": "Training course “{title}”. Read confirmations: {count}. Closed on {date} by {who}.",
     "incident_title": "Incident: {title}",
-    "incident_closed": "Incident “{title}”. Became aware: {aware}. Closed on {date} by {email}.",
+    "incident_closed": "Incident “{title}”. Became aware: {aware}. Closed on {date} by {who}.",
     "incident_situation": "{situation} ({framework}): recorded as of {at}.",
     "incident_clock_met": "{clock} ({framework}): recorded on {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): not recorded.",
@@ -74,7 +82,7 @@
   },
   "suppliers": {
     "title": "Supplier review: {name}",
-    "reviewed": "Supplier “{name}” ({service}). Criticality: {criticality}. Review outcome: {outcome}. Reviewed on {date}; recorded by {email}.",
+    "reviewed": "Supplier “{name}” ({service}). Criticality: {criticality}. Review outcome: {outcome}. Reviewed on {date}; recorded by {who}.",
     "impact": "Impact if it fails: {text}",
     "measures": "Measures agreed: {text}",
     "documents": "Contracts in force: {contracts}; certificates in force: {certificates}; documents past their end date: {expired}.",
@@ -428,7 +436,7 @@
   },
   "internal_audits": {
     "title": "Internal audit: {title}",
-    "concluded": "Internal audit “{title}”, completed on {date}; recorded by {email}.",
+    "concluded": "Internal audit “{title}”, completed on {date}; recorded by {who}.",
     "scope": "Scope: {text}",
     "criteria": "Criteria: {text}",
     "auditor": "Audited by {name}. Independence: {independence}",
@@ -438,10 +446,10 @@
   "continuity": {
     "approval_title": "Continuity: analysis and plan of {name}",
     "test_title": "Continuity: test of {name}",
-    "approved": "Impact analysis and continuity plan of “{name}”, approved by {approver} on {date}; recorded by {email}.",
+    "approved": "Impact analysis and continuity plan of “{name}”, approved by {approver} on {date}; recorded by {who}.",
     "objectives": "Longest tolerable interruption: {tolerated}. Recovery time objective: {rto}. Maximum data loss: {rpo}.",
     "leader": "Plan led by: {text}",
-    "tested": "Test of the continuity plan of “{name}” on {date}; recorded by {email}. Kind: {kind}. Outcome: {outcome}.",
+    "tested": "Test of the continuity plan of “{name}” on {date}; recorded by {who}. Kind: {kind}. Outcome: {outcome}.",
     "scenario": "What was tested: {text}",
     "recovery": "Recovery time measured: {real} (objective: {goal}).",
     "data_loss": "Data loss measured: {real} (objective: {goal}).",
@@ -455,7 +463,7 @@
   },
   "risk": {
     "title": "Risk analysis: {title}",
-    "accepted": "Risk analysis “{title}” ({method}). Assets: {assets}; threats assessed: {threats}. Residual risk by threat: {levels}. Residual risk accepted by {approver} on {date}. Next review: {review}. Recorded by {email}.",
+    "accepted": "Risk analysis “{title}” ({method}). Assets: {assets}; threats assessed: {threats}. Residual risk by threat: {levels}. Residual risk accepted by {approver} on {date}. Next review: {review}. Recorded by {who}.",
     "treatments": {
       "mitigate": "Mitigate",
       "avoid": "Eliminate",
@@ -670,11 +678,11 @@
   },
   "privacy": {
     "confirmed_title": "Record of processing activities confirmed",
-    "confirmed": "Record of processing activities confirmed as current on {date} by {email}. Current activities: {activities}; with details to complete: {incomplete}.",
+    "confirmed": "Record of processing activities confirmed as current on {date} by {who}. Current activities: {activities}; with details to complete: {incomplete}.",
     "notes": "Notes: {text}",
     "reasons": "Reasons: {text}",
     "impact_title": "Impact assessment: {name}",
-    "impact_decided": "Impact assessment of the activity “{name}”. Decision: {outcome}. Decided on {date}; recorded by {email}.",
+    "impact_decided": "Impact assessment of the activity “{name}”. Decision: {outcome}. Decided on {date}; recorded by {who}.",
     "impact_risks": "Risks assessed: {total}; with a high risk after the measures: {high}.",
     "impact_outcome": {
       "proceed": "go ahead",
@@ -682,7 +690,7 @@
       "stop": "do not go ahead"
     },
     "request_title": "Rights request: {reference}",
-    "request_answered": "Request “{reference}”, right: {right}. Received on {received}; time limit {due}; answered on {answered}, {timing}. Outcome: {outcome}. Recorded by {email}.",
+    "request_answered": "Request “{reference}”, right: {right}. Received on {received}; time limit {due}; answered on {answered}, {timing}. Outcome: {outcome}. Recorded by {who}.",
     "on_time": "on time",
     "late": "late",
     "request_outcome": {
@@ -756,8 +764,8 @@
   "objectives": {
     "title": "Objective: {title}",
     "closed": {
-      "achieved": "Objective “{title}” closed as achieved on {date}; recorded by {email}.",
-      "not_achieved": "Objective “{title}” closed as not achieved on {date}; recorded by {email}."
+      "achieved": "Objective “{title}” closed as achieved on {date}; recorded by {who}.",
+      "not_achieved": "Objective “{title}” closed as not achieved on {date}; recorded by {who}."
     },
     "target": {
       "at_least": "Indicator: {indicator}. Target: at least {target} {unit} by {date}.",
@@ -772,8 +780,8 @@
       "management_review": "Management review: {title}"
     },
     "approved": {
-      "meeting": "Meeting “{title}”, held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}.",
-      "management_review": "Management review “{title}”, held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}."
+      "meeting": "Meeting “{title}”, held on {held}. Minutes approved by {approver} on {approved}; recorded by {who}.",
+      "management_review": "Management review “{title}”, held on {held}. Minutes approved by {approver} on {approved}; recorded by {who}."
     },
     "committee": "Committee: {name}.",
     "attendees": "Attendees: {text}.",
@@ -782,7 +790,7 @@
   },
   "assets": {
     "title": "Asset inventory: review",
-    "reviewed": "{reviewer} reviewed the asset inventory on {date}. Assets in use: {in_use}; without an owner: {unowned}. Recorded by {email}."
+    "reviewed": "{reviewer} reviewed the asset inventory on {date}. Assets in use: {in_use}; without an owner: {unowned}. Recorded by {who}."
   },
   "client_answers": {
     "yes": "Yes",

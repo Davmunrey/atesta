@@ -244,7 +244,7 @@ def _attest(
     session: Session, member: Member, request: PrivacyRequest, summary: PrivacyRequestSummary
 ) -> None:
     """The answer as evidence: the right, the dates and the outcome, and no detail of the person."""
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
 
     def say(key: str, **values: object) -> str:
         return words(lang, f"privacy.{key}").format(**values)
@@ -266,7 +266,7 @@ def _attest(
             answered=(summary.answered_on or summary.due_on).isoformat(),
             timing=say("late" if summary.late else "on_time"),
             outcome=say(f"request_outcome.{summary.outcome}"),
-            email=email,
+            who=who,
         ),
     )
 

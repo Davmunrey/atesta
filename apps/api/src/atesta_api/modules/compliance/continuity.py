@@ -527,14 +527,14 @@ def _attest(
     reference_url: str | None = None,
 ) -> None:
     """An evidence statement in the language of what the organization shows."""
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
 
     def say(key: str, values: dict[str, object]) -> str:
         named = {  # what a person chose reads as words
             k: words(lang, f"continuity.{v}") if k in ("kind", "outcome") else v
             for k, v in values.items()
         }
-        return words(lang, f"continuity.{key}").format(name=name, email=email, **named)
+        return words(lang, f"continuity.{key}").format(name=name, who=who, **named)
 
     record_attestation(
         session,

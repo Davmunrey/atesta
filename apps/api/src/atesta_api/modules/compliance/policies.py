@@ -606,7 +606,7 @@ def approve_policy(
     session.add(approval)
     session.flush()
     session.refresh(approval)
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
     statement = _say(
         lang,
         "policy_approved",
@@ -614,7 +614,7 @@ def approve_policy(
         version=body.version,
         approver=body.approver_name,
         date=body.approved_on.isoformat(),
-        email=email,
+        who=who,
     )
     if text is not None:
         statement += _say(lang, "policy_text", number=text.number)

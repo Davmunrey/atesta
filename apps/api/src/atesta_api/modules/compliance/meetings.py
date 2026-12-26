@@ -863,7 +863,7 @@ def open_decision_action(
 
 
 def _statement(
-    lang: Language, row: _Row, committee: str | None, body: MeetingApprovalIn, email: str
+    lang: Language, row: _Row, committee: str | None, body: MeetingApprovalIn, who: str
 ) -> str:
     def say(key: str, **values: object) -> str:
         return words(lang, f"meetings.{key}").format(**values)
@@ -876,7 +876,7 @@ def _statement(
             held=row.content.held_on.isoformat(),
             approver=body.approver_name,
             approved=body.approved_on.isoformat(),
-            email=email,
+            who=who,
         )
     ]
     if committee:
@@ -915,7 +915,7 @@ def approve_meeting(
         )
     )
     session.flush()
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
     committee = _names(session, org).get(content.committee_id) if content.committee_id else None
     record_attestation(
         session,
@@ -923,7 +923,7 @@ def approve_meeting(
         author=member.user_id,
         control_key=GOVERNANCE_CONTROL,
         title=words(lang, f"meetings.title.{row.meeting.kind}").format(title=content.title),
-        statement=_statement(lang, row, committee, body, email),
+        statement=_statement(lang, row, committee, body, who),
     )
     count = sum(d.withdrawn_at is None for d in row.decisions)
     _record(

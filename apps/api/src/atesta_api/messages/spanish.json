@@ -30,18 +30,26 @@
     "yes": "Sí",
     "no": "No"
   },
+  "people": {
+    "named": "{name} ({role})",
+    "unnamed": "alguien que no puso su nombre ({role})",
+    "owner": "propietario",
+    "admin": "administrador",
+    "member": "colaborador",
+    "auditor": "auditor externo"
+  },
   "routines": {
     "access_review_title": "Revisión de accesos: {title}",
-    "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
-    "access_removed": "Revisión de accesos «{title}» ({system}). Cuentas a retirar: {revoke}; retiradas: {removed}; mantenidas al final, con su motivo: {kept}. Todas tienen registro, el último con fecha {date}. Registrado por {email}.",
+    "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {who}.",
+    "access_removed": "Revisión de accesos «{title}» ({system}). Cuentas a retirar: {revoke}; retiradas: {removed}; mantenidas al final, con su motivo: {kept}. Todas tienen registro, el último con fecha {date}. Registrado por {who}.",
     "policy_title": "Aprobación de política: {title}",
-    "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {email}.",
+    "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {who}.",
     "policy_text": " Texto guardado en Grulla, número {number}.",
     "policy_hash": " Huella SHA-256 del documento: {sha256}.",
     "training_title": "Formación: {title}",
-    "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {email}.",
+    "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {who}.",
     "incident_title": "Incidente: {title}",
-    "incident_closed": "Incidente «{title}». Conocimiento: {aware}. Cerrado el {date} por {email}.",
+    "incident_closed": "Incidente «{title}». Conocimiento: {aware}. Cerrado el {date} por {who}.",
     "incident_situation": "{situation} ({framework}): registrado con fecha {at}.",
     "incident_clock_met": "{clock} ({framework}): registrado el {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): sin registrar.",
@@ -57,7 +65,7 @@
   },
   "suppliers": {
     "title": "Revisión de proveedor: {name}",
-    "reviewed": "Proveedor «{name}» ({service}). Criticidad: {criticality}. Resultado de la revisión: {outcome}. Revisado el {date}; registrado por {email}.",
+    "reviewed": "Proveedor «{name}» ({service}). Criticidad: {criticality}. Resultado de la revisión: {outcome}. Revisado el {date}; registrado por {who}.",
     "impact": "Impacto si falla: {text}",
     "measures": "Medidas acordadas: {text}",
     "documents": "Contratos en vigor: {contracts}; certificados en vigor: {certificates}; documentos vencidos: {expired}.",
@@ -107,7 +115,7 @@
   },
   "internal_audits": {
     "title": "Auditoría interna: {title}",
-    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
+    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {who}.",
     "scope": "Alcance: {text}",
     "criteria": "Criterios: {text}",
     "auditor": "Auditoría realizada por {name}. Independencia: {independence}",
@@ -117,10 +125,10 @@
   "continuity": {
     "approval_title": "Continuidad: análisis y plan de {name}",
     "test_title": "Continuidad: prueba de {name}",
-    "approved": "Análisis de impacto y plan de continuidad de «{name}», aprobados por {approver} el {date}; registrado por {email}.",
+    "approved": "Análisis de impacto y plan de continuidad de «{name}», aprobados por {approver} el {date}; registrado por {who}.",
     "objectives": "Interrupción máxima tolerada: {tolerated}. Tiempo de recuperación objetivo: {rto}. Pérdida de datos máxima: {rpo}.",
     "leader": "Dirige el plan: {text}",
-    "tested": "Prueba del plan de continuidad de «{name}» el {date}; registrada por {email}. Tipo: {kind}. Resultado: {outcome}.",
+    "tested": "Prueba del plan de continuidad de «{name}» el {date}; registrada por {who}. Tipo: {kind}. Resultado: {outcome}.",
     "scenario": "Qué se probó: {text}",
     "recovery": "Tiempo de recuperación medido: {real} (objetivo: {goal}).",
     "data_loss": "Pérdida de datos medida: {real} (objetivo: {goal}).",
@@ -134,7 +142,7 @@
   },
   "risk": {
     "title": "Análisis de riesgos: {title}",
-    "accepted": "Análisis de riesgos «{title}» ({method}). Activos: {assets}; amenazas valoradas: {threats}. Riesgo residual por amenaza: {levels}. Riesgo residual aceptado por {approver} el {date}. Próxima revisión: {review}. Registrado por {email}."
+    "accepted": "Análisis de riesgos «{title}» ({method}). Activos: {assets}; amenazas valoradas: {threats}. Riesgo residual por amenaza: {levels}. Riesgo residual aceptado por {approver} el {date}. Próxima revisión: {review}. Registrado por {who}."
   },
   "import": {
     "values": {
@@ -245,11 +253,11 @@
   },
   "privacy": {
     "confirmed_title": "Registro de actividades de tratamiento confirmado",
-    "confirmed": "Registro de actividades de tratamiento confirmado como vigente el {date} por {email}. Actividades vigentes: {activities}; con datos por completar: {incomplete}.",
+    "confirmed": "Registro de actividades de tratamiento confirmado como vigente el {date} por {who}. Actividades vigentes: {activities}; con datos por completar: {incomplete}.",
     "notes": "Notas: {text}",
     "reasons": "Motivos: {text}",
     "impact_title": "Evaluación de impacto: {name}",
-    "impact_decided": "Evaluación de impacto de la actividad «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {email}.",
+    "impact_decided": "Evaluación de impacto de la actividad «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {who}.",
     "impact_risks": "Riesgos evaluados: {total}; con un riesgo alto tras las medidas: {high}.",
     "impact_outcome": {
       "proceed": "seguir adelante",
@@ -257,7 +265,7 @@
       "stop": "no seguir adelante"
     },
     "request_title": "Solicitud de derechos: {reference}",
-    "request_answered": "Solicitud «{reference}», derecho: {right}. Recibida el {received}; plazo hasta el {due}; respondida el {answered}, {timing}. Resultado: {outcome}. Registrado por {email}.",
+    "request_answered": "Solicitud «{reference}», derecho: {right}. Recibida el {received}; plazo hasta el {due}; respondida el {answered}, {timing}. Resultado: {outcome}. Registrado por {who}.",
     "on_time": "dentro de plazo",
     "late": "fuera de plazo",
     "request_outcome": {
@@ -296,8 +304,8 @@
   "objectives": {
     "title": "Objetivo: {title}",
     "closed": {
-      "achieved": "Objetivo «{title}» cerrado como alcanzado el {date}; registrado por {email}.",
-      "not_achieved": "Objetivo «{title}» cerrado como no alcanzado el {date}; registrado por {email}."
+      "achieved": "Objetivo «{title}» cerrado como alcanzado el {date}; registrado por {who}.",
+      "not_achieved": "Objetivo «{title}» cerrado como no alcanzado el {date}; registrado por {who}."
     },
     "target": {
       "at_least": "Indicador: {indicator}. Meta: al menos {target} {unit} antes del {date}.",
@@ -312,8 +320,8 @@
       "management_review": "Revisión por la dirección: {title}"
     },
     "approved": {
-      "meeting": "Reunión «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {email}.",
-      "management_review": "Revisión por la dirección «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {email}."
+      "meeting": "Reunión «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {who}.",
+      "management_review": "Revisión por la dirección «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {who}."
     },
     "committee": "Comité: {name}.",
     "attendees": "Asistentes: {text}.",
@@ -322,7 +330,7 @@
   },
   "assets": {
     "title": "Revisión del inventario de activos",
-    "reviewed": "{reviewer} revisó el inventario de activos el {date}. Activos en uso: {in_use}; sin responsable: {unowned}. Registrado por {email}."
+    "reviewed": "{reviewer} revisó el inventario de activos el {date}. Activos en uso: {in_use}; sin responsable: {unowned}. Registrado por {who}."
   },
   "client_answers": {
     "yes": "Sí",
