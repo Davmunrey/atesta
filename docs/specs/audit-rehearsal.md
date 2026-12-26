@@ -53,7 +53,7 @@ recorded. CCN-STIC 802 (April 2017) says so for the ENS: tests may rest on sampl
   download refuses (its scan pending or failed) is nothing to show.
 - [ ] The thread: when a picked measure is mapped to the common control of a register, the rehearsal picks records of
   that register and asks about them, once per rehearsal: accounts to be removed in the latest closed access review, how many
-  people had to confirm a training, a policy not approved or past its review, a supplier not reviewed, not acceptable,
+  people had to confirm a training or, when it was addressed to a list, why some did not complete it, a policy not approved or past its review, a supplier not reviewed, not acceptable,
   with no contract or with an expired document, a continuity plan not approved, not tested or whose last test did not
   work, a risk analysis not accepted or past its review, an incident of the last 12 months, open or closed, with a notice of this framework
   sent late or not sent in time, and an internal audit of this framework, or of none in particular, with nonconformities

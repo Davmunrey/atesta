@@ -57,6 +57,7 @@ Start with the question you have.
 ## Feature specs
 
 - [account-deletion](specs/account-deletion.md)
+- [ai-drafts](specs/ai-drafts.md)
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [assistant](specs/assistant.md)
@@ -91,8 +92,10 @@ Start with the question you have.
 - [document-downloads](specs/document-downloads.md)
 - [document-reading](specs/document-reading.md)
 - [dora-technical-standards](specs/dora-technical-standards.md)
+- [employee-training](specs/employee-training.md)
 - [english-only](specs/english-only.md)
 - [eu-hosting](specs/eu-hosting.md)
+- [european-frameworks](specs/european-frameworks.md)
 - [evidence-file-uploads](specs/evidence-file-uploads.md)
 - [evidence-ingestion-api](specs/evidence-ingestion-api.md)
 - [evidence-malware-scanning](specs/evidence-malware-scanning.md)
@@ -110,6 +113,7 @@ Start with the question you have.
 - [i18n-complete](specs/i18n-complete.md)
 - [identity-auth](specs/identity-auth.md)
 - [incident-reports](specs/incident-reports.md)
+- [incident-situations](specs/incident-situations.md)
 - [infra-dev](specs/infra-dev.md)
 - [insights](specs/insights.md)
 - [internal-audits](specs/internal-audits.md)
@@ -201,7 +205,7 @@ Restore drills come with the first applied environment.
   - [ENS](../catalog/frameworks/ens_rd311_2022/SOURCES.md)
   - [NIS2](../catalog/frameworks/nis2/SOURCES.md) and its
     [Implementing Regulation](../catalog/frameworks/nis2_ir_2024_2690/SOURCES.md)
-  - [GDPR, Art. 32 to 34](../catalog/frameworks/gdpr_art32/SOURCES.md) and
+  - [GDPR](../catalog/frameworks/gdpr_art32/SOURCES.md) and
     [LOPDGDD](../catalog/frameworks/lopdgdd/SOURCES.md)
   - [DORA](../catalog/frameworks/dora/SOURCES.md) and its technical standards:
     [2024/1773](../catalog/frameworks/dora_rts_2024_1773/SOURCES.md),
@@ -211,7 +215,14 @@ Restore drills come with the first applied environment.
     [2025/302](../catalog/frameworks/dora_its_2025_302/SOURCES.md),
     [2025/532](../catalog/frameworks/dora_rts_2025_532/SOURCES.md) and
     [2025/1190](../catalog/frameworks/dora_rts_2025_1190/SOURCES.md)
-  - [ISO/IEC 27001](../catalog/frameworks/iso27001_2022/SOURCES.md) and
+  - [Cyber Resilience Act](../catalog/frameworks/eu_cra/SOURCES.md),
+    [EU AI Act](../catalog/frameworks/eu_ai_act/SOURCES.md) and
+    [NIST CSF 2.0](../catalog/frameworks/nist_csf_2/SOURCES.md)
+  - [ISO/IEC 27001](../catalog/frameworks/iso27001_2022/SOURCES.md),
+    [27017](../catalog/frameworks/iso27017_2026/SOURCES.md),
+    [27018](../catalog/frameworks/iso27018_2025/SOURCES.md),
+    [27701](../catalog/frameworks/iso27701_2025/SOURCES.md),
+    [42001](../catalog/frameworks/iso42001_2023/SOURCES.md) and
     [SOC 2](../catalog/frameworks/soc2/SOURCES.md): identifiers only
   - [Risk method](../catalog/risk_methods/SOURCES.md)
 

@@ -12,7 +12,7 @@ import type { Activity, ActivityDetail, Impact, PrivacyRequest, PrivacyRules, Pr
 import type { Incident } from "@/lib/api/routines";
 import type { Supplier } from "@/lib/api/suppliers";
 import { NextIntlClientProvider } from "next-intl";
-import { localInput } from "@/components/incidents-view";
+import { localInput } from "@/lib/today";
 import { useDay } from "@/components/privacy-rules";
 import { privacySummary } from "@/lib/summaries";
 import { actions, renderWithProviders, stubApi } from "./render";

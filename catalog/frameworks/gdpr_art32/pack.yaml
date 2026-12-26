@@ -1,55 +1,66 @@
 id: gdpr_art32
-name: GDPR · Art. 32-34
-version: 2016-679.art32-34.draft8
+name: GDPR
+version: 2016-679.draft8
 jurisdiction: EU
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679
-license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
-  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. Only Articles 32
-  (except paragraph 3), 33 and 34(1)-(3) are imported; coverage.yaml accounts for every other article.
-  Not a complete GDPR pack; the security provisions of the LOPDGDD are in their own pack, lopdgdd.
+license_notes: 'Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
+  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. The articles that
+  bind a controller or a processor are imported; coverage.yaml accounts for every other article. National
+  law is not included: the security provisions of the LOPDGDD are in their own pack, lopdgdd.'
 status: draft
 attributes:
   content_state: partial
   assessment_enabled: false
-  summary_es: 14 requisitos oficiales del RGPD sobre seguridad del tratamiento y violaciones de la seguridad
-    de los datos personales (artículos 32 a 34), en español e inglés. Mapeos candidatos pendientes de
-    revisión cualificada. No es una evaluación de protección de datos completa.
-  summary_en: 14 official GDPR requirements on security of processing and personal data breaches (Articles
-    32 to 34), in Spanish and English. Candidate mappings await qualified review. Not a complete data
-    protection assessment.
+  summary_es: '50 requisitos oficiales del RGPD para responsables y encargados: principios, derechos,
+    obligaciones generales, seguridad, brechas, evaluación de impacto, delegado de protección de datos
+    y transferencias, en español e inglés. Mapeos candidatos pendientes de revisión cualificada. No es
+    asesoramiento jurídico.'
+  summary_en: '50 official GDPR requirements for controllers and processors: principles, rights, general
+    obligations, security, breaches, impact assessment, data protection officer and transfers, in Spanish
+    and English. Candidate mappings await qualified review. It is not legal advice.'
   scope_es: Identifica tratamientos, datos, responsables, encargados, sistemas y proveedores dentro del
     ámbito aplicable del RGPD.
   scope_en: Identify processing activities, data, controllers, processors, systems and providers within
     the applicable GDPR scope.
-  applicability_es: Valora riesgos para las personas y el contexto del tratamiento para seleccionar medidas
-    técnicas y organizativas. Revisa confidencialidad, integridad, disponibilidad, recuperación y comprobación
-    periódica; no existe una configuración universal suficiente.
-  applicability_en: Assess risks to individuals and processing context to select technical and organizational
-    measures. Review confidentiality, integrity, availability, recovery and regular testing; no universal
-    configuration is sufficient.
-  limitations_es: Importados los artículos 32 (salvo el apartado 3), 33 y 34 (apartados 1 a 3); el resto
-    del Reglamento figura en la cobertura con su motivo. No cubre bases jurídicas, derechos, transferencias
-    ni evaluaciones de impacto. Los preceptos de seguridad de la LOPDGDD tienen su propio marco. Revisa
-    con tu delegado de protección de datos cuando corresponda.
-  limitations_en: Articles 32 (except paragraph 3), 33 and 34(1)-(3) are imported; the rest of the Regulation
-    is listed in the coverage with its reason. Legal bases, rights, transfers and impact assessments
-    are not covered. The security provisions of the Spanish LOPDGDD have their own framework. Review
-    with your data protection officer where applicable.
+  applicability_es: 'Decide para cada tratamiento si actúas como responsable o como encargado: varios
+    artículos obligan solo a uno de los dos. Marca como no aplicables los que no te correspondan (por
+    ejemplo, el representante en la Unión o las transferencias) y escribe el motivo. En seguridad, elige
+    medidas según el riesgo para las personas; no existe una configuración universal suficiente.'
+  applicability_en: 'For each processing activity, decide whether you act as controller or as processor:
+    several articles bind only one of them. Mark as not applicable those that do not concern you (for
+    example, the representative in the Union or transfers) and write down why. For security, choose measures
+    by the risk to people; no universal configuration is sufficient.'
+  limitations_es: 'No incluye lo que cada Estado añade o concreta (por ejemplo, los tratamientos laborales)
+    ni las normas corporativas vinculantes, los códigos de conducta y la certificación: la cobertura da
+    el motivo de cada artículo. Los preceptos de seguridad de la LOPDGDD tienen su propio marco. Revisa
+    con tu delegado de protección de datos o tu asesor jurídico.'
+  limitations_en: 'It does not include what each Member State adds or specifies (for example, processing
+    in employment), nor binding corporate rules, codes of conduct and certification: the coverage gives
+    the reason for each article. The security provisions of the Spanish LOPDGDD have their own framework.
+    Review with your data protection officer or legal adviser.'
   preparation_controls:
+  - ctl.privacy_management
   - ctl.information_handling
+  - ctl.security_governance
   - ctl.risk_analysis
-  - ctl.access_review
-  - ctl.authentication_review
-  - ctl.cryptography_review
-  - ctl.continuity_restore
-  - ctl.supplier_cloud_review
-  - ctl.incident_response
   - ctl.media_handling
-  - ctl.activity_logging_review
+  - ctl.supplier_cloud_review
+  - ctl.ai_governance
+  - ctl.internal_audit_review
+  - ctl.change_vulnerability_review
+  - ctl.people_awareness
+  - ctl.access_review
+  - ctl.asset_inventory
+  - ctl.cryptography_review
+  - ctl.security_architecture
+  - ctl.authentication_review
   - ctl.admin_mfa
   - ctl.workspace_mfa
   - ctl.workspace_sharing
-  - ctl.mailbox_audit_bypass
+  - ctl.continuity_restore
+  - ctl.capacity_resilience
+  - ctl.incident_response
+  - ctl.activity_logging_review
   - ctl.privileged_accounts
   - ctl.user_authentication
   - ctl.sign_in_controls
@@ -66,8 +77,18 @@ attributes:
   source_refs:
   - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679
   - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679
-  verified_on: '2026-11-23'
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0679-20160504
+  verified_on: '2026-12-25'
   groups_es:
+  - prefix: c2
+    title: Principios
+    title_en: Principles
+  - prefix: c3
+    title: Derechos del interesado
+    title_en: Rights of the data subject
+  - prefix: c4s1
+    title: Obligaciones generales
+    title_en: General obligations
   - prefix: art32
     title: Seguridad del tratamiento
     title_en: Security of processing
@@ -77,6 +98,15 @@ attributes:
   - prefix: art34
     title: Comunicación de una violación de la seguridad de los datos personales al interesado
     title_en: Communication of a personal data breach to the data subject
+  - prefix: c4s3
+    title: Evaluación de impacto relativa a la protección de datos y consulta previa
+    title_en: Data protection impact assessment and prior consultation
+  - prefix: c4s4
+    title: Delegado de protección de datos
+    title_en: Data protection officer
+  - prefix: c5
+    title: Transferencias de datos personales a terceros países u organizaciones internacionales
+    title_en: Transfers of personal data to third countries or international organisations
   # Duration copied from Article 33(1) of the official text (requirements.yaml).
   reporting_clocks:
   - key: breach_notification

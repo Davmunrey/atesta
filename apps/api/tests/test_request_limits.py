@@ -79,7 +79,7 @@ def test_only_a_route_that_takes_a_file_reads_more() -> None:
         (context.path, method.lower())
         for context in iter_route_contexts(app.routes)
         for method in context.methods or ()
-        if request_limit(context.endpoint) != MAX_REQUEST_BYTES
+        if request_limit(context.endpoint) > MAX_REQUEST_BYTES
     }
     assert files
     assert more == files

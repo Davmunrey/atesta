@@ -58,7 +58,7 @@ approved version said, what changed since, or that the text behind the link is t
 
 ## Out of scope
 
-AI drafting or review (it needs its own spec under ADR-010), Word files, co-editing, comments, electronic signature, and
+AI review of a policy (drafting a section is in `ai-drafts.md`), Word files, co-editing, comments, electronic signature, and
 a separation-of-duties rule: the page shows who wrote and who approved, and a small company may have one person for both.
 
 ## Design notes

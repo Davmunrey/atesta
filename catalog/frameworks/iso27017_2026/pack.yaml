@@ -1,0 +1,85 @@
+id: iso27017_2026
+name: ISO/IEC 27017:2026
+version: 2026.draft1
+jurisdiction: international; voluntary
+source: https://www.iso.org/standard/27017
+license_notes: ISO/IEC standards are copyrighted. The pack stores identifiers only, with titles and guides
+  written by Grulla. No clause, control text or control title is reproduced.
+status: draft
+attributes:
+  content_state: reference
+  assessment_enabled: false
+  summary_es: '37 referencias de la norma de seguridad en la nube: los cuatro controles que añade y 33
+    controles de ISO/IEC 27002 vistos desde la nube, cada una con una guía escrita por Grulla y las evidencias
+    que conviene reunir. No contiene el texto de la norma. Mapeos candidatos pendientes de revisión cualificada.'
+  summary_en: '37 references of the cloud security standard: the four controls it adds and 33 ISO/IEC
+    27002 controls seen from the cloud, each with a guide written by Grulla and the evidence worth gathering.
+    It does not contain the text of the standard. Candidate mappings await qualified review.'
+  scope_es: 'Enumera los servicios en la nube que ofreces y los que contratas: la norma habla a clientes
+    y a proveedores.'
+  scope_en: 'List the cloud services you provide and those you buy: the standard speaks to customers and
+    providers.'
+  applicability_es: Se usa junto a ISO/IEC 27001. Indica en cada referencia si actúas como cliente, como
+    proveedor o como ambos.
+  applicability_en: It is used alongside ISO/IEC 27001. For each reference, state whether you act as customer,
+    provider or both.
+  limitations_es: 'La selección de controles es de Grulla: la norma puede añadir orientación de nube a
+    otros, y la cobertura los enumera. Faltan la revisión cualificada de guías y mapeos y el texto de
+    la norma, que debes consultar en una copia con licencia. El certificado solo lo emite una entidad
+    independiente.'
+  limitations_en: 'The selection of controls is Grulla''s own: the standard may add cloud guidance to
+    others, and the coverage lists them. Qualified review of guides and mappings is missing, as is the
+    text of the standard, which you must read in a licensed copy. Only an independent body issues the
+    certificate.'
+  preparation_controls:
+  - ctl.security_governance
+  - ctl.supplier_cloud_review
+  - ctl.asset_inventory
+  - ctl.information_handling
+  - ctl.access_review
+  - ctl.directory_governance
+  - ctl.hybrid_identity
+  - ctl.risk_analysis
+  - ctl.secure_procurement
+  - ctl.secure_configuration
+  - ctl.incident_response
+  - ctl.activity_logging_review
+  - ctl.m365_audit_logging
+  - ctl.continuity_restore
+  - ctl.capacity_resilience
+  - ctl.internal_audit_review
+  - ctl.people_awareness
+  - ctl.media_handling
+  - ctl.privileged_accounts
+  - ctl.admin_mfa
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.authentication_review
+  - ctl.user_authentication
+  - ctl.workspace_mfa
+  - ctl.legacy_authentication
+  - ctl.conditional_access_coverage
+  - ctl.change_vulnerability_review
+  - ctl.mailbox_audit_bypass
+  - ctl.threat_monitoring
+  - ctl.workspace_security_alerts
+  - ctl.security_architecture
+  - ctl.cryptography_review
+  - ctl.security_testing
+  - ctl.app_governance
+  source_refs:
+  - https://www.iso.org/standard/27017
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: '5'
+    title: 5 · Organización y proveedores
+    title_en: 5 · Organization and suppliers
+  - prefix: '6'
+    title: 6 · Personas
+    title_en: 6 · People
+  - prefix: '7'
+    title: 7 · Instalaciones y equipos
+    title_en: 7 · Premises and equipment
+  - prefix: '8'
+    title: 8 · Tecnología
+    title_en: 8 · Technology

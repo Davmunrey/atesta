@@ -105,9 +105,9 @@ test("a training link is confirmed without an account, and an incident is record
   await page.goto(`/app/training-campaigns?org=${org}`);
   await page.getByRole("button", { name: "New training course", exact: true }).click();
   await page.getByLabel("Training name").fill("Phishing 2026");
-  await page.getByLabel("Link to the material (https)").fill("https://example.test/phishing.pdf");
+  await page.getByLabel("Link to your own material (https, optional)").fill("https://example.test/phishing.pdf");
   await page.getByLabel("Closing date").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Create the course" }).click();
   const link = await page.getByLabel("Training link").inputValue();
   expect(link).toMatch(/\/training#token=[\w-]{20,}$/);
   await expectSound(page, "training");
@@ -144,4 +144,70 @@ test("a training link is confirmed without an account, and an incident is record
   // No pack here runs a clock, so closing needs no confirmation (console-unification spec; unit-tested with one).
   await page.getByRole("button", { name: "Close the incident" }).click();
   await expect(page.getByText("Incident closed. The evidence is recorded on the incident handling control.")).toBeVisible();
+});
+
+test("a guided training says who is missing, and what an employee reports becomes an incident", async ({ page, browser }) => {
+  const org = await createOrganization(page);
+  await page.goto(`/app/training-people?org=${org}`);
+  await page.getByRole("button", { name: "Add people", exact: true }).click();
+  await page.getByLabel("People", { exact: true }).fill("Ana Pérez, ana@example.test, Sales\nLuis Gil, luis@example.test, Workshop");
+  await page.getByRole("button", { name: "Add to the list" }).click();
+  await expect(page.getByRole("cell", { name: "luis@example.test" })).toBeVisible();
+  await expectSound(page, "training people");
+
+  await page.goto(`/app/training-campaigns?org=${org}`);
+  await page.getByRole("button", { name: "New training course", exact: true }).click();
+  await page.getByLabel("Training name").fill("Security basics");
+  await page.getByRole("checkbox", { name: /^Spotting scam messages/ }).check();
+  await expect(page.getByRole("radio", { name: "The 2 people on the list" })).toBeChecked();
+  await page.getByLabel("Closing date").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
+  await expectSound(page, "new guided training");
+  await page.getByRole("button", { name: "Create the course" }).click();
+  const link = await page.getByLabel("Training link").inputValue();
+
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto(link.replace(/^https?:\/\/[^/]+/, ""));
+  await expect(guest.getByRole("heading", { name: "Spotting scam messages" })).toBeVisible();
+  await expectSound(guest, "guide");
+  // The page never carries the answers: the first try is wrong on purpose, and the review says why.
+  for (const question of await guest.getByRole("radiogroup").or(guest.locator("form fieldset")).all()) await question.getByRole("radio").first().check();
+  await guest.getByRole("button", { name: "Continue", exact: true }).click();
+  await guest.getByLabel("Full name").fill("Ana Pérez");
+  await guest.getByLabel("Email").fill("ana@example.test");
+  await guest.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(guest.getByRole("heading", { name: /^Not yet: \d of 4 right$/ })).toBeVisible();
+  await expectSound(guest, "guide review");
+  await guest.getByRole("button", { name: "Try again" }).click();
+  for (const [question, right] of [1, 2, 0, 1].entries()) await guest.locator("form fieldset").nth(question).getByRole("radio").nth(right).check();
+  await guest.getByRole("button", { name: "Continue", exact: true }).click();
+  await guest.getByLabel("Full name").fill("Ana Pérez");
+  await guest.getByLabel("Email").fill("ana@example.test");
+  await guest.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(guest.getByText("You have completed the training: 4 of 4 right.")).toBeVisible();
+  await guest.context().close();
+
+  await page.reload();
+  await page.getByRole("link", { name: "Security basics" }).click();
+  await expect(page.getByText("1 person missing. 1 confirmed only through the shared link.")).toBeVisible();
+  await expect(page.getByText("2 attempts", { exact: true })).toBeVisible();
+  await expectSound(page, "who is missing");
+
+  await page.goto(`/app/incidents?org=${org}`);
+  await page.getByRole("button", { name: "Create the link" }).click();
+  const report = await page.getByLabel("Link to report something").inputValue();
+  const employee = await (await browser.newContext()).newPage();
+  await employee.goto(report.replace(/^https?:\/\/[^/]+/, ""));
+  await employee.getByLabel("What happened").fill("I opened an invoice from a sender I do not know.");
+  await expectSound(employee, "report form");
+  await employee.getByRole("button", { name: "Send the report" }).click();
+  await expect(employee.getByText("Organización con rutinas has received your report.")).toBeVisible();
+  await employee.context().close();
+
+  await page.reload();
+  await expect(page.getByText("I opened an invoice from a sender I do not know.")).toBeVisible();
+  await expectSound(page, "employee reports");
+  await page.getByRole("button", { name: "Record as an incident" }).click();
+  await page.getByLabel("Short description").fill("Suspicious invoice opened");
+  await page.getByRole("button", { name: "Record", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Suspicious invoice opened");
 });

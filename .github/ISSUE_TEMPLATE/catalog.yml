@@ -13,6 +13,13 @@ body:
         - dora
         - iso27001_2022
         - soc2
+        - eu_cra
+        - eu_ai_act
+        - nist_csf_2
+        - iso27017_2026
+        - iso27018_2025
+        - iso27701_2025
+        - iso42001_2023
         - common controls only
         - new framework (say which below)
     validations:

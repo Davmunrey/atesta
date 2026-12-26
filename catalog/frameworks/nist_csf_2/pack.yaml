@@ -1,0 +1,103 @@
+id: nist_csf_2
+name: NIST CSF 2.0
+version: 2.0.draft1
+jurisdiction: international; voluntary
+source: https://doi.org/10.6028/NIST.CSWP.29
+license_notes: 'Text of the U.S. National Institute of Standards and Technology: the English of its OSCAL
+  catalog and the Spanish of NIST CSWP 29 spa, an official U.S. Government translation. Republished courtesy
+  of NIST; not copyrightable in the United States. NIST does not endorse Grulla.'
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: 'Los 106 resultados (subcategorías) del Marco de Ciberseguridad 2.0 del NIST en sus seis
+    funciones, con el texto oficial en español e inglés. Mapeos candidatos pendientes de revisión cualificada.
+    Es un marco voluntario: no hay certificado oficial.'
+  summary_en: 'The 106 outcomes (subcategories) of the NIST Cybersecurity Framework 2.0 in its six functions,
+    with the official text in Spanish and English. Candidate mappings await qualified review. It is a
+    voluntary framework: there is no official certificate.'
+  scope_es: 'Decide qué parte de la organización describe el perfil: toda la empresa, un servicio o un
+    sistema.'
+  scope_en: 'Decide which part of the organization the profile describes: the whole company, one service
+    or one system.'
+  applicability_es: Compara dónde estás (perfil actual) con dónde quieres estar (perfil objetivo) y prioriza
+    las diferencias según el riesgo. Marca como no aplicable lo que no corresponda a tu actividad y escribe
+    el motivo.
+  applicability_en: Compare where you are (current profile) with where you want to be (target profile)
+    and prioritize the gaps by risk. Mark as not applicable what does not match your activity and write
+    down why.
+  limitations_es: No incluye los niveles (Tiers), los ejemplos de implementación ni las referencias informativas
+    del NIST. Los resultados dicen qué lograr, no cómo. Faltan la revisión cualificada de los mapeos y
+    tu perfil objetivo.
+  limitations_en: It does not include the Tiers, the implementation examples or the informative references
+    of NIST. The outcomes say what to achieve, not how. Qualified review of the mappings and your target
+    profile are missing.
+  preparation_controls:
+  - ctl.security_governance
+  - ctl.risk_analysis
+  - ctl.privacy_management
+  - ctl.continuity_restore
+  - ctl.supplier_cloud_review
+  - ctl.asset_inventory
+  - ctl.internal_audit_review
+  - ctl.people_awareness
+  - ctl.secure_procurement
+  - ctl.incident_response
+  - ctl.device_management
+  - ctl.app_governance
+  - ctl.security_architecture
+  - ctl.information_handling
+  - ctl.change_vulnerability_review
+  - ctl.media_handling
+  - ctl.security_testing
+  - ctl.threat_monitoring
+  - ctl.access_review
+  - ctl.authentication_review
+  - ctl.directory_governance
+  - ctl.hybrid_identity
+  - ctl.user_authentication
+  - ctl.admin_mfa
+  - ctl.workspace_mfa
+  - ctl.legacy_authentication
+  - ctl.password_and_recovery
+  - ctl.conditional_access_coverage
+  - ctl.cryptography_review
+  - ctl.sign_in_controls
+  - ctl.privileged_accounts
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.exchange_access_hardening
+  - ctl.physical_security
+  - ctl.email_protection
+  - ctl.capacity_resilience
+  - ctl.secure_configuration
+  - ctl.activity_logging_review
+  - ctl.m365_audit_logging
+  - ctl.mailbox_audit_bypass
+  - ctl.workspace_security_alerts
+  - ctl.m365_mail_threat_policies
+  - ctl.teams_external_access
+  source_refs:
+  - https://doi.org/10.6028/NIST.CSWP.29
+  - https://doi.org/10.6028/NIST.CSWP.29.spa
+  - https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: GV
+    title: GOBERNAR (GV)
+    title_en: GOVERN (GV)
+  - prefix: ID
+    title: IDENTIFICAR (ID)
+    title_en: IDENTIFY (ID)
+  - prefix: PR
+    title: PROTEGER (PR)
+    title_en: PROTECT (PR)
+  - prefix: DE
+    title: DETECTAR (DE)
+    title_en: DETECT (DE)
+  - prefix: RS
+    title: RESPONDER (RS)
+    title_en: RESPOND (RS)
+  - prefix: RC
+    title: RECUPERACIÓN (RC)
+    title_en: RECOVER (RC)

@@ -53,7 +53,7 @@ it("writes each document in the language chosen for it", async () => {
 
 it("asks an employee to confirm a training course in the organization's language", async () => {
   window.history.replaceState(null, "", "/training#token=t");
-  stubApi({ "POST /api/v1/training/link": [200, { lang: "es", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31" }], "POST /api/v1/training/acknowledge": [200, { recorded: true }] });
+  stubApi({ "POST /api/v1/training/link": [200, { lang: "es", organization: "Pruebas S.L.", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31", minutes: 0, guides: [], policies: [], person: null, completed: false, report_token: null }], "POST /api/v1/training/acknowledge": [200, { recorded: true, passed: true, correct: 0, total: 0, review: [] }] });
   renderWithProviders(<TrainingConfirm />);
   const page = (await screen.findByRole("heading", { name: /Phishing 2026/ })).closest<HTMLElement>("[lang]")!;
   expect(page.lang).toBe("es");
@@ -68,7 +68,7 @@ it("asks an employee to confirm a training course in the organization's language
 
 it("tells an employee about a lost connection in the organization's language (#775)", async () => {
   window.history.replaceState(null, "", "/training#token=t");
-  stubApi({ "POST /api/v1/training/link": [200, { lang: "es", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31" }] });
+  stubApi({ "POST /api/v1/training/link": [200, { lang: "es", organization: "Pruebas S.L.", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31", minutes: 0, guides: [], policies: [], person: null, completed: false, report_token: null }] });
   const working = globalThis.fetch;
   vi.stubGlobal("fetch", (request: Request) => request.url.endsWith("/acknowledge") ? Promise.reject(new TypeError("Failed to fetch")) : working(request));
   const online = vi.spyOn(navigator, "onLine", "get");

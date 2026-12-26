@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
+import { useAiOn } from "@/lib/api/ai";
 import { type Audit, type AuditFinding, type AuditFindingInput, FINDING_KINDS, useAudit, useChangeAudit, useConcludeAudit, useOpenFindingAction, useRecordFinding, useWithdrawFinding } from "@/lib/api/audits";
 import { type Membership, orgAudits, orgHome } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
@@ -10,6 +11,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { AuditForm } from "./audit-form";
+import { AuditPointsPanel } from "./audit-points";
 import { AuditStatus } from "./audits-view";
 import { OpenAction, OpenedAction } from "./open-action";
 import { RecordFacts, useDay, useFrameworkName } from "./record-facts";
@@ -24,6 +26,9 @@ export function AuditView({ org, auditId }: { org: Membership; auditId: string }
   const query = useAudit(orgId, auditId);
   const adding = useCreatePanel();
   const concluding = useCreatePanel();
+  const preparing = useCreatePanel();
+  const [detail, setDetail] = useState(""); // of a finding that starts from a point
+  const ai = useAiOn(org);
   const crumbs = [{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title"), href: orgAudits(orgId) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
@@ -36,12 +41,14 @@ export function AuditView({ org, auditId }: { org: Membership; auditId: string }
     {a.report ? <Conclusion report={a.report} /> : null}
     <Plan audit={a} orgId={orgId} canEdit={admin && !a.report} />
     <Panel title={t("findings")} help={t("findingsHelp")} actions={open && (contributor || admin) ? <>
-      {contributor ? <CreateButton panel={adding} secondary>{t("addFinding")}</CreateButton> : null}
+      {ai && a.frameworks.length > 0 ? <CreateButton panel={preparing} secondary>{t("aiPoints")}</CreateButton> : null}
+      {contributor ? <CreateButton panel={{ ...adding, show: () => { setDetail(""); adding.show(); } }} secondary>{t("addFinding")}</CreateButton> : null}
       {admin ? <CreateButton panel={concluding}>{t("conclude")}</CreateButton> : null}</> : null}>
       {a.findings.length === 0 ? <p className="text-muted">{t("noFindings")}</p>
         : <ul className="policy-list">{a.findings.map((f) => <Finding key={f.id} finding={f} audit={a} orgId={orgId} canWithdraw={open && contributor} canAct={admin} />)}</ul>}
     </Panel>
-    {open && contributor ? <AddFinding auditId={a.id} orgId={orgId} panel={adding} /> : null}
+    {open && contributor ? <AddFinding auditId={a.id} orgId={orgId} panel={adding} detail={detail} /> : null}
+    {open && ai && a.frameworks.length > 0 ? <AuditPointsPanel audit={a} orgId={orgId} panel={preparing} onFinding={(text) => { setDetail(text); adding.show(); }} /> : null}
     {open && admin ? <Conclude audit={a} orgId={orgId} panel={concluding} /> : null}
     <Panel title={t("history")}><History audit={a} /></Panel>
   </div>;
@@ -105,7 +112,7 @@ function Finding({ finding: f, audit, orgId, canWithdraw, canAct }: { finding: A
   </li>;
 }
 
-function AddFinding({ auditId, orgId, panel }: { auditId: string; orgId: string; panel: CreateState }) {
+function AddFinding({ auditId, orgId, panel, detail }: { auditId: string; orgId: string; panel: CreateState; detail: string }) {
   const t = useTranslations("routines.audits");
   const add = useRecordFinding(orgId, auditId);
   const id = useId();
@@ -120,7 +127,7 @@ function AddFinding({ auditId, orgId, panel }: { auditId: string; orgId: string;
         <select id={`${id}-kind`} name="kind" required defaultValue=""><option value="" disabled>{t("choose")}</option>
           {FINDING_KINDS.map((k) => <option key={k} value={k}>{t(`kindHelp.${k}`)}</option>)}</select></span>
       <span className="routine-form-wide"><label htmlFor={`${id}-title`}>{t("findingTitle")}</label><input id={`${id}-title`} name="title" required maxLength={200} /></span>
-      <span className="routine-form-wide"><label htmlFor={`${id}-detail`}>{t("findingDetail")}</label><textarea id={`${id}-detail`} name="detail" rows={3} required maxLength={2000} /></span>
+      <span className="routine-form-wide"><label htmlFor={`${id}-detail`}>{t("findingDetail")}</label><textarea id={`${id}-detail`} name="detail" rows={detail ? 6 : 3} required maxLength={2000} defaultValue={detail.slice(0, 2000)} /></span>
       <div className="form-actions"><button type="submit" className="button-primary" disabled={add.isPending}>{t("addFindingAction")}</button></div>
       {add.isError ? <ErrorMessage error={add.error} /> : null}
     </form>

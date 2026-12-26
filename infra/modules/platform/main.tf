@@ -365,7 +365,7 @@ module "web" {
   certificate_arn         = var.edge.web_certificate_arn
   api_origin_domain       = var.edge.api_origin_domain
   content_security_policy = var.edge.content_security_policy
-  no_referrer_paths       = ["/invite*", "/training*", "/unsubscribe*", "/supplier-questionnaire*", "/evidence*"]
+  no_referrer_paths       = ["/invite*", "/training*", "/report*", "/unsubscribe*", "/supplier-questionnaire*", "/evidence*"]
 }
 
 # The operator portal (ADR-017): its own bucket, distribution and hostname. Its /api and /auth go

@@ -29,7 +29,8 @@ async function seed(page: Page) {
   const review = await call(`${o}/access-reviews`, { title: "Administradores de Microsoft 365", system: "Microsoft 365", accounts: [
     { account: "administradora.global.de.la.organizacion@example.test", detail: "Global admin" }, { account: "becario@example.test", detail: "" }] });
   await call(`${o}/access-reviews/${review.id}/decisions`, { entry_id: review.entries[0].id, decision: "keep", note: "" });
-  await call(`${o}/training-campaigns`, { title: "Concienciación sobre phishing", material_url: "https://example.com/t", closes_on: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) });
+  await call(`${o}/training-people`, { people: [{ full_name: "Ana Pérez García de la Vega", email: "ana.perez.garcia.de.la.vega@example.test", team: "Atención al cliente" }, { full_name: "Luis Gil", email: "luis@example.test", team: "" }] });
+  const training = await call(`${o}/training-campaigns`, { title: "Concienciación sobre phishing", guides: ["phishing"], audience: "everyone", remind: "monthly", closes_on: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) });
   const incident = await call(`${o}/incidents`, { title: "Correo de phishing con enlace pulsado", aware_at: new Date(Date.now() - 3_600_000).toISOString(), significant: false, personal_data: true });
   await call(`${o}/incidents/${incident.id}/updates`, { kind: "note", note: "Contraseña cambiada y sesiones revocadas." });
   await call(`${o}/api-tokens`, { name: "Copias nocturnas", expires_in_days: 90, scopes: ["evidence:write"] });
@@ -42,7 +43,7 @@ async function seed(page: Page) {
     { question: 1, value: "no", comment: "Previsto para marzo.", document_url: "https://proveedor.example.test/plan.pdf" }, { question: 2, comment: "España" }] });
   await call(`${o}/suppliers/${supplier.id}/followups`, { title: "Activar el segundo factor", assessment_id: answered.id, question: 1 });
   const waiting = await send();
-  return { org, review: review.id as string, incident: incident.id as string, supplier: supplier.id as string, questionnaire: questionnaire.id as string, answered: answered.id as string, waiting: waiting.id as string };
+  return { org, training: training.id as string, review: review.id as string, incident: incident.id as string, supplier: supplier.id as string, questionnaire: questionnaire.id as string, answered: answered.id as string, waiting: waiting.id as string };
 }
 
 // One test per width and theme, side by side: together they are one of the suite's longest checks.
@@ -52,11 +53,11 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
     test.setTimeout(120_000);
     const csp: string[] = [];
     page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
-    const { org, review, incident, supplier, questionnaire, answered, waiting } = await seed(page);
+    const { org, training, review, incident, supplier, questionnaire, answered, waiting } = await seed(page);
     const q = `org=${org}`;
     const pages = [
       "/app", `/app/org?${q}`, `/app/my-work?${q}`, `/app/frameworks?${q}`, `/app/report?${q}`,
-      `/app/access-reviews?${q}`, `/app/access-review?${q}&id=${review}`, `/app/policies?${q}`, `/app/training-campaigns?${q}`,
+      `/app/access-reviews?${q}`, `/app/access-review?${q}&id=${review}`, `/app/policies?${q}`, `/app/training-campaigns?${q}`, `/app/training-campaign?${q}&id=${training}`, `/app/training-people?${q}`,
       `/app/incidents?${q}`, `/app/incident?${q}&id=${incident}`, `/app/members?${q}`, `/app/invitations?${q}`,
       `/app/suppliers?${q}`, `/app/supplier?${q}&id=${supplier}`, `/app/supplier-questionnaires?${q}`, `/app/supplier-questionnaire?${q}`, `/app/supplier-questionnaire?${q}&id=${questionnaire}`,
       `/app/supplier-assessment?${q}&id=${answered}`, `/app/supplier-assessment?${q}&id=${waiting}`,

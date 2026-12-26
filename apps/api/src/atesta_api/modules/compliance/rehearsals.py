@@ -72,6 +72,7 @@ type RehearsalQuestionKind = Literal[
     "check_fails",
     "accounts_to_remove",
     "training_reach",
+    "training_missing",
     "policy_unapproved",
     "policy_review_due",
     "supplier_unreviewed",

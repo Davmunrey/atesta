@@ -70,7 +70,8 @@ def test_no_hash_of_a_token_nor_a_credential_is_exported() -> None:
         (name, column.name)
         for name in TENANT
         for column in Base.metadata.tables[name].columns
-        if re.search("token|credential", column.name) and not column.name.endswith("_id")
+        if re.search("token(?!s_(in|out)$)|credential", column.name)
+        and not column.name.endswith("_id")
     }
     assert {("supplier_assessments", "token_sha256"), ("chat_destinations", "credential")} <= secret
     assert {(n, c) for n, c in secret if c not in EXCLUDED.get(n, set())} == set()

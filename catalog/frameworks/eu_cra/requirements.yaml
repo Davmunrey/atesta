@@ -1,0 +1,2651 @@
+requirements:
+- id: anx1p1.1
+  title_es: Los productos con elementos digitales se diseñarán, desarrollarán y producirán de manera que
+    garanticen un nivel adecuado de ciberseguridad sobre la base de los riesgos existentes
+  title_en: Products with digital elements shall be designed, developed and produced in such a way that
+    they ensure an appropriate level of cybersecurity based on the risks
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 1) Los productos con elementos digitales se diseñarán, desarrollarán y producirán
+      de manera que garanticen un nivel adecuado de ciberseguridad sobre la base de los riesgos existentes.
+    official_text_en: (1) Products with digital elements shall be designed, developed and produced in
+      such a way that they ensure an appropriate level of cybersecurity based on the risks.
+    section: Anexo I, parte I, punto 1
+    source_sha256: e85874883dfb7680fd851fa58f04c933322c7caba864940588d5305bf61f32cc
+- id: anx1p1.2a
+  title_es: Se comercializarán sin vulnerabilidades aprovechables conocidas
+  title_en: Be made available on the market without known exploitable vulnerabilities
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      a) se comercializarán sin vulnerabilidades aprovechables conocidas;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (a) be made available on the market without known exploitable vulnerabilities;'
+    section: Anexo I, parte I, punto 2, letra a)
+    source_sha256: 9efa554e1c649deef31f6b1b6be39d9cc4eb80fcf4a20917558d25dbf36f7c1b
+- id: anx1p1.2b
+  title_es: Se comercializarán con una configuración segura por defecto, a menos que el fabricante y el
+    usuario profesional acuerden otra cosa en relación con un producto a medida con elementos digitales,
+    incluida la posibilidad de restablecer el producto a su estado original
+  title_en: Be made available on the market with a secure by default configuration, unless otherwise agreed
+    between manufacturer and business user in relation to a tailor-made product with digital elements,
+    including the possibility to reset the product to its original state
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      b) se comercializarán con una configuración segura por defecto, a menos que el fabricante y el usuario
+      profesional acuerden otra cosa en relación con un producto a medida con elementos digitales, incluida
+      la posibilidad de restablecer el producto a su estado original;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (b) be made available on the market with a secure by default configuration, unless otherwise agreed
+      between manufacturer and business user in relation to a tailor-made product with digital elements,
+      including the possibility to reset the product to its original state;'
+    section: Anexo I, parte I, punto 2, letra b)
+    source_sha256: 9f0166f117caeb9fd57a35e126099ee035b796f7cc41e13ab7941411406ad057
+- id: anx1p1.2c
+  title_es: Garantizarán que las vulnerabilidades puedan abordarse mediante actualizaciones de seguridad,
+    incluidas, cuando proceda, las actualizaciones automáticas de seguridad instaladas en un plazo adecuado
+    habilitadas como configuración por defecto, con un mecanismo de exclusión voluntaria claro y fácil
+    de utilizar, mediante la notificación de las actualizaciones disponibles a los usuarios y la opción
+    de posponerlas temporalmente
+  title_en: Ensure that vulnerabilities can be addressed through security updates, including, where applicable,
+    through automatic security updates that are installed within an appropriate timeframe enabled as a
+    default setting, with a clear and easy-to-use opt-out mechanism, through the notification of available
+    updates to users, and the option to temporarily postpone them
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      c) garantizarán que las vulnerabilidades puedan abordarse mediante actualizaciones de seguridad,
+      incluidas, cuando proceda, las actualizaciones automáticas de seguridad instaladas en un plazo adecuado
+      habilitadas como configuración por defecto, con un mecanismo de exclusión voluntaria claro y fácil
+      de utilizar, mediante la notificación de las actualizaciones disponibles a los usuarios y la opción
+      de posponerlas temporalmente;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (c) ensure that vulnerabilities can be addressed through security updates, including, where applicable,
+      through automatic security updates that are installed within an appropriate timeframe enabled as
+      a default setting, with a clear and easy-to-use opt-out mechanism, through the notification of available
+      updates to users, and the option to temporarily postpone them;'
+    section: Anexo I, parte I, punto 2, letra c)
+    source_sha256: b0eb8e68ac6d0e338042ff3a7b84d33811dcb224162712227c4d723fe4ed8b9a
+- id: anx1p1.2d
+  title_es: Garantizarán la protección contra el acceso no autorizado mediante mecanismos de control adecuados,
+    incluidos, entre otros, sistemas de gestión de la autenticación, la identidad o el acceso, e informarán
+    de posibles accesos no autorizados
+  title_en: Ensure protection from unauthorised access by appropriate control mechanisms, including but
+    not limited to authentication, identity or access management systems, and report on possible unauthorised
+    access
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      d) garantizarán la protección contra el acceso no autorizado mediante mecanismos de control adecuados,
+      incluidos, entre otros, sistemas de gestión de la autenticación, la identidad o el acceso, e informarán
+      de posibles accesos no autorizados;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (d) ensure protection from unauthorised access by appropriate control mechanisms, including but
+      not limited to authentication, identity or access management systems, and report on possible unauthorised
+      access;'
+    section: Anexo I, parte I, punto 2, letra d)
+    source_sha256: ed1f13473a0bf17507c08f8f5a8592cfb9c23516ec7157bfa7f80c15d9d600f2
+- id: anx1p1.2e
+  title_es: Protegerán la confidencialidad de los datos personales o de otro tipo almacenados, transmitidos
+    o tratados de otro modo, mediante, por ejemplo, el cifrado de los datos en reposo o en tránsito pertinentes
+    por medio de mecanismos de última tecnología, o mediante la utilización de otros medios técnicos
+  title_en: Protect the confidentiality of stored, transmitted or otherwise processed data, personal or
+    other, such as by encrypting relevant data at rest or in transit by state of the art mechanisms, and
+    by using other technical means
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      e) protegerán la confidencialidad de los datos personales o de otro tipo almacenados, transmitidos
+      o tratados de otro modo, mediante, por ejemplo, el cifrado de los datos en reposo o en tránsito
+      pertinentes por medio de mecanismos de última tecnología, o mediante la utilización de otros medios
+      técnicos;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (e) protect the confidentiality of stored, transmitted or otherwise processed data, personal or
+      other, such as by encrypting relevant data at rest or in transit by state of the art mechanisms,
+      and by using other technical means;'
+    section: Anexo I, parte I, punto 2, letra e)
+    source_sha256: 969ac49398ca744ca3ae0b94ffe227b4cbe43d53ccbfa453d192679e0c859b8e
+- id: anx1p1.2f
+  title_es: Protegerán la integridad de los datos personales o de otro tipo almacenados, transmitidos
+    o tratados de otro modo, los comandos, los programas y la configuración frente a toda manipulación
+    o modificación no autorizada por el usuario, e informarán sobre los casos de corrupción de datos
+  title_en: Protect the integrity of stored, transmitted or otherwise processed data, personal or other,
+    commands, programs and configuration against any manipulation or modification not authorised by the
+    user, and report on corruptions
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      f) protegerán la integridad de los datos personales o de otro tipo almacenados, transmitidos o tratados
+      de otro modo, los comandos, los programas y la configuración frente a toda manipulación o modificación
+      no autorizada por el usuario, e informarán sobre los casos de corrupción de datos;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (f) protect the integrity of stored, transmitted or otherwise processed data, personal or other,
+      commands, programs and configuration against any manipulation or modification not authorised by
+      the user, and report on corruptions;'
+    section: Anexo I, parte I, punto 2, letra f)
+    source_sha256: 0fd4551f9988704a79a03596e2d66c63bdf7ff93a5390b0852116463904ca29e
+- id: anx1p1.2g
+  title_es: Tratarán únicamente los datos personales o de otro tipo que sean adecuados, pertinentes y
+    limitados a lo que sea necesario para la finalidad prevista del producto con elementos digitales («minimización
+    de datos»)
+  title_en: Process only data, personal or other, that are adequate, relevant and limited to what is necessary
+    in relation to the intended purpose of the product with digital elements (data minimisation)
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      g) tratarán únicamente los datos personales o de otro tipo que sean adecuados, pertinentes y limitados
+      a lo que sea necesario para la finalidad prevista del producto con elementos digitales («minimización
+      de datos»);'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (g) process only data, personal or other, that are adequate, relevant and limited to what is necessary
+      in relation to the intended purpose of the product with digital elements (data minimisation);'
+    section: Anexo I, parte I, punto 2, letra g)
+    source_sha256: cd44b6d41551c9154f55e152dd4913fb27457e5557fe006615080b4474456dd4
+- id: anx1p1.2h
+  title_es: Protegerán la disponibilidad de funciones esenciales y básicas, también tras un incidente,
+    también mediante medidas de resiliencia frente a ataques de denegación de servicio y paliativas de
+    sus efectos
+  title_en: Protect the availability of essential and basic functions, also after an incident, including
+    through resilience and mitigation measures against denial-of-service attacks
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      h) protegerán la disponibilidad de funciones esenciales y básicas, también tras un incidente, también
+      mediante medidas de resiliencia frente a ataques de denegación de servicio y paliativas de sus efectos;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (h) protect the availability of essential and basic functions, also after an incident, including
+      through resilience and mitigation measures against denial-of-service attacks;'
+    section: Anexo I, parte I, punto 2, letra h)
+    source_sha256: 866b7e140c73ba93717bddc06451eee733167372cdc824960b7bf233e8065ea2
+- id: anx1p1.2i
+  title_es: Minimizarán las repercusiones negativas de los propios productos o de los dispositivos conectados
+    en la disponibilidad de servicios prestados por otros dispositivos o redes
+  title_en: Minimise the negative impact by the products themselves or connected devices on the availability
+    of services provided by other devices or networks
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      i) minimizarán las repercusiones negativas de los propios productos o de los dispositivos conectados
+      en la disponibilidad de servicios prestados por otros dispositivos o redes;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (i) minimise the negative impact by the products themselves or connected devices on the availability
+      of services provided by other devices or networks;'
+    section: Anexo I, parte I, punto 2, letra i)
+    source_sha256: 77a8aa656ebab4b02bdbcb0dd109dbf20266e08b1826809d32ca8415f61ed548
+- id: anx1p1.2j
+  title_es: Estarán diseñados, desarrollados y producidos para limitar las superficies de ataque, incluidas
+    las interfaces externas
+  title_en: Be designed, developed and produced to limit attack surfaces, including external interfaces
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      j) estarán diseñados, desarrollados y producidos para limitar las superficies de ataque, incluidas
+      las interfaces externas;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (j) be designed, developed and produced to limit attack surfaces, including external interfaces;'
+    section: Anexo I, parte I, punto 2, letra j)
+    source_sha256: 0d7d462eb44c737ea5d4d0a44cb9da0c43a52352995319c9c2821eff9c0aeac4
+- id: anx1p1.2k
+  title_es: Estarán diseñados, desarrollados y producidos para reducir el impacto de un incidente, por
+    medio de mecanismos y técnicas adecuados para paliar el aprovechamiento de las vulnerabilidades
+  title_en: Be designed, developed and produced to reduce the impact of an incident using appropriate
+    exploitation mitigation mechanisms and techniques
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      k) estarán diseñados, desarrollados y producidos para reducir el impacto de un incidente, por medio
+      de mecanismos y técnicas adecuados para paliar el aprovechamiento de las vulnerabilidades;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (k) be designed, developed and produced to reduce the impact of an incident using appropriate exploitation
+      mitigation mechanisms and techniques;'
+    section: Anexo I, parte I, punto 2, letra k)
+    source_sha256: 5b4b80823f3d859bfa72c5e564cbbe2113a8994362637670cf9b5832d2fd2faa
+- id: anx1p1.2l
+  title_es: Proporcionarán información relacionada con la seguridad mediante el registro o el seguimiento
+    de la actividad interna pertinente, incluidos el acceso a datos, servicios o funciones y la modificación
+    de estos, con un mecanismo de exclusión voluntaria para el usuario
+  title_en: Provide security related information by recording and monitoring relevant internal activity,
+    including the access to or modification of data, services or functions, with an opt-out mechanism
+    for the user
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      l) proporcionarán información relacionada con la seguridad mediante el registro o el seguimiento
+      de la actividad interna pertinente, incluidos el acceso a datos, servicios o funciones y la modificación
+      de estos, con un mecanismo de exclusión voluntaria para el usuario;'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (l) provide security related information by recording and monitoring relevant internal activity,
+      including the access to or modification of data, services or functions, with an opt-out mechanism
+      for the user;'
+    section: Anexo I, parte I, punto 2, letra l)
+    source_sha256: 74b542c74d43e64d166cf97f5639c0579f31b93c858c9a4b29118b4951f4495f
+- id: anx1p1.2m
+  title_es: Ofrecerán a los usuarios la posibilidad de eliminar de manera segura y fácil, de forma permanente,
+    todos los datos y parámetros y, cuando esos datos puedan transferirse a otros productos o sistemas,
+    garantizarán que esto se haga de manera segura
+  title_en: Provide the possibility for users to securely and easily remove on a permanent basis all data
+    and settings and, where such data can be transferred to other products or systems, ensure that this
+    is done in a secure manner
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: '2) Sobre la base de la evaluación de riesgos de ciberseguridad a la que hace referencia
+      el artículo 13, apartado 2, y cuando proceda, los productos con elementos digitales:
+
+
+      m) ofrecerán a los usuarios la posibilidad de eliminar de manera segura y fácil, de forma permanente,
+      todos los datos y parámetros y, cuando esos datos puedan transferirse a otros productos o sistemas,
+      garantizarán que esto se haga de manera segura.'
+    official_text_en: '(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2)
+      and where applicable, products with digital elements shall:
+
+
+      (m) provide the possibility for users to securely and easily remove on a permanent basis all data
+      and settings and, where such data can be transferred to other products or systems, ensure that this
+      is done in a secure manner.'
+    section: Anexo I, parte I, punto 2, letra m)
+    source_sha256: 0bbe35b395a8f195d207befa856472301eaef7b7fd70dba18b0e9db643d22acc
+- id: anx1p2.1
+  title_es: Identificarán y documentarán las vulnerabilidades y los componentes presentes en el producto
+    con elementos digitales, también mediante la elaboración de una nomenclatura de materiales de los
+    programas informáticos en un formato comúnmente utilizado y legible por máquina, que incluya, como
+    mínimo, las dependencias de máximo nivel del producto
+  title_en: Identify and document vulnerabilities and components contained in products with digital elements,
+    including by drawing up a software bill of materials in a commonly used and machine-readable format
+    covering at the very least the top-level dependencies of the products
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      1) identificarán y documentarán las vulnerabilidades y los componentes presentes en el producto
+      con elementos digitales, también mediante la elaboración de una nomenclatura de materiales de los
+      programas informáticos en un formato comúnmente utilizado y legible por máquina, que incluya, como
+      mínimo, las dependencias de máximo nivel del producto;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (1) identify and document vulnerabilities and components contained in products with digital elements,
+      including by drawing up a software bill of materials in a commonly used and machine-readable format
+      covering at the very least the top-level dependencies of the products;'
+    section: Anexo I, parte II, punto 1
+    source_sha256: 5a34603b4f9b1a6be25eb8d6c6f4e038d8f82cd61c571c41572a6b6cbd8a1fcc
+- id: anx1p2.2
+  title_es: Por lo que respecta a los riesgos para los productos con elementos digitales, abordarán y
+    subsanarán las vulnerabilidades sin demora, también mediante la provisión de actualizaciones de seguridad;
+    cuando sea técnicamente viable, las nuevas actualizaciones de seguridad se facilitarán por separado
+    con respecto a las actualizaciones de funcionalidad
+  title_en: In relation to the risks posed to products with digital elements, address and remediate vulnerabilities
+    without delay, including by providing security updates; where technically feasible, new security updates
+    shall be provided separately from functionality updates
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      2) por lo que respecta a los riesgos para los productos con elementos digitales, abordarán y subsanarán
+      las vulnerabilidades sin demora, también mediante la provisión de actualizaciones de seguridad;
+      cuando sea técnicamente viable, las nuevas actualizaciones de seguridad se facilitarán por separado
+      con respecto a las actualizaciones de funcionalidad;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (2) in relation to the risks posed to products with digital elements, address and remediate vulnerabilities
+      without delay, including by providing security updates; where technically feasible, new security
+      updates shall be provided separately from functionality updates;'
+    section: Anexo I, parte II, punto 2
+    source_sha256: 5916f71a24475129a3a10cb65bf7edeed4d342afe5bcb269fe4b5c4a2c1028da
+- id: anx1p2.3
+  title_es: Llevarán a cabo exámenes y pruebas eficaces y periódicos de la seguridad del producto con
+    elementos digitales
+  title_en: Apply effective and regular tests and reviews of the security of the product with digital
+    elements
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      3) llevarán a cabo exámenes y pruebas eficaces y periódicos de la seguridad del producto con elementos
+      digitales;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (3) apply effective and regular tests and reviews of the security of the product with digital elements;'
+    section: Anexo I, parte II, punto 3
+    source_sha256: a517eeaddefbb6a3abd05775bff434b301f095b4b4c08dd4cbf1675408c348de
+- id: anx1p2.4
+  title_es: Una vez esté disponible una actualización de seguridad, compartirán y divulgarán públicamente
+    información sobre las vulnerabilidades solucionadas, incluidas una descripción de las vulnerabilidades,
+    información que permita a los usuarios identificar el producto con elementos digitales afectado, las
+    repercusiones y la gravedad de las vulnerabilidades e información clara y accesible que ayude a los
+    usuarios a corregir las vulnerabilidades; en casos debidamente justificados, cuando los fabricantes
+    consideren que los riesgos para la seguridad de la publicación superan los beneficios en materia de
+    seguridad, podrán retrasar la publicación de información sobre una vulnerabilidad solucionada hasta
+    que se haya dado a los usuarios la posibilidad de aplicar el parche correspondiente
+  title_en: Once a security update has been made available, share and publicly disclose information about
+    fixed vulnerabilities, including a description of the vulnerabilities, information allowing users
+    to identify the product with digital elements affected, the impacts of the vulnerabilities, their
+    severity and clear and accessible information helping users to remediate the vulnerabilities; in duly
+    justified cases, where manufacturers consider the security risks of publication to outweigh the security
+    benefits, they may delay making public information regarding a fixed vulnerability until after users
+    have been given the possibility to apply the relevant patch
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      4) una vez esté disponible una actualización de seguridad, compartirán y divulgarán públicamente
+      información sobre las vulnerabilidades solucionadas, incluidas una descripción de las vulnerabilidades,
+      información que permita a los usuarios identificar el producto con elementos digitales afectado,
+      las repercusiones y la gravedad de las vulnerabilidades e información clara y accesible que ayude
+      a los usuarios a corregir las vulnerabilidades; en casos debidamente justificados, cuando los fabricantes
+      consideren que los riesgos para la seguridad de la publicación superan los beneficios en materia
+      de seguridad, podrán retrasar la publicación de información sobre una vulnerabilidad solucionada
+      hasta que se haya dado a los usuarios la posibilidad de aplicar el parche correspondiente;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (4) once a security update has been made available, share and publicly disclose information about
+      fixed vulnerabilities, including a description of the vulnerabilities, information allowing users
+      to identify the product with digital elements affected, the impacts of the vulnerabilities, their
+      severity and clear and accessible information helping users to remediate the vulnerabilities; in
+      duly justified cases, where manufacturers consider the security risks of publication to outweigh
+      the security benefits, they may delay making public information regarding a fixed vulnerability
+      until after users have been given the possibility to apply the relevant patch;'
+    section: Anexo I, parte II, punto 4
+    source_sha256: 893c44c532f3ccd8fc51d618cf2c32848648a73efd9b5fd390050bfb5cc6c577
+- id: anx1p2.5
+  title_es: Pondrán en marcha y aplicarán una política de divulgación coordinada de vulnerabilidades
+  title_en: Put in place and enforce a policy on coordinated vulnerability disclosure
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      5) pondrán en marcha y aplicarán una política de divulgación coordinada de vulnerabilidades;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (5) put in place and enforce a policy on coordinated vulnerability disclosure;'
+    section: Anexo I, parte II, punto 5
+    source_sha256: b5f9beb30f9c54c56b71fbef70ec8ae973fd3bb33faa9ac1c120f9c615dad9da
+- id: anx1p2.6
+  title_es: Adoptarán medidas para facilitar el intercambio de información sobre posibles vulnerabilidades
+    de su producto con elementos digitales, así como de los componentes de terceros presentes en el producto,
+    también proporcionando una dirección de contacto para la notificación de las vulnerabilidades descubiertas
+    en el producto con elementos digitales
+  title_en: Take measures to facilitate the sharing of information about potential vulnerabilities in
+    their product with digital elements as well as in third-party components contained in that product,
+    including by providing a contact address for the reporting of the vulnerabilities discovered in the
+    product with digital elements
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      6) adoptarán medidas para facilitar el intercambio de información sobre posibles vulnerabilidades
+      de su producto con elementos digitales, así como de los componentes de terceros presentes en el
+      producto, también proporcionando una dirección de contacto para la notificación de las vulnerabilidades
+      descubiertas en el producto con elementos digitales;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (6) take measures to facilitate the sharing of information about potential vulnerabilities in their
+      product with digital elements as well as in third-party components contained in that product, including
+      by providing a contact address for the reporting of the vulnerabilities discovered in the product
+      with digital elements;'
+    section: Anexo I, parte II, punto 6
+    source_sha256: ab3349e38c3d02a811116e678fd6b0ffc791b52d42f006b7c9f17028a61b99f4
+- id: anx1p2.7
+  title_es: Preverán mecanismos para distribuir de manera segura las actualizaciones de los productos
+    con elementos digitales, con el fin de garantizar que las vulnerabilidades se solucionen o se reduzcan
+    de manera oportuna y, cuando proceda para las actualizaciones automáticas, de una manera automática
+  title_en: Provide for mechanisms to securely distribute updates for products with digital elements to
+    ensure that vulnerabilities are fixed or mitigated in a timely manner and, where applicable for security
+    updates, in an automatic manner
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      7) preverán mecanismos para distribuir de manera segura las actualizaciones de los productos con
+      elementos digitales, con el fin de garantizar que las vulnerabilidades se solucionen o se reduzcan
+      de manera oportuna y, cuando proceda para las actualizaciones automáticas, de una manera automática;'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (7) provide for mechanisms to securely distribute updates for products with digital elements to
+      ensure that vulnerabilities are fixed or mitigated in a timely manner and, where applicable for
+      security updates, in an automatic manner;'
+    section: Anexo I, parte II, punto 7
+    source_sha256: 719b74f1295e93cda95b1c96d2d80418bc41cc57838808da3f45f6f71adda94b
+- id: anx1p2.8
+  title_es: Garantizarán que, cuando se disponga de actualizaciones de seguridad para hacer frente a los
+    problemas de seguridad detectados, estos se difundan sin demora y, a menos que el fabricante y el
+    usuario profesional acuerden otra cosa en relación con un producto a medida con elementos digitales,
+    de forma gratuita, acompañados de mensajes de aviso que proporcionen a los usuarios la información
+    pertinente, también en relación con las posibles medidas que deban adoptarse
+  title_en: Ensure that, where security updates are available to address identified security issues, they
+    are disseminated without delay and, unless otherwise agreed between a manufacturer and a business
+    user in relation to a tailor-made product with digital elements, free of charge, accompanied by advisory
+    messages providing users with the relevant information, including on potential action to be taken
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_I
+  attributes:
+    official_text_es: 'Los fabricantes de los productos con elementos digitales:
+
+
+      8) garantizarán que, cuando se disponga de actualizaciones de seguridad para hacer frente a los
+      problemas de seguridad detectados, estos se difundan sin demora y, a menos que el fabricante y el
+      usuario profesional acuerden otra cosa en relación con un producto a medida con elementos digitales,
+      de forma gratuita, acompañados de mensajes de aviso que proporcionen a los usuarios la información
+      pertinente, también en relación con las posibles medidas que deban adoptarse.'
+    official_text_en: 'Manufacturers of products with digital elements shall:
+
+
+      (8) ensure that, where security updates are available to address identified security issues, they
+      are disseminated without delay and, unless otherwise agreed between a manufacturer and a business
+      user in relation to a tailor-made product with digital elements, free of charge, accompanied by
+      advisory messages providing users with the relevant information, including on potential action to
+      be taken.'
+    section: Anexo I, parte II, punto 8
+    source_sha256: 5df565ea8741f7a9e4708a0364d3907a885ba1c3ba686577cd1bcbc6be90bc38
+- id: c2.art13
+  title_es: Obligaciones de los fabricantes
+  title_en: Obligations of manufacturers
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_13
+  attributes:
+    official_text_es: '1. Cuando se introduzca en el mercado un producto con elementos digitales, los
+      fabricantes garantizarán que el producto ha sido diseñado, desarrollado y producido de conformidad
+      con los requisitos esenciales de ciberseguridad establecidos en el anexo I, parte I.
+
+
+      2. A efectos del cumplimiento del apartado 1, los fabricantes llevarán a cabo una evaluación de
+      los riesgos de ciberseguridad asociados a un producto con elementos digitales y tendrán en cuenta
+      el resultado de dicha evaluación durante las fases de planificación, diseño, desarrollo, producción,
+      entrega y mantenimiento del producto con elementos digitales, con el objetivo de minimizar los riesgos
+      de ciberseguridad, prevenir incidentes y reducir al mínimo sus repercusiones, incluidas las relacionadas
+      con la salud y la seguridad de los usuarios.
+
+
+      3. La evaluación de los riesgos de ciberseguridad se documentará y actualizará según proceda durante
+      un período de soporte que se determinará de conformidad con el apartado 8 del presente artículo.
+      Dicha evaluación de los riesgos de ciberseguridad incluirá, como mínimo, un análisis de los riesgos
+      de ciberseguridad basado en la finalidad prevista y el uso razonablemente previsible del producto
+      con elementos digitales, así como sus condiciones de uso, tales como el entorno operativo o los
+      activos que deben protegerse, teniendo en cuenta el período de tiempo durante el que se prevé que
+      el producto esté en uso. La evaluación de los riesgos de ciberseguridad indicará si los requisitos
+      de seguridad establecidos en el anexo I, parte I, punto 2, son aplicables al producto con elementos
+      digitales en cuestión, y en caso afirmativo de qué manera, así como el modo en que se aplican en
+      la práctica dichos requisitos sobre la base de la evaluación de los riesgos de ciberseguridad. También
+      indicará cómo debe aplicar el fabricante el anexo I, parte I, punto 1, y los requisitos de gestión
+      de las vulnerabilidades establecidos en el anexo I, parte II.
+
+
+      4. Al introducir en el mercado un producto con elementos digitales, el fabricante incluirá la evaluación
+      de riesgos de ciberseguridad a que se refiere el apartado 3 del presente artículo en la documentación
+      técnica exigida en virtud del artículo 31 y el anexo VII. En el caso de los productos con elementos
+      digitales a que se refieren el artículo 12 a los que también se apliquen otros actos jurídicos de
+      la Unión, la evaluación de los riesgos de ciberseguridad podrá formar parte de la evaluación de
+      riesgos exigida por dichos actos jurídicos de la Unión. Cuando determinados requisitos esenciales
+      de ciberseguridad no sean aplicables al producto con elementos digitales, el fabricante incluirá
+      una justificación clara a tal efecto en la documentación técnica citada.
+
+
+      5. A efectos del cumplimiento de lo dispuesto en el apartado 1, los fabricantes ejercerán la diligencia
+      debida al integrar componentes procedentes de terceros de modo que estos componentes no comprometan
+      la seguridad del producto con elementos digitales, también cuando se integren componentes de programas
+      informáticos libres y de código abierto que no se hayan comercializado en el transcurso de una actividad
+      comercial.
+
+
+      6. Cuando los fabricantes detecten una vulnerabilidad en un componente —también de código abierto—
+      integrado en el producto con elementos digitales, notificarán la vulnerabilidad a la persona o entidad
+      que fabrica o mantiene el componente y abordarán y subsanarán la vulnerabilidad de conformidad con
+      los requisitos de gestión de las vulnerabilidades establecidas en el anexo I, parte II. Cuando los
+      fabricantes hayan desarrollado una modificación de un programa o equipo informático para abordar
+      la vulnerabilidad de dicho componente, compartirán el código o la documentación pertinentes con
+      la persona o entidad que fabrica o mantiene el componente, en su caso en un formato legible por
+      máquina.
+
+
+      7. Los fabricantes documentarán sistemáticamente, de manera proporcionada a la naturaleza y a los
+      riesgos de ciberseguridad, los aspectos pertinentes relativos a la ciberseguridad del producto con
+      elementos digitales, incluidas las vulnerabilidades de las que tengan conocimiento y cualquier información
+      pertinente facilitada por terceros, y, cuando corresponda, actualizarán la evaluación de los riesgos
+      de ciberseguridad del producto.
+
+
+      8. Cuando los fabricantes introduzcan en el mercado un producto con elementos digitales, y durante
+      el período de soporte, se asegurarán de que las vulnerabilidades de dicho producto, incluidos sus
+      componentes, se gestionen de manera efectiva y de conformidad con los requisitos esenciales de ciberseguridad
+      establecidos en el anexo I, parte II.
+
+
+      Los fabricantes determinarán el período de soporte de manera que refleje el período de tiempo durante
+      el cual se prevé que vaya a utilizarse el producto, teniendo en cuenta, en particular, las expectativas
+      razonables de los usuarios, la naturaleza del producto —incluida su finalidad prevista— y el Derecho
+      pertinente de la Unión que fija la vida útil del producto con elementos digitales. A la hora de
+      determinar el período de soporte, los fabricantes también podrán tener en cuenta los períodos de
+      soporte de productos con elementos digitales que ofrezcan una funcionalidad similar introducidos
+      en el mercado por otros fabricantes, la disponibilidad del entorno operativo y los períodos de soporte
+      de los componentes integrados que proporcionan las funciones principales y se obtienen de terceros,
+      así como las orientaciones pertinentes facilitadas por el Grupo de Cooperación Administrativa (ADCO)
+      específico establecido en virtud del artículo 52, apartado 15, y por la Comisión. Las cuestiones
+      que deban tenerse en cuenta para determinar la duración del período de soporte se considerarán de
+      manera que se garantice la proporcionalidad.
+
+
+      Sin perjuicio de lo dispuesto en el párrafo segundo, el período de soporte será de al menos cinco
+      años. Cuando se prevea que el producto con elementos digitales vaya a utilizarse durante menos de
+      cinco años, el período de soporte corresponderá al tiempo de utilización previsto.
+
+
+      Teniendo en cuenta las recomendaciones del ADCO a que se refiere el artículo 52, apartado 16, la
+      Comisión podrá adoptar actos delegados de conformidad con el artículo 61 para completar el presente
+      Reglamento especificando el período de soporte mínimo para determinadas categorías de productos
+      cuando los datos de vigilancia del mercado indiquen que los períodos de soporte son inadecuados.
+
+
+      Los fabricantes incluirán en la documentación técnica establecida en el anexo VII la información
+      que se haya tenido en cuenta para determinar el período de soporte de un producto con elementos
+      digitales.
+
+
+      Los fabricantes contarán con políticas y procedimientos adecuados, incluidas las políticas de divulgación
+      coordinada de vulnerabilidades a que se refiere el anexo I, parte II, punto 5, para tratar y subsanar
+      las posibles vulnerabilidades del producto con elementos digitales comunicadas por fuentes internas
+      o externas.
+
+
+      9. Los fabricantes se asegurarán de que cada una de las actualizaciones de seguridad a que se refiere
+      el anexo I, parte II, punto 8, que se haya puesto a disposición de los usuarios durante el período
+      de soporte siga estando disponible tras su publicación durante un período mínimo de diez años o
+      durante el resto del período de soporte si este plazo fuera más largo.
+
+
+      10. Cuando un fabricante haya introducido en el mercado versiones posteriores modificadas sustancialmente
+      de un producto consistente en un programa informático, podrá garantizar el cumplimiento del requisito
+      esencial de ciberseguridad establecido en el anexo I, parte II, punto 2, únicamente para la versión
+      que haya introducido en el mercado más recientemente siempre que los usuarios de las versiones introducidas
+      con anterioridad en el mercado tengan acceso a la última versión introducida en el mercado de forma
+      gratuita y no incurran en costes adicionales para adaptar el entorno de equipos y programas informáticos
+      en el que utilizan la versión anterior del producto en cuestión.
+
+
+      11. Los fabricantes podrán mantener archivos públicos de programas informáticos que mejoren el acceso
+      de los usuarios a las versiones históricas. En tales casos, se informará claramente y de manera
+      fácilmente accesible a los usuarios sobre los riesgos asociados al uso de programas informáticos
+      a los que no se da soporte.
+
+
+      12. Antes de introducir en el mercado un producto con elementos digitales, los fabricantes elaborarán
+      la documentación técnica especificada en el artículo 31.
+
+
+      También pondrán en práctica o encargarán que se pongan en práctica los procedimientos de evaluación
+      de la conformidad de su elección a que se refiere el artículo 32.
+
+
+      Cuando mediante dicho procedimiento de evaluación de la conformidad se haya demostrado la conformidad
+      del producto con elementos digitales con los requisitos esenciales de ciberseguridad establecidos
+      en el anexo I, parte I, y la conformidad de los procesos establecidos por el fabricante con los
+      requisitos esenciales de ciberseguridad establecidos en el anexo I, parte II, los fabricantes elaborarán
+      la declaración UE de conformidad con arreglo al artículo 28 y colocarán el marcado CE de conformidad
+      con el artículo 30.
+
+
+      13. Los fabricantes mantendrán la documentación técnica y la declaración UE de conformidad a disposición
+      de las autoridades de vigilancia del mercado durante un mínimo de diez años a partir de la introducción
+      en el mercado del producto con elementos digitales, o durante el período de soporte si este plazo
+      fuera más largo.
+
+
+      14. Los fabricantes se asegurarán de que existan procedimientos para que los productos con elementos
+      digitales que formen parte de una producción en serie mantengan su conformidad con el presente Reglamento.
+      Los fabricantes tomarán debidamente en consideración los cambios en el proceso de desarrollo y producción
+      o en el diseño o las características del producto con elementos digitales, así como los cambios
+      en las normas armonizadas, en los esquemas europeos de certificación de la ciberseguridad o en las
+      especificaciones técnicas a que se refiere el artículo 27 en virtud de las cuales se declara, o
+      por aplicación de las cuales se verifica, la conformidad del producto.
+
+
+      15. Los fabricantes se asegurarán de que sus productos con elementos digitales llevan un número
+      de tipo, lote o serie o cualquier otro elemento que permita su identificación o, cuando esto no
+      sea posible, de que dicha información figura en su embalaje o en un documento que acompañe al producto
+      con elementos digitales.
+
+
+      16. Los fabricantes indicarán su nombre, nombre comercial registrado o marca registrada —así como
+      su dirección postal, su dirección de correo electrónico u otros datos de contacto digitales y, en
+      su caso, el sitio web en el que se les puede contactar— en el producto con elementos digitales,
+      en su embalaje o en un documento que acompañe al producto con elementos digitales. Dicha información
+      también se incluirá en la información y las instrucciones para el usuario que figuran en el anexo
+      II. Los datos de contacto figurarán en una lengua fácilmente comprensible para los usuarios y las
+      autoridades de vigilancia del mercado.
+
+
+      17. A efectos del presente Reglamento, los fabricantes designarán un punto de contacto único que
+      permita a los usuarios comunicarse directa y rápidamente con ellos, también para facilitar la notificación
+      de vulnerabilidades del producto con elementos digitales.
+
+
+      Los fabricantes se asegurarán de que los usuarios puedan identificar fácilmente el punto de contacto
+      único. También incluirán el punto de contacto único en la información y las instrucciones para el
+      usuario que figuran en el anexo II.
+
+
+      El punto de contacto único permitirá a los usuarios elegir los medios de comunicación que prefieran
+      y no limitará dichos medios a herramientas automatizadas.
+
+
+      18. Los fabricantes se asegurarán de que los productos con elementos digitales vayan acompañados
+      de la información y las instrucciones para el usuario especificadas en el anexo II, en papel o en
+      formato electrónico. Dichas instrucciones e información se facilitarán en una lengua fácilmente
+      comprensible para los usuarios y las autoridades de vigilancia del mercado. Serán claras, comprensibles,
+      inteligibles y legibles. Permitirán la instalación, el funcionamiento y el uso seguros de los productos
+      con elementos digitales. Los fabricantes mantendrán la información y las instrucciones para el usuario
+      a que se refiere el anexo II a disposición de los usuarios y de las autoridades de vigilancia del
+      mercado durante un mínimo de diez años a partir de la introducción en el mercado del producto con
+      elementos digitales, o durante el período de soporte si este plazo fuera más largo. Cuando la información
+      y las instrucciones citadas se faciliten en línea, los fabricantes se asegurarán de que sean accesibles
+      y fáciles de usar y permanezcan disponibles en línea durante un mínimo de diez años a partir de
+      la introducción en el mercado del producto con elementos digitales, o durante el período de soporte
+      si este plazo fuera más largo.
+
+
+      19. Los fabricantes se asegurarán de que la fecha final del período de soporte a que se refiere
+      el apartado 8, incluidos al menos el mes y el año, se especifique de manera clara y comprensible
+      en el momento de la compra, de manera fácilmente accesible y, en su caso, en el producto con elementos
+      digitales, en su embalaje o por medios digitales.
+
+
+      Cuando sea técnicamente viable habida cuenta de la naturaleza del producto con elementos digitales,
+      los fabricantes mostrarán una notificación a los usuarios que les informe de que su producto con
+      elementos digitales ha alcanzado el final de su período de soporte.
+
+
+      20. Los fabricantes facilitarán una copia de la declaración UE de conformidad o una declaración
+      UE de conformidad simplificada junto con el producto con elementos digitales. Cuando se facilite
+      una declaración UE de conformidad simplificada, esta contendrá la dirección de internet exacta en
+      la que se pueda acceder a la declaración UE de conformidad íntegra.
+
+
+      21. Desde la introducción en el mercado de un producto con elementos digitales y durante el período
+      de soporte, los fabricantes que sepan o tengan motivos para creer que el producto con elementos
+      digitales o los procesos establecidos por el fabricante no son conformes con los requisitos esenciales
+      de ciberseguridad establecidos en el anexo I adoptarán inmediatamente las medidas correctoras necesarias
+      para poner en conformidad el producto con elementos digitales o los procesos del fabricante, para
+      retirar el producto del mercado o para recuperarlo, según proceda.
+
+
+      22. Previa solicitud motivada de una autoridad de vigilancia del mercado, los fabricantes facilitarán
+      a esa autoridad, bien en papel o bien en formato electrónico y redactadas en una lengua fácilmente
+      comprensible para dicha autoridad, toda la información y documentación necesarias para demostrar
+      la conformidad del producto con elementos digitales y de los procesos establecidos por el fabricante
+      con los requisitos esenciales de ciberseguridad establecidos en el anexo I. Los fabricantes cooperarán
+      con dicha autoridad, a petición de esta, en cualquier medida que se adopte para eliminar los riesgos
+      de ciberseguridad que presente el producto con elementos digitales que hayan introducido en el mercado.
+
+
+      23. El fabricante que cese sus actividades y, en consecuencia, no pueda cumplir el presente Reglamento
+      informará del próximo cese de las actividades, antes de que dicho cese surta efecto, a las autoridades
+      de vigilancia del mercado pertinentes, así como, por cualquier medio disponible y en la medida de
+      lo posible, a los usuarios de los correspondientes productos con elementos digitales introducidos
+      en el mercado.
+
+
+      24. La Comisión podrá especificar, mediante actos de ejecución que tengan en cuenta las normas y
+      buenas prácticas europeas o internacionales, el formato y los elementos de la nomenclatura de materiales
+      de los programas informáticos a que se refiere el anexo I, parte II, punto 1. Dichos actos de ejecución
+      se adoptarán de conformidad con el procedimiento de examen a que se refiere el artículo 62, apartado
+      2.
+
+
+      25. A fin de evaluar la dependencia de los Estados miembros y de la Unión en su conjunto respecto
+      de componentes consistentes en programas informáticos, y en particular respecto de componentes que
+      se consideren programas informáticos libres y de código abierto, el ADCO podrá decidir llevar a
+      cabo en toda la Unión una evaluación de la dependencia correspondiente a categorías concretas de
+      productos con elementos digitales. A tal fin, las autoridades de vigilancia del mercado podrán solicitar
+      a los fabricantes de dichas categorías de productos con elementos digitales que faciliten las correspondientes
+      nomenclaturas de materiales de los programas informáticos a que se refiere el anexo I, parte II,
+      punto 1. Sobre la base de dicha información, las autoridades de vigilancia del mercado podrán facilitar
+      al ADCO información anonimizada y agregada sobre las dependencias en materia de programas informáticos.
+      El ADCO presentará un informe sobre los resultados de la evaluación de la dependencia al Grupo de
+      Cooperación establecido en virtud del artículo 14 de la Directiva (UE) 2022/2555.'
+    official_text_en: '1. When placing a product with digital elements on the market, manufacturers shall
+      ensure that it has been designed, developed and produced in accordance with the essential cybersecurity
+      requirements set out in Part I of Annex I.
+
+
+      2. For the purpose of complying with paragraph 1, manufacturers shall undertake an assessment of
+      the cybersecurity risks associated with a product with digital elements and take the outcome of
+      that assessment into account during the planning, design, development, production, delivery and
+      maintenance phases of the product with digital elements with a view to minimising cybersecurity
+      risks, preventing incidents and minimising their impact, including in relation to the health and
+      safety of users.
+
+
+      3. The cybersecurity risk assessment shall be documented and updated as appropriate during a support
+      period to be determined in accordance with paragraph 8 of this Article. That cybersecurity risk
+      assessment shall comprise at least an analysis of cybersecurity risks based on the intended purpose
+      and reasonably foreseeable use, as well as the conditions of use, of the product with digital elements,
+      such as the operational environment or the assets to be protected, taking into account the length
+      of time the product is expected to be in use. The cybersecurity risk assessment shall indicate whether
+      and, if so in what manner, the security requirements set out in Part I, point (2), of Annex I are
+      applicable to the relevant product with digital elements and how those requirements are implemented
+      as informed by the cybersecurity risk assessment. It shall also indicate how the manufacturer is
+      to apply Part I, point (1), of Annex I and the vulnerability handling requirements set out in Part
+      II of Annex I.
+
+
+      4. When placing a product with digital elements on the market, the manufacturer shall include the
+      cybersecurity risk assessment referred to in paragraph 3 of this Article in the technical documentation
+      required pursuant to Article 31 and Annex VII. For products with digital elements as referred to
+      in Article 12, which are also subject to other Union legal acts, the cybersecurity risk assessment
+      may be part of the risk assessment required by those Union legal acts. Where certain essential cybersecurity
+      requirements are not applicable to the product with digital elements, the manufacturer shall include
+      a clear justification to that effect in that technical documentation.
+
+
+      5. For the purpose of complying with paragraph 1, manufacturers shall exercise due diligence when
+      integrating components sourced from third parties so that those components do not compromise the
+      cybersecurity of the product with digital elements, including when integrating components of free
+      and open-source software that have not been made available on the market in the course of a commercial
+      activity.
+
+
+      6. Manufacturers shall, upon identifying a vulnerability in a component, including in an open source-component,
+      which is integrated in the product with digital elements report the vulnerability to the person
+      or entity manufacturing or maintaining the component, and address and remediate the vulnerability
+      in accordance with the vulnerability handling requirements set out in Part II of Annex I. Where
+      manufacturers have developed a software or hardware modification to address the vulnerability in
+      that component, they shall share the relevant code or documentation with the person or entity manufacturing
+      or maintaining the component, where appropriate in a machine-readable format.
+
+
+      7. The manufacturers shall systematically document, in a manner that is proportionate to the nature
+      and the cybersecurity risks, relevant cybersecurity aspects concerning the products with digital
+      elements, including vulnerabilities of which they become aware and any relevant information provided
+      by third parties, and shall, where applicable, update the cybersecurity risk assessment of the products.
+
+
+      8. Manufacturers shall ensure, when placing a product with digital elements on the market, and for
+      the support period, that vulnerabilities of that product, including its components, are handled
+      effectively and in accordance with the essential cybersecurity requirements set out in Part II of
+      Annex I.
+
+
+      Manufacturers shall determine the support period so that it reflects the length of time during which
+      the product is expected to be in use, taking into account, in particular, reasonable user expectations,
+      the nature of the product, including its intended purpose, as well as relevant Union law determining
+      the lifetime of products with digital elements. When determining the support period, manufacturers
+      may also take into account the support periods of products with digital elements offering a similar
+      functionality placed on the market by other manufacturers, the availability of the operating environment,
+      the support periods of integrated components that provide core functions and are sourced from third
+      parties as well as relevant guidance provided by the dedicated administrative cooperation group
+      (ADCO) established pursuant to Article 52(15) and the Commission. The matters to be taken into account
+      in order to determine the support period shall be considered in a manner that ensures proportionality.
+
+
+      Without prejudice to the second subparagraph, the support period shall be at least five years. Where
+      the product with digital elements is expected to be in use for less than five years, the support
+      period shall correspond to the expected use time.
+
+
+      Taking into account ADCO recommendations as referred to in Article 52(16), the Commission may adopt
+      delegated acts in accordance with Article 61 to supplement this Regulation by specifying the minimum
+      support period for specific product categories where the market surveillance data suggests inadequate
+      support periods.
+
+
+      Manufacturers shall include the information that was taken into account to determine the support
+      period of a product with digital elements in the technical documentation as set out in Annex VII.
+
+
+      Manufacturers shall have appropriate policies and procedures, including coordinated vulnerability
+      disclosure policies, referred to in Part II, point (5), of Annex I to process and remediate potential
+      vulnerabilities in the product with digital elements reported from internal or external sources.
+
+
+      9. Manufacturers shall ensure that each security update, as referred to in Part II, point (8), of
+      Annex I, which has been made available to users during the support period, remains available after
+      it has been issued for a minimum of 10 years or for the remainder of the support period, whichever
+      is longer.
+
+
+      10. Where a manufacturer has placed subsequent substantially modified versions of a software product
+      on the market, that manufacturer may ensure compliance with the essential cybersecurity requirement
+      set out in Part II, point (2), of Annex I only for the version that it has last placed on the market,
+      provided that the users of the versions that were previously placed on the market have access to
+      the version last placed on the market free of charge and do not incur additional costs to adjust
+      the hardware and software environment in which they use the original version of that product.
+
+
+      11. Manufacturers may maintain public software archives enhancing user access to historical versions.
+      In those cases, users shall be clearly informed in an easily accessible manner about risks associated
+      with using unsupported software.
+
+
+      12. Before placing a product with digital elements on the market, manufacturers shall draw up the
+      technical documentation referred to in Article 31.
+
+
+      They shall carry out the chosen conformity assessment procedures as referred to in Article 32 or
+      have them carried out.
+
+
+      Where compliance of the product with digital elements with the essential cybersecurity requirements
+      set out in Part I of Annex I and of the processes put in place by the manufacturer with the essential
+      cybersecurity requirements set out in Part II of Annex I has been demonstrated by that conformity
+      assessment procedure, manufacturers shall draw up the EU declaration of conformity in accordance
+      with Article 28 and affix the CE marking in accordance with Article 30.
+
+
+      13. Manufacturers shall keep the technical documentation and the EU declaration of conformity at
+      the disposal of the market surveillance authorities for at least 10 years after the product with
+      digital elements has been placed on the market or for the support period, whichever is longer.
+
+
+      14. Manufacturers shall ensure that procedures are in place for products with digital elements that
+      are part of a series of production to remain in conformity with this Regulation. Manufacturers shall
+      adequately take into account changes in the development and production process or in the design
+      or characteristics of the product with digital elements and changes in the harmonised standards,
+      European cybersecurity certification schemes or common specifications as referred to in Article
+      27 by reference to which the conformity of the product with digital elements is declared or by application
+      of which its conformity is verified.
+
+
+      15. Manufacturers shall ensure that their products with digital elements bear a type, batch or serial
+      number or other element allowing their identification, or, where that is not possible, that that
+      information is provided on their packaging or in a document accompanying the product with digital
+      elements.
+
+
+      16. Manufacturers shall indicate the name, registered trade name or registered trademark of the
+      manufacturer, and the postal address, email address or other digital contact details, as well as,
+      where applicable, the website where the manufacturer can be contacted, on the product with digital
+      elements, on its packaging or in a document accompanying the product with digital elements. That
+      information shall also be included in the information and instructions to the user set out in Annex
+      II. The contact details shall be in a language which can be easily understood by users and market
+      surveillance authorities.
+
+
+      17. For the purposes of this Regulation, manufacturers shall designate a single point of contact
+      to enable users to communicate directly and rapidly with them, including in order to facilitate
+      reporting on vulnerabilities of the product with digital elements.
+
+
+      Manufacturers shall ensure that the single point of contact is easily identifiable by the users.
+      They shall also include the single point of contact in the information and instructions to the user
+      set out in Annex II.
+
+
+      The single point of contact shall allow users to choose their preferred means of communication and
+      shall not limit such means to automated tools.
+
+
+      18. Manufacturers shall ensure that products with digital elements are accompanied by the information
+      and instructions to the user set out in Annex II, in paper or electronic form. Such information
+      and instructions shall be provided in a language which can be easily understood by users and market
+      surveillance authorities. They shall be clear, understandable, intelligible and legible. They shall
+      allow for the secure installation, operation and use of products with digital elements. Manufacturers
+      shall keep the information and instructions to the user set out in Annex II at the disposal of users
+      and market surveillance authorities for at least 10 years after the product with digital elements
+      has been placed on the market or for the support period, whichever is longer. Where such information
+      and instructions are provided online, manufacturers shall ensure that they are accessible, user-friendly
+      and available online for at least 10 years after the product with digital elements has been placed
+      on the market or for the support period, whichever is longer.
+
+
+      19. Manufacturers shall ensure that the end date of the support period referred to in paragraph
+      8, including at least the month and the year, is clearly and understandably specified at the time
+      of purchase in an easily accessible manner and, where applicable, on the product with digital elements,
+      its packaging or by digital means.
+
+
+      Where technically feasible in light of the nature of the product with digital elements, manufacturers
+      shall display a notification to users informing them that their product with digital elements has
+      reached the end of its support period.
+
+
+      20. Manufacturers shall either provide a copy of the EU declaration of conformity or a simplified
+      EU declaration of conformity with the product with digital elements. Where a simplified EU declaration
+      of conformity is provided, it shall contain the exact internet address at which the full EU declaration
+      of conformity can be accessed.
+
+
+      21. From the placing on the market and for the support period, manufacturers who know or have reason
+      to believe that the product with digital elements or the processes put in place by the manufacturer
+      are not in conformity with the essential cybersecurity requirements set out in Annex I shall immediately
+      take the corrective measures necessary to bring that product with digital elements or the manufacturer’s
+      processes into conformity, or to withdraw or recall the product, as appropriate.
+
+
+      22. Manufacturers shall, upon a reasoned request from a market surveillance authority, provide that
+      authority, in a language which can be easily understood by that authority, with all the information
+      and documentation, in paper or electronic form, necessary to demonstrate the conformity of the product
+      with digital elements and of the processes put in place by the manufacturer with the essential cybersecurity
+      requirements set out in Annex I. Manufacturers shall cooperate with that authority, at its request,
+      on any measures taken to eliminate the cybersecurity risks posed by the product with digital elements
+      which they have placed on the market.
+
+
+      23. A manufacturer that ceases its operations and, as a result, is not able to comply with this
+      Regulation shall inform, before the cessation of operations takes effect, the relevant market surveillance
+      authorities as well as, by any means available and to the extent possible, the users of the relevant
+      products with digital elements placed on the market, of the impending cessation of operations.
+
+
+      24. The Commission may, by means of implementing acts taking into account European or international
+      standards and best practices, specify the format and elements of the software bill of materials
+      referred to in Part II, point (1), of Annex I. Those implementing acts shall be adopted in accordance
+      with the examination procedure referred to in Article 62(2).
+
+
+      25. In order to assess the dependence of Member States and of the Union as a whole on software components
+      and in particular on components qualifying as free and open-source software, ADCO may decide to
+      conduct a Union wide dependency assessment for specific categories of products with digital elements.
+      For that purpose, market surveillance authorities may request manufacturers of such categories of
+      products with digital elements to provide the relevant software bills of materials as referred to
+      in Part II, point (1), of Annex I. On the basis of such information, the market surveillance authorities
+      may provide ADCO with anonymised and aggregated information about software dependencies. ADCO shall
+      submit a report on the results of the dependency assessment to the Cooperation Group established
+      pursuant to Article 14 of Directive (EU) 2022/2555.'
+    section: Artículo 13
+    source_sha256: 70d4217813621ad38a7e9abf507ad92df0c2aec34b78ce8811b7889e34ed794c
+- id: c2.art14
+  title_es: Obligaciones de información de los fabricantes
+  title_en: Reporting obligations of manufacturers
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_14
+  attributes:
+    official_text_es: '1. Los fabricantes notificarán simultáneamente al CSIRT designado como coordinador,
+      de conformidad con el apartado 7 del presente artículo, y a la ENISA cualquier vulnerabilidad aprovechada
+      activamente presente en el producto con elementos digitales de la que tengan conocimiento. El fabricante
+      notificará dicha vulnerabilidad aprovechada activamente a través de la plataforma única de notificación
+      establecida en virtud del artículo 16.
+
+
+      2. A efectos de la notificación a que se refiere el apartado 1, el fabricante presentará:
+
+
+      a) una notificación de alerta temprana de la vulnerabilidad aprovechada activamente, sin demora
+      indebida y, en todo caso, en un plazo de veinticuatro horas desde que el fabricante haya tenido
+      conocimiento de ella, que indique, cuando proceda, los Estados miembros en cuyo territorio el fabricante
+      tenga conocimiento de que se ha comercializado su producto con elementos digitales;
+
+
+      b) a menos que ya se haya facilitado la información pertinente, una notificación de la vulnerabilidad,
+      sin demora indebida y, en todo caso, en un plazo de setenta y dos horas a partir del momento en
+      que el fabricante haya tenido conocimiento de la vulnerabilidad aprovechada activamente, que proporcionará
+      la información general disponible sobre el producto con elementos digitales en cuestión, la naturaleza
+      general de la vulnerabilidad en cuestión y el modo en que es aprovechada, así como sobre las medidas
+      correctoras o paliativas adoptadas y las medidas correctoras o paliativas que los usuarios pueden
+      adoptar, y que también indicará, cuando proceda, en qué medida el fabricante considera sensible
+      la información notificada;
+
+
+      c) a menos que ya se haya facilitado la información pertinente, un informe final, a más tardar catorce
+      días después de que se disponga de una medida correctora o paliativa, que incluya, como mínimo,
+      lo siguiente:
+
+
+      i) una descripción de la vulnerabilidad, que incluya su gravedad y sus repercusiones,
+
+
+      ii) cuando se disponga de ella, información relativa a cualquier agente malintencionado que haya
+      aprovechado o esté aprovechando la vulnerabilidad,
+
+
+      iii) detalles sobre la actualización de seguridad u otras medidas correctoras disponibles para subsanar
+      la vulnerabilidad.
+
+
+      3. Los fabricantes notificarán simultáneamente al CSIRT designado como coordinador, de conformidad
+      con el apartado 7 del presente artículo, y a la ENISA cualquier incidente grave que repercuta en
+      la seguridad de un producto con elementos digitales del que tengan conocimiento. El fabricante notificará
+      dicho incidente a través de la plataforma única de notificación establecida en virtud del artículo
+      16.
+
+
+      4. A efectos de la notificación a que se refiere el apartado 3, el fabricante presentará:
+
+
+      a) una notificación de alerta temprana del incidente grave que repercute en la seguridad de un producto
+      con elementos digitales, sin demora indebida y, en todo caso, en un plazo de veinticuatro horas
+      desde que el fabricante haya tenido conocimiento de él, que indique como mínimo si se sospecha que
+      el incidente se debe a actos ilegales o malintencionados y que también indicará, cuando proceda,
+      los Estados miembros en cuyo territorio el fabricante tenga conocimiento de que se ha comercializado
+      su producto con elementos digitales;
+
+
+      b) a menos que ya se haya facilitado la información pertinente, una notificación del incidente,
+      sin demora indebida y, en todo caso, en un plazo de setenta y dos horas a partir del momento en
+      que el fabricante haya tenido conocimiento del incidente, que proporcionará la información general
+      disponible sobre la naturaleza del incidente, una evaluación inicial de este, así como información
+      sobre las medidas correctoras o paliativas adoptadas y las medidas correctoras o paliativas que
+      los usuarios pueden adoptar, y que también indicará, cuando proceda, hasta qué punto el fabricante
+      considera sensible la información notificada;
+
+
+      c) a menos que ya se haya facilitado la información pertinente, un informe final, en el plazo de
+      un mes después de presentar la notificación del incidente contemplada en la letra b), en el que
+      se recojan al menos los siguientes elementos:
+
+
+      i) una descripción detallada del incidente, que incluya su gravedad y sus repercusiones,
+
+
+      ii) el tipo de amenaza o causa principal que probablemente haya desencadenado el incidente,
+
+
+      iii) las medidas paliativas aplicadas y en curso.
+
+
+      5. A efectos del apartado 3, un incidente que repercuta en la seguridad de un producto con elementos
+      digitales se considerará grave cuando:
+
+
+      a) afecte o puede afectar negativamente a la capacidad de un producto con elementos digitales para
+      proteger la disponibilidad, autenticidad, integridad o confidencialidad de datos o funciones sensibles
+      o importantes, o
+
+
+      b) haya llevado o pueda llevar a la introducción o ejecución de código malicioso en un producto
+      con elementos digitales o en la red y los sistemas de información de un usuario del producto con
+      elementos digitales.
+
+
+      6. En caso necesario, el CSIRT designado como coordinador que reciba inicialmente la notificación
+      podrá solicitar a los fabricantes que faciliten un informe provisional con actualizaciones pertinentes
+      de la situación relativas a la vulnerabilidad aprovechada activamente o al incidente grave que repercute
+      en la seguridad de un producto con elementos digitales.
+
+
+      7. Las notificaciones a que se refieren los apartados 1 y 3 del presente artículo se presentarán
+      a través de la plataforma única de notificación a que se refiere el artículo 16, utilizando uno
+      de los nodos finales para notificaciones electrónicas a que se refiere el artículo 16, apartado
+      1. La notificación se presentará utilizando el nodo final para notificaciones electrónicas del CSIRT
+      designado como coordinador del Estado miembro en el que el fabricante tenga su establecimiento principal
+      en la Unión, y será accesible simultáneamente para la ENISA.
+
+
+      A efectos del presente Reglamento, se considerará que el establecimiento principal en la Unión del
+      fabricante se encuentra en el Estado miembro en el que se adopten de forma predominante las decisiones
+      relativas a la ciberseguridad de sus productos con elementos digitales. Si no puede determinarse
+      dicho Estado miembro, se considerará que el establecimiento principal se encuentra en el Estado
+      miembro en el que el fabricante de que se trate tenga el establecimiento con mayor número de trabajadores
+      en la Unión.
+
+
+      Cuando un fabricante no tenga un establecimiento principal en la Unión, presentará las notificaciones
+      a que se refieren los apartados 1 y 3 utilizando el nodo final para notificaciones electrónicas
+      del CSIRT designado como coordinador en el Estado miembro que se determine según la siguiente prelación
+      y sobre la base de la información de que disponga el fabricante:
+
+
+      a) el Estado miembro en el que esté establecido el representante autorizado que actúe en nombre
+      del fabricante para el mayor número de productos con elementos digitales de dicho fabricante;
+
+
+      b) el Estado miembro en el que esté establecido el importador que introduzca en el mercado el mayor
+      número de productos con elementos digitales de dicho fabricante;
+
+
+      c) el Estado miembro en el que esté establecido el distribuidor que comercialice el mayor número
+      de productos con elementos digitales de dicho fabricante;
+
+
+      d) el Estado miembro en el que esté situado el mayor número de usuarios de productos con elementos
+      digitales de dicho fabricante.
+
+
+      En relación con el párrafo tercero, letra d), un fabricante podrá presentar notificaciones relacionadas
+      con cualquier vulnerabilidad posterior aprovechada activamente, o cualquier incidente grave posterior
+      que repercuta en la seguridad de un producto con elementos digitales, al mismo CSIRT designado como
+      coordinador al que haya presentado la primera notificación.
+
+
+      8. Una vez tenga conocimiento de una vulnerabilidad aprovechada activamente o de un incidente grave
+      con repercusiones en la seguridad de un producto con elementos digitales, el fabricante informará
+      a los usuarios afectados del producto con elementos digitales —y, cuando proceda, a todos los usuarios—
+      sobre la dicha vulnerabilidad o incidente y, cuando así se requiera, sobre cualquier reducción de
+      riesgos y las medidas correctoras que los usuarios puedan adoptar para atenuar las repercusiones
+      de la vulnerabilidad o del incidente, en su caso en un formato legible por máquina estructurado
+      que sea fácilmente susceptible de tratamiento automatizado. Cuando el fabricante no informe en el
+      plazo oportuno a los usuarios del producto con elementos digitales, los CSIRT designados como coordinadores
+      que hayan sido notificados podrán facilitar dicha información a los usuarios cuando se considere
+      proporcionado y necesario para prevenir o mitigar las repercusiones de la vulnerabilidad o el incidente
+      en cuestión.
+
+
+      9. A más tardar 11 de diciembre de 2025, la Comisión adoptará actos delegados de conformidad con
+      el artículo 61 del presente Reglamento para completar el presente Reglamento mediante la especificación
+      de las condiciones de aplicación de los motivos relacionados con la ciberseguridad en lo que respecta
+      al aplazamiento de la difusión de notificaciones a que se refiere el artículo 16, apartado 2, del
+      presente Reglamento. La Comisión cooperará con la red de CSIRT establecida en virtud del artículo
+      15 de la Directiva (UE) 2022/2555 y con la ENISA en la preparación de los proyectos de actos delegados.
+
+
+      10. La Comisión podrá, mediante actos de ejecución, especificar el formato y los procedimientos
+      de las notificaciones a que se refieren el presente artículo y los artículos 15 y 16. Dichos actos
+      de ejecución se adoptarán de conformidad con el procedimiento de examen a que se refiere el artículo
+      62, apartado 2. La Comisión cooperará con la red de CSIRT y con la ENISA en la preparación de los
+      proyectos de estos actos de ejecución.'
+    official_text_en: '1. A manufacturer shall notify any actively exploited vulnerability contained in
+      the product with digital elements that it becomes aware of simultaneously to the CSIRT designated
+      as coordinator, in accordance with paragraph 7 of this Article, and to ENISA. The manufacturer shall
+      notify that actively exploited vulnerability via the single reporting platform established pursuant
+      to Article 16.
+
+
+      2. For the purposes of the notification referred to in paragraph 1, the manufacturer shall submit:
+
+
+      (a) an early warning notification of an actively exploited vulnerability, without undue delay and
+      in any event within 24 hours of the manufacturer becoming aware of it, indicating, where applicable,
+      the Member States on the territory of which the manufacturer is aware that their product with digital
+      elements has been made available;
+
+
+      (b) unless the relevant information has already been provided, a vulnerability notification, without
+      undue delay and in any event within 72 hours of the manufacturer becoming aware of the actively
+      exploited vulnerability, which shall provide general information, as available, about the product
+      with digital elements concerned, the general nature of the exploit and of the vulnerability concerned
+      as well as any corrective or mitigating measures taken, and corrective or mitigating measures that
+      users can take, and which shall also indicate, where applicable, how sensitive the manufacturer
+      considers the notified information to be;
+
+
+      (c) unless the relevant information has already been provided, a final report, no later than 14
+      days after a corrective or mitigating measure is available, including at least the following:
+
+
+      (i) a description of the vulnerability, including its severity and impact;
+
+
+      (ii) where available, information concerning any malicious actor that has exploited or that is exploiting
+      the vulnerability;
+
+
+      (iii) details about the security update or other corrective measures that have been made available
+      to remedy the vulnerability.
+
+
+      3. A manufacturer shall notify any severe incident having an impact on the security of the product
+      with digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator,
+      in accordance with paragraph 7 of this Article, and to ENISA. The manufacturer shall notify that
+      incident via the single reporting platform established pursuant to Article 16.
+
+
+      4. For the purposes of the notification referred to in paragraph 3, the manufacturer shall submit:
+
+
+      (a) an early warning notification of a severe incident having an impact on the security of the product
+      with digital elements, without undue delay and in any event within 24 hours of the manufacturer
+      becoming aware of it, including at least whether the incident is suspected of being caused by unlawful
+      or malicious acts, which shall also indicate, where applicable, the Member States on the territory
+      of which the manufacturer is aware that their product with digital elements has been made available;
+
+
+      (b) unless the relevant information has already been provided, an incident notification, without
+      undue delay and in any event within 72 hours of the manufacturer becoming aware of the incident,
+      which shall provide general information, where available, about the nature of the incident, an initial
+      assessment of the incident, as well as any corrective or mitigating measures taken, and corrective
+      or mitigating measures that users can take, and which shall also indicate, where applicable, how
+      sensitive the manufacturer considers the notified information to be;
+
+
+      (c) unless the relevant information has already been provided, a final report, within one month
+      after the submission of the incident notification under point (b), including at least the following:
+
+
+      (i) a detailed description of the incident, including its severity and impact;
+
+
+      (ii) the type of threat or root cause that is likely to have triggered the incident;
+
+
+      (iii) applied and ongoing mitigation measures.
+
+
+      5. For the purposes of paragraph 3, an incident having an impact on the security of the product
+      with digital elements shall be considered to be severe where:
+
+
+      (a) it negatively affects or is capable of negatively affecting the ability of a product with digital
+      elements to protect the availability, authenticity, integrity or confidentiality of sensitive or
+      important data or functions; or
+
+
+      (b) it has led or is capable of leading to the introduction or execution of malicious code in a
+      product with digital elements or in the network and information systems of a user of the product
+      with digital elements.
+
+
+      6. Where necessary, the CSIRT designated as coordinator initially receiving the notification may
+      request manufacturers to provide an intermediate report on relevant status updates about the actively
+      exploited vulnerability or severe incident having an impact on the security of the product with
+      digital elements.
+
+
+      7. The notifications referred to in paragraphs 1 and 3 of this Article shall be submitted via the
+      single reporting platform referred to in Article 16 using one of the electronic notification end-points
+      referred to in Article 16(1). The notification shall be submitted using the electronic notification
+      end-point of the CSIRT designated as coordinator of the Member State where the manufacturers have
+      their main establishment in the Union and shall be simultaneously accessible to ENISA.
+
+
+      For the purposes of this Regulation, a manufacturer shall be considered to have its main establishment
+      in the Union in the Member State where the decisions related to the cybersecurity of its products
+      with digital elements are predominantly taken. If such a Member State cannot be determined, the
+      main establishment shall be considered to be in the Member State where the manufacturer concerned
+      has the establishment with the highest number of employees in the Union.
+
+
+      Where a manufacturer has no main establishment in the Union, it shall submit the notifications referred
+      to in paragraphs 1 and 3 using the electronic notification end-point of the CSIRT designated as
+      coordinator in the Member State determined pursuant to the following order and based on the information
+      available to the manufacturer:
+
+
+      (a) the Member State in which the authorised representative acting on behalf of the manufacturer
+      for the highest number of products with digital elements of that manufacturer is established;
+
+
+      (b) the Member State in which the importer placing on the market the highest number of products
+      with digital elements of that manufacturer is established;
+
+
+      (c) the Member State in which the distributor making available on the market the highest number
+      of products with digital elements of that manufacturer is established;
+
+
+      (d) the Member State in which the highest number of users of products with digital elements of that
+      manufacturer are located.
+
+
+      In relation to the third subparagraph, point (d), a manufacturer may submit notifications related
+      to any subsequent actively exploited vulnerability or severe incident having an impact on the security
+      of the product with digital elements to the same CSIRT designated as coordinator to which it first
+      reported.
+
+
+      8. After becoming aware of an actively exploited vulnerability or a severe incident having an impact
+      on the security of the product with digital elements, the manufacturer shall inform the impacted
+      users of the product with digital elements, and where appropriate all users, of that vulnerability
+      or incident and, where necessary, of any risk mitigation and corrective measures that the users
+      can deploy to mitigate the impact of that vulnerability or incident, where appropriate in a structured,
+      machine-readable format that is easily automatically processable. Where the manufacturer fails to
+      inform the users of the product with digital elements in a timely manner, the notified CSIRTs designated
+      as coordinators may provide such information to the users when considered to be proportionate and
+      necessary for preventing or mitigating the impact of that vulnerability or incident.
+
+
+      9. By 11 December 2025, the Commission shall adopt delegated acts in accordance with Article 61
+      of this Regulation to supplement this Regulation by specifying the terms and conditions for applying
+      the cybersecurity-related grounds in relation to delaying the dissemination of notifications as
+      referred to in Article 16(2) of this Regulation. The Commission shall cooperate with the CSIRTs
+      network established pursuant to Article 15 of Directive (EU) 2022/2555 and ENISA in preparing the
+      draft delegated acts.
+
+
+      10. The Commission may, by means of implementing acts, specify further the format and procedures
+      of the notifications referred to in this Article as well as in Articles 15 and 16. Those implementing
+      acts shall be adopted in accordance with the examination procedure referred to in Article 62(2).
+      The Commission shall cooperate with the CSIRTs network and ENISA in preparing those draft implementing
+      acts.'
+    section: Artículo 14
+    source_sha256: 6206d98678293c7b8a89df3801d68a23169cde95c0debabad1592de4f104fab3
+- id: c2.art18
+  title_es: Representantes autorizados
+  title_en: Authorised representatives
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_18
+  attributes:
+    official_text_es: '1. El fabricante podrá designar a un representante autorizado mediante mandato
+      escrito.
+
+
+      2. Las obligaciones establecidas en el artículo 13, apartados 1 a 11, apartado 12, párrafo primero,
+      y apartado 14 no formarán parte del mandato del representante autorizado.
+
+
+      3. El representante autorizado efectuará las tareas especificadas en el mandato recibido del fabricante.
+      El representante autorizado proporcionará copia del mandato a las autoridades de vigilancia del
+      mercado a petición de estas. El mandato permitirá al representante autorizado realizar como mínimo
+      las tareas siguientes:
+
+
+      a) mantener la declaración UE de conformidad a que se refiere el artículo 28 y la documentación
+      técnica a que se refiere el artículo 31 a disposición de las autoridades de vigilancia del mercado
+      durante un mínimo de diez años a partir de la introducción en el mercado del producto con elementos
+      digitales, o durante el período de soporte si este plazo fuera más largo;
+
+
+      b) en respuesta a una solicitud motivada de una autoridad de vigilancia del mercado, facilitar a
+      dicha autoridad toda la información y documentación necesarias para demostrar la conformidad del
+      producto con elementos digitales;
+
+
+      c) cooperar con las autoridades de vigilancia del mercado, a petición de estas, en cualquier acción
+      destinada a eliminar los riesgos planteados por un producto con elementos digitales objeto del mandato
+      del representante autorizado.'
+    official_text_en: '1. A manufacturer may, by a written mandate, appoint an authorised representative.
+
+
+      2. The obligations laid down in Article 13(1) to (11), Article 13(12), first subparagraph, and Article
+      13(14) shall not form part of the authorised representative’s mandate.
+
+
+      3. An authorised representative shall perform the tasks specified in the mandate received from the
+      manufacturer. The authorised representative shall provide a copy of the mandate to the market surveillance
+      authorities upon request. The mandate shall allow the authorised representative to do at least the
+      following:
+
+
+      (a) keep the EU declaration of conformity referred to in Article 28 and the technical documentation
+      referred to in Article 31 at the disposal of the market surveillance authorities for at least 10
+      years after the product with digital elements has been placed on the market or for the support period,
+      whichever is longer;
+
+
+      (b) further to a reasoned request from a market surveillance authority, provide that authority with
+      all the information and documentation necessary to demonstrate the conformity of the product with
+      digital elements;
+
+
+      (c) cooperate with the market surveillance authorities, at their request, on any action taken to
+      eliminate the risks posed by a product with digital elements covered by the authorised representative’s
+      mandate.'
+    section: Artículo 18
+    source_sha256: c6ac70de57365593a1f6665079a56661ee00a386a95b1445b7f8a019ae903b59
+- id: c2.art19
+  title_es: Obligaciones de los importadores
+  title_en: Obligations of importers
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_19
+  attributes:
+    official_text_es: '1. Los importadores solo introducirán en el mercado productos con elementos digitales
+      que cumplan los requisitos esenciales de ciberseguridad establecidos en el anexo I, parte I, y siempre
+      que los procesos establecidos por el fabricante cumplan los requisitos esenciales de ciberseguridad
+      establecidos en el anexo I, parte II.
+
+
+      2. Antes de introducir en el mercado un producto con elementos digitales, los importadores se asegurarán
+      de que:
+
+
+      a) el fabricante ha llevado a cabo los procedimientos de evaluación de la conformidad adecuados
+      a que se refiere el artículo 32;
+
+
+      b) el fabricante ha redactado la documentación técnica;
+
+
+      c) el producto con elementos digitales lleva el marcado CE contemplado en el artículo 30 y va acompañado
+      de la declaración UE de conformidad a que se refiere el artículo 13, apartado 20, y de la información
+      y las instrucciones para el usuario especificadas en el anexo II, en una lengua fácilmente comprensible
+      para los usuarios y las autoridades de vigilancia del mercado;
+
+
+      d) el fabricante ha cumplido los requisitos establecidos en el artículo 13, apartados 15, 16 y 19.
+
+
+      A efectos del presente apartado, los importadores deberán estar en condiciones de presentar los
+      documentos necesarios que demuestren el cumplimiento de los requisitos establecidos en el presente
+      artículo.
+
+
+      3. Si un importador considera o tiene motivos para creer que un producto con elementos digitales
+      o los procesos establecidos por el fabricante no son conformes con el presente Reglamento, no introducirá
+      el producto en el mercado hasta que el producto o los procesos establecidos por el fabricante no
+      se hayan puesto en conformidad con el presente Reglamento. Además, cuando el producto con elementos
+      digitales presente un riesgo de ciberseguridad significativo, el importador informará de ello al
+      fabricante y a las autoridades de vigilancia del mercado.
+
+
+      Cuando un importador tenga motivos para creer, que un producto con elementos digitales puede entrañar
+      un riesgo de ciberseguridad significativo debido a factores de riesgo no técnicos, informará de
+      ello a las autoridades de vigilancia del mercado. Tras recibir dicha información, las autoridades
+      de vigilancia del mercado seguirán los procedimientos a que se refiere el artículo 54, apartado
+      2.
+
+
+      4. Los importadores indicarán su nombre, nombre comercial registrado o marca registrada, su dirección
+      postal, su dirección de correo electrónico u otros datos de contacto digitales y, en su caso, el
+      sitio web en el que se les puede contactar en el producto con elementos digitales, en su embalaje
+      o en un documento que acompañe al producto con elementos digitales. Los datos de contacto figurarán
+      en una lengua fácilmente comprensible para los usuarios finales y las autoridades de vigilancia
+      del mercado.
+
+
+      5. Los importadores que sepan o tengan motivos para creer que un producto con elementos digitales
+      que han introducido en el mercado no es conforme con el presente Reglamento adoptarán inmediatamente
+      las medidas correctoras necesarias para garantizar que dicho producto con elementos digitales se
+      ponga en conformidad con el presente Reglamento, o bien para retirarlo del mercado o recuperarlo,
+      cuando proceda.
+
+
+      Cuando tengan conocimiento de una vulnerabilidad en el producto con elementos digitales, los importadores
+      informarán al fabricante sobre dicha vulnerabilidad sin demora indebida. Además, cuando el producto
+      con elementos digitales presente un riesgo de ciberseguridad significativo, los importadores informarán
+      inmediatamente de ello a las autoridades de vigilancia del mercado de los Estados miembros en los
+      que lo hayan comercializado y proporcionarán detalles, en particular, sobre la no conformidad y
+      sobre cualquier medida correctora adoptada.
+
+
+      6. Durante un período mínimo de diez años a partir de la introducción del producto con elementos
+      digitales en el mercado, o durante el período de soporte si este plazo fuera más largo, los importadores
+      conservarán una copia de la declaración UE de conformidad a disposición de las autoridades de vigilancia
+      del mercado y se asegurarán de que, previa petición, dichas autoridades puedan disponer de la documentación
+      técnica.
+
+
+      7. Previa solicitud motivada de una autoridad de vigilancia del mercado, los importadores facilitarán
+      a esta, bien en papel o bien en formato electrónico y redactadas en una lengua fácilmente comprensible
+      para dicha autoridad, toda la información y documentación necesarias para demostrar la conformidad
+      del producto con elementos digitales con los requisitos esenciales de ciberseguridad establecidos
+      en el anexo I, parte I, así como la conformidad de los procesos establecidos por el fabricante con
+      los requisitos esenciales de ciberseguridad establecidos en el anexo I, parte II. Cooperarán con
+      dicha autoridad, a petición de esta, en cualquier medida adoptada para eliminar los riesgos de ciberseguridad
+      que presente el producto con elementos digitales que hayan introducido en el mercado.
+
+
+      8. Cuando el importador de un producto con elementos digitales tenga conocimiento de que el fabricante
+      de dicho producto ha cesado sus actividades y, en consecuencia, no puede cumplir las obligaciones
+      establecidas en el presente Reglamento, el importador informará de esa situación a las autoridades
+      de vigilancia del mercado pertinentes, así como, por cualquier medio disponible y en la medida de
+      lo posible, a los usuarios de los correspondientes productos con elementos digitales introducidos
+      en el mercado.'
+    official_text_en: '1. Importers shall place on the market only products with digital elements that
+      comply with the essential cybersecurity requirements set out in Part I of Annex I and where the
+      processes put in place by the manufacturer comply with the essential cybersecurity requirements
+      set out in Part II of Annex I.
+
+
+      2. Before placing a product with digital elements on the market, importers shall ensure that:
+
+
+      (a) the appropriate conformity assessment procedures as referred to in Article 32 have been carried
+      out by the manufacturer;
+
+
+      (b) the manufacturer has drawn up the technical documentation;
+
+
+      (c) the product with digital elements bears the CE marking referred to in Article 30 and is accompanied
+      by the EU declaration of conformity referred to in Article 13(20) and the information and instructions
+      to the user as set out in Annex II in a language which can be easily understood by users and market
+      surveillance authorities;
+
+
+      (d) the manufacturer has complied with the requirements set out in Article 13(15), (16) and (19).
+
+
+      For the purposes of this paragraph, importers shall be able to provide the necessary documents proving
+      the fulfilment of the requirements set out in this Article.
+
+
+      3. Where an importer considers or has reason to believe that a product with digital elements or
+      the processes put in place by the manufacturer are not in conformity with this Regulation, the importer
+      shall not place the product on the market until that product or the processes put in place by the
+      manufacturer have been brought into conformity with this Regulation. Furthermore, where the product
+      with digital elements presents a significant cybersecurity risk, the importer shall inform the manufacturer
+      and the market surveillance authorities to that effect.
+
+
+      Where an importer has reason to believe that a product with digital elements may present a significant
+      cybersecurity risk in light of non-technical risk factors, the importer shall inform the market
+      surveillance authorities to that effect. Upon receipt of such information, the market surveillance
+      authorities shall follow the procedures referred to in Article 54(2).
+
+
+      4. Importers shall indicate their name, registered trade name or registered trademark, the postal
+      address, email address or other digital contact as well as, where applicable, the website at which
+      they can be contacted on the product with digital elements or on its packaging or in a document
+      accompanying the product with digital elements. The contact details shall be in a language easily
+      understood by users and market surveillance authorities.
+
+
+      5. Importers who know or have reason to believe that a product with digital elements which they
+      have placed on the market is not in conformity with this Regulation shall immediately take the corrective
+      measures necessary to ensure that the product with digital elements is brought into conformity with
+      this Regulation, or to withdraw or recall the product, if appropriate.
+
+
+      Upon becoming aware of a vulnerability in the product with digital elements, importers shall inform
+      the manufacturer without undue delay about that vulnerability. Furthermore, where the product with
+      digital elements presents a significant cybersecurity risk, importers shall immediately inform the
+      market surveillance authorities of the Member States in which they have made the product with digital
+      elements available on the market to that effect, giving details, in particular, of non-compliance
+      and of any corrective measures taken.
+
+
+      6. Importers shall, for at least 10 years after the product with digital elements has been placed
+      on the market or for the support period, whichever is longer, keep a copy of the EU declaration
+      of conformity at the disposal of the market surveillance authorities and ensure that the technical
+      documentation can be made available to those authorities, upon request.
+
+
+      7. Importers shall, further to a reasoned request from a market surveillance authority, provide
+      it with all the information and documentation, in paper or electronic form, necessary to demonstrate
+      the conformity of the product with digital elements with the essential cybersecurity requirements
+      set out in Part I of Annex I as well as of the processes put in place by the manufacturer with the
+      essential cybersecurity requirements set out in Part II of Annex I in a language that can be easily
+      understood by that authority. They shall cooperate with that authority, at its request, on any measures
+      taken to eliminate the cybersecurity risks posed by a product with digital elements, which they
+      have placed on the market.
+
+
+      8. Where the importer of a product with digital elements becomes aware that the manufacturer of
+      that product has ceased its operations and, as result, is not able to comply with the obligations
+      laid down in this Regulation, the importer shall inform the relevant market surveillance authorities
+      about this situation, as well as, by any means available and to the extent possible, the users of
+      the products with digital elements placed on the market.'
+    section: Artículo 19
+    source_sha256: 7176357c4a0b7a5d696fb7b203b79f5e3f40ff09fec3f74403c07762eaa5ae29
+- id: c2.art20
+  title_es: Obligaciones de los distribuidores
+  title_en: Obligations of distributors
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_20
+  attributes:
+    official_text_es: '1. Al comercializar un producto con elementos digitales, los distribuidores actuarán
+      con la diligencia debida en relación con los requisitos establecidos en el presente Reglamento.
+
+
+      2. Antes de comercializar un producto con elementos digitales, los distribuidores comprobarán que:
+
+
+      a) el producto con elementos digitales lleva el marcado CE;
+
+
+      b) el fabricante y el importador han cumplido las obligaciones establecidas, respectivamente, en
+      el artículo 13, apartados 15, 16, 18, 19 y 20, y en el artículo 19, apartado 4, y han facilitado
+      todos los documentos necesarios al distribuidor.
+
+
+      3. Si un distribuidor considera o tiene motivos para creer, con arreglo a la información que obre
+      en su poder, que un producto con elementos digitales o los procesos establecidos por el fabricante
+      no son conformes con los requisitos esenciales de ciberseguridad establecidos en el anexo I, el
+      distribuidor no comercializará el producto con elementos digitales hasta que el producto o los procesos
+      establecidos por el fabricante no se hayan puesto en conformidad con el presente Reglamento. Además,
+      cuando el producto con elementos digitales presente un riesgo de ciberseguridad significativo, el
+      distribuidor informará de ello sin demora indebida al fabricante y a las autoridades de vigilancia
+      del mercado.
+
+
+      4. Los distribuidores que sepan o tengan motivos para creer, con arreglo a la información que obre
+      en su poder, que un producto con elementos digitales que han comercializado o los procesos establecidos
+      por su fabricante no son conformes con el presente Reglamento se asegurarán de que se adopten las
+      medidas correctoras necesarias para poner en conformidad dicho producto con elementos digitales
+      o los procesos establecidos por su fabricante, o bien para retirar el producto del mercado o recuperarlo,
+      cuando proceda.
+
+
+      Cuando tengan conocimiento de una vulnerabilidad en el producto con elementos digitales, los distribuidores
+      informarán al fabricante sobre dicha vulnerabilidad sin demora indebida. Además, cuando el producto
+      con elementos digitales presente un riesgo de ciberseguridad significativo, los distribuidores informarán
+      inmediatamente de ello a las autoridades de vigilancia del mercado de los Estados miembros en los
+      que lo hayan comercializado y proporcionarán detalles, en particular, sobre la no conformidad y
+      sobre cualquier medida correctora adoptada.
+
+
+      5. Previa solicitud motivada de una autoridad de vigilancia del mercado, los distribuidores facilitarán
+      a esta, bien en papel o bien en formato electrónico y redactadas en una lengua fácilmente comprensible
+      para dicha autoridad, toda la información y documentación necesarias para demostrar la conformidad
+      del producto con elementos digitales y de los procesos establecidos por el fabricante con el presente
+      Reglamento. Cooperarán con dicha autoridad, a petición de esta, en cualquier medida adoptada para
+      eliminar los riesgos de ciberseguridad planteadas por el producto con elementos digitales que han
+      comercializado.
+
+
+      6. Cuando el distribuidor de un producto con elementos digitales tenga conocimiento, con arreglo
+      a la información que obre en su poder, de que el fabricante ha cesado sus actividades y, en consecuencia,
+      no puede cumplir las obligaciones establecidas en el presente Reglamento, el distribuidor informará
+      sin demora de esa situación a las autoridades de vigilancia del mercado pertinentes, así como, por
+      cualquier medio disponible y en la medida de lo posible, a los usuarios de los correspondientes
+      productos con elementos digitales introducidos en el mercado.'
+    official_text_en: '1. When making a product with digital elements available on the market, distributors
+      shall act with due care in relation to the requirements set out in this Regulation.
+
+
+      2. Before making a product with digital elements available on the market, distributors shall verify
+      that:
+
+
+      (a) the product with digital elements bears the CE marking;
+
+
+      (b) the manufacturer and the importer have complied with the obligations set out in Article 13(15),
+      (16), (18), (19) and (20) and Article 19(4), and have provided all necessary documents to the distributor.
+
+
+      3. Where a distributor considers or has reason to believe, on the basis of information in its possession,
+      that a product with digital elements or the processes put in place by the manufacturer are not in
+      conformity with the essential cybersecurity requirements set out in Annex I, the distributor shall
+      not make the product with digital elements available on the market until that product or the processes
+      put in place by the manufacturer have been brought into conformity with this Regulation. Furthermore,
+      where the product with digital elements poses a significant cybersecurity risk, the distributor
+      shall inform, without undue delay, the manufacturer and the market surveillance authorities to that
+      effect.
+
+
+      4. Distributors who know or have reason to believe, on the basis of information in their possession,
+      that a product with digital elements, which they have made available on the market, or the processes
+      put in place by its manufacturer are not in conformity with this Regulation shall make sure that
+      the corrective measures necessary to bring that product with digital elements or the processes put
+      in place by its manufacturer into conformity, or to withdraw or recall the product, if appropriate,
+      are taken.
+
+
+      Upon becoming aware of a vulnerability in the product with digital elements, distributors shall
+      inform the manufacturer without undue delay about that vulnerability. Furthermore, where the product
+      with digital elements presents a significant cybersecurity risk, distributors shall immediately
+      inform the market surveillance authorities of the Member States in which they have made the product
+      with digital elements available on the market to that effect, giving details, in particular, of
+      the non-compliance and of any corrective measures taken.
+
+
+      5. Distributors shall, further to a reasoned request from a market surveillance authority, provide
+      all the information and documentation, in paper or electronic form, necessary to demonstrate the
+      conformity of the product with digital elements and the processes put in place by its manufacturer
+      with this Regulation in a language that can be easily understood by that authority. They shall cooperate
+      with that authority, at its request, on any measures taken to eliminate the cybersecurity risks
+      posed by a product with digital elements which they have made available on the market.
+
+
+      6. Where the distributor of a product with digital elements becomes aware, on the basis of information
+      in its possession, that the manufacturer of that product has ceased its operations and, as result,
+      is not able to comply with the obligations laid down in this Regulation, the distributor shall inform,
+      without undue delay, the relevant market surveillance authorities about this situation, as well
+      as, by any means available and to the extent possible, the users of the products with digital elements
+      placed on the market.'
+    section: Artículo 20
+    source_sha256: 600b00b6011e14e3d613fd42514dc497534c7218d5e2cac8e6245caa84098013
+- id: c2.art23
+  title_es: Identificación de los operadores económicos
+  title_en: Identification of economic operators
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_23
+  attributes:
+    official_text_es: '1. Previa solicitud, los operadores económicos facilitarán la siguiente información
+      a las autoridades de vigilancia del mercado:
+
+
+      a) el nombre y la dirección de cualquier operador económico que les haya suministrado un producto
+      con elementos digitales;
+
+
+      b) cuando dispongan de ellos, el nombre y la dirección de cualquier operador económico al que hayan
+      suministrado un producto con elementos digitales.
+
+
+      2. Los operadores económicos deberán estar en condiciones de aportar la información a que se refiere
+      el apartado 1 durante diez años a partir de que se les haya suministrado el producto con elementos
+      digitales y durante diez años a partir de que ellos hayan suministrado el producto con elementos
+      digitales.'
+    official_text_en: '1. Economic operators shall, on request, provide the market surveillance authorities
+      with the following information:
+
+
+      (a) the name and address of any economic operator who has supplied them with a product with digital
+      elements;
+
+
+      (b) where available, the name and address of any economic operator to whom they have supplied a
+      product with digital elements.
+
+
+      2. Economic operators shall be able to present the information referred to in paragraph 1 for 10
+      years after they have been supplied with the product with digital elements and for 10 years after
+      they have supplied the product with digital elements.'
+    section: Artículo 23
+    source_sha256: 50e19f52f360f1c3a8227986dc6a862691093eb5eb766ffd793aeb87e504639c
+- id: c2.art24
+  title_es: Obligaciones de los administradores de comunidad de programas informáticos de código abierto
+  title_en: Obligations of open-source software stewards
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_24
+  attributes:
+    official_text_es: '1. Los administradores de comunidad de programas informáticos de código abierto
+      establecerán y documentarán de manera verificable una política de ciberseguridad para fomentar el
+      desarrollo de un producto con elementos digitales seguro, así como una gestión eficaz de las vulnerabilidades
+      por parte de los desarrolladores de dicho producto. Dicha política también fomentará la notificación
+      voluntaria de vulnerabilidades, tal como se establece en el artículo 15, por parte de los desarrolladores
+      de dicho producto, y tendrá en cuenta la naturaleza específica del administrador de comunidad de
+      programas informáticos de código abierto y las disposiciones jurídicas y organizativas a las que
+      esté sujeto. La política incluirá, en particular, aspectos relacionados con la documentación de
+      las vulnerabilidades, la respuesta a ellas y su subsanación, y promoverá el intercambio de información
+      sobre las vulnerabilidades descubiertas en la comunidad de código abierto.
+
+
+      2. Los administradores de comunidad de programas informáticos de código abierto cooperarán con las
+      autoridades de vigilancia del mercado, a petición de estas, con vistas a reducir los riesgos de
+      ciberseguridad planteados por productos con elementos digitales que se consideren programas informáticos
+      libres y de código abierto.
+
+
+      Previa solicitud motivada de una autoridad de vigilancia del mercado, los administradores de comunidad
+      de programas informáticos de código abierto facilitarán a dicha autoridad, en una lengua fácilmente
+      comprensible para esta, la documentación a que se refiere el apartado 1, en papel o en formato electrónico.
+
+
+      3. Las obligaciones establecidas en el artículo 14, apartado 1, se aplicarán a los administradores
+      de comunidad de programas informáticos de código abierto en la medida en que participen en el desarrollo
+      de los productos con elementos digitales. Las obligaciones establecidas en el artículo 14, apartados
+      3 y 8, se aplicarán a los administradores de comunidad de programas informáticos de código abierto
+      en la medida en que un incidente grave que repercuta en la seguridad de productos con elementos
+      digitales afecte a las redes y a los sistemas de información proporcionados por los administradores
+      de comunidad de programas informáticos de código abierto para el desarrollo de los productos en
+      cuestión.'
+    official_text_en: '1. Open-source software stewards shall put in place and document in a verifiable
+      manner a cybersecurity policy to foster the development of a secure product with digital elements
+      as well as an effective handling of vulnerabilities by the developers of that product. That policy
+      shall also foster the voluntary reporting of vulnerabilities as laid down in Article 15 by the developers
+      of that product and take into account the specific nature of the open-source software steward and
+      the legal and organisational arrangements to which it is subject. That policy shall, in particular,
+      include aspects related to documenting, addressing and remediating vulnerabilities and promote the
+      sharing of information concerning discovered vulnerabilities within the open-source community.
+
+
+      2. Open-source software stewards shall cooperate with the market surveillance authorities, at their
+      request, with a view to mitigating the cybersecurity risks posed by a product with digital elements
+      qualifying as free and open-source software.
+
+
+      Further to a reasoned request from a market surveillance authority, open-source software stewards
+      shall provide that authority, in a language which can be easily understood by that authority, with
+      the documentation referred to in paragraph 1, in paper or electronic form.
+
+
+      3. The obligations laid down in Article 14(1) shall apply to open-source software stewards to the
+      extent that they are involved in the development of the products with digital elements. The obligations
+      laid down in Article 14(3) and (8) shall apply to open-source software stewards to the extent that
+      severe incidents having an impact on the security of products with digital elements affect network
+      and information systems provided by the open-source software stewards for the development of such
+      products.'
+    section: Artículo 24
+    source_sha256: bf426d95821ff4f4134011327b55f583847e1608229f0beb708731d58bfaf75a
+- id: c3.art28
+  title_es: Declaración UE de conformidad
+  title_en: EU declaration of conformity
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_28
+  attributes:
+    official_text_es: '1. La declaración UE de conformidad será elaborada por los fabricantes con arreglo
+      a lo dispuesto en el artículo 13, apartado 12, y hará constar que se ha demostrado el cumplimiento
+      de los requisitos esenciales de ciberseguridad aplicables establecidos en el anexo I.
+
+
+      2. La declaración UE de conformidad tendrá la estructura tipo establecida en el anexo V y contendrá
+      los elementos especificados en los procedimientos de evaluación de la conformidad correspondientes
+      establecidos en el anexo VIII. La declaración se mantendrá actualizada como corresponda. Estará
+      disponible en la lengua o las lenguas requeridas por el Estado miembro donde se introduzca en el
+      mercado o se comercialice el producto con elementos digitales.
+
+
+      La declaración UE de conformidad simplificada a que se refiere el artículo 13, apartado 20, se ajustará
+      al modelo establecido en el anexo VI. Estará disponible en la lengua o las lenguas requeridas por
+      el Estado miembro donde se introduzca en el mercado o se comercialice el producto con elementos
+      digitales.
+
+
+      3. Cuando un producto con elementos digitales esté sometido a más de un acto jurídico de la Unión
+      que exija una declaración UE de conformidad, se elaborará una única declaración UE de conformidad
+      con respecto a todos esos actos jurídicos de la Unión. Dicha declaración contendrá la identificación
+      de los actos jurídicos de la Unión correspondientes y sus referencias de publicación.
+
+
+      4. Al elaborar una declaración UE de conformidad, el fabricante asumirá la responsabilidad de la
+      conformidad del producto con elementos digitales.
+
+
+      5. La Comisión estará facultada para adoptar actos delegados con arreglo al artículo 61 a fin de
+      completar el presente Reglamento añadiendo elementos al contenido mínimo de la declaración UE de
+      conformidad establecido en el anexo V a fin de tener en cuenta los avances tecnológicos.'
+    official_text_en: '1. The EU declaration of conformity shall be drawn up by manufacturers in accordance
+      with Article 13(12) and state that the fulfilment of the applicable essential cybersecurity requirements
+      set out in Annex I has been demonstrated.
+
+
+      2. The EU declaration of conformity shall have the model structure set out in Annex V and shall
+      contain the elements specified in the relevant conformity assessment procedures set out in Annex
+      VIII. Such a declaration shall be updated as appropriate. It shall be made available in the languages
+      required by the Member State in which the product with digital elements is placed on the market
+      or made available on the market.
+
+
+      The simplified EU declaration of conformity referred to in Article 13(20) shall have the model structure
+      set out in Annex VI. It shall be made available in the languages required by the Member State in
+      which the product with digital elements is placed on the market or made available on the market.
+
+
+      3. Where a product with digital elements is subject to more than one Union legal act requiring an
+      EU declaration of conformity, a single EU declaration of conformity shall be drawn up in respect
+      of all such Union legal acts. That declaration shall contain the identification of the Union legal
+      acts concerned, including their publication references.
+
+
+      4. By drawing up the EU declaration of conformity, the manufacturer shall assume responsibility
+      for the compliance of the product with digital elements.
+
+
+      5. The Commission is empowered to adopt delegated acts in accordance with Article 61 to supplement
+      this Regulation by adding elements to the minimum content of the EU declaration of conformity set
+      out in Annex V to take account of technological developments.'
+    section: Artículo 28
+    source_sha256: 4b2c5246edc093e8c6e9afad551859957d6f467df9191fb45421b0397488c01f
+- id: c3.art30
+  title_es: Reglas y condiciones para la colocación del marcado CE
+  title_en: Rules and conditions for affixing the CE marking
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_30
+  attributes:
+    official_text_es: '1. El marcado CE se colocará en el producto con elementos digitales de manera visible,
+      legible e indeleble. Cuando ello no sea posible o no se justifique dada la naturaleza del producto
+      con elementos digitales, se colocará en el embalaje y en la declaración UE de conformidad mencionada
+      en el artículo 28 que acompañen al producto con elementos digitales. En el caso de los productos
+      con elementos digitales en forma de programas informáticos, el marcado CE se colocará en la declaración
+      UE de conformidad mencionada en el artículo 28 o el sitio web que acompañen al producto. En este
+      último caso, los consumidores deberán poder acceder de manera sencilla y directa al apartado pertinente
+      del sitio web.
+
+
+      2. Habida cuenta de la naturaleza del producto con elementos digitales, la altura del marcado CE
+      colocado en él podrá ser inferior a 5 mm, siempre y cuando siga siendo visible y legible.
+
+
+      3. El marcado CE se colocará antes de que el producto con elementos digitales se introduzca en el
+      mercado. Podrá ir seguido de un pictograma o cualquier otra marca que indique un riesgo o uso de
+      ciberseguridad especiales establecidos en los actos de ejecución a que se refiere el apartado 6.
+
+
+      4. El marcado CE irá seguido del número de identificación del organismo notificado cuando dicho
+      organismo participe en el procedimiento de evaluación de la conformidad basado en el aseguramiento
+      de calidad total (basado en el módulo H) a que hace referencia el artículo 32.
+
+
+      Dicho número de identificación del organismo notificado será colocado por el propio organismo notificado
+      o bien, siguiendo las instrucciones de este, por el fabricante o por el representante autorizado
+      de este.
+
+
+      5. Los Estados miembros se basarán en los mecanismos existentes para garantizar la correcta aplicación
+      del régimen que regula el marcado CE y adoptarán las medidas adecuadas en caso de uso indebido de
+      dicho marcado. Cuando al producto con elementos digitales se aplique otra legislación de armonización
+      de la Unión distinta del presente Reglamento que también requiera la colocación del marcado CE,
+      el marcado CE indicará que el producto también cumple los requisitos establecidos en esa otra legislación
+      de armonización de la Unión.
+
+
+      6. La Comisión podrá, mediante actos de ejecución, establecer especificaciones técnicas para etiquetas,
+      pictogramas o cualquier otro marcado relativo a la seguridad de los productos con elementos digitales,
+      sus períodos de soporte, así como mecanismos para promover su uso y fomentar la sensibilización
+      pública respecto a la seguridad de los productos con elementos digitales. Al preparar los proyectos
+      de actos de ejecución, la Comisión consultará a las partes interesadas pertinentes y, si ya se ha
+      creado de conformidad con el artículo 52, apartado 15, al ADCO. Dichos actos de ejecución se adoptarán
+      de conformidad con el procedimiento de examen a que se refiere el artículo 62, apartado 2.'
+    official_text_en: '1. The CE marking shall be affixed visibly, legibly and indelibly to the product
+      with digital elements. Where that is not possible or not warranted on account of the nature of the
+      product with digital elements, it shall be affixed to the packaging and to the EU declaration of
+      conformity referred to in Article 28 accompanying the product with digital elements. For products
+      with digital elements which are in the form of software, the CE marking shall be affixed either
+      to the EU declaration of conformity referred to in Article 28 or on the website accompanying the
+      software product. In the latter case, the relevant section of the website shall be easily and directly
+      accessible to consumers.
+
+
+      2. On account of the nature of the product with digital elements, the height of the CE marking affixed
+      to the product with digital elements may be lower than 5 mm, provided that it remains visible and
+      legible.
+
+
+      3. The CE marking shall be affixed before the product with digital elements is placed on the market.
+      It may be followed by a pictogram or any other mark indicating a special cybersecurity risk or use
+      set out in the implementing acts referred to in paragraph 6.
+
+
+      4. The CE marking shall be followed by the identification number of the notified body, where that
+      body is involved in the conformity assessment procedure based on full quality assurance (based on
+      module H) referred to in Article 32.
+
+
+      The identification number of the notified body shall be affixed by the body itself or, under its
+      instructions, by the manufacturer or the manufacturer’s authorised representative.
+
+
+      5. Member States shall build upon existing mechanisms to ensure correct application of the regime
+      governing the CE marking and shall take appropriate action in the event of improper use of that
+      marking. Where the product with digital elements is subject to Union harmonisation legislation,
+      other than this Regulation, which also provides for the affixing of the CE marking, the CE marking
+      shall indicate that the product also fulfils the requirements set out in such other Union harmonisation
+      legislation.
+
+
+      6. The Commission may, by means of implementing acts, lay down technical specifications for labels,
+      pictograms or any other marks related to the security of the products with digital elements, their
+      support periods and mechanisms to promote their use and to increase public awareness about the security
+      of products with digital elements. When preparing the draft implementing acts, the Commission shall
+      consult relevant stakeholders, and, if it has already been established pursuant to Article 52(15),
+      ADCO. Those implementing acts shall be adopted in accordance with the examination procedure referred
+      to in Article 62(2).'
+    section: Artículo 30
+    source_sha256: e552c79acbd6cbd9c2d96a9082a292a62d23e4dc7b8e47fcc0b38fe96a872c80
+- id: c3.art31
+  title_es: Documentación técnica
+  title_en: Technical documentation
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_31
+  attributes:
+    official_text_es: '1. La documentación técnica contendrá todos los datos o detalles pertinentes relativos
+      a los medios utilizados por el fabricante para garantizar que el producto con elementos digitales
+      y los procesos establecidos por el fabricante cumplen los requisitos esenciales de ciberseguridad
+      establecidos en el anexo I. Incluirá, como mínimo, los elementos establecidos en el anexo VII.
+
+
+      2. La documentación técnica se elaborará antes de que el producto con elementos digitales se introduzca
+      en el mercado y, en su caso, se mantendrá permanentemente actualizada al menos durante el período
+      de soporte.
+
+
+      3. En el caso de los productos con elementos digitales a que se refiere el artículo 12 a los que
+      también se apliquen otros actos jurídicos de la Unión que prevean documentación técnica, se elaborará
+      una única documentación técnica que contenga la información a que hace referencia el anexo VII del
+      presente Reglamento y la información requerida por esos otros actos jurídicos de la Unión.
+
+
+      4. La documentación técnica y la correspondencia relacionada con cualquiera de los procedimientos
+      de evaluación de la conformidad se redactarán en una lengua oficial del Estado miembro en el que
+      esté establecido el organismo notificado, o en una lengua aceptable para este último.
+
+
+      5. La Comisión estará facultada para adoptar actos delegados con arreglo al artículo 61 a fin de
+      completar el presente Reglamento mediante la incorporación de elementos que deban figurar en la
+      documentación técnica establecida en el anexo VII a fin de tener en cuenta los avances tecnológicos,
+      así como los imprevistos que surjan durante el proceso de ejecución del presente Reglamento. A tal
+      fin, la Comisión procurará garantizar que la carga administrativa para las microempresas y pequeñas
+      y medianas empresas sea proporcionada.'
+    official_text_en: '1. The technical documentation shall contain all relevant data or details of the
+      means used by the manufacturer to ensure that the product with digital elements and the processes
+      put in place by the manufacturer comply with the essential cybersecurity requirements set out in
+      Annex I. It shall at least contain the elements set out in Annex VII.
+
+
+      2. The technical documentation shall be drawn up before the product with digital elements is placed
+      on the market and shall be continuously updated, where appropriate, at least during the support
+      period.
+
+
+      3. For products with digital elements as referred to in Article 12, which are also subject to other
+      Union legal acts which provide for technical documentation, a single set of technical documentation
+      shall be drawn up containing the information referred to in Annex VII and the information required
+      by those Union legal acts.
+
+
+      4. The technical documentation and correspondence relating to any conformity assessment procedure
+      shall be drawn up in an official language of the Member State in which the notified body is established
+      or in a language acceptable to that body.
+
+
+      5. The Commission is empowered to adopt delegated acts in accordance with Article 61 to supplement
+      this Regulation by adding elements to be included in the technical documentation set out in Annex
+      VII to take account of technological developments, as well as developments encountered in the implementation
+      process of this Regulation. To that end, the Commission shall strive to ensure that the administrative
+      burden on microenterprises and small and medium-sized enterprises is proportionate.'
+    section: Artículo 31
+    source_sha256: 042566bba0a3cd6e1b1c51f497316b1dc8df41f2ebf2b3efc64e61935471aab7
+- id: c3.art32
+  title_es: Procedimientos de evaluación de la conformidad de los productos con elementos digitales
+  title_en: Conformity assessment procedures for products with digital elements
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#art_32
+  attributes:
+    official_text_es: '1. El fabricante llevará a cabo una evaluación de la conformidad del producto con
+      elementos digitales y de los procesos establecidos por el fabricante para determinar si se cumplen
+      los requisitos esenciales de ciberseguridad establecidos en el anexo I. El fabricante demostrará
+      la conformidad con los requisitos esenciales de ciberseguridad mediante cualquiera de los procedimientos
+      siguientes:
+
+
+      a) el procedimiento de control interno (basado en el módulo A) que se establece en el anexo VIII;
+
+
+      b) el procedimiento de examen de tipo UE (basado en el módulo B) que se establece en el anexo VIII,
+      seguido de la conformidad de tipo UE basada en el control interno de la producción (basada en el
+      módulo C) que se establece en el anexo VIII;
+
+
+      c) la evaluación de la conformidad basada en el aseguramiento de calidad total (basada en el módulo
+      H) que se establece en el anexo VIII, o
+
+
+      d) cuando exista y sea aplicable, un esquema europeo de certificación de la ciberseguridad, en virtud
+      del artículo 27, apartado 9.
+
+
+      2. Cuando, al evaluar la conformidad del producto importante con elementos digitales de la clase
+      I según lo establecido en el anexo III y de los procesos establecidos por su fabricante con los
+      requisitos esenciales de ciberseguridad establecidos en el anexo I, el fabricante no haya aplicado
+      o solo haya aplicado parcialmente las normas armonizadas, las especificaciones comunes o los esquemas
+      europeos de certificación de la ciberseguridad a un nivel de garantía como mínimo «sustancial» a
+      que se refiere el artículo 27, o bien cuando no existan tales normas armonizadas, especificaciones
+      comunes o esquemas europeos de certificación de la ciberseguridad, la conformidad del producto con
+      elementos digitales de que se trate y de los procesos establecidos por el fabricante respecto de
+      dichos requisitos esenciales de ciberseguridad se evaluará con arreglo a uno de los procedimientos
+      siguientes:
+
+
+      a) procedimiento de examen de tipo UE (basado en el módulo B) que se establece en el anexo VIII,
+      seguido de la conformidad de tipo UE basada en el control interno de la producción (basada en el
+      módulo C) que se establece en el anexo VIII, o
+
+
+      b) evaluación de la conformidad basada en el aseguramiento de calidad total (basada en el módulo
+      H) que se establece en el anexo VIII.
+
+
+      3. Cuando el producto sea un producto importante con elementos digitales perteneciente a la clase
+      II según lo establecido en el anexo III, el fabricante demostrará la conformidad con los requisitos
+      esenciales de ciberseguridad establecidos en el anexo I mediante cualquiera de los procedimientos
+      siguientes:
+
+
+      a) procedimiento de examen de tipo UE (basado en el módulo B) que se establece en el anexo VIII,
+      seguido de la conformidad de tipo UE basada en el control interno de la producción (basada en el
+      módulo C) que se establece en el anexo VIII;
+
+
+      b) evaluación de la conformidad basada en el aseguramiento de calidad total (basada en el módulo
+      H) que se establece en el anexo VIII, o
+
+
+      c) cuando esté disponible y sea aplicable, un esquema europeo de certificación de la ciberseguridad
+      con arreglo al artículo 27, apartado 9, del presente Reglamento a un nivel de garantía como mínimo
+      «sustancial» con arreglo al Reglamento (UE) 2019/881.
+
+
+      4. Los productos críticos con elementos digitales que figuran en el anexo IV demostrarán la conformidad
+      con los requisitos esenciales de ciberseguridad establecidos en el anexo I mediante uno de los procedimientos
+      siguientes:
+
+
+      a) un esquema europeo de certificación de la ciberseguridad de conformidad con el artículo 8, apartado
+      1, o
+
+
+      b) cuando no se cumplan las condiciones del artículo 8, apartado 1, cualquiera de los procedimientos
+      a que se refiere el apartado 3 del presente artículo.
+
+
+      5. Los fabricantes de productos con elementos digitales que se consideren programas informáticos
+      libres y de código abierto que entren en las categorías establecidas en el anexo III demostrarán
+      la conformidad con los requisitos esenciales de ciberseguridad establecidos en el anexo I utilizando
+      uno de los procedimientos a que se refiere el apartado 1 del presente artículo, siempre que la documentación
+      técnica a que se refiere el artículo 31 se ponga a disposición del público en el momento de la introducción
+      en el mercado de esos productos.
+
+
+      6. Se tendrán en cuenta los intereses y necesidades específicos de las microempresas y las pequeñas
+      y medianas empresas, incluidas las empresas emergentes, a la hora de fijar las tarifas que se aplican
+      a los procedimientos de evaluación de la conformidad y se reducirán dichas tarifas de forma proporcionada
+      a dichos intereses y necesidades específicos.'
+    official_text_en: '1. The manufacturer shall perform a conformity assessment of the product with digital
+      elements and the processes put in place by the manufacturer to determine whether the essential cybersecurity
+      requirements set out in Annex I are met. The manufacturer shall demonstrate conformity with the
+      essential cybersecurity requirements by using any of the following procedures:
+
+
+      (a) the internal control procedure (based on module A) set out in Annex VIII;
+
+
+      (b) the EU-type examination procedure (based on module B) set out in Annex VIII followed by conformity
+      to EU-type based on internal production control (based on module C) set out in Annex VIII;
+
+
+      (c) a conformity assessment based on full quality assurance (based on module H) set out in Annex
+      VIII; or
+
+
+      (d) where available and applicable, a European cybersecurity certification scheme pursuant to Article
+      27(9).
+
+
+      2. Where, in assessing the compliance of an important product with digital elements that falls under
+      class I as set out in Annex III and the processes put in place by its manufacturer with the essential
+      cybersecurity requirements set out in Annex I, the manufacturer has not applied or has applied only
+      in part harmonised standards, common specifications or European cybersecurity certification schemes
+      at assurance level at least ‘substantial’ as referred to in Article 27, or where such harmonised
+      standards, common specifications or European cybersecurity certification schemes do not exist, the
+      product with digital elements concerned and the processes put in place by the manufacturer shall
+      be submitted with regard to those essential cybersecurity requirements to either of the following
+      procedures:
+
+
+      (a) the EU-type examination procedure (based on module B) set out in Annex VIII followed by conformity
+      to EU-type based on internal production control (based on module C) set out in Annex VIII; or
+
+
+      (b) a conformity assessment based on full quality assurance (based on module H) set out in Annex
+      VIII.
+
+
+      3. Where the product is an important product with digital elements that falls under class II as
+      set out in Annex III, the manufacturer shall demonstrate conformity with the essential cybersecurity
+      requirements set out in Annex I by using any of the following procedures:
+
+
+      (a) EU-type examination procedure (based on module B) set out in Annex VIII followed by conformity
+      to EU-type based on internal production control (based on module C) set out in Annex VIII;
+
+
+      (b) a conformity assessment based on full quality assurance (based on module H) set out in Annex
+      VIII; or
+
+
+      (c) where available and applicable, a European cybersecurity certification scheme pursuant to Article
+      27(9) of this Regulation at assurance level at least ‘substantial’ pursuant to Regulation (EU) 2019/881.
+
+
+      4. Critical products with digital elements listed in Annex IV shall demonstrate conformity with
+      the essential cybersecurity requirements set out in Annex I by using one of the following procedures:
+
+
+      (a) a European cybersecurity certification scheme in accordance with Article 8(1); or
+
+
+      (b) where the conditions in Article 8(1) are not met, any of the procedures referred to in paragraph
+      3 of this Article.
+
+
+      5. Manufacturers of products with digital elements qualifying as free and open-source software,
+      which fall under the categories set out in Annex III, shall be able to demonstrate conformity with
+      the essential cybersecurity requirements set out in Annex I by using one of the procedures referred
+      to in paragraph 1 of this Article, provided that the technical documentation referred to in Article
+      31 is made available to the public at the time of the placing on the market of those products.
+
+
+      6. The specific interests and needs of microenterprises and small and medium-sized enterprises,
+      including start-ups, shall be taken into account when setting the fees for conformity assessment
+      procedures and those fees shall be reduced proportionately to their specific interests and needs.'
+    section: Artículo 32
+    source_sha256: f3620fe62ea53764ee79879a09b8326553f8669c2c7f5e8335b9deb40cc3bbf3
+- id: anx2.1
+  title_es: Información e instrucciones para el usuario
+  title_en: Information and instructions to the user
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_II
+  attributes:
+    official_text_es: 'Junto al producto con elementos digitales, se especificará, como mínimo:
+
+
+      1. el nombre, nombre comercial registrado o marca registrada del fabricante, la dirección postal,
+      la dirección de correo electrónico u otro contacto digital, así como, cuando esté disponible, el
+      sitio web en el que se puede contactar con el fabricante;
+
+
+      2. el punto único de contacto en el que pueda notificarse y obtenerse información sobre las vulnerabilidades
+      del producto con elementos digitales, y el lugar en que puede encontrarse la política del fabricante
+      respecto a las vulnerabilidades coordinadas;
+
+
+      3. el nombre y el tipo del producto con elementos digitales, y toda información adicional que permita
+      su identificación única;
+
+
+      4. la finalidad prevista del producto con elementos digitales, incluido el entorno de seguridad
+      proporcionado por el fabricante, así como las funcionalidades esenciales del producto e información
+      sobre sus propiedades de seguridad;
+
+
+      5. cualquier circunstancia conocida o previsible, asociada al uso del producto con elementos digitales
+      conforme a su finalidad prevista o a un uso indebido razonablemente previsible, que pueda dar lugar
+      a riesgos de ciberseguridad significativos;
+
+
+      6. cuando proceda, la dirección de internet en la que puede accederse a la declaración UE de conformidad;
+
+
+      7. el tipo de apoyo técnico en materia de seguridad ofrecido por el fabricante y la fecha de finalización
+      del período de soporte durante el que está previsto que se gestionen las vulnerabilidades y que
+      los usuarios puedan recibir actualizaciones de seguridad;
+
+
+      8. instrucciones detalladas o una dirección de internet en la que se especifiquen dichas instrucciones
+      e información sobre:
+
+
+      a) las medidas necesarias durante la puesta en servicio inicial y a lo largo de toda la vida del
+      producto con elementos digitales para garantizar su uso seguro;
+
+
+      b) cómo los cambios en el producto con elementos digitales pueden afectar a la seguridad de los
+      datos;
+
+
+      c) cómo pueden instalarse las actualizaciones pertinentes para la seguridad;
+
+
+      d) cómo realizar la retirada del servicio del producto con elementos digitales de forma segura,
+      incluida información sobre cómo pueden eliminarse de forma segura los datos de los usuarios;
+
+
+      e) cómo puede apagarse la configuración por defecto que permite la instalación automática de actualizaciones
+      de seguridad, tal como se exige en el anexo I, parte I, punto 2, letra c);
+
+
+      f) cuando el producto con elementos digitales esté destinado a integrarse en otros productos con
+      elementos digitales, la información necesaria para que el integrador cumpla los requisitos esenciales
+      de ciberseguridad establecidos en el anexo I y los requisitos de documentación establecidos en el
+      anexo VII;
+
+
+      9. si el fabricante decide poner a disposición del usuario la nomenclatura de materiales de los
+      programas informáticos, información sobre dónde puede consultarse esta.'
+    official_text_en: 'At minimum, the product with digital elements shall be accompanied by:
+
+
+      1. the name, registered trade name or registered trademark of the manufacturer, and the postal address,
+      the email address or other digital contact as well as, where available, the website at which the
+      manufacturer can be contacted;
+
+
+      2. the single point of contact where information about vulnerabilities of the product with digital
+      elements can be reported and received, and where the manufacturer’s policy on coordinated vulnerability
+      disclosure can be found;
+
+
+      3. name and type and any additional information enabling the unique identification of the product
+      with digital elements;
+
+
+      4. the intended purpose of the product with digital elements, including the security environment
+      provided by the manufacturer, as well as the product’s essential functionalities and information
+      about the security properties;
+
+
+      5. any known or foreseeable circumstance, related to the use of the product with digital elements
+      in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, which
+      may lead to significant cybersecurity risks;
+
+
+      6. where applicable, the internet address at which the EU declaration of conformity can be accessed;
+
+
+      7. the type of technical security support offered by the manufacturer and the end-date of the support
+      period during which users can expect vulnerabilities to be handled and to receive security updates;
+
+
+      8. detailed instructions or an internet address referring to such detailed instructions and information
+      on:
+
+
+      (a) the necessary measures during initial commissioning and throughout the lifetime of the product
+      with digital elements to ensure its secure use;
+
+
+      (b) how changes to the product with digital elements can affect the security of data;
+
+
+      (c) how security-relevant updates can be installed;
+
+
+      (d) the secure decommissioning of the product with digital elements, including information on how
+      user data can be securely removed;
+
+
+      (e) how the default setting enabling the automatic installation of security updates, as required
+      by Part I, point (2)(c), of Annex I, can be turned off;
+
+
+      (f) where the product with digital elements is intended for integration into other products with
+      digital elements, the information necessary for the integrator to comply with the essential cybersecurity
+      requirements set out in Annex I and the documentation requirements set out in Annex VII.
+
+
+      9. If the manufacturer decides to make available the software bill of materials to the user, information
+      on where the software bill of materials can be accessed.'
+    section: Anexo II
+    source_sha256: 183a3ee2e604d7c322a6fa4d76c9e8199df44a5a21e5f9f6b4682454c1fcaa75
+- id: anx5.1
+  title_es: Declaración UE de conformidad
+  title_en: EU declaration of conformity
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_V
+  attributes:
+    official_text_es: 'La declaración UE de conformidad a que hace referencia el artículo 28 contendrá
+      toda la información siguiente:
+
+
+      1. El nombre y el tipo del producto con elementos digitales, y toda información adicional que permita
+      su identificación única.
+
+
+      2. Nombre y dirección del fabricante o de su representante autorizado.
+
+
+      3. La afirmación de que la declaración UE de conformidad se emite bajo la exclusiva responsabilidad
+      del proveedor.
+
+
+      4. El objeto de la declaración (identificación del producto con elementos digitales que permita
+      la trazabilidad, lo que podrá incluir, cuando proceda, una fotografía).
+
+
+      5. La afirmación de que el objeto de la declaración descrito anteriormente es conforme a la legislación
+      de armonización de la Unión pertinentes.
+
+
+      6. Referencias a todas las normas armonizadas pertinentes utilizadas o a cualquier otra especificación
+      común o certificación de la ciberseguridad respecto a las cuales se declara la conformidad.
+
+
+      7. En su caso, el nombre y número del organismo notificado, una descripción del procedimiento de
+      evaluación de la conformidad llevado a cabo y la identificación del certificado emitido.
+
+
+      8. Información adicional:
+
+
+      Firmado por y en nombre de:
+
+
+      (lugar y fecha de expedición):
+
+
+      (nombre, cargo) (firma):'
+    official_text_en: 'The EU declaration of conformity referred to in Article 28, shall contain all of
+      the following information:
+
+
+      1. Name and type and any additional information enabling the unique identification of the product
+      with digital elements
+
+
+      2. Name and address of the manufacturer or its authorised representative
+
+
+      3. A statement that the EU declaration of conformity is issued under the sole responsibility of
+      the provider
+
+
+      4. Object of the declaration (identification of the product with digital elements allowing traceability,
+      which may include a photograph, where appropriate)
+
+
+      5. A statement that the object of the declaration described above is in conformity with the relevant
+      Union harmonisation legislation
+
+
+      6. References to any relevant harmonised standards used or any other common specification or cybersecurity
+      certification in relation to which conformity is declared
+
+
+      7. Where applicable, the name and number of the notified body, a description of the conformity assessment
+      procedure performed and identification of the certificate issued
+
+
+      8. Additional information:
+
+
+      Signed for and on behalf of:
+
+
+      (place and date of issue):
+
+
+      (name, function) (signature):'
+    section: Anexo V
+    source_sha256: 860ec98489c0ccaf50b6f2a5a126352e58dde6730e90e1de4a350704ec02f524
+- id: anx7.1
+  title_es: Contenido de la documentación técnica
+  title_en: Content of the technical documentation
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2847#anx_VII
+  attributes:
+    official_text_es: 'La documentación técnica a que hace referencia el artículo 31 contendrá como mínimo
+      la siguiente información, en función del producto con elementos digitales de que se trate:
+
+
+      1. una descripción general del producto con elementos digitales, incluidas:
+
+
+      a) su finalidad prevista;
+
+
+      b) las versiones de los programas informáticos que afecten al cumplimiento de los requisitos esenciales
+      de ciberseguridad;
+
+
+      c) cuando el producto con elementos digitales sea un producto consistente en equipos informáticos,
+      fotografías o ilustraciones que muestren las características externas, el marcado y la configuración
+      interna;
+
+
+      d) la información y las instrucciones para el usuario indicadas en el anexo II;
+
+
+      2. una descripción del diseño, el desarrollo y la producción del producto con elementos digitales
+      y de los procesos de gestión de las vulnerabilidades, que incluya:
+
+
+      a) información necesaria sobre el diseño y el desarrollo del producto con elementos digitales, incluidos,
+      en su caso, planos y esquemas, y una descripción de la arquitectura del sistema que explique cómo
+      se apoyan o se alimentan mutuamente los componentes de los programas informáticos y cómo se integran
+      en el tratamiento general;
+
+
+      b) información y especificaciones necesarias de los procesos de gestión de las vulnerabilidades
+      establecidos por el fabricante, incluida la nomenclatura de materiales de los programas informáticos,
+      la política de divulgación coordinada de vulnerabilidades, pruebas de que se ha facilitado una dirección
+      de contacto para la notificación de vulnerabilidades y una descripción de las soluciones técnicas
+      elegidas para la distribución segura de las actualizaciones;
+
+
+      c) información y especificaciones necesarias de los procesos de producción y seguimiento del producto
+      con elementos digitales y la validación de esos procesos;
+
+
+      3. una evaluación de los riesgos de ciberseguridad frente a los cuales se haya diseñado, desarrollado,
+      producido, entregado y mantenido el producto con elementos digitales, en virtud del artículo 13,
+      también en lo que ataña al modo en que son aplicables los requisitos esenciales de ciberseguridad
+      formulados en el anexo I, parte I;
+
+
+      4. información pertinente que se haya tenido en cuenta para determinar el período de soporte en
+      virtud del artículo 13, apartado 8, del producto con elementos digitales;
+
+
+      5. una lista de las normas armonizadas, aplicadas total o parcialmente, cuyas referencias se hayan
+      publicado en el Diario Oficial de la Unión Europea, las especificaciones comunes tal como se definen
+      en el artículo 27 del presente Reglamento o los esquemas europeos de certificación de la ciberseguridad
+      adoptados en virtud del Reglamento (UE) 2019/881 de conformidad con el artículo 27, apartado 8,
+      del presente Reglamento y, cuando no se hayan aplicado esas normas armonizadas, especificaciones
+      comunes o esquemas europeos de certificación de la ciberseguridad, la descripción de las soluciones
+      adoptadas para cumplir los requisitos esenciales de ciberseguridad establecidos en el anexo I, partes
+      I y II, junto con una lista de otras especificaciones técnicas pertinentes aplicadas; en caso de
+      normas armonizadas, especificaciones comunes o esquemas europeos de certificación de la ciberseguridad
+      que se apliquen parcialmente, se especificarán en la documentación técnica las partes que se hayan
+      aplicado;
+
+
+      6. informes de las pruebas realizadas para verificar la conformidad del producto con elementos digitales
+      y de los procesos de gestión de las vulnerabilidades con los requisitos esenciales de ciberseguridad
+      aplicables que se establecen en el anexo I, partes I y II;
+
+
+      7. una copia de la declaración UE de conformidad;
+
+
+      8. cuando proceda, la nomenclatura de materiales de los programas informáticos, previa solicitud
+      motivada por parte de una autoridad de vigilancia del mercado, siempre que sea necesario para que
+      dicha autoridad pueda comprobar el cumplimiento de los requisitos esenciales de ciberseguridad establecidos
+      en el anexo I.'
+    official_text_en: 'The technical documentation referred to in Article 31 shall contain at least the
+      following information, as applicable to the relevant product with digital elements:
+
+
+      1. a general description of the product with digital elements, including:
+
+
+      (a) its intended purpose;
+
+
+      (b) versions of software affecting compliance with essential cybersecurity requirements;
+
+
+      (c) where the product with digital elements is a hardware product, photographs or illustrations
+      showing external features, marking and internal layout;
+
+
+      (d) user information and instructions as set out in Annex II;
+
+
+      2. a description of the design, development and production of the product with digital elements
+      and vulnerability handling processes, including:
+
+
+      (a) necessary information on the design and development of the product with digital elements, including,
+      where applicable, drawings and schemes and a description of the system architecture explaining how
+      software components build on or feed into each other and integrate into the overall processing;
+
+
+      (b) necessary information and specifications of the vulnerability handling processes put in place
+      by the manufacturer, including the software bill of materials, the coordinated vulnerability disclosure
+      policy, evidence of the provision of a contact address for the reporting of the vulnerabilities
+      and a description of the technical solutions chosen for the secure distribution of updates;
+
+
+      (c) necessary information and specifications of the production and monitoring processes of the product
+      with digital elements and the validation of those processes;
+
+
+      3. an assessment of the cybersecurity risks against which the product with digital elements is designed,
+      developed, produced, delivered and maintained pursuant to Article 13, including how the essential
+      cybersecurity requirements set out in Part I of Annex I are applicable;
+
+
+      4. relevant information that was taken into account to determine the support period pursuant to
+      Article 13(8) of the product with digital elements;
+
+
+      5. a list of the harmonised standards applied in full or in part the references of which have been
+      published in the Official Journal of the European Union, common specifications as set out in Article
+      27 of this Regulation or European cybersecurity certification schemes adopted pursuant to Regulation
+      (EU) 2019/881 pursuant to Article 27(8) of this Regulation, and, where those harmonised standards,
+      common specifications or European cybersecurity certification schemes have not been applied, descriptions
+      of the solutions adopted to meet the essential cybersecurity requirements set out in Parts I and
+      II of Annex I, including a list of other relevant technical specifications applied. In the event
+      of partly applied harmonised standards, common specifications or European cybersecurity certification
+      schemes, the technical documentation shall specify the parts which have been applied;
+
+
+      6. reports of the tests carried out to verify the conformity of the product with digital elements
+      and of the vulnerability handling processes with the applicable essential cybersecurity requirements
+      as set out in Parts I and II of Annex I;
+
+
+      7. a copy of the EU declaration of conformity;
+
+
+      8. where applicable, the software bill of materials, further to a reasoned request from a market
+      surveillance authority provided that it is necessary in order for that authority to be able to check
+      compliance with the essential cybersecurity requirements set out in Annex I.'
+    section: Anexo VII
+    source_sha256: 7c8dadcec52084e087c2b554edab280d8a2f4cd5cf054657b3711a20c6ff78b1

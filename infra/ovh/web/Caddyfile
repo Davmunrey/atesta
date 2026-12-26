@@ -36,7 +36,7 @@
 		-Via
 	}
 	# Addresses that carry a token: no other site learns where the visitor came from.
-	@tokens-{args[1]} path /invite* /training* /unsubscribe* /supplier-questionnaire* /evidence*
+	@tokens-{args[1]} path /invite* /training* /report* /unsubscribe* /supplier-questionnaire* /evidence*
 	header @tokens-{args[1]} >Referrer-Policy no-referrer
 }
 

@@ -77,6 +77,15 @@ const token = new URL(campaign.link).hash.replace("#token=", "");
 for (const [full_name, email] of tr.people) await call(api, "POST", "/api/v1/training/acknowledge", { token, full_name, email });
 await call(api, "POST", `${o}/training-campaigns/${campaign.id}/close`);
 
+// People, a guided training still open with someone missing, and what an employee reported.
+const guided = demo.guided_training;
+await call(api, "POST", `${o}/training-people`, { people: guided.people });
+const open = await call(api, "POST", `${o}/training-campaigns`, { title: guided.title, guides: guided.guides, audience: "everyone", remind: "monthly", closes_on: closes });
+const openToken = new URL(open.link).hash.replace("#token=", "");
+for (const { full_name, email, answers } of guided.answered) await call(api, "POST", "/api/v1/training/acknowledge", { token: openToken, full_name, email, answers });
+const reports = await call(api, "POST", `${o}/employee-reports/link`);
+await call(api, "POST", "/api/v1/employee-reports", { token: new URL(reports.url).hash.replace("#token=", ""), noticed_at: new Date(Date.now() - 3_600_000).toISOString(), ...demo.employee_report });
+
 const inc = demo.incident;
 const incident = await call(api, "POST", `${o}/incidents`, { title: inc.title, aware_at: new Date(Date.now() - inc.hours_ago * 3_600_000).toISOString(), significant: false, personal_data: true });
 await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note", note: inc.note });

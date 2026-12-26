@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import { type Box, type Stage, staggered, type Viewport } from "./stage-layout";
+import { between, type Box, ramp, type Stage, staggered, type Viewport } from "./stage-layout";
 
 /** The same condition as the live layout in landing.css: motion allowed and a screen tall enough. */
 export const LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 30rem)";
@@ -55,6 +55,8 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
     const cards = script.current.cards.map((card) => ({ ...card, el: find(`.story-stage ${card.selector}`)[0]! }));
     const [figure] = find("[data-count]");
     const heroCopy = el.querySelector<HTMLElement>(".story-hero-copy");
+    // The hero's copy is there from the start and simply scrolls away.
+    const copies = sections.map((section, i) => i === 0 ? null : section.querySelector<HTMLElement>(".story-tender-copy, .story-copy-inner"));
     if (!stageEl || !heroCopy) return;
     const filling = fills ? scenes.indexOf(fills) : -1;
 
@@ -77,7 +79,9 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
       const heroBottom = heroCopy.getBoundingClientRect().bottom + scroll;
       tops = sections.map((s) => s.getBoundingClientRect().top + scroll);
       holds = sections.map((s) => s.offsetHeight);
-      stage = layout({ ...view, heroBottom });
+      const ink = copies[1];
+      const inkBottom = ink ? parseFloat(getComputedStyle(sections[1]!).paddingTop) + ink.offsetHeight : 0;
+      stage = layout({ ...view, heroBottom, inkBottom });
       stageEl.dataset.codes = String(stage.tile.width >= 78);
       for (const tile of tiles) { tile.style.width = `${stage.tile.width}px`; tile.style.height = `${stage.tile.height}px`; }
       for (const { el: card, box, fit } of cards) {
@@ -94,8 +98,9 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
     /** The story's position: 0 in the hero, n once scene n has arrived. */
     const target = () => {
       const from = view.height * (stage!.wide ? 0.92 : 1);
-      const to = view.height * (stage!.wide ? 0.12 : 0.5);
-      return tops.slice(1).reduce((p, top) => p + clamp((from - (top - window.scrollY)) / (from - to)), 0);
+      // The first scene, on ink, rests at the top. On a phone the copy of the others holds in the bottom half.
+      const to = (i: number) => view.height * (i === 0 ? 0 : stage!.wide ? 0.12 : 0.5);
+      return tops.slice(1).reduce((p, top, i) => p + clamp((from - (top - window.scrollY)) / (from - to(i))), 0);
     };
 
     const place = (box: HTMLElement, opacity: number, y: string) => {
@@ -118,7 +123,9 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
         const t = staggered(p - at, i, count);
         const arrive = staggered(intro, i, count, 0.8);
         const y = a.y + (b.y - a.y) * t - (1 - arrive) * 90;
-        const transform = `translate3d(${(a.x + (b.x - a.x) * t).toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((a.turn + (b.turn - a.turn) * t) * (2 - arrive)).toFixed(2)}deg) scale(${(a.scale + (b.scale - a.scale) * t).toFixed(3)})`;
+        // Out of the hero a sheet falls first and then spreads, so that it does not cross the hero's copy.
+        const along = at === 0 ? ramp(t, 0.45, 1) : t;
+        const transform = `translate3d(${(a.x + (b.x - a.x) * along).toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((a.turn + (b.turn - a.turn) * t) * (2 - arrive)).toFixed(2)}deg) scale(${(a.scale + (b.scale - a.scale) * t).toFixed(3)})`;
         const opacity = Math.min(arrive, a.opacity + (b.opacity - a.opacity) * t).toFixed(3);
         if (written[i] !== transform + opacity) {
           written[i] = transform + opacity;
@@ -138,6 +145,12 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
         labelEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         labelEl.style.opacity = naming;
       });
+      // The first two copies come in from the bottom, where the sheets still are: each shows once they have
+      // made room, and the first is gone before they rise across it. From there on the sheets keep to
+      // their own side, and the copy only scrolls.
+      const [, first, second] = copies;
+      if (first) first.style.opacity = between(p, 0.96, 1, 1.05, 1.3).toFixed(3);
+      if (second) second.style.opacity = ramp(p, 1.88, 2).toFixed(3);
       for (const { el: card, shown: visible, rise, fit } of cards) {
         const showing = visible(p);
         const by = (1 - showing) * rise;
@@ -171,6 +184,7 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
       stage = null;
       if (!query.matches) {
         if (figure && total) figure.textContent = String(total.rest);
+        for (const copy of copies) copy?.style.removeProperty("opacity");
         return;
       }
       measure();

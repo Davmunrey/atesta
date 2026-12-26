@@ -66,3 +66,27 @@ content only". Accepting this amendment records that decision here.
   golden set above apply when a model is introduced. That needs a new owner decision and a spec.
 
 Spec: `docs/specs/assistant.md`.
+
+## Amendment 3 (accepted 2026-12-25): drafts for a person, from the organization's records
+
+Status: accepted by the owner on 2026-12-25, on a card that asked "¿Aceptas por escrito las reglas de la IA para poder fusionarla
+apagada?", with "Aceptarlas": "Quedan aceptadas las enmiendas a ADR-010 y ADR-007: borradores que decide una persona, sin archivos, con
+OVHcloud en la UE. No abre cuenta, no gasta y no la enciende."
+
+On earlier cards of the same day the owner chose what it may read, "Textos y registros, sin archivos" (texts and
+records, no files), and the provider, OVHcloud, with a monthly limit for each customer. Neither answer covers opening an account,
+spending or turning it on.
+
+- **What it writes:** a section of a policy, the text of an answer to a client's question, and points to check in an
+  internal audit. A person reads each one and saves it with the form that already existed. Nothing is recorded, approved, sent
+  or graded by the model (ADR-005).
+- **Any model, not one vendor.** The decision above names Claude. The provider must process the text in the EU, keep none of it and train nothing
+  with it, so the model is configuration behind one HTTPS call in the chat-completions format, and the hosts allowed are a closed list in code.
+- **Retrieval without embeddings.** Passages come from the organization's own rows, read under RLS, and are ranked by shared
+  words. That is enough for tens of policies. pgvector and reranking stay for a larger corpus.
+- **What is recorded** for each draft: who, purpose, prompt version, model, the keys of its passages, tokens, cost and outcome. Never the
+  text that went or came back.
+- **Off twice:** without a configured provider it does not exist, and each organization starts with it off until an owner turns it on.
+- **The golden set still blocks the release.** It does not exist. No real model has been called: the tests prove the guards, not the quality.
+
+Spec: `docs/specs/ai-drafts.md`.

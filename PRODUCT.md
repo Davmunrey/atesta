@@ -20,11 +20,12 @@ and the test behind each row. Read it before describing the product. In short:
   what is recorded; and whoever receives a dossier can check its signed copy.
 - **Automation is partial and says so.** Scans feed technical observations on common controls.
   Every ENS measure keeps a documentary control, so a scan alone never makes a measure pass, and
-  a person approves every manual review (ADR-005). No generative AI model is called; the
-  assistant answers from the catalog and cites it.
-- **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, GDPR Articles
-  32 to 34, the LOPDGDD and DORA with seven of its technical standards hold official text and
-  candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 hold identifiers
+  a person approves every manual review (ADR-005). No generative AI model is called today; the
+  assistant answers from the catalog and cites it, and drafts by AI are built and off (ADR-010).
+- **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, the GDPR,
+  the LOPDGDD, DORA with seven of its technical standards, the Cyber Resilience Act, the EU AI Act and
+  NIST CSF 2.0 hold official text and candidate mappings; few mappings are reviewed. ISO/IEC 27001,
+  27017, 27018, 27701 and 42001, and SOC 2, hold identifiers
   with Grulla's own guides and unreviewed mappings, never the licensed text. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a
   customer's tools and AI agents record evidence and propose assessments; a person confirms a

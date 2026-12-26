@@ -251,3 +251,66 @@ def test_an_annex_keeps_its_sections_and_names_each_cell_by_its_column() -> None
             ],
         ),
     ]
+
+
+consolidated_articles: Any = importlib.import_module("devtools.eu_act").consolidated_articles
+
+CONSOLIDATED = """<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><body>
+<div class="eli-subdivision" id="art_4">
+<p class="title-article-norm">►M1 Artículo 4 bis ◄</p>
+<div class="eli-title"><p class="stitle-article-norm">►C1 Título sintético ◄</p></div>
+<p class="modref">▼M1</p>
+<div class="norm"><span class="no-parag">►M1 1.  </span><div class="norm inline-element">
+<p class="norm">►C1 Primer   apartado, ◄ con:</p>
+<div class="grid-container"><div class="grid-list-column-1"><span>a) </span></div>
+<div class="grid-list-column-2"><p class="norm">la letra a;</p></div></div>
+</div></div>
+<p class="norm">Párrafo sin número.</p>
+</div></body></html>"""
+
+
+def test_a_consolidated_act_keeps_numbers_and_points_and_drops_its_marks() -> None:
+    (article,) = consolidated_articles(CONSOLIDATED.encode())
+    assert (article.number, article.title) == ("4 bis", "Título sintético")
+    assert article.paragraphs == [
+        "1. Primer apartado, con:",
+        "a) la letra a;",
+        "Párrafo sin número.",
+    ]
+
+
+SPANNED = """<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><body><div id="anx_I">
+<p class="oj-doc-ti">ANEXO I</p>
+<table class="oj-table"><tbody>
+<tr><td><p class="oj-tbl-hdr">A</p></td><td colspan="2"><p class="oj-tbl-hdr">B</p></td>
+<td><p class="oj-tbl-hdr">C</p></td></tr>
+<tr><td><p class="oj-tbl-txt">a</p></td><td><p class="oj-tbl-txt">b1</p></td>
+<td><p class="oj-tbl-txt">b2</p></td><td><p class="oj-tbl-txt">c</p></td></tr>
+<tr><td><p class="oj-tbl-txt">d</p></td><td colspan="2"><p class="oj-tbl-txt">e</p></td>
+<td><p class="oj-tbl-txt">f</p></td></tr>
+</tbody></table></div></body></html>"""
+
+
+def test_a_cell_that_spans_columns_keeps_the_next_ones_under_their_own_name() -> None:
+    (annex,) = annexes(SPANNED.encode())
+    assert [p for s in annex.sections for p in s.paragraphs] == [
+        "a\nB: b1\nB: b2\nC: c",
+        "d\nB: e\nC: f",
+    ]
+
+
+def test_a_cell_that_spans_columns_and_rows_is_read_once_in_each_row() -> None:
+    block = SPANNED.replace(
+        '<td colspan="2"><p class="oj-tbl-txt">e</p></td>',
+        '<td colspan="2" rowspan="2"><p class="oj-tbl-txt">e</p></td>',
+    ).replace(
+        "</tbody>",
+        '<tr><td><p class="oj-tbl-txt">g</p></td><td><p class="oj-tbl-txt">h</p></td></tr></tbody>',
+    )
+    (annex,) = annexes(block.encode())
+    assert [p for s in annex.sections for p in s.paragraphs][1:] == [
+        "d\nB: e\nC: f",
+        "g\nB: e\nC: h",
+    ]

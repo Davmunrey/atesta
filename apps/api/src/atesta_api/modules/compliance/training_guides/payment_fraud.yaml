@@ -1,0 +1,100 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: payment_fraud
+order: 3
+minutes: 3
+reviewed_by: null
+answers:
+- 1
+- 1
+- 2
+- 0
+en:
+  title: Payment and impersonation fraud
+  summary: What to do when someone asks for a payment, a new bank account or a favour that cannot wait.
+  points:
+  - Confirm any change of bank account by calling a number you already had, never the one in the message.
+  - An urgent and secret request from a manager is a reason to check it, not to hurry.
+  - A voice or a video can be imitated. A known voice alone confirms nothing.
+  - Keep to the approval steps for payments, however important the person who asks you to skip them.
+  - 'If a payment has already gone out, tell your manager and the bank straight away: it can sometimes
+    be stopped.'
+  example:
+    title: The supplier's new account
+    story: 'Accounts receives an email in the usual conversation with a supplier: from this month, invoices
+      are paid to another account. The invoice is correct and so is the amount. Before paying, Nuria calls
+      the contact she has had for years. The supplier has not changed anything: someone was reading their
+      email.'
+    lesson: The message came from the supplier's real address, so looking at the sender was not enough.
+      The call to a number she already had was.
+  questions:
+  - text: A supplier emails you a new bank account. How do you confirm it?
+    options:
+    - By answering the same email
+    - By calling the number you already had for them
+    - By checking that the invoice amount is right
+    why: If their email is in someone else's hands, the answer is too. The call goes outside it.
+  - text: 'Your director writes from a personal address: an urgent and confidential transfer. What do
+      you do?'
+    options:
+    - 'Make it: it is the director'
+    - Confirm it in person or by calling their usual number
+    - Ask for more details by answering the message
+    why: Urgency and secrecy are there so that you do not ask. A director will understand the check.
+  - text: You receive a voice message from your manager asking for gift card codes. What does the voice
+      prove?
+    options:
+    - That it is your manager
+    - That it is urgent
+    - 'Nothing by itself: a voice can be imitated'
+    why: A few seconds of recording are enough to imitate a voice. Confirm it another way.
+  - text: You find out that you paid a false invoice an hour ago. What do you do?
+    options:
+    - Tell your manager and the bank now
+    - Wait for the supplier to complain
+    - Write to the address on the invoice to ask for the money back
+    why: Banks can sometimes hold a recent transfer. Every hour makes it less likely.
+es:
+  title: Fraude en pagos y suplantación
+  summary: Qué hacer cuando alguien pide un pago, una cuenta bancaria nueva o un favor que no puede esperar.
+  points:
+  - Confirma cualquier cambio de cuenta bancaria llamando a un número que ya tenías, nunca al del mensaje.
+  - Una petición urgente y secreta de un superior es un motivo para comprobarla, no para correr.
+  - Una voz o un vídeo se pueden imitar. Una voz conocida, por sí sola, no confirma nada.
+  - Respeta los pasos de aprobación de los pagos, por importante que sea quien te pide saltártelos.
+  - 'Si un pago ya ha salido, avisa enseguida a tu responsable y al banco: a veces se puede detener.'
+  example:
+    title: La cuenta nueva del proveedor
+    story: 'Administración recibe un correo en la conversación de siempre con un proveedor: desde este
+      mes, las facturas se pagan en otra cuenta. La factura es correcta y el importe también. Antes de
+      pagar, Nuria llama al contacto que tiene desde hace años. El proveedor no ha cambiado nada: alguien
+      estaba leyendo su correo.'
+    lesson: El mensaje venía de la dirección real del proveedor, así que mirar el remitente no bastaba.
+      La llamada a un número que ya tenía, sí.
+  questions:
+  - text: Un proveedor te envía por correo una cuenta bancaria nueva. ¿Cómo la confirmas?
+    options:
+    - Contestando al mismo correo
+    - Llamando al número que ya tenías
+    - Comprobando que el importe de la factura es correcto
+    why: Si su correo está en manos de otra persona, la respuesta también. La llamada va por fuera.
+  - text: 'Tu director te escribe desde una dirección personal: una transferencia urgente y confidencial.
+      ¿Qué haces?'
+    options:
+    - Hacerla, porque es el director
+    - Confirmarla en persona o llamando a su número habitual
+    - Pedir más detalles contestando al mensaje
+    why: La urgencia y el secreto están ahí para que no preguntes. Un director entenderá la comprobación.
+  - text: Recibes un audio de tu responsable que te pide códigos de tarjetas regalo. ¿Qué demuestra la
+      voz?
+    options:
+    - Que es tu responsable
+    - Que es urgente
+    - 'Nada por sí sola: una voz se puede imitar'
+    why: Bastan unos segundos de grabación para imitar una voz. Confírmalo por otra vía.
+  - text: Descubres que hace una hora pagaste una factura falsa. ¿Qué haces?
+    options:
+    - Avisar ya a tu responsable y al banco
+    - Esperar a que el proveedor reclame
+    - Escribir a la dirección de la factura para pedir el dinero
+    why: A veces el banco puede retener una transferencia reciente. Cada hora lo hace menos probable.

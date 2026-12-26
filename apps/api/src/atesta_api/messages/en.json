@@ -58,11 +58,18 @@
     "training_closed": "Training course “{title}”. Read confirmations: {count}. Closed on {date} by {email}.",
     "incident_title": "Incident: {title}",
     "incident_closed": "Incident “{title}”. Became aware: {aware}. Closed on {date} by {email}.",
+    "incident_situation": "{situation} ({framework}): recorded as of {at}.",
     "incident_clock_met": "{clock} ({framework}): recorded on {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): not recorded.",
     "incident_on_time": "on time",
     "incident_late": "late",
-    "incident_unfollowed": "Frameworks that also set reporting deadlines for this incident and that the organization does not follow: {frameworks}."
+    "incident_unfollowed": "Frameworks that also set reporting deadlines for this incident and that the organization does not follow: {frameworks}.",
+    "training_reach": " People it was for: {expected}; completed with their own link: {done}.",
+    "training_shared": " Completed through the shared link, where the name is typed and not verified: {count}.",
+    "training_test": " Questions passed with at least {percent} % right; attempts: {attempts}.",
+    "training_guides": " Guides: {titles}.",
+    "training_policies": " Policies accepted: {titles}.",
+    "training_policy": "{title}, version {version}"
   },
   "suppliers": {
     "title": "Supplier review: {name}",
@@ -135,6 +142,10 @@
     "auditor_question": {
       "subject": "Grulla: the auditor has a question",
       "body": "{org}: the auditor has asked about a measure and is waiting for an answer. The list of questions shows everything waiting for your organization."
+    },
+    "employee_report": {
+      "subject": "Grulla: someone in your organization reported something",
+      "body": "{org}: someone reported something odd through your organization's link. Read it and decide whether it is an incident."
     },
     "incident_clock": {
       "subject": "Grulla: an incident reporting deadline",
@@ -382,6 +393,18 @@
       "go_on": "To go on, write to us from “Help” or at {email} and we will set up your plan.",
       "more_time": "If you need more time, an owner can add 7 days from the home page, once.",
       "nothing": "If you do nothing, nothing is deleted: you can read and download everything."
+    },
+    "training": {
+      "your_organization": "Your organization",
+      "subject": "{org}: you have a training to complete",
+      "subject_again": "{org}: your training is still waiting",
+      "body": "{org} asks you to complete a short security training.",
+      "again": "This is a reminder: the training {org} asked you to complete is still waiting.",
+      "minutes": "It takes about {minutes} minutes.",
+      "until": "Complete it by {date}.",
+      "open": "Open it here, no account needed: {url}",
+      "own_link": "The link is yours: do not forward it.",
+      "why": "{org} put you on its training list in Grulla. If you do not work there, ignore this message or tell them."
     }
   },
   "standing": {

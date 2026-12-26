@@ -1,8 +1,9 @@
 """How much an API reads of one request (request-size-and-key-standing spec).
 
 Every route reads up to `MAX_REQUEST_BYTES`. One that takes a file says how much more with
-`reads_up_to`. The limit holds for the declared length and for the bytes that arrive, before a
-body is parsed, so it needs no session and no route has to remember it.
+`reads_up_to`, and one open to people without an account, how much less. The limit holds for the
+declared length and for the bytes that arrive, before a body is parsed, so it needs no session and
+no route has to remember it.
 
 The body also has a time to arrive, and one person sends a few files at once and no more: a request
 that never ends would hold its place for everyone else.
@@ -23,6 +24,7 @@ MAX_REQUEST_BYTES = 1024 * 1024
 SLOWEST_BYTES_PER_SECOND = 100_000  # 0.8 Mbit/s, a poor mobile line
 UPLOADS_AT_ONCE = 3
 REFUSED = frozenset({408, 413, 429})  # what this raises while a route reads its body
+PUBLIC_BODY_BYTES = 64 * 1024  # text typed by someone without an account
 _LIMIT = "atesta_reads_up_to"
 
 

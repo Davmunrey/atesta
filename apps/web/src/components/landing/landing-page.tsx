@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { legalEntity } from "@/content/legal-entity";
 import type { HomeCatalog } from "@/lib/catalog/frameworks";
+import { CHECKS } from "@/components/public/site-map";
 import { Breadth } from "./breadth";
 import { RehearsalStory } from "./rehearsal-story";
 
@@ -23,8 +24,8 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
     <main id="content" tabIndex={-1} className="landing landing-story">
       <RehearsalStory catalog={catalog} mail={mail} />
 
-      <section className="landing-band landing-split" id="frameworks" aria-labelledby="frameworks-list-title">
-        <div className="landing-band-copy">
+      <section className="landing-band" id="frameworks" aria-labelledby="frameworks-list-title">
+        <div className="landing-band-copy wide-head">
           <h2 id="frameworks-list-title" className="landing-h2">{t("frameworks.title")}</h2>
           <p className="landing-statement">{t("frameworks.body")}</p>
         </div>
@@ -34,7 +35,8 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
             <span>{t(`frameworks.lines.${f.pack as "nis2"}`)}</span>
             <small>{t("frameworks.count", { count: f.count })}</small>
           </a></li>)}</ul>
-          <p className="story-note framework-links-note">{t("frameworks.note")}</p>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load, as every public link */}
+          <p className="story-note framework-links-note">{t("frameworks.note")} <a href="/frameworks">{t("frameworks.compare")}</a></p>
         </div>
       </section>
 
@@ -63,7 +65,7 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
         <h2 id="landing-close" className="landing-close-title">{t("close.title")}</h2>
         <div>
           <p className="landing-close-body">{t("close.body")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/ens-check" className="landing-signin">{t("close.diagnosis")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href={CHECKS[0]!.href} className="landing-signin">{t("close.diagnosis")}</a></div>
           <p className="landing-close-mail">{legalEntity.email}</p>
         </div>
       </section>

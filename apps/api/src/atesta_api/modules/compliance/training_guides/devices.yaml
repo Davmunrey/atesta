@@ -1,0 +1,98 @@
+# Grulla's own text. Guidance: nobody qualified has reviewed it until reviewed_by names them.
+# The example is invented. `answers` holds the right option of each question, counted from 0.
+key: devices
+order: 4
+minutes: 3
+reviewed_by: null
+answers:
+- 0
+- 2
+- 1
+- 2
+en:
+  title: Your computer and your phone
+  summary: Keeping your devices up to date, locked and under your control.
+  points:
+  - Lock the screen whenever you leave it, even for a minute.
+  - Install updates when you are told to. Many close holes that are already being used.
+  - Install only what the organization allows, and from its official source.
+  - Do not plug in a USB stick you have found or been given.
+  - 'Report a lost or stolen device at once, also at the weekend: it can be locked from a distance.'
+  example:
+    title: The laptop on the train
+    story: Saúl leaves his laptop on the train on a Friday evening. He thinks of waiting until Monday
+      in case it turns up. He reports it that night, and the systems team locks it and closes his sessions
+      in ten minutes. The laptop never turns up, and nobody could read what was on it.
+    lesson: A lost device is a small problem when it is reported at once. On Monday it would have been
+      a weekend with the door open.
+  questions:
+  - text: You go for a coffee and will be back in two minutes. What do you do with the computer?
+    options:
+    - Lock it
+    - 'Leave it: it is only two minutes'
+    - Switch off the screen
+    why: Two minutes are enough to read or send something in your name. Switching off the screen does
+      not lock it.
+  - text: The computer asks to restart to install an update and you are busy. What is best?
+    options:
+    - Refuse it every time
+    - Turn updates off
+    - Save your work and do it today
+    why: Many attacks use holes that an update had already closed. One postponed for weeks leaves yours
+      open.
+  - text: You find a USB stick in the car park with a label that says “Payroll”. What do you do?
+    options:
+    - Plug it in to see whose it is
+    - Hand it to the systems team without plugging it in
+    - Plug it into an old computer
+    why: It may have been left there on purpose. Plugging it in, on any computer, may be all it needs.
+  - text: You lose your work phone on a Saturday. When do you report it?
+    options:
+    - On Monday, in the office
+    - When you are sure that it will not turn up
+    - As soon as you notice
+    why: It can be locked from a distance, and that helps only before someone else opens it.
+es:
+  title: Tu ordenador y tu móvil
+  summary: Mantener tus dispositivos actualizados, bloqueados y bajo tu control.
+  points:
+  - Bloquea la pantalla siempre que te alejes, aunque sea un minuto.
+  - Instala las actualizaciones cuando se te pida. Muchas cierran fallos que ya se están aprovechando.
+  - Instala solo lo que la organización permite, y desde su fuente oficial.
+  - No conectes una memoria USB que te hayas encontrado o que te hayan regalado.
+  - 'Avisa enseguida si pierdes un dispositivo o te lo roban, también en fin de semana: se puede bloquear
+    a distancia.'
+  example:
+    title: El portátil en el tren
+    story: Saúl se deja el portátil en el tren un viernes por la tarde. Piensa en esperar al lunes por
+      si aparece. Avisa esa misma noche, y el equipo de sistemas lo bloquea y cierra sus sesiones en diez
+      minutos. El portátil no aparece, y nadie pudo leer lo que contenía.
+    lesson: Un dispositivo perdido es un problema pequeño cuando se avisa enseguida. El lunes habría sido
+      un fin de semana con la puerta abierta.
+  questions:
+  - text: Vas a por un café y vuelves en dos minutos. ¿Qué haces con el ordenador?
+    options:
+    - Bloquearlo
+    - 'Dejarlo así: son solo dos minutos'
+    - Apagar la pantalla
+    why: En dos minutos se puede leer o enviar algo en tu nombre. Apagar la pantalla no lo bloquea.
+  - text: El ordenador pide reiniciarse para instalar una actualización y estás ocupado. ¿Qué es lo mejor?
+    options:
+    - Rechazarla siempre
+    - Desactivar las actualizaciones
+    - Guardar tu trabajo y hacerlo hoy
+    why: Muchos ataques usan fallos que una actualización ya había cerrado. Si la aplazas semanas, el
+      tuyo sigue abierto.
+  - text: Encuentras en el aparcamiento una memoria USB con la etiqueta «Nóminas». ¿Qué haces?
+    options:
+    - Conectarla para ver de quién es
+    - Dársela al equipo de sistemas sin conectarla
+    - Conectarla a un ordenador viejo
+    why: Pueden haberla dejado allí a propósito. Conectarla, en cualquier ordenador, puede ser lo único
+      que necesita.
+  - text: Pierdes el móvil del trabajo un sábado. ¿Cuándo avisas?
+    options:
+    - El lunes, en la oficina
+    - Cuando tengas claro que no va a aparecer
+    - En cuanto te des cuenta
+    why: Se puede bloquear a distancia, y eso solo sirve antes de que alguien lo abra.

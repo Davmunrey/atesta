@@ -4,7 +4,9 @@ The rules are framework-pack content (rule 9): a duration in hours or months, st
 organization became aware of the incident, when it classified the incident as significant, or
 when another clock was met, and the flag that makes the clock apply. A clock that starts at
 classification may carry an outer limit in hours from awareness: it is due at the earlier of the
-two times, and the limit lapses when the classification comes after it (#224). Atesta only
+two times, and the limit lapses when the classification comes after it (#224). A pack may also
+name situations of its own, recorded with the time they were known: a clock can need one, start
+from another, and give way to a stricter clock when one named in `unless` is recorded. Atesta only
 computes due times; whether a notification is required is the organization's decision (ADR-005).
 """
 
@@ -15,9 +17,9 @@ from typing import Literal
 
 from atesta_core.dates import add_months
 
-type Flag = Literal["significant", "personal_data"]
+type Flag = str  # "significant", "personal_data" or the ref of a situation of the pack
 type ClockStatus = Literal["met", "running", "overdue", "waiting"]
-type ClockStart = Literal["aware", "classified"]
+type ClockStart = str  # "aware", "classified" or the ref of a situation of the pack
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +31,7 @@ class ClockRule:
     needs: Flag
     starts: ClockStart = "aware"
     outer_limit_hours: int | None = None  # from awareness; only with starts="classified"
+    unless: tuple[str, ...] = ()  # situations whose own clock replaces this one
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +48,20 @@ def _due(start: datetime, rule: ClockRule) -> datetime:
         day = add_months(start.date(), rule.months)
         return start.replace(year=day.year, month=day.month, day=day.day)
     return start + timedelta(hours=rule.hours or 0)
+
+
+def _start(
+    rule: ClockRule,
+    aware_at: datetime,
+    situations: Mapping[str, datetime],
+    met: Mapping[str, datetime],
+) -> datetime | None:
+    """None while what the clock runs from has not happened."""
+    if rule.after is not None:
+        return met.get(rule.after)
+    if rule.starts != "aware":
+        return situations.get(rule.starts)
+    return situations.get(rule.needs, aware_at)
 
 
 def _classified_due(
@@ -70,22 +87,40 @@ def clock_states(
     met: Mapping[str, datetime],
     now: datetime,
     classified_at: datetime | None = None,
+    situations: Mapping[str, datetime] | None = None,
 ) -> list[ClockState]:
+    """`situations` holds when each recorded one was known. Clocks linked by `unless` are one
+    report with several limits: the strictest case replaces the others, the earliest of their
+    limits holds, and a report already sent answers for all of them and stays as a record."""
+    known = situations or {}
     flags = {"significant": significant, "personal_data": personal_data}
-    applicable = [r for r in rules if flags[r.needs]]
+    applicable = [r for r in rules if flags.get(r.needs, False) or r.needs in known]
     refs = {r.ref for r in applicable}
-    out: list[ClockState] = []
+    limits: dict[str, datetime | None] = {}
     for rule in applicable:
         if rule.after is None and rule.starts == "classified":
-            due = _classified_due(rule, aware_at, classified_at)
+            limits[rule.ref] = _classified_due(rule, aware_at, classified_at)
         else:
-            start = (
-                aware_at
-                if rule.after is None
-                else (met.get(rule.after) if rule.after in refs else None)
-            )
-            due = None if start is None else _due(start, rule)
+            start = _start(rule, aware_at, known, met if rule.after in refs else {})
+            limits[rule.ref] = None if start is None else _due(start, rule)
+    out: list[ClockState] = []
+    for rule in applicable:
         met_at = met.get(rule.ref)
+        replaced = [r.ref for r in applicable if rule.needs in r.unless]
+        if met_at is None and (
+            any(s in known for s in rule.unless) or any(ref in met for ref in replaced)
+        ):
+            continue
+        # A report sent when a stricter case was already known is judged by the stricter limit.
+        stricter = [
+            r.ref
+            for r in applicable
+            if met_at is not None and r.needs in rule.unless and known[r.needs] <= met_at
+        ]
+        due = min(
+            (d for ref in (rule.ref, *replaced, *stricter) if (d := limits[ref]) is not None),
+            default=None,
+        )
         if met_at is not None:
             state: ClockStatus = "met"
         elif due is None:

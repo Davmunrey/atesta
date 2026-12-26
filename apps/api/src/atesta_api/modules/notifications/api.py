@@ -134,7 +134,13 @@ from atesta_api.modules.notifications.support import (
     support_inbox,
 )
 from atesta_api.modules.notifications.support import router as support_router
-from atesta_api.modules.notifications.tokens import TokenError, Unsubscribe, UnsubscribeTokens
+from atesta_api.modules.notifications.tokens import (
+    SealedLinks,
+    TokenError,
+    Unsubscribe,
+    UnsubscribeTokens,
+)
+from atesta_api.modules.notifications.training import TrainingMail, send_training
 from atesta_api.modules.notifications.trial import remind_trial
 from atesta_api.modules.notifications.webhook_routes import router as webhook_router
 from atesta_api.modules.notifications.webhook_send import (
@@ -154,6 +160,7 @@ from atesta_api.modules.notifications.webhooks import (
 def install_notifications(app: FastAPI) -> None:
     """Routes, and the unsubscribe key when ATESTA_NOTIFICATIONS_KEY is set (else links 503)."""
     app.state.notification_tokens = UnsubscribeTokens.from_env()
+    app.state.sealed_links = SealedLinks.from_env()  # employee-training spec; without it links 503
     app.include_router(router)
     app.include_router(public_router)
     app.include_router(chat_router)
@@ -167,6 +174,9 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "SealedLinks",
+    "TrainingMail",
+    "send_training",
     "STATUS_MAX_BODY",
     "ServicePart",
     "ServiceSeverity",

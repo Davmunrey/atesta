@@ -1,0 +1,269 @@
+source: ISO/IEC 27017:2026, by identifier; the text is not stored
+entries:
+- units:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  status: excluded
+  reason_es: 'Objeto, referencias y definiciones: no son exigencias.'
+  reason_en: 'Scope, references and definitions: they are not demands.'
+- units:
+  - '5.1'
+  status: covered
+  requirements:
+  - '5.1'
+- units:
+  - '5.2'
+  status: covered
+  requirements:
+  - '5.2'
+- units:
+  - '5.9'
+  status: covered
+  requirements:
+  - '5.9'
+- units:
+  - '5.13'
+  status: covered
+  requirements:
+  - '5.13'
+- units:
+  - '5.16'
+  status: covered
+  requirements:
+  - '5.16'
+- units:
+  - '5.19'
+  status: covered
+  requirements:
+  - '5.19'
+- units:
+  - '5.20'
+  status: covered
+  requirements:
+  - '5.20'
+- units:
+  - '5.21'
+  status: covered
+  requirements:
+  - '5.21'
+- units:
+  - '5.23'
+  status: covered
+  requirements:
+  - '5.23'
+- units:
+  - '5.24'
+  status: covered
+  requirements:
+  - '5.24'
+- units:
+  - '5.28'
+  status: covered
+  requirements:
+  - '5.28'
+- units:
+  - '5.30'
+  status: covered
+  requirements:
+  - '5.30'
+- units:
+  - '5.31'
+  status: covered
+  requirements:
+  - '5.31'
+- units:
+  - '5.33'
+  status: covered
+  requirements:
+  - '5.33'
+- units:
+  - '5.35'
+  status: covered
+  requirements:
+  - '5.35'
+- units:
+  - '5.38'
+  status: covered
+  requirements:
+  - '5.38'
+- units:
+  - '5.39'
+  status: covered
+  requirements:
+  - '5.39'
+- units:
+  - '6.3'
+  status: covered
+  requirements:
+  - '6.3'
+- units:
+  - '7.14'
+  status: covered
+  requirements:
+  - '7.14'
+- units:
+  - '8.2'
+  status: covered
+  requirements:
+  - '8.2'
+- units:
+  - '8.3'
+  status: covered
+  requirements:
+  - '8.3'
+- units:
+  - '8.5'
+  status: covered
+  requirements:
+  - '8.5'
+- units:
+  - '8.6'
+  status: covered
+  requirements:
+  - '8.6'
+- units:
+  - '8.8'
+  status: covered
+  requirements:
+  - '8.8'
+- units:
+  - '8.9'
+  status: covered
+  requirements:
+  - '8.9'
+- units:
+  - '8.10'
+  status: covered
+  requirements:
+  - '8.10'
+- units:
+  - '8.13'
+  status: covered
+  requirements:
+  - '8.13'
+- units:
+  - '8.15'
+  status: covered
+  requirements:
+  - '8.15'
+- units:
+  - '8.16'
+  status: covered
+  requirements:
+  - '8.16'
+- units:
+  - '8.17'
+  status: covered
+  requirements:
+  - '8.17'
+- units:
+  - '8.18'
+  status: covered
+  requirements:
+  - '8.18'
+- units:
+  - '8.22'
+  status: covered
+  requirements:
+  - '8.22'
+- units:
+  - '8.24'
+  status: covered
+  requirements:
+  - '8.24'
+- units:
+  - '8.25'
+  status: covered
+  requirements:
+  - '8.25'
+- units:
+  - '8.32'
+  status: covered
+  requirements:
+  - '8.32'
+- units:
+  - '8.35'
+  status: covered
+  requirements:
+  - '8.35'
+- units:
+  - '8.36'
+  status: covered
+  requirements:
+  - '8.36'
+- units:
+  - '5.3'
+  - '5.4'
+  - '5.5'
+  - '5.6'
+  - '5.7'
+  - '5.8'
+  - '5.10'
+  - '5.11'
+  - '5.12'
+  - '5.14'
+  - '5.15'
+  - '5.17'
+  - '5.18'
+  - '5.22'
+  - '5.25'
+  - '5.26'
+  - '5.27'
+  - '5.29'
+  - '5.32'
+  - '5.34'
+  - '5.36'
+  - '5.37'
+  - '6.1'
+  - '6.2'
+  - '6.4'
+  - '6.5'
+  - '6.6'
+  - '6.7'
+  - '6.8'
+  - '7.1'
+  - '7.2'
+  - '7.3'
+  - '7.4'
+  - '7.5'
+  - '7.6'
+  - '7.7'
+  - '7.8'
+  - '7.9'
+  - '7.10'
+  - '7.11'
+  - '7.12'
+  - '7.13'
+  - '8.1'
+  - '8.4'
+  - '8.7'
+  - '8.11'
+  - '8.12'
+  - '8.14'
+  - '8.19'
+  - '8.20'
+  - '8.21'
+  - '8.23'
+  - '8.26'
+  - '8.27'
+  - '8.28'
+  - '8.29'
+  - '8.30'
+  - '8.31'
+  - '8.33'
+  - '8.34'
+  status: excluded
+  reason_es: 'Controles de ISO/IEC 27002 para los que Grulla no ha escrito una guía propia de la nube:
+    se trabajan en el marco ISO/IEC 27001. La norma puede añadir orientación en alguno.'
+  reason_en: 'ISO/IEC 27002 controls for which Grulla has written no cloud guide of its own: they are
+    worked on in the ISO/IEC 27001 framework. The standard may add guidance to some of them.'
+- units:
+  - Annex A
+  - Annex B
+  status: excluded
+  reason_es: 'Orientación para aplicar los controles y anexos informativos: tienen derechos de autor y
+    no son exigencias por sí mismos.'
+  reason_en: 'Guidance to apply the controls and informative annexes: they are copyrighted and are not
+    demands of their own.'

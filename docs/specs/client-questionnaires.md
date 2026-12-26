@@ -96,7 +96,7 @@ they sign or renew. Answering one means searching again for what Atesta already 
 
 ## Out of scope
 
-- An AI model that writes answers. It needs the owner's decision (ADR-010) and would use the same citations.
+- An AI model that writes answers. `ai-drafts.md` adds a draft of the text, off by default; the proposals here stay fixed rules.
 - Reading a questionnaire in Word or PDF, or filling in a client's portal: paste the questions.
 - Files where each possible answer has its own column to tick, `.xlsm` and `.xls`.
 - Attaching evidence to an answer, and a public page of answers (FR-21).

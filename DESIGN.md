@@ -327,7 +327,7 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 
 **Records at a glance.** When work is underway, the overview has a "Records" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Only what needs something, or has work open within its dates, takes a row (#756): it links to its page and repeats the lead sentence of that page's record summary, with a badge only when something is late or an incident's legal deadline is running. The others are named and linked below the table, in one line for "Nothing pending" and one for "No records". While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nothing pending". A row that is loading or failed says so and claims no state.
 
-**Stories (landing-legal A6 and A8, #588, #706).** Two, on the public content column, light only: the home tells an audit rehearsal with 80 sheets of five frameworks, and `/ens` tells the 73 measures.
+**Stories (landing-legal A6 and A8, #588, #706).** Two, on the public content column, light only: the home tells an audit rehearsal with 80 sheets of six frameworks, and `/ens` tells the 73 measures.
 - **Stage:** one sticky stage behind the scenes. The sheets never change identity. The home: loose, ten drawn, asked, answered, repeated, sorted by framework. `/ens`: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
 - **Code:** the geometry is pure (`stage-layout.ts`, with `rehearsal-layout.ts` and `story-layout.ts` for each story); one engine (`use-stage.ts`) runs both from a script of scenes, follows the page's own scroll and writes only transform and opacity.
 - **Cards:** a card over the stage is never cut. On a phone, and on any screen short of room, it drops its details in steps (`data-tight`), never a part of a line.
@@ -432,11 +432,16 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
   - It is sticky on the page ground with a hairline. It hides on scroll down and returns on scroll up,
     never under reduced motion.
   - Panels are disclosure buttons with `aria-expanded`; Esc and an outside click close them.
-- **Footer:** an ink band with the lockup, "Audit readiness. It does not certify compliance.", four columns (Product, Standards, Resources, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
+- **Footer:** an ink band with the lockup, "Audit readiness. It does not certify compliance.", five columns (Product, Frameworks, Free without an account, Resources, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
 - **Links:** public pages link with plain anchors, so each navigation is a document load. That
   lets cross-document View Transitions morph the lockup and the page title, and nothing else: the rest
   of the page takes a press from the start. The console runs none (issue 709). Reduced motion or no
   support: a normal load.
+
+**Space**
+- **Between sections:** `--section-space`, 2.5 to 4 rem, on every public page. A section is its content, not the air around it.
+- **Heading and copy:** beside content that fills the rest (`.landing-split`, `.framework-split`, 4 to 8), or side by side over
+  content that takes the whole width (`.wide-head`). Never a short heading alone over half an empty screen.
 
 **Honest proof**
 - **No proof strip:** the owner removed it on 24/11/2026 (landing-legal amendment A5). Facts

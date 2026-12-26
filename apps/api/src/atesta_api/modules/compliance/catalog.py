@@ -242,10 +242,32 @@ def _check_profiles(pack: Pack, codes: set[str]) -> None:
             raise ValueError(f"scope profile {profile.key} has criteria for unknown requirements")
 
 
+def _situations(pack: Pack) -> set[str]:
+    """The keys of the pack's incident situations; each one follows only an earlier one."""
+    seen: set[str] = set()
+    for situation in pack.metadata.attributes.incident_situations:
+        if situation.key in seen | {"significant", "personal_data", "aware", "classified"}:
+            raise ValueError(f"duplicate or reserved incident situation {situation.key}")
+        if situation.after is not None and situation.after not in seen:
+            raise ValueError(f"incident situation {situation.key} follows an unknown one")
+        seen.add(situation.key)
+    return seen
+
+
 def _check_clocks(pack: Pack, codes: set[str]) -> None:
-    """A clock serves a requirement of its pack and starts from awareness or an earlier clock."""
+    """A clock serves a requirement of its pack and starts from awareness, an earlier clock or a
+    situation the pack names."""
+    situations = _situations(pack)
     seen: set[str] = set()
     for clock in pack.metadata.attributes.reporting_clocks:
+        if clock.needs not in situations | {"significant", "personal_data"}:
+            raise ValueError(f"reporting clock {clock.key} needs an unknown situation")
+        if clock.starts not in situations | {"aware", "classified"}:
+            raise ValueError(f"reporting clock {clock.key} starts from an unknown situation")
+        if set(clock.unless) - situations or clock.needs in clock.unless:
+            raise ValueError(f"reporting clock {clock.key} gives way to an unknown situation")
+        if clock.after is not None and clock.starts != "aware":
+            raise ValueError(f"reporting clock {clock.key} starts from two things")
         if clock.requirement not in codes:
             raise ValueError(f"reporting clock {clock.key} names an unknown requirement")
         if clock.key in seen:

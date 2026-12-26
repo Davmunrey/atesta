@@ -6,11 +6,12 @@ import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import NotFound from "@/app/not-found";
 import InvitePage from "@/app/(public)/invite/page";
+import ReportPage from "@/app/(guest)/report/page";
 import SupplierQuestionnairePage from "@/app/(guest)/supplier-questionnaire/page";
 import EvidencePage from "@/app/(guest)/evidence/page";
 import TrustPage from "@/app/(guest)/trust/page";
 import GuestLayout from "@/app/(guest)/layout";
-import TrainingPage from "@/app/(public)/training/page";
+import TrainingPage from "@/app/(guest)/training/page";
 import UnsubscribePage from "@/app/(public)/unsubscribe/page";
 import { McpGuide } from "@/components/mcp-guide";
 import { renderWithProviders } from "./render";
@@ -19,7 +20,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/x", useSearchParams: ()
 vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", UnsubscribePage], ["/supplier-questionnaire", SupplierQuestionnairePage], ["/evidence", EvidencePage], ["/trust", TrustPage]])("%s shows its message in a centred card with the seal", (_, Page) => {
+it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/report", ReportPage], ["/unsubscribe", UnsubscribePage], ["/supplier-questionnaire", SupplierQuestionnairePage], ["/evidence", EvidencePage], ["/trust", TrustPage]])("%s shows its message in a centred card with the seal", (_, Page) => {
   renderWithProviders(<Page />);
   const card = document.querySelector("main#content .public-card");
   expect(card).toBeTruthy();

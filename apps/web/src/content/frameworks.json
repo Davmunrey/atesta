@@ -1,7 +1,8 @@
 [
-  { "key": "ens", "pack": "ens_rd311_2022", "href": "/ens", "related": [], "sheets": 30 },
-  { "key": "iso27001", "pack": "iso27001_2022", "href": "/frameworks/iso-27001", "related": [], "sheets": 20 },
-  { "key": "nis2", "pack": "nis2", "href": "/frameworks/nis2", "related": ["nis2_ir_2024_2690"], "sheets": 10 },
-  { "key": "dora", "pack": "dora", "href": "/frameworks/dora", "related": ["dora_rts_2024_1773", "dora_rts_2024_1774", "dora_its_2024_2956", "dora_rts_2025_301", "dora_its_2025_302", "dora_rts_2025_532", "dora_rts_2025_1190"], "sheets": 10 },
-  { "key": "gdpr", "pack": "gdpr_art32", "href": "/frameworks/gdpr", "related": ["lopdgdd"], "sheets": 10 }
+  { "key": "iso27001", "pack": "iso27001_2022", "href": "/frameworks/iso-27001", "related": [], "sheets": 20, "check": ["4.3", "6.1.2", "6.1.3", "6.2", "9.2.1", "9.3.3", "10.2", "A.5.18", "A.5.22", "A.5.26", "A.6.3", "A.8.13"] },
+  { "key": "soc2", "pack": "soc2", "href": "/frameworks/soc-2", "related": [], "sheets": 10, "check": [] },
+  { "key": "ens", "pack": "ens_rd311_2022", "href": "/ens", "related": [], "sheets": 20, "check": [] },
+  { "key": "nis2", "pack": "nis2", "href": "/frameworks/nis2", "related": ["nis2_ir_2024_2690"], "sheets": 10, "check": [] },
+  { "key": "dora", "pack": "dora", "href": "/frameworks/dora", "related": ["dora_rts_2024_1773", "dora_rts_2024_1774", "dora_its_2024_2956", "dora_rts_2025_301", "dora_its_2025_302", "dora_rts_2025_532", "dora_rts_2025_1190"], "sheets": 10, "check": [] },
+  { "key": "gdpr", "pack": "gdpr_art32", "href": "/frameworks/gdpr", "related": ["lopdgdd"], "sheets": 10, "check": [] }
 ]

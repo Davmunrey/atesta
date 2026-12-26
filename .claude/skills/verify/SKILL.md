@@ -32,6 +32,8 @@ and the account; any email signs in with code `123456`. Each `up` starts from em
   web `/opt/pw-browsers/chromium`.
 - **Slack and Teams notices:** `up --chat` also starts the worker and a simulator of both platforms
   (9100). Then `node .claude/skills/verify/chat.mts` connects, receives, links and acknowledges.
+- **Drafts by AI:** `up` starts a stand-in for the provider (9200) that hands back passages it was given. Turn it on in
+  Settings as the owner. It says nothing about the quality of a real model.
 - **Something fails to start:** the logs are in `.atesta-dev/verify/`.
 
 ## 2. The flows that must never break

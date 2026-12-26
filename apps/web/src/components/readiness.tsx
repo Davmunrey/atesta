@@ -9,7 +9,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgEmployeeReports, orgDossier, orgEvidenceRequests, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { MINUTE } from "@atesta/ui/deadline";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
@@ -69,7 +69,7 @@ export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" ||
 const mineKey = (i: MyWorkItem) => `mine:${i.framework_key}:${i.code}`;
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "evidence_answer", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "evidence_answer", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach", "employee_report"]);
 
 /** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
 export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled?: boolean } = {}): Attention[] {
@@ -94,14 +94,14 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     objective: (d: string) => orgObjective(id, d), objective_check: (d: string) => orgObjective(id, d), meeting: (d: string) => orgMeeting(id, d),
     privacy_request: (d: string) => orgPrivacyRequest(id, d), privacy_register_review: () => orgPrivacy(id),
     impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
-    client_questionnaire: (d: string) => orgClientQuestionnaire(id, d),
+    client_questionnaire: (d: string) => orgClientQuestionnaire(id, d), employee_report: () => orgEmployeeReports(id),
   } as const;
   const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
     supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks", evidence_answer: "frameworks", evidence_unanswered: "frameworks",
     internal_audit: "audits", audit_finding: "audits", continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
     risk_review: "risks", register_risk_review: "risks", register_risk_unevaluated: "risks", objective: "governance", objective_check: "governance", meeting: "governance",
-    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients" } as const satisfies Record<keyof typeof hrefs, Area>;
+    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients", employee_report: "incidents" } as const satisfies Record<keyof typeof hrefs, Area>;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {
       const title = d.title_en ?? d.title;
@@ -121,7 +121,7 @@ export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled
     const unconfirmed = d.kind === "privacy_register_review" && !d.due_on;
     const severity = d.overdue ? "overdue" : unconfirmed || NEVER_DONE.has(d.kind) ? "missing" : "pending";
     items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, owner: d.owner_user_id, severity, area: areas[d.kind], group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
-      text: t(unconfirmed ? "due.privacy_register_unconfirmed" : `due.${d.kind}`, { title: d.title, date }), href });
+      text: t(unconfirmed ? "due.privacy_register_unconfirmed" : `due.${d.kind}`, { title: d.title, date, count: d.kind === "employee_report" ? Number(d.title) : 0 }), href });
   }
   return items;
 }

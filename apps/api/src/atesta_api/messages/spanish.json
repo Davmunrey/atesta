@@ -41,11 +41,18 @@
     "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {email}.",
     "incident_title": "Incidente: {title}",
     "incident_closed": "Incidente «{title}». Conocimiento: {aware}. Cerrado el {date} por {email}.",
+    "incident_situation": "{situation} ({framework}): registrado con fecha {at}.",
     "incident_clock_met": "{clock} ({framework}): registrado el {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): sin registrar.",
     "incident_on_time": "dentro de plazo",
     "incident_late": "fuera de plazo",
-    "incident_unfollowed": "Marcos que también fijan plazos de notificación para este incidente y que la organización no sigue: {frameworks}."
+    "incident_unfollowed": "Marcos que también fijan plazos de notificación para este incidente y que la organización no sigue: {frameworks}.",
+    "training_reach": " Personas a las que iba dirigida: {expected}; completada con su propio enlace por: {done}.",
+    "training_shared": " Completada con el enlace compartido, donde el nombre se escribe y no se comprueba, por: {count}.",
+    "training_test": " Preguntas superadas con al menos un {percent} % de aciertos; intentos: {attempts}.",
+    "training_guides": " Guías: {titles}.",
+    "training_policies": " Políticas aceptadas: {titles}.",
+    "training_policy": "{title}, versión {version}"
   },
   "suppliers": {
     "title": "Revisión de proveedor: {name}",
@@ -83,6 +90,18 @@
     "work_assigned": {
       "subject": "Grulla: te han asignado trabajo",
       "body": "{org}: te han asignado trabajo. En «Plan» está qué es y para cuándo."
+    },
+    "training": {
+      "your_organization": "Tu organización",
+      "subject": "{org}: tienes una formación pendiente",
+      "subject_again": "{org}: tu formación sigue pendiente",
+      "body": "{org} te pide que completes una formación breve de seguridad.",
+      "again": "Te recordamos que sigue pendiente la formación que te pidió {org}.",
+      "minutes": "Se tarda unos {minutes} minutos.",
+      "until": "Complétala antes del {date}, incluido.",
+      "open": "Ábrela aquí, sin necesidad de cuenta: {url}",
+      "own_link": "El enlace es personal: no lo reenvíes.",
+      "why": "{org} te ha incluido en su lista de formación en Grulla. Si no trabajas allí, ignora este mensaje o avísales."
     }
   },
   "internal_audits": {

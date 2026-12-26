@@ -92,7 +92,7 @@ it("adds up the sample record, labels it, and never counts what the table does n
 it("places every tile inside the stage's region, off the copy, at any size", () => {
   const tiles = catalog.story.measures.map((m) => ({ group: m.group, focus: m.code === catalog.measure.code }));
   for (const [width, height, heroBottom] of [[360, 640, 480], [390, 664, 470], [768, 1024, 520], [1024, 768, 560], [1440, 900, 620], [1920, 1080, 700]] as const) {
-    const stage = layoutStage(tiles, { width, height, heroBottom });
+    const stage = layoutStage(tiles, { width, height, heroBottom, inkBottom: 300 });
     const r = stage.region;
     for (const p of stage.scenes.order) {
       expect(p.x, `${width}`).toBeGreaterThanOrEqual(r.x - 1);

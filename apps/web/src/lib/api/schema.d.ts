@@ -258,6 +258,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employee-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Employee Report */
+        post: operations["send_employee_report_api_v1_employee_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employee-reports/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Report Link */
+        post: operations["read_report_link_api_v1_employee_reports_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/evidence-request/answer": {
         parameters: {
             query?: never;
@@ -450,6 +484,26 @@ export interface paths {
         put?: never;
         /** Create Incident */
         post: operations["create_incident_api_v1_incidents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents/situations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Incident Situations
+         * @description Cases with deadlines of their own, for the updates of kind situation.
+         */
+        get: operations["list_incident_situations_api_v1_incidents_situations_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -801,6 +855,27 @@ export interface paths {
          *     the issuer, the client and the person, which the hosted server derives from a verified token.
          */
         post: operations["create_agent_grant_api_v1_orgs__org_id__agent_grants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Ai Status */
+        get: operations["read_ai_status_api_v1_orgs__org_id__ai_get"];
+        /**
+         * Set Ai
+         * @description Only an owner decides that the organization's texts go to a provider.
+         */
+        put: operations["set_ai_api_v1_orgs__org_id__ai_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1398,6 +1473,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Client Answer
+         * @description Propose the text of an answer. Its value stays with the fixed rules and the person.
+         */
+        post: operations["draft_client_answer_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__ai_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/answer": {
         parameters: {
             query?: never;
@@ -1858,6 +1953,78 @@ export interface paths {
          * @description Propose what a certificate, a contract or a policy says. Records nothing in a register.
          */
         post: operations["read_api_v1_orgs__org_id__document_readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Employee Reports */
+        get: operations["list_employee_reports_api_v1_orgs__org_id__employee_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Employee Report Link
+         * @description The first one, or a new one in place of it: the earlier one stops working at once.
+         */
+        post: operations["open_employee_report_link_api_v1_orgs__org_id__employee_reports_link_post"];
+        /** Close Employee Report Link */
+        delete: operations["close_employee_report_link_api_v1_orgs__org_id__employee_reports_link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports/{report_id}/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Report */
+        post: operations["dismiss_report_api_v1_orgs__org_id__employee_reports__report_id__dismissal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/employee-reports/{report_id}/incident": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Is Incident */
+        post: operations["report_is_incident_api_v1_orgs__org_id__employee_reports__report_id__incident_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2742,6 +2909,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/incidents/situations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Incident Situations
+         * @description Cases with deadlines of their own in the active frameworks, and which can be recorded.
+         */
+        get: operations["incident_situations_api_v1_orgs__org_id__incidents_situations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/incidents/{incident_id}": {
         parameters: {
             query?: never;
@@ -2850,6 +3037,26 @@ export interface paths {
          */
         put: operations["change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/ai-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Audit Points
+         * @description Propose what to look at in one measure. Findings and their kind are a person's.
+         */
+        post: operations["draft_audit_points_api_v1_orgs__org_id__internal_audits__audit_id__ai_points_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3435,6 +3642,26 @@ export interface paths {
         get: operations["read_policy_api_v1_orgs__org_id__policies__policy_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/policies/{policy_id}/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Policy Section
+         * @description Propose one section of a policy. Saving and approving it are a person's, as always.
+         */
+        post: operations["draft_policy_section_api_v1_orgs__org_id__policies__policy_id__ai_draft_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5116,6 +5343,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/training-guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Training Guides
+         * @description Grulla's guides, in the language the organization's employees read.
+         */
+        get: operations["list_training_guides_api_v1_orgs__org_id__training_guides_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/training-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Training People */
+        get: operations["list_training_people_api_v1_orgs__org_id__training_people_get"];
+        put?: never;
+        /**
+         * Add Training People
+         * @description Adds, or updates by email. Whoever joins gets the open trainings that are for them.
+         */
+        post: operations["add_training_people_api_v1_orgs__org_id__training_people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/training-people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Training Person
+         * @description They left: no more emails, and their links stop working.
+         */
+        delete: operations["remove_training_person_api_v1_orgs__org_id__training_people__person_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/trial": {
         parameters: {
             query?: never;
@@ -5910,17 +6198,32 @@ export interface components {
         };
         /** AcknowledgeIn */
         AcknowledgeIn: {
+            /**
+             * Answers
+             * @default {}
+             */
+            answers: {
+                [key: string]: number[];
+            };
             /** Email */
-            email: string;
+            email?: string | null;
             /** Full Name */
-            full_name: string;
+            full_name?: string | null;
             /** Token */
             token: string;
         };
         /** Acknowledged */
         Acknowledged: {
+            /** Correct */
+            correct: number;
+            /** Passed */
+            passed: boolean;
             /** Recorded */
             recorded: boolean;
+            /** Review */
+            review: components["schemas"]["AnswerReview"][];
+            /** Total */
+            total: number;
         };
         /** AcknowledgementOut */
         AcknowledgementOut: {
@@ -6297,6 +6600,77 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * AiDraft
+         * @description A proposal: nothing of it is recorded.
+         */
+        AiDraft: {
+            /** Enough */
+            enough: boolean;
+            /** Parts */
+            parts: components["schemas"]["AiDraftPart"][];
+            /** Sources */
+            sources: components["schemas"]["AiDraftSource"][];
+            /** To Check */
+            to_check: string[];
+        };
+        /** AiDraftPart */
+        AiDraftPart: {
+            /** Kind */
+            kind: string;
+            /** Sources */
+            sources: string[];
+            /** Text */
+            text: string;
+        };
+        /**
+         * AiDraftSource
+         * @description A passage the draft rests on, as it was sent.
+         */
+        AiDraftSource: {
+            /** About */
+            about: string;
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** AiSettingIn */
+        AiSettingIn: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Provider
+             * @default
+             */
+            provider: string;
+        };
+        /** AiStatus */
+        AiStatus: {
+            /** Available */
+            available: boolean;
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /** Enabled At */
+            enabled_at?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Needs Plan
+             * @default false
+             */
+            needs_plan: boolean;
+            /** Provider */
+            provider?: string | null;
+            /**
+             * Used Percent
+             * @default 0
+             */
+            used_percent: number;
+        };
         Amount: number | string;
         /** AnalysesSummary */
         AnalysesSummary: {
@@ -6455,6 +6829,17 @@ export interface components {
             /** Question */
             question: number;
             value: components["schemas"]["AnswerValue"] | null;
+        };
+        /** AnswerReview */
+        AnswerReview: {
+            /** Guide */
+            guide: string;
+            /** Question */
+            question: number;
+            /** Right */
+            right: boolean;
+            /** Why */
+            why: string;
         };
         /** @enum {string} */
         AnswerValue: "yes" | "partial" | "no" | "not_applicable";
@@ -7050,6 +7435,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AuditPointsIn */
+        AuditPointsIn: {
+            /** Framework Key */
+            framework_key: string;
+            /** Requirement Code */
+            requirement_code: string;
+        };
         /** AuditQuestionOut */
         AuditQuestionOut: {
             /** Can Reply */
@@ -7358,6 +7750,11 @@ export interface components {
             acknowledged: number;
             /** Acknowledgements */
             acknowledgements: components["schemas"]["AcknowledgementOut"][];
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -7365,11 +7762,78 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed?: number | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Material Url */
+            material_url: string | null;
+            /** Missing */
+            missing?: number | null;
+            /** People */
+            people: components["schemas"]["PersonState"][];
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
+            /** Title */
+            title: string;
+            /** Typed */
+            typed?: number | null;
+        };
+        /** CampaignForKey */
+        CampaignForKey: {
+            /** Acknowledged */
+            acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /** Completed */
+            completed?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
             /**
              * Id
              * Format: uuid
@@ -7377,8 +7841,24 @@ export interface components {
             id: string;
             /** Material Url */
             material_url: string;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
             /** Title */
             title: string;
+            /** Typed */
+            typed?: number | null;
         };
         /** CampaignIn */
         CampaignIn: {
@@ -7396,6 +7876,11 @@ export interface components {
         CampaignOut: {
             /** Acknowledged */
             acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -7403,20 +7888,45 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed?: number | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
             /**
              * Id
              * Format: uuid
              */
             id: string;
             /** Material Url */
-            material_url: string;
+            material_url: string | null;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
             /** Title */
             title: string;
+            /** Typed */
+            typed?: number | null;
         };
         /** Candidate */
         Candidate: {
@@ -7783,6 +8293,8 @@ export interface components {
             title_en: string;
             /** Title Es */
             title_es: string;
+            /** Waits For */
+            waits_for?: string | null;
         };
         /** ClosureIn */
         ClosureIn: {
@@ -8660,6 +9172,11 @@ export interface components {
         CreatedCampaign: {
             /** Acknowledged */
             acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -8667,11 +9184,78 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed?: number | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link */
+            link: string;
+            /** Material Url */
+            material_url: string | null;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
+            /** Title */
+            title: string;
+            /** Typed */
+            typed?: number | null;
+        };
+        /** CreatedCampaignForKey */
+        CreatedCampaignForKey: {
+            /** Acknowledged */
+            acknowledged: number;
+            /**
+             * Addressed
+             * @default false
+             */
+            addressed: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /** Completed */
+            completed?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expected */
+            expected?: number | null;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
             /**
              * Id
              * Format: uuid
@@ -8681,8 +9265,24 @@ export interface components {
             link: string;
             /** Material Url */
             material_url: string;
+            /** Missing */
+            missing?: number | null;
+            /**
+             * Policies
+             * @default []
+             */
+            policies: components["schemas"]["PolicyRef"][];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
             /** Title */
             title: string;
+            /** Typed */
+            typed?: number | null;
         };
         /** CreatedEvidenceRequest */
         CreatedEvidenceRequest: {
@@ -9222,7 +9822,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -9241,6 +9841,87 @@ export interface components {
             status: components["schemas"]["ActionStatus"] | null;
             /** Title */
             title: string;
+        };
+        /** EmployeeReportIn */
+        EmployeeReportIn: {
+            /**
+             * Contact
+             * @default
+             */
+            contact: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Noticed At
+             * Format: date-time
+             */
+            noticed_at: string;
+            /** Token */
+            token: string;
+            /** What */
+            what: string;
+        };
+        /** EmployeeReportLinkIn */
+        EmployeeReportLinkIn: {
+            /** Token */
+            token: string;
+        };
+        /** EmployeeReportLinkOut */
+        EmployeeReportLinkOut: {
+            /** Available */
+            available: boolean;
+            /** Url */
+            url: string | null;
+        };
+        /** EmployeeReportOut */
+        EmployeeReportOut: {
+            /** Contact */
+            contact: string;
+            decision: components["schemas"]["ReportDecisionOut"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Noticed At
+             * Format: date-time
+             */
+            noticed_at: string;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** What */
+            what: string;
+        };
+        /** EmployeeReportPage */
+        EmployeeReportPage: {
+            lang: components["schemas"]["Language"];
+            /** Organization */
+            organization: string;
+        };
+        /** EmployeeReportReceived */
+        EmployeeReportReceived: {
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+        };
+        /** EmployeeReportsOut */
+        EmployeeReportsOut: {
+            link: components["schemas"]["EmployeeReportLinkOut"];
+            /** Reports */
+            reports: components["schemas"]["EmployeeReportOut"][];
+            /** Waiting */
+            waiting: number;
         };
         /** @enum {string} */
         EntryKind: "note" | "identity_asked" | "identity_confirmed" | "extended" | "answered";
@@ -10169,6 +10850,15 @@ export interface components {
             /** Title En */
             title_en?: string | null;
         };
+        /** GuideExample */
+        GuideExample: {
+            /** Lesson */
+            lesson: string;
+            /** Story */
+            story: string;
+            /** Title */
+            title: string;
+        };
         /** GuideNoteOut */
         GuideNoteOut: {
             /** En */
@@ -10176,6 +10866,24 @@ export interface components {
             /** Es */
             es: string;
             ref: components["schemas"]["GuideRef"];
+        };
+        /** GuideOut */
+        GuideOut: {
+            example: components["schemas"]["GuideExample"];
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Points */
+            points: string[];
+            /** Questions */
+            questions: string[];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
         };
         /** GuideRef */
         GuideRef: {
@@ -10532,6 +11240,8 @@ export interface components {
             personal_data: boolean;
             /** Significant */
             significant: boolean;
+            /** Situations */
+            situations?: string[];
             /** Title */
             title: string;
         };
@@ -10574,6 +11284,23 @@ export interface components {
             unfollowed: components["schemas"]["UnfollowedFramework"][];
             /** Updates */
             updates: components["schemas"]["UpdateOut"][];
+        };
+        /**
+         * IncidentSituation
+         * @description A case of an act with deadlines of its own, which a person records on an incident with the
+         *     time it was known (incident-situations spec). `after` offers it once that other one is
+         *     recorded. The official text says what counts; the person decides (ADR-005).
+         */
+        IncidentSituation: {
+            /** After */
+            after?: string | null;
+            /** Key */
+            key: string;
+            text: components["schemas"]["CriterionText"];
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
         };
         /** IncidentSummary */
         IncidentSummary: {
@@ -10945,7 +11672,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "work_assigned" | "auditor_question" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
+        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "work_assigned" | "auditor_question" | "employee_report" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
         /** @enum {string} */
         Language: "es" | "en";
         /**
@@ -12273,6 +13000,8 @@ export interface components {
             /** Incident Criteria */
             incident_criteria?: components["schemas"]["IncidentCriterion"][];
             incident_exchange?: components["schemas"]["IncidentExchange"] | null;
+            /** Incident Situations */
+            incident_situations?: components["schemas"]["IncidentSituation"][];
             /** Limitations En */
             limitations_en: string;
             /** Limitations Es */
@@ -12395,6 +13124,90 @@ export interface components {
             token_name: string;
             /** Token Prefix */
             token_prefix: string;
+        };
+        /** PeopleAdded */
+        PeopleAdded: {
+            /** Added */
+            added: number;
+            /** Updated */
+            updated: number;
+        };
+        /** PeopleIn */
+        PeopleIn: {
+            /** People */
+            people: components["schemas"]["PersonIn"][];
+        };
+        /** PeopleOut */
+        PeopleOut: {
+            /** By Email */
+            by_email: boolean;
+            /** Limit */
+            limit: number;
+            /** People */
+            people: components["schemas"]["PersonOut"][];
+        };
+        /** PersonIn */
+        PersonIn: {
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Team
+             * @default
+             */
+            team: string;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pending */
+            pending: number;
+            /** Team */
+            team: string;
+        };
+        /**
+         * PersonState
+         * @description One of the people a training is addressed to.
+         */
+        PersonState: {
+            /** Attempts */
+            attempts: number;
+            /** Completed At */
+            completed_at: string | null;
+            /** Correct */
+            correct: number | null;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Left */
+            left: boolean;
+            /** Mailed At */
+            mailed_at: string | null;
+            /** Mails */
+            mails: number;
+            /** Missing */
+            missing: boolean;
+            /** Team */
+            team: string;
+            /** Total */
+            total: number | null;
+            /** Typed At */
+            typed_at: string | null;
         };
         /** @enum {string} */
         PickReason: "group" | "random";
@@ -12521,6 +13334,33 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PolicyDraft */
+        PolicyDraft: {
+            /** Body */
+            body: string;
+            /** Enough */
+            enough: boolean;
+            /** Left Out */
+            left_out: string[];
+            /** Parts */
+            parts: components["schemas"]["AiDraftPart"][];
+            /** Sources */
+            sources: components["schemas"]["AiDraftSource"][];
+            /** To Check */
+            to_check: string[];
+        };
+        /** PolicyDraftIn */
+        PolicyDraftIn: {
+            /** Section */
+            section: number;
+            /** Text Number */
+            text_number: number;
+            /**
+             * Wish
+             * @default
+             */
+            wish: string;
+        };
         /** PolicyForKey */
         PolicyForKey: {
             /**
@@ -12592,6 +13432,18 @@ export interface components {
             text_number: number | null;
             /** Title */
             title: string;
+        };
+        /** PolicyRef */
+        PolicyRef: {
+            /**
+             * Policy Id
+             * Format: uuid
+             */
+            policy_id: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
         };
         /** PolicyTemplateOut */
         PolicyTemplateOut: {
@@ -13064,9 +13916,22 @@ export interface components {
              * Format: date
              */
             closes_on: string;
+            /** Completed */
+            completed: boolean;
+            /** Guides */
+            guides: components["schemas"]["TrainingGuideText"][];
             lang: components["schemas"]["Language"];
             /** Material Url */
-            material_url: string;
+            material_url: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Organization */
+            organization: string;
+            person: components["schemas"]["TrainingLinkPerson"] | null;
+            /** Policies */
+            policies: components["schemas"]["TrainingPolicyText"][];
+            /** Report Token */
+            report_token: string | null;
             /** Title */
             title: string;
         };
@@ -13781,7 +14646,7 @@ export interface components {
             requirement_code: string | null;
         };
         /** @enum {string} */
-        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "training_reach" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
+        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "training_reach" | "training_missing" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
         /**
          * RehearsalSummary
          * @description Counts only: never a percentage or a verdict.
@@ -13838,6 +14703,8 @@ export interface components {
             title_es?: string | null;
         };
         RelatedState: components["schemas"]["Implementation"] | "not_applicable";
+        /** @enum {string} */
+        Remind: "never" | "weekly" | "monthly";
         /** Report */
         Report: {
             actions: components["schemas"]["ActionFacts"] | null;
@@ -13883,6 +14750,25 @@ export interface components {
             status_is_current: boolean;
             /** Work Overdue */
             work_overdue: number;
+        };
+        /** ReportDecisionOut */
+        ReportDecisionOut: {
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Decided By */
+            decided_by: string | null;
+            /** Incident Id */
+            incident_id: string | null;
+            /** Note */
+            note: string;
+        };
+        /** ReportDismissalIn */
+        ReportDismissalIn: {
+            /** Note */
+            note: string;
         };
         /**
          * ReportOffer
@@ -14029,7 +14915,8 @@ export interface components {
          * @description A reporting deadline copied from the official text (recorded-routines spec). It starts when
          *     the organization became aware of the incident, when it classified the incident as significant
          *     (`starts: classified`), or when the clock named in `after` was met. A classified clock may
-         *     keep an outer limit in hours from awareness, which lapses when classification is later.
+         *     keep an outer limit in hours from awareness, which lapses when classification is later. A clock
+         *     may instead need, or start from, a situation the pack names (incident-situations spec).
          */
         ReportingClock: {
             /** After */
@@ -14040,11 +14927,8 @@ export interface components {
             key: string;
             /** Months */
             months?: number | null;
-            /**
-             * Needs
-             * @enum {string}
-             */
-            needs: "significant" | "personal_data";
+            /** Needs */
+            needs: string;
             /** Outer Limit Hours */
             outer_limit_hours?: number | null;
             /** Requirement */
@@ -14052,13 +14936,14 @@ export interface components {
             /**
              * Starts
              * @default aware
-             * @enum {string}
              */
-            starts: "aware" | "classified";
+            starts: string;
             /** Title En */
             title_en: string;
             /** Title Es */
             title_es: string;
+            /** Unless */
+            unless?: string[];
         };
         /** ReportsOut */
         ReportsOut: {
@@ -14939,6 +15824,35 @@ export interface components {
             protected: string;
             /** Signature */
             signature: string;
+        };
+        /**
+         * SituationOut
+         * @description A case with deadlines of its own that a framework names, with its official text. Only those
+         *     of a framework the organization follows can be recorded.
+         */
+        SituationOut: {
+            /** After */
+            after: string | null;
+            /** Followed */
+            followed: boolean;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Ref */
+            ref: string;
+            /** Section */
+            section: string;
+            /** Source */
+            source: string;
+            /** Text En */
+            text_en: string | null;
+            /** Text Es */
+            text_es: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
         };
         /** SlackAuthorizeOut */
         SlackAuthorizeOut: {
@@ -15847,6 +16761,8 @@ export interface components {
             note: string;
             /** Number */
             number: number;
+            /** Sections */
+            sections: string[];
             /** Sha256 */
             sha256: string;
             /**
@@ -16055,6 +16971,81 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** TrainingGuideText */
+        TrainingGuideText: {
+            example: components["schemas"]["GuideExample"];
+            /** Key */
+            key: string;
+            /** Points */
+            points: string[];
+            /** Questions */
+            questions: components["schemas"]["TrainingQuestion"][];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * TrainingIn
+         * @description What a person starts in the app: any mix of guides, policies and their own material.
+         */
+        TrainingIn: {
+            /**
+             * Audience
+             * @default link
+             * @enum {string}
+             */
+            audience: "link" | "everyone" | "teams";
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /**
+             * Guides
+             * @default []
+             */
+            guides: string[];
+            /** Material Url */
+            material_url?: string | null;
+            /**
+             * Policy Ids
+             * @default []
+             */
+            policy_ids: string[];
+            /** @default never */
+            remind: components["schemas"]["Remind"];
+            /**
+             * Teams
+             * @default []
+             */
+            teams: string[];
+            /** Title */
+            title: string;
+        };
+        /** TrainingLinkPerson */
+        TrainingLinkPerson: {
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+        };
+        /** TrainingPolicyText */
+        TrainingPolicyText: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+        };
+        /** TrainingQuestion */
+        TrainingQuestion: {
+            /** Options */
+            options: string[];
+            /** Text */
+            text: string;
+        };
         /**
          * Transposition
          * @description National measures notified for a directive, for exactly the 27 Member States, from one
@@ -16240,14 +17231,18 @@ export interface components {
             /** Clock */
             clock?: string | null;
             kind: components["schemas"]["UpdateKind"];
+            /** Known At */
+            known_at?: string | null;
             /**
              * Note
              * @default
              */
             note: string;
+            /** Situation */
+            situation?: string | null;
         };
         /** @enum {string} */
-        UpdateKind: "note" | "clock" | "closed" | "classified";
+        UpdateKind: "note" | "clock" | "closed" | "classified" | "situation";
         /** UpdateOut */
         UpdateOut: {
             /** Classified At */
@@ -16255,6 +17250,8 @@ export interface components {
             /** Clock */
             clock: string | null;
             kind: components["schemas"]["RecordedKind"];
+            /** Known At */
+            known_at?: string | null;
             /** Note */
             note: string;
             rating?: components["schemas"]["RatingOut"] | null;
@@ -16263,6 +17260,8 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+            /** Situation */
+            situation?: string | null;
         };
         /** @enum {string} */
         UpdateState: "investigating" | "fixing" | "solved";
@@ -16775,6 +17774,72 @@ export interface operations {
             };
         };
     };
+    send_employee_report_api_v1_employee_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportReceived"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_report_link_api_v1_employee_reports_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeReportLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     answer_evidence_request_api_v1_evidence_request_answer_post: {
         parameters: {
             query?: never;
@@ -17120,6 +18185,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_incident_situations_api_v1_incidents_situations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationOut"][];
                 };
             };
         };
@@ -17762,6 +18847,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_ai_status_api_v1_orgs__org_id__ai_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_ai_api_v1_orgs__org_id__ai_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
                 };
             };
             /** @description Validation Error */
@@ -19153,6 +20304,39 @@ export interface operations {
             };
         };
     };
+    draft_client_answer_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                question_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     answer_client_question_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__answer_post: {
         parameters: {
             query?: never;
@@ -20276,6 +21460,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentReadingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_employee_reports_api_v1_orgs__org_id__employee_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_employee_report_link_api_v1_orgs__org_id__employee_reports_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeReportLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_employee_report_link_api_v1_orgs__org_id__employee_reports_link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_report_api_v1_orgs__org_id__employee_reports__report_id__dismissal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportDismissalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_is_incident_api_v1_orgs__org_id__employee_reports__report_id__incident_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentOut"];
                 };
             };
             /** @description Validation Error */
@@ -22144,6 +23491,37 @@ export interface operations {
             };
         };
     };
+    incident_situations_api_v1_orgs__org_id__incidents_situations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_incident_api_v1_orgs__org_id__incidents__incident_id__get: {
         parameters: {
             query?: never;
@@ -22437,6 +23815,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_audit_points_api_v1_orgs__org_id__internal_audits__audit_id__ai_points_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditPointsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraft"];
                 };
             };
             /** @description Validation Error */
@@ -23802,6 +25216,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PolicyDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_policy_section_api_v1_orgs__org_id__policies__policy_id__ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                policy_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDraft"];
                 };
             };
             /** @description Validation Error */
@@ -27477,7 +28927,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CampaignIn"];
+                "application/json": components["schemas"]["TrainingIn"];
             };
         };
         responses: {
@@ -27553,6 +29003,133 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CampaignDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_guides_api_v1_orgs__org_id__training_guides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_people_api_v1_orgs__org_id__training_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_training_people_api_v1_orgs__org_id__training_people_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeopleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_training_person_api_v1_orgs__org_id__training_people__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -28345,7 +29922,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignOut"][];
+                    "application/json": components["schemas"]["CampaignForKey"][];
                 };
             };
         };
@@ -28369,7 +29946,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreatedCampaign"];
+                    "application/json": components["schemas"]["CreatedCampaignForKey"];
                 };
             };
             /** @description Validation Error */

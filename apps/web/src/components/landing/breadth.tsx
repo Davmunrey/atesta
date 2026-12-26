@@ -168,7 +168,7 @@ export function Breadth() {
     select(to);
   };
   return <section className="landing-band landing-breadth" aria-labelledby="breadth-title">
-    <div className="landing-band-copy">
+    <div className="landing-band-copy wide-head">
       <h2 id="breadth-title" className="landing-h2">{t("title")}</h2>
       <div>
         <p className="landing-statement">{t("body")}</p>

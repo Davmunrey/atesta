@@ -16,6 +16,7 @@ export const MCP_TOOLS: { read: { name: string; scope: Scope | null }[]; write: 
     { name: "list_gaps", scope: "compliance:read" },
     { name: "list_due_items", scope: "compliance:read" },
     { name: "list_incidents", scope: "incidents:read" },
+    { name: "list_incident_situations", scope: "incidents:read" },
     { name: "get_incident", scope: "incidents:read" },
   ],
   write: [

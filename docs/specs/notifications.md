@@ -62,6 +62,7 @@ receive every type by default and can turn off each non-critical type.
 | `work_assigned` | Somebody else gives a person a measure, a task, an action or a record; at most one a day, without its title (`work-plan.md`) | That person | Yes |
 | `weekly_summary` | Monday 08:00 Europe/Madrid | Owners, admins | Yes |
 | `auditor_question` | An auditor asks about a measure (auditor-questions spec, issue #648), at most once a day | Owners, admins | Yes |
+| `employee_report` | An employee reports something through the organization's link (employee-training spec), at most once an hour | Owners, admins | Yes |
 | `monthly_report` | First of the month, 08:00 Europe/Madrid, about the month that ended (#607; replaces the monthly link of the weekly summary) | Owners, admins | Yes |
 
 Auditors never receive email. A person in several organizations receives each organization's

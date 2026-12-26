@@ -16,7 +16,7 @@ export function FrameworkMappingTable({ mapping }: { mapping: FrameworkMapping }
       <caption>{t("caption", { control })}</caption>
       <thead><tr><th scope="col">{t("framework")}</th><th scope="col">{t("requirement")}</th></tr></thead>
       <tbody>{mapping.rows.map((row) => <tr key={row.framework}>
-        <th scope="row">{t(`names.${row.framework as "nis2"}`)}</th>
+        <th scope="row" className="whitespace-nowrap">{t(`names.${row.framework as "nis2"}`)}</th>
         <td data-label={t("requirement")}><ul className="mapping-items">{row.items.map((r) => {
           const title = r.title_en ?? r.title_es;
           return <li key={r.id}>{r.source ? <a href={r.source} className="lv-code">{r.label}</a> : <span className="lv-code">{r.label}</span>} <span lang={title === r.title_es ? "es" : "en"}>{title}</span></li>;

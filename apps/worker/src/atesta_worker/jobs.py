@@ -11,7 +11,11 @@ from atesta_api.modules.compliance.api import (
     due_items,
     incident_clocks,
     law_notices,
+    mail_training,
     monthly_facts,
+    owed_training_mail,
+    queue_training_mail,
+    queue_training_reminders,
     weekly_compliance,
 )
 from atesta_api.modules.connections.api import inactive_connection_count
@@ -89,6 +93,7 @@ from atesta_worker.context import org_session, outbox_session
 from atesta_worker.scans import scan_config
 
 SCAN_RETRIES = 3  # after 300, 600 and 900 s (scanner-connectors spec, Retries)
+TRAINING_MAILS = 50  # in one job: about ten seconds of the lane every other job shares
 DONE_JOBS_HOURS = 7 * 24  # what a finished job says is in the audit log and the events above
 FAILED_JOBS_HOURS = 90 * 24  # long enough to investigate one
 RUNNER_ERROR_EXIT = 20  # a runner that raises counts as a failed engine run: transient
@@ -232,6 +237,20 @@ def notify_support_team(organization_id: str, message_id: str) -> None:
         email_support_team(session, uuid.UUID(organization_id), uuid.UUID(message_id))
 
 
+def email_training(organization_id: str, campaign_id: str) -> None:
+    """A training's emails, first or reminder (employee-training spec). Each is sent and marked in
+    a transaction of its own; a long list gives way to other jobs between batches."""
+    org = uuid.UUID(organization_id)
+    with org_session(organization_id) as session:
+        owed = owed_training_mail(session, org, uuid.UUID(campaign_id), now=datetime.now(UTC))
+    for recipient in owed[:TRAINING_MAILS]:
+        with org_session(organization_id) as session:
+            mail_training(session, org, recipient, now=datetime.now(UTC))
+    if len(owed) > TRAINING_MAILS:
+        with org_session(organization_id) as session:
+            queue_training_mail(session, org, uuid.UUID(campaign_id))
+
+
 def notify_clock(organization_id: str, incident_id: str) -> None:
     """Email the incident clock milestones owed now; recomputed, so a met clock sends nothing."""
     with org_session(organization_id) as session:
@@ -257,7 +276,8 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
     """What the service owes first (a closure, the trial's end); then the due digest, new
     amendments, on Monday the weekly summary and, at the start of a month, the report on the one
     that ended. Whatever mail could not take is tried again: an amendment
-    every day until someone reviews it, the rest later the same day."""
+    every day until someone reviews it, the rest later the same day. Trainings
+    write in jobs of their own."""
     remind_closure(session, org, now=now)
     remind_trial(session, org, now=now)
     today = local_day(now)
@@ -273,6 +293,7 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
         report = monthly_facts(session, org, reported_month(today))
         if report is not None:
             send_monthly_report(session, org, report, now=now)
+    queue_training_reminders(session, org, now=now)
     retry_daily_mail(session, org, now=now, amendments=[a.id for a in amendments])
 
 
@@ -455,6 +476,7 @@ def make_blueprint() -> Blueprint:
     blueprint.task(name="email_support_team", queue="notifications", retry=mail)(
         notify_support_team
     )
+    blueprint.task(name="email_training", queue="notifications", retry=mail)(email_training)
     # A lost daily job would end the chain: transient database errors retry, as schedule_scan.
     blueprint.task(name="notify_daily", queue="notifications", retry=transient)(notify_daily)
     blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)

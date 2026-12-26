@@ -2,8 +2,8 @@
    and highlighter. Each product view rises once as it enters, on a view timeline; at rest, and
    under reduced motion, everything is in its final state. */
 @layer components {
-  .page-hero { width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 7vw, 5.5rem); }
-  .page-hero .landing-title { max-width: 15ch; }
+  .page-hero { width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: clamp(2.5rem, 4.5vw, 4rem) var(--section-space); }
+  .page-hero .landing-title { max-width: 18ch; }
   .page-hero .landing-sub { max-width: 54ch; }
   .page-hero { display: grid; gap: 3rem 4rem; }
   .page-index { display: grid; align-content: start; gap: 0.75rem; }
@@ -18,17 +18,17 @@
   }
 
   /* Sections: the landing's hairline with the highlighter tab. */
-  :is(.product-section, .page-band) { position: relative; display: grid; gap: 2rem 4rem; width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: clamp(4rem, 8vw, 6.5rem); border-top: 1px solid var(--color-border-subtle); scroll-margin-top: 6rem; }
+  :is(.product-section, .page-band) { position: relative; display: grid; gap: 2rem 4rem; width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: var(--section-space); border-top: 1px solid var(--color-border-subtle); scroll-margin-top: 6rem; }
   :is(.product-section, .page-band)::before { content: ""; position: absolute; top: -2px; left: 0; width: 3rem; height: 4px; background: var(--color-brand); }
   :is(.product-copy, .page-band-copy) { display: grid; align-content: start; gap: 1.25rem; }
-  :is(.product-section, .page-band) .landing-h2 { max-width: 15ch; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); }
+  :is(.product-section, .page-band) .landing-h2 { max-width: 16ch; font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem); }
   .product-body { max-width: 52ch; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted); }
   .product-points { display: grid; gap: 0.625rem; }
   .product-points li { display: flex; align-items: baseline; gap: 0.75rem; font-weight: 500; }
   .product-points li::before { content: ""; flex: none; width: 0.875rem; height: 0.3rem; background: var(--color-brand); transform: translateY(-0.2em); }
   @media (min-width: 64rem) {
-    .product-section { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
-    .product-section:nth-of-type(odd) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .product-section { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+    .product-section:nth-of-type(odd) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
     .product-section:nth-of-type(odd) .product-copy { order: 2; }
     /* A register is a table: it takes the room its columns need, always on the right. */
     .product-section.product-register { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
@@ -140,22 +140,42 @@
 /* /frameworks/<slug> (A8, issue 707), and the steps that /consultancies shares with it. */
 @layer components {
   .landing-steps { display: grid; gap: 1.5rem 3rem; }
-  .landing-steps li { display: grid; align-content: start; gap: 0.625rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+  .landing-steps li { display: grid; align-content: start; gap: 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
   .landing-step-title { max-width: 24ch; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
   .landing-step-body { max-width: 48ch; color: var(--color-muted); }
-  .framework-page .landing-title { max-width: 18ch; font-size: clamp(2.125rem, 1.3rem + 2.9vw, 3.75rem); }
+  .framework-page .landing-title { max-width: 22ch; font-size: clamp(2.125rem, 1.3rem + 2.9vw, 3.75rem); }
   .framework-items { padding-bottom: 1rem; }
+  .framework-pair { display: grid; align-content: start; gap: 1rem 3rem; }
   .framework-items li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: baseline; gap: 0 1rem; padding-block: 0.375rem; }
   .framework-items a, .mapping-items a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
   .framework-related { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); font-size: 0.9375rem; }
   .framework-related > p { font-weight: 500; }
   .framework-related ul { display: grid; gap: 0.5rem; }
   .mapping-items { display: grid; gap: 0.25rem; }
+/* The evidence beside each requirement, and /frameworks (A11). */
+  .landing .breadcrumbs { margin-bottom: 1.25rem; }
+  .compare-page .page-hero { gap: 2rem; }
+  .compare-page .breadcrumbs { margin-bottom: 0; }
+  .evidence-table { margin-bottom: 1.25rem; }
+  .compare-table tbody th a { font-family: var(--font-display); font-size: 1.375rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .compare-source { display: flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 64rem) {
+    .compare-table table { table-layout: fixed; }
+    .table-region.compare-table :is(th, td) { padding-right: 1.5rem; }
+    .compare-table th:first-child { width: 8.5rem; }
+    .compare-table th:last-child { width: 9.5rem; }
+    .evidence-table table { table-layout: fixed; }
+    .evidence-table th:first-child { width: 7rem; }
+    .evidence-table th:last-child { width: 50%; }
+    .landing-steps.compare-start { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2rem; }
+  }
 /* /audit-rehearsal, /contact and /help (A9). */
   .rehearsal-rules { display: grid; gap: 2.5rem; }
   .rehearsal-try { display: grid; gap: 1.75rem; justify-items: start; }
   .rehearsal-try .story-choice { width: 100%; padding-bottom: 1.75rem; border-bottom: 1px solid var(--color-border-subtle); }
   .rehearsal-try .story-choice legend { max-width: 60ch; font-size: 1.125rem; line-height: 1.45; }
+  .choice-detail { display: block; margin-top: 0.25rem; font-size: 0.9375rem; font-weight: 400; color: var(--color-muted); }
+  .self-check-note { margin-block: 1.5rem 0.5rem; }
   .rehearsal-try .story-choice > div { width: fit-content; max-width: 100%; }
   .rehearsal-result { border: 1px solid var(--color-border); display: grid; gap: 0.625rem; width: 100%; padding: 1.25rem 1.5rem; border-radius: var(--radius-md); background: var(--color-panel); }
   .rehearsal-result ul { display: grid; gap: 0.5rem; }
@@ -165,12 +185,23 @@
   .contact-reasons li { display: grid; align-content: start; gap: 0.625rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
   .contact-channel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
   .contact-mail { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
-  .help-topic.page-band { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .help-topic.page-band { padding-block: clamp(1.75rem, 3vw, 2.5rem); }
   .help-topic.page-band .landing-h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
   @media (min-width: 48rem) { .contact-reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .brand-sample { display: block; width: 2rem; height: 2rem; fill: none; stroke: var(--color-ink); stroke-width: 3; }
   @media (min-width: 48rem) { .landing-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .framework-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+  /* The question on the left and its two answers on the right, clear of the assistant's button: it is fixed in the
+     corner, over the column's edge until the window is 92 rem wide. */
+  @media (min-width: 80rem) {
+    .rehearsal-try { gap: 1.25rem; padding-right: max(0px, calc(47rem - 50vw)); }
+    .rehearsal-try .story-choice { display: flow-root; padding-bottom: 1.25rem; }
+    .rehearsal-try .story-choice legend { width: calc(100% - 19rem); margin-bottom: 0; }
+    .rehearsal-try .story-choice > div { clear: none; float: inline-end; }
+  }
+  @media (min-width: 64rem) { .framework-split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+    .framework-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+    .framework-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .framework-pair > :first-child { grid-row: span 2; } }
 }
 
 /* /security and /consultancies (A3, issue 381). */
@@ -178,7 +209,7 @@
   .page-status { max-width: 54ch; margin-top: 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-panel); font-size: 0.9375rem; }
   @media (min-width: 64rem) {
     .page-hero.page-hero-wide { grid-template-columns: minmax(0, 1fr); align-items: start; }
-    :is(.sec-split, #what-we-keep) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    :is(.sec-split, #what-we-keep) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   }
 
   /* What Atesta can touch: three nodes joined by labelled one-way edges, drawn as the figure enters.
@@ -247,6 +278,12 @@
 @layer components {
   /* Docs code blocks: ink, mono, with a visible copy button and its status beside it. */
   .service-status { display: grid; gap: 2.5rem; max-width: 44rem; margin-top: 2.5rem; }
+  /* With nothing open, the parts on the left and the history on the right. */
+  @media (min-width: 64rem) {
+    .service-status:not(:has(> .service-incident)) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 2.5rem 4rem; max-width: none; }
+    .service-status:not(:has(> .service-incident)) > section:first-child { grid-row: span 2; }
+    .service-status > section { align-content: start; }
+  }
   .service-status h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; }
   .service-status section { display: grid; gap: 0.75rem; }
   .service-parts li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; border-block-start: 1px solid var(--color-border-subtle); }
@@ -380,4 +417,31 @@
     .document-header:has(~ main .verify), .verify-heading, .verify-limits { display: none; }
     .verify-dossier { margin-top: 2rem; padding-top: 0; border: 0; }
   }
+}
+
+/* A training and a report, without an account (employee-training spec): one part at a time in the public card. */
+@layer components {
+  .public-card:has(.training-step, .training-review) { width: min(100%, 48rem); }
+  .training-page, .training-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .training-lead { display: grid; gap: 0.25rem; }
+  .training-part { font-size: 1.375rem; font-weight: 600; line-height: 1.25; scroll-margin-top: 4rem; text-wrap: balance; }
+  :is(.training-part, .training-page .notice):focus { outline: none; }
+  .training-step h3, .training-review h3 { margin-top: 0.5rem; font-size: 1.0625rem; font-weight: 600; }
+  .training-example { display: grid; gap: 0.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-md); background: var(--color-surface); }
+  .training-example h3 { margin-top: 0; }
+  .training-questions { display: grid; }
+  .training-questions > li { padding-block: 1rem; border-top: 1px solid var(--color-border-subtle); }
+  /* Not a grid: in WebKit the legend of a grid keeps its old width when the page narrows (issue 728). */
+  .training-questions fieldset { min-width: 0; }
+  .training-questions legend { float: inline-start; width: 100%; padding: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .training-options { clear: both; display: grid; gap: 0.25rem; padding-top: 0.5rem; }
+  .training-options label { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 2.75rem; padding: 0.625rem 0.75rem; border-radius: var(--radius-sm); cursor: pointer; }
+  .training-options label:hover, .training-options label:has(:checked) { background: var(--color-surface); }
+  .training-options label input { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0.125rem 0 0; accent-color: var(--color-link); }
+  .training-review ul { display: grid; margin-top: 0.5rem; }
+  .training-review li { display: grid; gap: 0.25rem; padding-block: 0.875rem; border-top: 1px solid var(--color-border-subtle); overflow-wrap: anywhere; }
+  .training-verdict { display: flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 600; }
+  .training-verdict[data-right="false"] { color: var(--color-danger); }
+  .training-verdict[data-right="true"] { color: var(--color-success); }
+  .report-form textarea { font-family: inherit; font-size: 1rem; }
 }

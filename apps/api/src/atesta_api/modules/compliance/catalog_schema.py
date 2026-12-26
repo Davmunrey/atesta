@@ -223,11 +223,15 @@ class TermLabel(Content):
     en: Text
 
 
+ClockKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,39}$")]
+
+
 class ReportingClock(Content):
     """A reporting deadline copied from the official text (recorded-routines spec). It starts when
     the organization became aware of the incident, when it classified the incident as significant
     (`starts: classified`), or when the clock named in `after` was met. A classified clock may
-    keep an outer limit in hours from awareness, which lapses when classification is later."""
+    keep an outer limit in hours from awareness, which lapses when classification is later. A clock
+    may instead need, or start from, a situation the pack names (incident-situations spec)."""
 
     key: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,39}$")]
     title_es: Text
@@ -235,9 +239,11 @@ class ReportingClock(Content):
     hours: Annotated[int, Field(ge=1, le=8760)] | None = None
     months: Annotated[int, Field(ge=1, le=36)] | None = None
     after: Text | None = None
-    starts: Literal["aware", "classified"] = "aware"
+    starts: ClockKey = "aware"  # or "classified", or a situation of the pack
     outer_limit_hours: Annotated[int, Field(ge=1, le=8760)] | None = None
-    needs: Literal["significant", "personal_data"]
+    needs: ClockKey  # "significant", "personal_data" or a situation of the pack
+    # Situations whose own clock replaces this one (incident-situations spec).
+    unless: list[ClockKey] = Field(default_factory=list)
     requirement: Text
 
     @model_validator(mode="after")
@@ -277,6 +283,18 @@ class IncidentCriterion(Content):
         if (self.requirement is None) == (self.text is None):
             raise ValueError("an incident criterion names a requirement or an official text")
         return self
+
+
+class IncidentSituation(Content):
+    """A case of an act with deadlines of its own, which a person records on an incident with the
+    time it was known (incident-situations spec). `after` offers it once that other one is
+    recorded. The official text says what counts; the person decides (ADR-005)."""
+
+    key: ClockKey
+    title_es: Text
+    title_en: Text
+    after: ClockKey | None = None
+    text: CriterionText
 
 
 class MaturityLevel(Content):
@@ -364,13 +382,20 @@ class PackContext(Content):
     incident_criteria: list[IncidentCriterion] = Field(default_factory=list)
     maturity_scale: MaturityScale | None = None
     incident_exchange: IncidentExchange | None = None
+    incident_situations: list[IncidentSituation] = Field(default_factory=list)
 
     def stored(self) -> dict[str, Any]:
         """The content as fingerprinted and stored. A pack without the fields that came later
         keeps the content it had, so it stays importable under the same version."""
         later = {"maturity_scale", "incident_exchange"}
         absent = {name for name in later if getattr(self, name) is None}
-        return self.model_dump(mode="json", exclude=absent)
+        if not self.incident_situations:
+            absent.add("incident_situations")
+        content = self.model_dump(mode="json", exclude=absent)
+        for clock in content["reporting_clocks"]:
+            if not clock["unless"]:
+                del clock["unless"]
+        return content
 
 
 class PackMetadata(Content):

@@ -2,21 +2,19 @@
 
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { type FormEvent, useId, useState } from "react";
-import { type TrainingCampaign, useCreateTraining, useTrainingCampaigns } from "@/lib/api/routines";
-import { type Membership, orgHome, orgTrainingCampaign } from "@/lib/org";
-import { canReviewControls } from "@/lib/permissions";
+import { type TrainingCampaign, useTrainingCampaigns } from "@/lib/api/routines";
+import { type Membership, orgHome, orgTrainingCampaign, orgTrainingPeople } from "@/lib/org";
+import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
-import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
-import { LinkOnce } from "./link-once";
-import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { CreateButton, useCreatePanel } from "./create-panel";
+import { CreateTraining } from "./training-create";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { isoToday } from "@/lib/today";
 
 const utcDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
-/** Training acknowledgements (recorded-routines spec): a shared link, confirmations, evidence. */
+/** Trainings (recorded-routines and employee-training specs): who has to complete each, and evidence. */
 export function TrainingView({ org }: { org: Membership }) {
   const t = useTranslations("routines.training");
   const list = useTrainingCampaigns(org.organization_id);
@@ -24,8 +22,9 @@ export function TrainingView({ org }: { org: Membership }) {
   const form = useCreatePanel();
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
-      actions={canReviewControls(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
-    {canReviewControls(org.role) ? <CreateCampaign orgId={org.organization_id} panel={form} /> : null}
+      actions={isContributor(org.role) ? <><Link href={orgTrainingPeople(org.organization_id)} className="dashboard-button">{t("peopleLink")}</Link>
+        {canReviewControls(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null}</> : null} />
+    {canReviewControls(org.role) ? <CreateTraining orgId={org.organization_id} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.training(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
@@ -34,7 +33,7 @@ export function TrainingView({ org }: { org: Membership }) {
           <thead><tr><th scope="col">{t("campaign")}</th><th scope="col">{t("people")}</th><th scope="col">{t("state")}</th></tr></thead>
           <tbody>{list.data.map((c) => <tr key={c.id}>
             <td data-label={t("campaign")}><Link href={orgTrainingCampaign(org.organization_id, c.id)} className="text-link underline">{c.title}</Link></td>
-            <td data-label={t("people")} className="tabular-nums">{t("count", { count: c.acknowledged })}</td>
+            <td data-label={t("people")} className="tabular-nums">{typeof c.expected === "number" ? t("progress", { done: c.expected - (c.missing ?? 0), people: c.expected }) : t("count", { count: c.acknowledged })}</td>
             <td data-label={t("state")}><CampaignState campaign={c} /></td>
           </tr>)}</tbody>
         </table></div>}
@@ -53,30 +52,4 @@ export function CampaignState({ campaign }: { campaign: TrainingCampaign }) {
   return ended
     ? <Badge state="trainingEnded">{t("ended", { date: day(campaign.closes_on) })}</Badge>
     : <Badge state="trainingOpen">{t("closesOn", { date: day(campaign.closes_on) })}</Badge>;
-}
-
-function CreateCampaign({ orgId, panel }: { orgId: string; panel: CreateState }) {
-  const t = useTranslations("routines.training");
-  const create = useCreateTraining(orgId);
-  const ids = { title: useId(), url: useId(), closes: useId() };
-  const [link, setLink] = useState<string | null>(null);
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    create.mutate({
-      title: String(data.get("title") ?? ""), material_url: String(data.get("material_url") ?? ""),
-      closes_on: String(data.get("closes_on") ?? ""),
-    }, { onSuccess: (created) => { form.reset(); setLink(created.link); } });
-  }
-  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
-    <form onSubmit={submit} className="routine-form">
-      <span><label htmlFor={ids.title}>{t("campaignTitle")}</label><input id={ids.title} name="title" required maxLength={200} /></span>
-      <span><label htmlFor={ids.url}>{t("material")}</label><input id={ids.url} name="material_url" type="url" required pattern="https://.+" maxLength={2000} /></span>
-      <span><label htmlFor={ids.closes}>{t("closes")}</label><input id={ids.closes} name="closes_on" type="date" required min={isoToday()} /></span>
-      <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
-      {create.isError ? <ErrorMessage error={create.error} /> : null}
-    </form>
-    {link ? <LinkOnce key={link} link={link} title={t("linkTitle")} help={t("linkHelp")} label={t("linkLabel")} copy={t("copy")} copied={t("copied")} /> : null}
-  </CreatePanel>;
 }

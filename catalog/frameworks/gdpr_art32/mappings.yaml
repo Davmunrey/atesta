@@ -1,4 +1,304 @@
 mappings:
+- requirement_id: c2.art5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_5
+  reviewed_by: null
+- requirement_id: c2.art5
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c2.art5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_5
+  reviewed_by: null
+- requirement_id: c2.art5
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c2.art5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_5
+  reviewed_by: null
+- requirement_id: c2.art6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_6
+  reviewed_by: null
+- requirement_id: c2.art7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_7
+  reviewed_by: null
+- requirement_id: c2.art8
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_8
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_9
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c2.art9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_9
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c2.art9.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_9
+  reviewed_by: null
+- requirement_id: c2.art10
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_10
+  reviewed_by: null
+- requirement_id: c2.art10
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c2.art10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_10
+  reviewed_by: null
+- requirement_id: c2.art11
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c2.art11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_11
+  reviewed_by: null
+- requirement_id: c2.art11
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c2.art11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_11
+  reviewed_by: null
+- requirement_id: c3.art12
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art12. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_12
+  reviewed_by: null
+- requirement_id: c3.art13
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_13
+  reviewed_by: null
+- requirement_id: c3.art14
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art14. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_14
+  reviewed_by: null
+- requirement_id: c3.art15
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_15
+  reviewed_by: null
+- requirement_id: c3.art15
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3.art15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_15
+  reviewed_by: null
+- requirement_id: c3.art16
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_16
+  reviewed_by: null
+- requirement_id: c3.art16
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3.art16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_16
+  reviewed_by: null
+- requirement_id: c3.art17
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_17
+  reviewed_by: null
+- requirement_id: c3.art17
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3.art17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_17
+  reviewed_by: null
+- requirement_id: c3.art17
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of c3.art17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_17
+  reviewed_by: null
+- requirement_id: c3.art18
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_18
+  reviewed_by: null
+- requirement_id: c3.art18
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3.art18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_18
+  reviewed_by: null
+- requirement_id: c3.art19
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art19. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_19
+  reviewed_by: null
+- requirement_id: c3.art19
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c3.art19. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_19
+  reviewed_by: null
+- requirement_id: c3.art20
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_20
+  reviewed_by: null
+- requirement_id: c3.art20
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3.art20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_20
+  reviewed_by: null
+- requirement_id: c3.art21
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art21. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_21
+  reviewed_by: null
+- requirement_id: c3.art22
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3.art22. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_22
+  reviewed_by: null
+- requirement_id: c3.art22
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3.art22. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_22
+  reviewed_by: null
+- requirement_id: c4s1.art24
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c4s1.art24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_24
+  reviewed_by: null
+- requirement_id: c4s1.art24
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_24
+  reviewed_by: null
+- requirement_id: c4s1.art24
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of c4s1.art24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_24
+  reviewed_by: null
+- requirement_id: c4s1.art25
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_25
+  reviewed_by: null
+- requirement_id: c4s1.art25
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of c4s1.art25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_25
+  reviewed_by: null
+- requirement_id: c4s1.art25
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c4s1.art25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_25
+  reviewed_by: null
+- requirement_id: c4s1.art26
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art26. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_26
+  reviewed_by: null
+- requirement_id: c4s1.art26
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c4s1.art26. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_26
+  reviewed_by: null
+- requirement_id: c4s1.art27
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art27. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_27
+  reviewed_by: null
+- requirement_id: c4s1.art28
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c4s1.art28. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_28
+  reviewed_by: null
+- requirement_id: c4s1.art28
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art28. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_28
+  reviewed_by: null
+- requirement_id: c4s1.art29
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of c4s1.art29.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_29
+  reviewed_by: null
+- requirement_id: c4s1.art29
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of c4s1.art29. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_29
+  reviewed_by: null
+- requirement_id: c4s1.art29
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art29. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_29
+  reviewed_by: null
+- requirement_id: c4s1.art30
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art30. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_30
+  reviewed_by: null
+- requirement_id: c4s1.art30
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of c4s1.art30.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_30
+  reviewed_by: null
+- requirement_id: c4s1.art31
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s1.art31. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_31
+  reviewed_by: null
+- requirement_id: c4s1.art31
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c4s1.art31. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_31
+  reviewed_by: null
 - requirement_id: art32.1a
   control_id: ctl.cryptography_review
   rationale: Candidate documentary review for art32.1a; the evidence must be checked against the complete
@@ -157,69 +457,82 @@ mappings:
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.privileged_accounts
-  rationale: "Candidate: tenant settings for privileged accounts (count, dedication, phishing-resistant MFA, PIM approval, recovery). Who holds each role and why needs documentary review."
+  rationale: 'Candidate: tenant settings for privileged accounts (count, dedication, phishing-resistant
+    MFA, PIM approval, recovery). Who holds each role and why needs documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.user_authentication
-  rationale: "Candidate: tenant-wide MFA and authentication method settings. Exclusions, service accounts and the credential lifecycle need documentary review."
+  rationale: 'Candidate: tenant-wide MFA and authentication method settings. Exclusions, service accounts
+    and the credential lifecycle need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.sign_in_controls
-  rationale: "Candidate: sign-in risk and session duration policies. Licence-dependent coverage and exceptions need documentary review."
+  rationale: 'Candidate: sign-in risk and session duration policies. Licence-dependent coverage and exceptions
+    need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.m365_external_sharing
-  rationale: "Candidate: external sharing and guest settings in SharePoint, OneDrive and Entra. Individual sites and links already shared need documentary review."
+  rationale: 'Candidate: external sharing and guest settings in SharePoint, OneDrive and Entra. Individual
+    sites and links already shared need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.email_protection
-  rationale: "Candidate: DMARC enforcement and Gmail anti-spoofing and attachment protections. Defender checks that need PowerShell do not run yet; they need documentary review."
+  rationale: 'Candidate: DMARC enforcement and Gmail anti-spoofing and attachment protections. Defender
+    checks that need PowerShell do not run yet; they need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.conditional_access_coverage
-  rationale: "Candidate: Conditional Access coverage, exclusions and hygiene. Justified exceptions and licence-dependent policies need documentary review."
+  rationale: 'Candidate: Conditional Access coverage, exclusions and hygiene. Justified exceptions and
+    licence-dependent policies need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.device_management
-  rationale: "Candidate: device compliance, registration and managed-device access settings. The device inventory, encryption and patching need documentary review."
+  rationale: 'Candidate: device compliance, registration and managed-device access settings. The device
+    inventory, encryption and patching need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.app_governance
-  rationale: "Candidate: app consent, registration and credential settings, and legacy access. What each app does with data needs documentary review."
+  rationale: 'Candidate: app consent, registration and credential settings, and legacy access. What each
+    app does with data needs documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: David Muñoz
   reviewed_on: 2026-11-23
 - requirement_id: art32.1b
   control_id: ctl.password_and_recovery
-  rationale: "Candidate: password, lockout and recovery settings. They complement MFA; the credential lifecycle needs documentary review."
+  rationale: 'Candidate: password, lockout and recovery settings. They complement MFA; the credential
+    lifecycle needs documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.workspace_collaboration
-  rationale: "Candidate: Google Workspace external sharing, DLP and mail delegation settings. Files and links already shared need documentary review."
+  rationale: 'Candidate: Google Workspace external sharing, DLP and mail delegation settings. Files and
+    links already shared need documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.directory_governance
-  rationale: "Candidate: directory settings for group and tenant creation, scheduled access reviews and admin portals. Whether reviews are done needs documentary review."
+  rationale: 'Candidate: directory settings for group and tenant creation, scheduled access reviews and
+    admin portals. Whether reviews are done needs documentary review.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: null
 - requirement_id: art32.1b
   control_id: ctl.m365_mail_threat_policies
-  rationale: "Candidate: Defender for Office 365 and Exchange mail-flow policies. Mirrors ctl.email_protection. Needs PowerShell; no result until it is granted."
+  rationale: 'Candidate: Defender for Office 365 and Exchange mail-flow policies. Mirrors ctl.email_protection.
+    Needs PowerShell; no result until it is granted.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: David Muñoz
   reviewed_on: 2026-11-23
 - requirement_id: art32.1b
   control_id: ctl.teams_external_access
-  rationale: "Candidate: Teams external access and meeting policies. Mirrors ctl.m365_external_sharing. Needs PowerShell; no result until it is granted."
+  rationale: 'Candidate: Teams external access and meeting policies. Mirrors ctl.m365_external_sharing.
+    Needs PowerShell; no result until it is granted.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
   reviewed_by: David Muñoz
   reviewed_on: 2026-11-23
@@ -271,4 +584,124 @@ mappings:
     applications" observe settings related to art32.1a in the connected applications only. They never
     settle the requirement on their own.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_32
+  reviewed_by: null
+- requirement_id: c4s3.art35
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s3.art35. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_35
+  reviewed_by: null
+- requirement_id: c4s3.art35
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c4s3.art35.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_35
+  reviewed_by: null
+- requirement_id: c4s3.art36
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s3.art36. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_36
+  reviewed_by: null
+- requirement_id: c4s3.art36
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c4s3.art36.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_36
+  reviewed_by: null
+- requirement_id: c4s4.art37
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s4.art37. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_37
+  reviewed_by: null
+- requirement_id: c4s4.art37
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c4s4.art37. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_37
+  reviewed_by: null
+- requirement_id: c4s4.art38
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s4.art38. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_38
+  reviewed_by: null
+- requirement_id: c4s4.art38
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c4s4.art38. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_38
+  reviewed_by: null
+- requirement_id: c4s4.art39
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4s4.art39. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_39
+  reviewed_by: null
+- requirement_id: c4s4.art39
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of c4s4.art39. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_39
+  reviewed_by: null
+- requirement_id: c4s4.art39
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of c4s4.art39.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_39
+  reviewed_by: null
+- requirement_id: c5.art44
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c5.art44. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_44
+  reviewed_by: null
+- requirement_id: c5.art44
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c5.art44. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_44
+  reviewed_by: null
+- requirement_id: c5.art45
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c5.art45. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_45
+  reviewed_by: null
+- requirement_id: c5.art45
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c5.art45. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_45
+  reviewed_by: null
+- requirement_id: c5.art46
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c5.art46. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_46
+  reviewed_by: null
+- requirement_id: c5.art46
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c5.art46. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_46
+  reviewed_by: null
+- requirement_id: c5.art48
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c5.art48. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_48
+  reviewed_by: null
+- requirement_id: c5.art48
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c5.art48. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_48
+  reviewed_by: null
+- requirement_id: c5.art49
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c5.art49. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504#art_49
   reviewed_by: null

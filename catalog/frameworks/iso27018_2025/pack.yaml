@@ -1,0 +1,76 @@
+id: iso27018_2025
+name: ISO/IEC 27018:2025
+version: 2025.draft1
+jurisdiction: international; voluntary
+source: https://www.iso.org/standard/27018
+license_notes: ISO/IEC standards are copyrighted. The pack stores identifiers only, with titles and guides
+  written by Grulla. No clause, control text or control title is reproduced.
+status: draft
+attributes:
+  content_state: reference
+  assessment_enabled: false
+  summary_es: Los 25 controles del anexo A para proveedores de nube pública que tratan datos personales
+    por cuenta de sus clientes, cada uno con una guía escrita por Grulla y las evidencias que conviene
+    reunir. No contiene el texto de la norma. Mapeos candidatos pendientes de revisión cualificada.
+  summary_en: The 25 controls of Annex A for public cloud providers that process personal data on behalf
+    of their customers, each with a guide written by Grulla and the evidence worth gathering. It does
+    not contain the text of the standard. Candidate mappings await qualified review.
+  scope_es: Enumera los servicios en la nube en los que tratas datos personales por encargo de clientes.
+  scope_en: List the cloud services in which you process personal data on behalf of customers.
+  applicability_es: 'Se usa junto a ISO/IEC 27001: estos controles se añaden a los de su anexo A. Si no
+    tratas datos personales por encargo, no te corresponde.'
+  applicability_en: 'It is used alongside ISO/IEC 27001: these controls are added to those of its Annex
+    A. If you do not process personal data on behalf of others, it does not concern you.'
+  limitations_es: No incluye la orientación que la norma añade a los controles de ISO/IEC 27002; esos
+    controles se trabajan en el marco ISO/IEC 27001. Faltan la revisión cualificada de guías y mapeos
+    y el texto de la norma, que debes consultar en una copia con licencia. El certificado solo lo emite
+    una entidad independiente.
+  limitations_en: It does not include the guidance the standard adds to the ISO/IEC 27002 controls; those
+    controls are worked on in the ISO/IEC 27001 framework. Qualified review of guides and mappings is
+    missing, as is the text of the standard, which you must read in a licensed copy. Only an independent
+    body issues the certificate.
+  preparation_controls:
+  - ctl.privacy_management
+  - ctl.information_handling
+  - ctl.media_handling
+  - ctl.incident_response
+  - ctl.supplier_cloud_review
+  - ctl.security_governance
+  - ctl.people_awareness
+  - ctl.continuity_restore
+  - ctl.activity_logging_review
+  - ctl.cryptography_review
+  - ctl.device_management
+  - ctl.security_architecture
+  - ctl.access_review
+  - ctl.authentication_review
+  - ctl.directory_governance
+  - ctl.privileged_accounts
+  source_refs:
+  - https://www.iso.org/standard/27018
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: A.2
+    title: A.2 · Derechos de las personas
+    title_en: A.2 · People's rights
+  - prefix: A.3
+    title: A.3 · Para qué se usan los datos
+    title_en: A.3 · What the data is used for
+  - prefix: A.5
+    title: A.5 · Restos temporales
+    title_en: A.5 · Temporary leftovers
+  - prefix: A.6
+    title: A.6 · Entregas a terceros
+    title_en: A.6 · Handovers to others
+  - prefix: A.8
+    title: A.8 · Transparencia
+    title_en: A.8 · Openness
+  - prefix: A.10
+    title: A.10 · Responder ante el cliente
+    title_en: A.10 · Answering to the customer
+  - prefix: A.11
+    title: A.11 · Medidas de seguridad
+    title_en: A.11 · Security measures
+  - prefix: A.12
+    title: A.12 · Dónde están y adónde van
+    title_en: A.12 · Where data is and where it goes

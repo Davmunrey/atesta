@@ -1,0 +1,244 @@
+id: eu_cra
+name: Cyber Resilience Act
+version: 2024-2847.draft1
+jurisdiction: EU
+source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
+  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. The essential requirements
+  of Annex I and the articles that bind manufacturers, importers, distributors and open-source software
+  stewards are imported; coverage.yaml accounts for the rest.
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: '36 requisitos oficiales del Reglamento de Ciberresiliencia para productos con elementos
+    digitales, también programas informáticos: propiedades de seguridad, gestión de vulnerabilidades,
+    notificación, documentación y conformidad, en español e inglés. Mapeos candidatos pendientes de revisión
+    cualificada.'
+  summary_en: '36 official requirements of the Cyber Resilience Act for products with digital elements,
+    software included: security properties, vulnerability handling, reporting, documentation and conformity,
+    in Spanish and English. Candidate mappings await qualified review.'
+  scope_es: 'Enumera los productos con elementos digitales que comercializas en la Unión, sus versiones
+    y tu papel en cada uno: fabricante, representante, importador, distribuidor o administrador de programas
+    de código abierto.'
+  scope_en: 'List the products with digital elements you make available in the Union, their versions and
+    your role in each: manufacturer, authorised representative, importer, distributor or open-source software
+    steward.'
+  applicability_es: 'El artículo 2 fija el ámbito y sus exclusiones, y el artículo 3 define producto y
+    tratamiento de datos a distancia: un servicio en la nube que no forma parte de un producto puede quedar
+    fuera, y conviene consultarlo. Según el artículo 71, el Reglamento se aplica desde el 11 de diciembre
+    de 2027 y el artículo 14, sobre notificación, desde el 11 de septiembre de 2026.'
+  applicability_en: 'Article 2 sets the scope and its exclusions, and Article 3 defines product and remote
+    data processing: a cloud service that is not part of a product may fall outside, and it is worth taking
+    advice. Under Article 71 the Regulation applies from 11 December 2027 and Article 14, on reporting,
+    from 11 September 2026.'
+  limitations_es: No clasifica tus productos en las listas de los anexos III y IV ni sustituye la evaluación
+    de la conformidad. Grulla calcula los plazos de notificación del artículo 14 en el registro de incidentes,
+    pero no envía avisos a la plataforma única. Faltan los actos de ejecución, las normas armonizadas
+    y la revisión cualificada.
+  limitations_en: It does not classify your products under the lists of Annexes III and IV and does not
+    replace the conformity assessment. Grulla computes the reporting time limits of Article 14 in the
+    incident register, but sends no notification to the single platform. Implementing acts, harmonised
+    standards and qualified review are missing.
+  preparation_controls:
+  - ctl.risk_analysis
+  - ctl.change_vulnerability_review
+  - ctl.security_architecture
+  - ctl.security_testing
+  - ctl.secure_configuration
+  - ctl.access_review
+  - ctl.authentication_review
+  - ctl.activity_logging_review
+  - ctl.cryptography_review
+  - ctl.information_handling
+  - ctl.processing_integrity
+  - ctl.privacy_management
+  - ctl.capacity_resilience
+  - ctl.continuity_restore
+  - ctl.threat_monitoring
+  - ctl.media_handling
+  - ctl.asset_inventory
+  - ctl.supplier_cloud_review
+  - ctl.incident_response
+  - ctl.product_conformity
+  source_refs:
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2847
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: anx1p1
+    title: Parte I Requisitos de ciberseguridad relativos a las propiedades de los productos con elementos
+      digitales
+    title_en: Part I Cybersecurity requirements relating to the properties of products with digital elements
+  - prefix: anx1p2
+    title: Parte II Requisitos de gestión de las vulnerabilidades
+    title_en: Part II Vulnerability handling requirements
+  - prefix: c2
+    title: Obligaciones de los operadores económicos y disposiciones relativas a los programas informáticos
+      libres y de código abierto
+    title_en: Obligations of economic operators and provisions in relation to free and open-source software
+  - prefix: c3
+    title: Conformidad del producto con elementos digitales
+    title_en: Conformity of the product with digital elements
+  - prefix: anx2
+    title: Información e instrucciones para el usuario
+    title_en: Information and instructions to the user
+  - prefix: anx5
+    title: Declaración UE de conformidad
+    title_en: EU declaration of conformity
+  - prefix: anx7
+    title: Contenido de la documentación técnica
+    title_en: Content of the technical documentation
+  incident_situations:
+  - key: exploited_vulnerability
+    title_es: Vulnerabilidad aprovechada activamente en un producto propio
+    title_en: Actively exploited vulnerability in a product of yours
+    text:
+      section: Artículo 3, punto 42, y artículo 14, apartado 1
+      title_es: Artículo 3, punto 42, y artículo 14, apartado 1
+      title_en: Article 3(42) and Article 14(1)
+      official_text_es: '42) «vulnerabilidad aprovechada activamente»: vulnerabilidad respecto de la cual
+        existen pruebas fiables de que un agente malintencionado la ha aprovechado en un sistema sin autorización
+        del propietario del sistema;
+
+
+        1. Los fabricantes notificarán simultáneamente al CSIRT designado como coordinador, de conformidad
+        con el apartado 7 del presente artículo, y a la ENISA cualquier vulnerabilidad aprovechada activamente
+        presente en el producto con elementos digitales de la que tengan conocimiento. El fabricante notificará
+        dicha vulnerabilidad aprovechada activamente a través de la plataforma única de notificación establecida
+        en virtud del artículo 16.'
+      official_text_en: '(42) ‘actively exploited vulnerability’ means a vulnerability for which there
+        is reliable evidence that a malicious actor has exploited it in a system without permission of
+        the system owner;
+
+
+        1. A manufacturer shall notify any actively exploited vulnerability contained in the product with
+        digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator,
+        in accordance with paragraph 7 of this Article, and to ENISA. The manufacturer shall notify that
+        actively exploited vulnerability via the single reporting platform established pursuant to Article
+        16.'
+      source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+      source_sha256: 0e869e302e4c4a4a7e16d2d80f6e67ff04e7ea9a5375fbd7ebecfca539a43eb2
+  - key: fix_available
+    title_es: Medida correctora o paliativa disponible para esa vulnerabilidad
+    title_en: Corrective or mitigating measure available for that vulnerability
+    after: exploited_vulnerability
+    text:
+      section: Artículo 14, apartado 2, letra c)
+      title_es: Artículo 14, apartado 2, letra c)
+      title_en: Article 14(2)(c)
+      official_text_es: 'c) a menos que ya se haya facilitado la información pertinente, un informe final,
+        a más tardar catorce días después de que se disponga de una medida correctora o paliativa, que
+        incluya, como mínimo, lo siguiente:
+
+
+        i) una descripción de la vulnerabilidad, que incluya su gravedad y sus repercusiones,
+
+
+        ii) cuando se disponga de ella, información relativa a cualquier agente malintencionado que haya
+        aprovechado o esté aprovechando la vulnerabilidad,
+
+
+        iii) detalles sobre la actualización de seguridad u otras medidas correctoras disponibles para
+        subsanar la vulnerabilidad.'
+      official_text_en: '(c) unless the relevant information has already been provided, a final report,
+        no later than 14 days after a corrective or mitigating measure is available, including at least
+        the following:
+
+
+        (i) a description of the vulnerability, including its severity and impact;
+
+
+        (ii) where available, information concerning any malicious actor that has exploited or that is
+        exploiting the vulnerability;
+
+
+        (iii) details about the security update or other corrective measures that have been made available
+        to remedy the vulnerability.'
+      source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+      source_sha256: a0e6119b122484cacc9d0f0ceb479badd800caa5ba9f2693f45e0b7bc6ef455b
+  - key: severe_incident
+    title_es: Incidente grave que repercute en la seguridad de un producto propio
+    title_en: Severe incident with an impact on the security of a product of yours
+    text:
+      section: Artículo 14, apartados 3 y 5
+      title_es: Artículo 14, apartados 3 y 5
+      title_en: Article 14(3) and (5)
+      official_text_es: '3. Los fabricantes notificarán simultáneamente al CSIRT designado como coordinador,
+        de conformidad con el apartado 7 del presente artículo, y a la ENISA cualquier incidente grave
+        que repercuta en la seguridad de un producto con elementos digitales del que tengan conocimiento.
+        El fabricante notificará dicho incidente a través de la plataforma única de notificación establecida
+        en virtud del artículo 16.
+
+
+        5. A efectos del apartado 3, un incidente que repercuta en la seguridad de un producto con elementos
+        digitales se considerará grave cuando:
+
+
+        a) afecte o puede afectar negativamente a la capacidad de un producto con elementos digitales
+        para proteger la disponibilidad, autenticidad, integridad o confidencialidad de datos o funciones
+        sensibles o importantes, o
+
+
+        b) haya llevado o pueda llevar a la introducción o ejecución de código malicioso en un producto
+        con elementos digitales o en la red y los sistemas de información de un usuario del producto con
+        elementos digitales.'
+      official_text_en: '3. A manufacturer shall notify any severe incident having an impact on the security
+        of the product with digital elements that it becomes aware of simultaneously to the CSIRT designated
+        as coordinator, in accordance with paragraph 7 of this Article, and to ENISA. The manufacturer
+        shall notify that incident via the single reporting platform established pursuant to Article 16.
+
+
+        5. For the purposes of paragraph 3, an incident having an impact on the security of the product
+        with digital elements shall be considered to be severe where:
+
+
+        (a) it negatively affects or is capable of negatively affecting the ability of a product with
+        digital elements to protect the availability, authenticity, integrity or confidentiality of sensitive
+        or important data or functions; or
+
+
+        (b) it has led or is capable of leading to the introduction or execution of malicious code in
+        a product with digital elements or in the network and information systems of a user of the product
+        with digital elements.'
+      source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+      source_sha256: aa8792e6d08e77fd406c259b52bf72437998d6b34c63474b0f0a0abfef7ac90d
+  reporting_clocks:
+  - key: vulnerability_early_warning
+    title_es: Alerta temprana de la vulnerabilidad
+    title_en: Early warning of the vulnerability
+    hours: 24
+    needs: exploited_vulnerability
+    requirement: c2.art14
+  - key: vulnerability_notification
+    title_es: Notificación de la vulnerabilidad
+    title_en: Vulnerability notification
+    hours: 72
+    needs: exploited_vulnerability
+    requirement: c2.art14
+  - key: vulnerability_final_report
+    title_es: Informe final de la vulnerabilidad (14 días desde la medida correctora)
+    title_en: Final report on the vulnerability (14 days from the corrective measure)
+    hours: 336
+    starts: fix_available
+    needs: exploited_vulnerability
+    requirement: c2.art14
+  - key: incident_early_warning
+    title_es: Alerta temprana del incidente del producto
+    title_en: Early warning of the product incident
+    hours: 24
+    needs: severe_incident
+    requirement: c2.art14
+  - key: incident_notification
+    title_es: Notificación del incidente del producto
+    title_en: Product incident notification
+    hours: 72
+    needs: severe_incident
+    requirement: c2.art14
+  - key: incident_final_report
+    title_es: Informe final del incidente del producto
+    title_en: Final report on the product incident
+    months: 1
+    after: incident_notification
+    needs: severe_incident
+    requirement: c2.art14

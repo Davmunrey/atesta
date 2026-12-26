@@ -198,6 +198,16 @@
     }
   },
   "rehearsal": {
+    "framework": "ens_rd311_2022",
+    "example": {
+      "framework": "iso27001_2022",
+      "questions": {
+        "A.5.18": "accounts_to_remove",
+        "A.5.22": "supplier_unreviewed",
+        "A.5.12": "unanswered",
+        "A.6.3": "training_reach"
+      }
+    },
     "seed": "7de5ede4-001b-5319-8013-075e642ce146",
     "sample": [
       "mp.info.5",

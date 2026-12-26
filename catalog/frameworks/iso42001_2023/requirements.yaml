@@ -1,0 +1,1149 @@
+# Identifiers of the standard with titles and guides written by Grulla (reference-packs spec).
+# This is not the text of the standard, which is copyrighted and never stored here.
+requirements:
+- id: '4.1'
+  title_es: Qué rodea y condiciona al SGIA
+  title_en: What surrounds and shapes the AIMS
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Anota los factores internos y externos que afectan a la inteligencia artificial: negocio,
+      tecnología, leyes, clientes. Aclara también tu papel: desarrollas, vendes o usas sistemas de IA.
+
+
+      Evidencia: análisis de contexto con fecha y papel de la organización en cada servicio.'
+    guidance_en: 'Note the internal and external factors that affect artificial intelligence: business,
+      technology, law, customers. Settle your role too: you develop, sell or use AI systems.
+
+
+      Evidence: dated context analysis and the organization''s role in each service.'
+    section: '4.1'
+- id: '4.2'
+  title_es: A quién le importa y qué espera
+  title_en: Who cares about it and what they expect
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Enumera a los usuarios, las personas afectadas, clientes, autoridades y proveedores
+      y apunta qué pide cada uno y si el SGIA lo asume.
+
+
+      Evidencia: registro de partes con sus exigencias y la decisión tomada.'
+    guidance_en: 'List users, the people affected, customers, authorities and suppliers and note what
+      each one asks for and whether the AIMS takes it on.
+
+
+      Evidence: register of parties with their demands and the decision made.'
+    section: '4.2'
+- id: '4.3'
+  title_es: Hasta dónde llega el SGIA
+  title_en: Where the AIMS starts and stops
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Decide qué servicios, equipos y sistemas entran y explica las fronteras con terceros.
+      Lo que el cliente compra debería estar dentro.
+
+
+      Evidencia: alcance aprobado, con interfaces y exclusiones razonadas.'
+    guidance_en: 'Decide which services, teams and systems are in, and explain the borders with third
+      parties. What the customer buys should be inside.
+
+
+      Evidence: approved scope, with interfaces and reasoned exclusions.'
+    section: '4.3'
+- id: '4.4'
+  title_es: El SGIA en marcha todo el año
+  title_en: The AIMS running all year round
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Describe los procesos del SGIA, cómo se conectan y quién responde de cada uno. Si ya
+      tienes un sistema de seguridad, comparte con él lo que sea común.
+
+
+      Evidencia: mapa de procesos con responsables y registros de su funcionamiento.'
+    guidance_en: 'Describe the processes of the AIMS, how they connect and who answers for each. If you
+      already have a security system, share with it what is common.
+
+
+      Evidence: process map with owners and records of the processes in operation.'
+    section: '4.4'
+- id: '5.1'
+  title_es: La dirección se implica y se nota
+  title_en: Management is involved, and it shows
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'La dirección fija objetivos, pone medios y pide resultados sobre la inteligencia artificial.
+      Puede delegar tareas, no la responsabilidad.
+
+
+      Evidencia: actas con decisiones y recursos aprobados.'
+    guidance_en: 'Management sets objectives, provides means and asks for results on artificial intelligence.
+      It can delegate tasks, not accountability.
+
+
+      Evidence: minutes with decisions and approved resources.'
+    section: '5.1'
+- id: '5.2'
+  title_es: Política de inteligencia artificial aprobada y conocida
+  title_en: An approved and known artificial intelligence policy
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Escribe una política breve y propia que marque el rumbo y el compromiso de cumplir y
+      mejorar. Compártela dentro y con quien la necesite fuera.
+
+
+      Evidencia: política firmada, con versión, y prueba de su difusión.'
+    guidance_en: 'Write a short policy of your own that sets the direction and the commitment to comply
+      and improve. Share it inside and with outsiders who need it.
+
+
+      Evidence: signed, versioned policy and proof that it was shared.'
+    section: '5.2'
+- id: '5.3'
+  title_es: Quién responde de cada parte del SGIA
+  title_en: Who answers for each part of the AIMS
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Nombra a quien vigila que el SGIA cumple la norma y a quien informa a la dirección.
+      En una pyme puede ser la misma persona.
+
+
+      Evidencia: nombramientos aceptados y matriz de responsabilidades.'
+    guidance_en: 'Name who watches that the AIMS meets the standard and who reports to management. In
+      a small company it can be the same person.
+
+
+      Evidence: accepted appointments and responsibility matrix.'
+    section: '5.3'
+- id: 6.1.1
+  title_es: Qué puede salir mal o bien en el SGIA
+  title_en: What could go wrong or right in the AIMS
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'A partir del contexto, identifica qué podría hacer fallar el sistema de gestión y qué
+      podría mejorarlo. Planifica acciones y mira después si sirvieron.
+
+
+      Evidencia: registro de riesgos y oportunidades del SGIA, con acciones y resultado.'
+    guidance_en: 'Starting from the context, identify what could make the management system fail and what
+      could improve it. Plan actions, then see whether they worked.
+
+
+      Evidence: register of risks and opportunities of the AIMS, with actions and outcome.'
+    section: 6.1.1
+- id: 6.1.2
+  title_es: Un método para valorar los riesgos de la IA
+  title_en: A method for judging AI risks
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Antes de empezar, define cómo puntúas y qué nivel aceptas. Mira el daño para las personas
+      y la sociedad, no solo para la empresa, y da un dueño a cada riesgo.
+
+
+      Evidencia: metodología, criterios de aceptación y valoración con fecha.'
+    guidance_en: 'Before you start, define how you score and the level you accept. Look at the harm to
+      people and society, not only to the company, and give each risk an owner.
+
+
+      Evidence: methodology, acceptance criteria and dated assessment.'
+    section: 6.1.2
+- id: 6.1.3
+  title_es: Qué se hace con cada riesgo y con qué controles
+  title_en: What is done with each risk, and with which controls
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Elige la respuesta a cada riesgo y los controles que necesitas. Compáralos con el anexo
+      A para no olvidar ninguno y justifica en la declaración de aplicabilidad los que incluyes y los
+      que no.
+
+
+      Evidencia: plan de tratamiento aprobado y declaración de aplicabilidad vigente.'
+    guidance_en: 'Choose the response to each risk and the controls you need. Compare them with Annex
+      A so none is forgotten, and justify in the statement of applicability those you include and those
+      you do not.
+
+
+      Evidence: approved treatment plan and current statement of applicability.'
+    section: 6.1.3
+- id: 6.1.4
+  title_es: Qué puede causar cada sistema de IA a las personas
+  title_en: What each AI system can cause to people
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define cómo estudias las consecuencias de un sistema de IA para personas, grupos y sociedad,
+      también si se usa mal. Lleva el resultado a la valoración de riesgos.
+
+
+      Evidencia: procedimiento de evaluación de impacto y evaluaciones con fecha.'
+    guidance_en: 'Define how you study the consequences of an AI system for people, groups and society,
+      misuse included. Take the result into the risk assessment.
+
+
+      Evidence: impact assessment procedure and dated assessments.'
+    section: 6.1.4
+- id: '6.2'
+  title_es: Objetivos de inteligencia artificial que se pueden medir
+  title_en: Objectives for artificial intelligence that can be measured
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Fija pocos objetivos, con medida, plazo, responsable y medios.
+
+
+      Evidencia: tabla de objetivos con medida, meta y seguimiento.'
+    guidance_en: 'Set a few objectives, each with a measure, deadline, owner and means.
+
+
+      Evidence: table of objectives with measure, target and follow-up.'
+    section: '6.2'
+- id: '6.3'
+  title_es: Cambiar el SGIA con un plan
+  title_en: Changing the AIMS to a plan
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Cuando cambie el sistema de gestión, decide antes qué se hará, quién y con qué efectos.
+
+
+      Evidencia: registro de cambios con análisis previo y aprobación.'
+    guidance_en: 'When the management system changes, decide beforehand what will be done, by whom and
+      with what effects.
+
+
+      Evidence: log of changes with prior analysis and approval.'
+    section: '6.3'
+- id: '7.1'
+  title_es: Medios suficientes para sostener el SGIA
+  title_en: Enough means to keep the AIMS going
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Calcula cuánta gente, tiempo y dinero cuesta mantenerlo, y asegúralo.
+
+
+      Evidencia: presupuesto aprobado y dedicación asignada.'
+    guidance_en: 'Work out how many people, how much time and money it takes, and secure it.
+
+
+      Evidence: approved budget and assigned time.'
+    section: '7.1'
+- id: '7.2'
+  title_es: Saber demostrable de quien hace el trabajo
+  title_en: Provable knowledge of those doing the work
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define qué debe saber cada puesto sobre la inteligencia artificial, compáralo con lo
+      que sabe la persona y cubre la diferencia.
+
+
+      Evidencia: perfiles, formación recibida y comprobación de su eficacia.'
+    guidance_en: 'Define what each role must know about artificial intelligence, compare it with what
+      the person knows, and close the gap.
+
+
+      Evidence: role profiles, training received and a check that it worked.'
+    section: '7.2'
+- id: '7.3'
+  title_es: Cada persona sabe qué le toca y por qué
+  title_en: Everyone knows their part and why
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Quien trabaja para ti conoce la política, cómo contribuye y qué pasa si no la sigue.
+      El auditor lo comprobará preguntando.
+
+
+      Evidencia: campañas, acuses de lectura y resultados de cuestionarios.'
+    guidance_en: 'Anyone working for you knows the policy, how they contribute and what happens if they
+      do not follow it. The auditor will check by asking.
+
+
+      Evidence: campaigns, acknowledgments and quiz results.'
+    section: '7.3'
+- id: '7.4'
+  title_es: Qué se cuenta, a quién y por qué canal
+  title_en: What is told, to whom and through which channel
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Decide de antemano qué se comunica sobre la inteligencia artificial, dentro y fuera,
+      y quién lo hace.
+
+
+      Evidencia: plan de comunicación y ejemplos recientes.'
+    guidance_en: 'Decide in advance what is communicated about artificial intelligence, inside and outside,
+      and who does it.
+
+
+      Evidence: communication plan and recent examples.'
+    section: '7.4'
+- id: 7.5.1
+  title_es: Los documentos que el SGIA necesita
+  title_en: The documents the AIMS needs
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Reúne los que pide la norma y los que te hacen falta para trabajar. Mejor pocas páginas
+      al día que un manual que nadie lee.
+
+
+      Evidencia: índice de documentos y registros del SGIA.'
+    guidance_en: 'Gather those the standard demands and those you need to work. Fewer, current pages beat
+      a manual nobody reads.
+
+
+      Evidence: index of documents and records of the AIMS.'
+    section: 7.5.1
+- id: 7.5.2
+  title_es: Documentos con autor, versión y visto bueno
+  title_en: Documents with an author, a version and a sign-off
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Cada documento lleva título, fecha y versión, y lo aprueba alguien con autoridad antes
+      de usarse.
+
+
+      Evidencia: documentos con historial de versiones y aprobación.'
+    guidance_en: 'Each document carries a title, date and version, and someone with authority approves
+      it before use.
+
+
+      Evidence: documents with version history and approval.'
+    section: 7.5.2
+- id: 7.5.3
+  title_es: La versión buena, a mano y protegida
+  title_en: The right version, at hand and protected
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'La versión vigente está donde se usa y las antiguas no se confunden con ella. Controla
+      quién lee, quién edita y cuánto se conserva.
+
+
+      Evidencia: permisos del repositorio, plazos de conservación y retirada de versiones.'
+    guidance_en: 'The current version is where people use it and old ones are not mistaken for it. Control
+      who reads, who edits and how long it is kept.
+
+
+      Evidence: repository permissions, retention periods and withdrawal of versions.'
+    section: 7.5.3
+- id: '8.1'
+  title_es: El trabajo diario, bajo criterios claros
+  title_en: Daily work under clear criteria
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Pon en práctica los planes, guarda prueba de ello y revisa los cambios no previstos.
+      Incluye lo que hacen los proveedores por ti.
+
+
+      Evidencia: registros de operación, cambios revisados y control de lo externalizado.'
+    guidance_en: 'Put the plans into practice, keep proof of it and review unplanned changes. Include
+      what suppliers do for you.
+
+
+      Evidence: operating records, reviewed changes and control of outsourced work.'
+    section: '8.1'
+- id: '8.2'
+  title_es: Volver a valorar los riesgos cuando toca
+  title_en: Judging the risks again when it is due
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Repite la valoración con la frecuencia que fijaste y ante cambios importantes: un modelo
+      nuevo, otro uso, un fallo grave.
+
+
+      Evidencia: valoraciones sucesivas, con fecha y motivo.'
+    guidance_en: 'Repeat the assessment as often as you decided and on important changes: a new model,
+      another use, a serious failure.
+
+
+      Evidence: successive assessments, with date and trigger.'
+    section: '8.2'
+- id: '8.3'
+  title_es: Hacer lo que dice el plan de tratamiento
+  title_en: Doing what the treatment plan says
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Ejecuta las acciones y anota el resultado. Las que se retrasan necesitan nueva fecha
+      y una explicación aceptada por el dueño del riesgo.
+
+
+      Evidencia: estado de cada acción y riesgo que queda.'
+    guidance_en: 'Carry out the actions and record the result. Late ones need a new date and an explanation
+      the risk owner accepts.
+
+
+      Evidence: status of each action and remaining risk.'
+    section: '8.3'
+- id: '8.4'
+  title_es: Repetir las evaluaciones de impacto de la IA
+  title_en: Repeating the AI impact assessments
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Haz la evaluación antes de poner en marcha un sistema de IA y vuelve a ella cuando cambien
+      su uso, sus datos o su modelo.
+
+
+      Evidencia: evaluaciones por sistema, con fecha, motivo y decisión.'
+    guidance_en: 'Do the assessment before an AI system goes live and return to it when its use, data
+      or model changes.
+
+
+      Evidence: assessments per system, with date, trigger and decision.'
+    section: '8.4'
+- id: '9.1'
+  title_es: Medir si el SGIA funciona
+  title_en: Measuring whether the AIMS works
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Elige qué mides, cómo, cada cuánto y quién lo analiza. Por ejemplo: errores por sistema
+      o decisiones corregidas por una persona.
+
+
+      Evidencia: indicadores con historial y decisiones que provocaron.'
+    guidance_en: 'Choose what you measure, how, how often and who analyzes it. For example: errors per
+      system or decisions corrected by a person.
+
+
+      Evidence: indicators with history and the decisions they led to.'
+    section: '9.1'
+- id: 9.2.1
+  title_es: Auditarse por dentro de forma periódica
+  title_en: Auditing yourself at regular intervals
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Comprueba cada cierto tiempo que el SGIA cumple la norma y tus propias reglas, y que
+      se aplica de verdad.
+
+
+      Evidencia: informes de auditoría interna y muestras examinadas.'
+    guidance_en: 'Check at intervals that the AIMS meets the standard and your own rules, and that it
+      is really applied.
+
+
+      Evidence: internal audit reports and samples examined.'
+    section: 9.2.1
+- id: 9.2.2
+  title_es: Un calendario de auditorías con auditores imparciales
+  title_en: An audit calendar with impartial auditors
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Planifica qué se audita y cuándo según su importancia. Nadie audita su propio trabajo.
+
+
+      Evidencia: programa anual, criterios, independencia del auditor e informe entregado.'
+    guidance_en: 'Plan what is audited and when by its importance. Nobody audits their own work.
+
+
+      Evidence: annual programme, criteria, auditor independence and delivered report.'
+    section: 9.2.2
+- id: 9.3.1
+  title_es: La dirección se sienta a revisar el SGIA
+  title_en: Management sits down to review the AIMS
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'La dirección decide a intervalos fijados si el sistema sigue siendo adecuado y suficiente.
+      Una vez al año es lo habitual.
+
+
+      Evidencia: calendario y convocatoria con asistencia de la dirección.'
+    guidance_en: 'At set intervals management decides whether the system is still suitable and sufficient.
+      Once a year is common.
+
+
+      Evidence: calendar and invitation with management attendees.'
+    section: 9.3.1
+- id: 9.3.2
+  title_es: Lo que se lleva a la revisión
+  title_en: What is brought to the review
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Prepara los datos: acciones abiertas, cambios, indicadores, auditorías, incidentes,
+      opiniones de clientes, riesgos y mejoras posibles.
+
+
+      Evidencia: informe previo que cubra cada punto.'
+    guidance_en: 'Prepare the inputs: open actions, changes, indicators, audits, incidents, customer views,
+      risks and possible improvements.
+
+
+      Evidence: pre-read that covers each item.'
+    section: 9.3.2
+- id: 9.3.3
+  title_es: Lo que se decide en la revisión
+  title_en: What the review decides
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'La reunión acaba con decisiones sobre mejoras y cambios, cada una con responsable y
+      fecha.
+
+
+      Evidencia: acta firmada y seguimiento de lo acordado.'
+    guidance_en: 'The meeting ends with decisions on improvements and changes, each with an owner and
+      a date.
+
+
+      Evidence: signed minutes and follow-up of what was agreed.'
+    section: 9.3.3
+- id: '10.1'
+  title_es: Mejorar poco a poco y dejar constancia
+  title_en: Improving bit by bit, and showing it
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Usa indicadores, auditorías e incidentes para ajustar el SGIA. Lleva un único registro
+      de mejoras.
+
+
+      Evidencia: registro de mejoras con estado y efecto.'
+    guidance_en: 'Use indicators, audits and incidents to adjust the AIMS. Keep a single log of improvements.
+
+
+      Evidence: improvement log with status and effect.'
+    section: '10.1'
+- id: '10.2'
+  title_es: Arreglar el fallo y lo que lo provocó
+  title_en: Fixing the failure and what caused it
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Cuando algo no cumple, contén el problema, busca por qué pasó y si puede repetirse en
+      otro sitio. Actúa sobre la causa y comprueba que no vuelve.
+
+
+      Evidencia: no conformidades con causa, acción y comprobación.'
+    guidance_en: 'When something falls short, contain the problem, find why it happened and whether it
+      can recur elsewhere. Act on the cause and check it does not return.
+
+
+      Evidence: nonconformities with cause, action and check.'
+    section: '10.2'
+- id: A.2.2
+  title_es: Reglas propias para hacer y usar IA
+  title_en: House rules for building and using AI
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Escribe qué se puede hacer con la IA en tu organización, qué no y quién lo aprueba.
+
+
+      Evidencia: política de IA firmada y su difusión.'
+    guidance_en: 'Write what may be done with AI in your organization, what may not and who approves it.
+
+
+      Evidence: signed AI policy and proof that it was shared.'
+    section: A.2.2
+- id: A.2.3
+  title_es: Que las reglas de IA no choquen con las demás
+  title_en: AI rules that do not clash with the rest
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Compara la política de IA con las de seguridad, privacidad, compras y personal, y resuelve
+      las contradicciones.
+
+
+      Evidencia: tabla de políticas relacionadas y cambios hechos.'
+    guidance_en: 'Compare the AI policy with those on security, privacy, purchasing and staff, and settle
+      any contradiction.
+
+
+      Evidence: table of related policies and the changes made.'
+    section: A.2.3
+- id: A.2.4
+  title_es: Revisar las reglas de IA cuando algo cambia
+  title_en: Going back to the AI rules when things change
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Pon fecha a la revisión de la política y adelántala si cambian la ley, la tecnología
+      o tus usos.
+
+
+      Evidencia: historial de versiones con el motivo.'
+    guidance_en: 'Set a date to review the policy and bring it forward if the law, the technology or your
+      uses change.
+
+
+      Evidence: version history with reasons.'
+    section: A.2.4
+- id: A.3.2
+  title_es: Quién decide y quién vigila en IA
+  title_en: Who decides and who watches over AI
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Nombra a los responsables de cada sistema: quien lo encarga, quien lo desarrolla, quien
+      lo supervisa y quien puede pararlo.
+
+
+      Evidencia: responsables por sistema.'
+    guidance_en: 'Name who is responsible for each system: who commissions it, builds it, oversees it
+      and can stop it.
+
+
+      Evidence: owners per system.'
+    section: A.3.2
+- id: A.3.3
+  title_es: Un canal para avisar sin miedo
+  title_en: A channel to speak up without fear
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Ofrece una vía para comunicar preocupaciones sobre un sistema de IA, protege a quien
+      avisa y responde.
+
+
+      Evidencia: canal, avisos recibidos y respuesta.'
+    guidance_en: 'Offer a way to raise worries about an AI system, protect whoever does and reply.
+
+
+      Evidence: channel, reports received and replies.'
+    section: A.3.3
+- id: A.4.2
+  title_es: La ficha de cada sistema de IA
+  title_en: A file card for each AI system
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Anota qué componentes necesita cada sistema: datos, modelos, herramientas, equipos y
+      personas.
+
+
+      Evidencia: inventario de sistemas con sus componentes.'
+    guidance_en: 'Note which components each system needs: data, models, tools, machines and people.
+
+
+      Evidence: inventory of systems with their components.'
+    section: A.4.2
+- id: A.4.3
+  title_es: Con qué datos trabaja la IA
+  title_en: Which data the AI works with
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Describe los datos de cada sistema: origen, fecha, contenido, permisos y para qué se
+      usan.
+
+
+      Evidencia: ficha de cada conjunto de datos.'
+    guidance_en: 'Describe the data of each system: origin, date, content, permissions and what it is
+      used for.
+
+
+      Evidence: data sheet per dataset.'
+    section: A.4.3
+- id: A.4.4
+  title_es: Con qué herramientas se construye
+  title_en: Which tools it is built with
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Lista los modelos, bibliotecas, servicios y métodos que usas, con versión y licencia.
+
+
+      Evidencia: lista de componentes con versiones.'
+    guidance_en: 'List the models, libraries, services and methods you use, with version and licence.
+
+
+      Evidence: component list with versions.'
+    section: A.4.4
+- id: A.4.5
+  title_es: Dónde se ejecuta y cuánto consume
+  title_en: Where it runs and how much it takes
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Identifica los equipos o nubes que usa cada sistema, su ubicación y su capacidad.
+
+
+      Evidencia: mapa de recursos por sistema.'
+    guidance_en: 'Identify the machines or clouds each system uses, where they are and their capacity.
+
+
+      Evidence: resource map per system.'
+    section: A.4.5
+- id: A.4.6
+  title_es: Las personas que hacen falta
+  title_en: The people it takes
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define qué conocimientos exige cada etapa, desde los datos hasta la supervisión, y quién
+      los tiene.
+
+
+      Evidencia: perfiles y personas asignadas.'
+    guidance_en: 'Define what knowledge each stage demands, from data to oversight, and who has it.
+
+
+      Evidence: role profiles and people assigned.'
+    section: A.4.6
+- id: A.5.2
+  title_es: Un procedimiento para estudiar las consecuencias
+  title_en: A procedure to study the consequences
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Establece cuándo se estudia el impacto de un sistema de IA, quién lo hace, con qué preguntas
+      y qué pasa con el resultado.
+
+
+      Evidencia: procedimiento aprobado y criterios de uso.'
+    guidance_en: 'Set when the impact of an AI system is studied, by whom, with which questions and what
+      happens to the result.
+
+
+      Evidence: approved procedure and criteria for use.'
+    section: A.5.2
+- id: A.5.3
+  title_es: Guardar cada evaluación de impacto
+  title_en: Keeping every impact assessment
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Conserva las evaluaciones con fecha, autor, versión del sistema y decisión tomada.
+
+
+      Evidencia: archivo de evaluaciones y plazo de conservación.'
+    guidance_en: 'Keep the assessments with date, author, system version and decision.
+
+
+      Evidence: archive of assessments and retention period.'
+    section: A.5.3
+- id: A.5.4
+  title_es: Efectos en las personas afectadas
+  title_en: Effects on the people involved
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Piensa en quién puede salir perjudicado: trato injusto, privacidad, seguridad, acceso
+      a servicios. Incluye a los grupos vulnerables.
+
+
+      Evidencia: análisis por grupo afectado y medidas.'
+    guidance_en: 'Think about who may lose out: unfair treatment, privacy, safety, access to services.
+      Include vulnerable groups.
+
+
+      Evidence: analysis per affected group and measures.'
+    section: A.5.4
+- id: A.5.5
+  title_es: Efectos más allá de tus usuarios
+  title_en: Effects beyond your users
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Valora consecuencias para la sociedad, como la desinformación, el empleo o el medio
+      ambiente.
+
+
+      Evidencia: apartado de impacto social en la evaluación.'
+    guidance_en: 'Judge consequences for society, such as disinformation, jobs or the environment.
+
+
+      Evidence: social impact section of the assessment.'
+    section: A.5.5
+- id: A.6.1.2
+  title_es: Metas para desarrollar IA de forma responsable
+  title_en: Goals for building AI responsibly
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Fija metas concretas, como la equidad o la seguridad, e incorpóralas a cada fase del
+      desarrollo.
+
+
+      Evidencia: objetivos por sistema y cómo se comprueban.'
+    guidance_en: 'Set concrete goals, such as fairness or safety, and build them into each stage of development.
+
+
+      Evidence: objectives per system and how they are checked.'
+    section: A.6.1.2
+- id: A.6.1.3
+  title_es: El camino que sigue un sistema hasta publicarse
+  title_en: The path a system follows to release
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define fases, revisiones y aprobaciones, con los puntos en los que el trabajo puede
+      pararse.
+
+
+      Evidencia: proceso escrito y un caso real.'
+    guidance_en: 'Define stages, reviews and approvals, with the points where work can be stopped.
+
+
+      Evidence: written process and one real case.'
+    section: A.6.1.3
+- id: A.6.2.2
+  title_es: Qué se le pide al sistema antes de construirlo
+  title_en: What is asked of the system before building it
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Escribe los requisitos del sistema, también los de seguridad, explicación y límites
+      de uso.
+
+
+      Evidencia: requisitos aprobados y sus cambios.'
+    guidance_en: 'Write the system''s requirements, including security, explanation and limits of use.
+
+
+      Evidence: approved requirements and their changes.'
+    section: A.6.2.2
+- id: A.6.2.3
+  title_es: Las decisiones de diseño, por escrito
+  title_en: Design decisions in writing
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Explica qué modelo elegiste, por qué, con qué datos lo entrenaste y qué alternativas
+      descartaste.
+
+
+      Evidencia: documento de diseño por versión.'
+    guidance_en: 'Explain which model you chose, why, which data you trained it on and which alternatives
+      you dropped.
+
+
+      Evidence: design document per version.'
+    section: A.6.2.3
+- id: A.6.2.4
+  title_es: Probar que hace lo que debe
+  title_en: Testing that it does what it should
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define pruebas y umbrales antes de probar, usa datos distintos de los de entrenamiento
+      y mira el resultado por grupos.
+
+
+      Evidencia: plan de pruebas, resultados y decisión.'
+    guidance_en: 'Define tests and thresholds before testing, use data other than the training data and
+      look at results by group.
+
+
+      Evidence: test plan, results and decision.'
+    section: A.6.2.4
+- id: A.6.2.5
+  title_es: Ponerlo en marcha con condiciones
+  title_en: Going live, with conditions
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Lista lo que debe cumplirse antes del lanzamiento y cómo se vuelve atrás si algo falla.
+
+
+      Evidencia: lista de lanzamiento aprobada y plan de reversión.'
+    guidance_en: 'List what must be met before launch and how to go back if something fails.
+
+
+      Evidence: approved launch list and rollback plan.'
+    section: A.6.2.5
+- id: A.6.2.6
+  title_es: Vigilarlo mientras funciona
+  title_en: Watching it while it runs
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Sigue el rendimiento, los errores y los cambios en los datos, y decide quién actúa cuando
+      se desvía.
+
+
+      Evidencia: panel de seguimiento, alertas y actuaciones.'
+    guidance_en: 'Follow performance, errors and shifts in the data, and decide who acts when it drifts.
+
+
+      Evidence: monitoring dashboard, alerts and actions.'
+    section: A.6.2.6
+- id: A.6.2.7
+  title_es: Documentación técnica para cada lector
+  title_en: Technical papers for each reader
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Prepara lo que necesitan clientes, usuarios, socios y autoridades para entender el sistema.
+
+
+      Evidencia: documentos por destinatario y versión.'
+    guidance_en: 'Prepare what customers, users, partners and authorities need to understand the system.
+
+
+      Evidence: documents per audience and version.'
+    section: A.6.2.7
+- id: A.6.2.8
+  title_es: Dejar rastro de lo que hace la IA
+  title_en: Leaving a trail of what the AI does
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Decide en qué momentos registra el sistema su actividad, qué guarda y durante cuánto
+      tiempo.
+
+
+      Evidencia: configuración del registro y una muestra.'
+    guidance_en: 'Decide when the system logs its activity, what it keeps and for how long.
+
+
+      Evidence: log settings and a sample.'
+    section: A.6.2.8
+- id: A.7.2
+  title_es: Orden en los datos de desarrollo
+  title_en: Order in the development data
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define cómo se gestionan los datos con los que creas y mejoras modelos: permisos, versiones
+      y seguridad.
+
+
+      Evidencia: norma de datos y control de versiones.'
+    guidance_en: 'Define how you manage the data used to create and improve models: permissions, versions
+      and security.
+
+
+      Evidence: data rule and version control.'
+    section: A.7.2
+- id: A.7.3
+  title_es: De dónde sacas los datos y con qué derecho
+  title_en: Where you get data from, and by what right
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Justifica cada fuente: por qué la eliges, qué licencia tiene y si contiene datos personales.
+
+
+      Evidencia: registro de fuentes con licencia y base legal.'
+    guidance_en: 'Justify each source: why you chose it, its licence and whether it holds personal data.
+
+
+      Evidence: register of sources with licence and legal ground.'
+    section: A.7.3
+- id: A.7.4
+  title_es: Datos lo bastante buenos para su uso
+  title_en: Data good enough for its use
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Fija qué calidad necesitas, mídela y busca sesgos antes de usar los datos.
+
+
+      Evidencia: criterios de calidad y mediciones.'
+    guidance_en: 'Set the quality you need, measure it and look for bias before using the data.
+
+
+      Evidence: quality criteria and measurements.'
+    section: A.7.4
+- id: A.7.5
+  title_es: La historia de cada dato
+  title_en: The history of each dataset
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Anota de dónde viene cada conjunto de datos y qué cambios ha sufrido.
+
+
+      Evidencia: historial de cada conjunto.'
+    guidance_en: 'Note where each dataset comes from and what changes it has gone through.
+
+
+      Evidence: history of each dataset.'
+    section: A.7.5
+- id: A.7.6
+  title_es: Cómo se limpian y etiquetan los datos
+  title_en: How data is cleaned and labelled
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define los criterios para preparar los datos y los métodos que usas, para que otro pueda
+      repetirlos.
+
+
+      Evidencia: criterios de preparación y código o instrucciones.'
+    guidance_en: 'Define the criteria for preparing data and the methods you use, so someone else can
+      repeat them.
+
+
+      Evidence: preparation criteria and code or instructions.'
+    section: A.7.6
+- id: A.8.2
+  title_es: Lo que el usuario necesita saber
+  title_en: What the user needs to know
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Explica que hay una IA, para qué sirve, qué límites tiene y cuándo no fiarse.
+
+
+      Evidencia: instrucciones y avisos en el producto.'
+    guidance_en: 'Explain that there is an AI, what it is for, its limits and when not to trust it.
+
+
+      Evidence: instructions and notices in the product.'
+    section: A.8.2
+- id: A.8.3
+  title_es: Que cualquiera pueda avisar de un daño
+  title_en: Anyone can report harm
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Ofrece un contacto para que usuarios y terceros comuniquen efectos negativos.
+
+
+      Evidencia: canal público y avisos tratados.'
+    guidance_en: 'Offer a contact for users and outsiders to report bad effects.
+
+
+      Evidence: public channel and handled reports.'
+    section: A.8.3
+- id: A.8.4
+  title_es: Contar los incidentes de IA
+  title_en: Speaking up about AI incidents
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Decide cuándo y cómo informas a los usuarios de un fallo del sistema, y quién lo aprueba.
+
+
+      Evidencia: plan de comunicación y mensajes enviados.'
+    guidance_en: 'Decide when and how you tell users about a system failure, and who approves it.
+
+
+      Evidence: communication plan and messages sent.'
+    section: A.8.4
+- id: A.8.5
+  title_es: Informar a autoridades, clientes y socios
+  title_en: Informing authorities, customers and partners
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Identifica a quién debes dar información sobre tus sistemas de IA, qué información y
+      en qué plazo.
+
+
+      Evidencia: lista de obligaciones de información y envíos.'
+    guidance_en: 'Identify whom you must inform about your AI systems, of what and by when.
+
+
+      Evidence: list of reporting duties and what was sent.'
+    section: A.8.5
+- id: A.9.2
+  title_es: Pasos para usar IA con cabeza
+  title_en: Steps for using AI sensibly
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Define qué se comprueba antes de usar un sistema de IA, propio o ajeno, y quién lo autoriza.
+
+
+      Evidencia: proceso de aprobación y sistemas autorizados.'
+    guidance_en: 'Define what is checked before using an AI system, your own or someone else''s, and who
+      authorizes it.
+
+
+      Evidence: approval process and authorized systems.'
+    section: A.9.2
+- id: A.9.3
+  title_es: Qué buscas al usar IA de forma responsable
+  title_en: What you aim for when using AI responsibly
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Elige objetivos de uso, como la supervisión humana o la transparencia, y mide si se
+      cumplen.
+
+
+      Evidencia: objetivos con medida y seguimiento.'
+    guidance_en: 'Choose goals for use, such as human oversight or transparency, and measure whether they
+      are met.
+
+
+      Evidence: goals with measure and follow-up.'
+    section: A.9.3
+- id: A.9.4
+  title_es: Usarla solo para lo que se hizo
+  title_en: Using it only for what it was made for
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Comprueba que cada sistema se usa según sus instrucciones y detecta usos no previstos.
+
+
+      Evidencia: revisión de usos y desvíos corregidos.'
+    guidance_en: 'Check that each system is used as its instructions say and detect unplanned uses.
+
+
+      Evidence: review of uses and corrected deviations.'
+    section: A.9.4
+- id: A.10.2
+  title_es: Quién responde de qué entre las partes
+  title_en: Who answers for what among the parties
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Reparte por escrito las responsabilidades de IA entre tu organización, proveedores,
+      socios y clientes.
+
+
+      Evidencia: matriz de reparto y contratos.'
+    guidance_en: 'Split the AI responsibilities in writing between your organization, suppliers, partners
+      and customers.
+
+
+      Evidence: responsibility split and contracts.'
+    section: A.10.2
+- id: A.10.3
+  title_es: Exigir a los proveedores de IA
+  title_en: Holding AI suppliers to account
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Comprueba que los modelos, datos y servicios que compras encajan con tus reglas y pide
+      correcciones si no.
+
+
+      Evidencia: evaluación de proveedores de IA.'
+    guidance_en: 'Check that the models, data and services you buy fit your rules and ask for fixes if
+      they do not.
+
+
+      Evidence: assessment of AI suppliers.'
+    section: A.10.3
+- id: A.10.4
+  title_es: Pensar en lo que el cliente espera
+  title_en: Thinking of what the customer expects
+  applies_to: []
+  source: https://www.iso.org/standard/42001
+  attributes:
+    guidance_es: 'Recoge qué necesitan y esperan tus clientes de la IA que les ofreces y llévalo al diseño.
+
+
+      Evidencia: necesidades recogidas y cambios que provocaron.'
+    guidance_en: 'Gather what your customers need and expect from the AI you offer and bring it into the
+      design.
+
+
+      Evidence: needs gathered and the changes they led to.'
+    section: A.10.4

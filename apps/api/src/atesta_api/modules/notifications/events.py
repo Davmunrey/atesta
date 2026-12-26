@@ -7,7 +7,7 @@ The job reads the event back by id: job arguments hold ids only (ADR-012 amendme
 """
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from atesta_core.dates import local_day
 from sqlalchemy import select
@@ -31,6 +31,7 @@ CONTROLS_WORSENED = "scan.controls_worsened"
 EVIDENCE_MALWARE = "evidence.file_malware_found"
 WEBHOOK_PAUSED = "webhook.paused"  # a connection alert: Atesta stopped telling another system
 AUDITOR_QUESTION = "audit_question.asked"
+EMPLOYEE_REPORT = "employee_report.received"
 CHAT_PAUSED = "chat.paused"  # the same, for a Slack or Teams channel
 CHAT_NAMES = {"slack": "Slack", "teams": "Microsoft Teams"}
 # Someone gave this work to another person, whom the event names (work-plan spec).
@@ -47,6 +48,7 @@ NOTIFIABLE = (
     | SCAN_PROBLEMS
     | WORK_ASSIGNED
     | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CHAT_PAUSED, CONTROLS_WORSENED, AUDITOR_QUESTION}
+    | {EMPLOYEE_REPORT}
 )
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
 CONTRIBUTORS = OWNERS_AND_ADMINS | {Role.MEMBER}
@@ -121,6 +123,12 @@ def handle_event(
         link = f"/app/audit-questions?org={organization_id}"
         subject = text("auditor_question.subject")
         body = text("auditor_question.body", org=profile.name)
+    elif event.action == EMPLOYEE_REPORT:  # one an hour however many come, without the text
+        kind = Kind.EMPLOYEE_REPORT
+        key = f"employee_report:{event.occurred_at.astimezone(UTC):%Y-%m-%dT%H}"
+        link = f"/app/incidents?org={organization_id}"
+        subject = text("employee_report.subject")
+        body = text("employee_report.body", org=profile.name)
     elif event.action == CONTROLS_WORSENED:  # a count, never which ones: it says where to attack
         kind, key = Kind.CONTROL_WORSENED, f"event:{event.id}"
         link = f"/app/org?org={organization_id}"

@@ -2,7 +2,8 @@
 
 The opposite of assessments.py: there the organization asks its suppliers, here it answers its
 own clients. Each question gets a proposal from what the organization already answered or already
-has recorded, and a person decides. Nothing is sent to the client, and no model writes anything.
+has recorded, and a person decides. Nothing is sent to the client. These proposals follow fixed
+rules; a text by a model is asked for apart and never brings a value (ai_drafts.py).
 
 Questions, answers and the client's name are customer content: returned to members, never logged
 or copied into audit metadata. An external auditor does not read them.

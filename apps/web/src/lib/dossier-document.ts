@@ -79,7 +79,7 @@ export function useDossierText() {
         (p.latest ? t("policyApproved", { version: p.latest.version, approver: p.latest.approver_name, date: day(p.latest.approved_on) }) : t("policyUnapproved")) + next(p.next_review_on)] })) },
       { heading: t("accessReviews"), none: t("none"), entries: access_reviews.map((r) => ({ id: r.id, entry: [`${r.title} (${r.system})`,
         t("accessReviewClosed", { total: r.total, keep: r.keep, revoke: r.revoke, date: day(r.closed_at!) })] })) },
-      { heading: t("trainings"), none: t("none"), entries: trainings.map((c) => ({ id: c.id, entry: [c.title, t("trainingClosed", { count: c.acknowledged, date: day(c.closed_at!) })] })) },
+      { heading: t("trainings"), none: t("none"), entries: trainings.map((c) => ({ id: c.id, entry: [c.title, t("trainingClosed", { count: c.acknowledged, shared: c.completed === undefined ? 0 : c.acknowledged - (c.completed ?? 0), date: day(c.closed_at!) })] })) },
       { heading: t("incidents"), none: t("none"), entries: incidents.map((i) => ({ id: i.id, entry: [i.title, t("incidentClosed", { aware: day(i.aware_at), date: day(i.closed_at!) })] })) },
       { heading: t("suppliers"), none: t("noSuppliers"), entries: suppliers.map((x) => ({ id: x.id, entry: [`${x.name} (${x.service})`, [
         t("supplierFacts", { criticality: supplier(`criticalities.${x.criticality}`) }), supplier("inForce", { contracts: x.contracts, certificates: x.certificates }),

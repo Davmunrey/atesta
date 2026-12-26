@@ -4,7 +4,8 @@
 A text is append-only: an edit is the next number, and an approval names one number, so what was
 approved never changes afterwards. An approval records that a person approved a text; it never says
 that a requirement is met (ADR-005). Policy text is customer content: it reaches no log, audit
-event or model (rules 2 and 5).
+event. It reaches a model only when the organization has turned AI drafts on and a person asks
+for one (ai-drafts spec).
 """
 
 import uuid
@@ -12,6 +13,7 @@ from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from typing import Annotated
 
+from atesta_core.ai_text import sections
 from atesta_core.dates import add_months
 from atesta_core.policy_text import MAX_LENGTH, digest, gaps, normalize
 from fastapi import APIRouter, Depends, HTTPException
@@ -190,6 +192,7 @@ class TextInfo(BaseModel):
 class TextOut(TextInfo):
     body: str
     gaps: list[str]
+    sections: list[str]  # headings in order; "" is what comes before the first one
 
 
 class PolicyDetail(PolicyOut):
@@ -485,6 +488,7 @@ def _text_out(row: PolicyText, author: str | None) -> TextOut:
         written_at=row.written_at,
         body=row.body,
         gaps=gaps(row.body),
+        sections=[s.heading for s in sections(row.body)],
     )
 
 

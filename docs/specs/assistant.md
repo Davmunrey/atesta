@@ -51,8 +51,8 @@ The index holds only content that is public or signed:
 
 Mappings, control guides, pack summaries and anything else still a candidate stay out.
 
-**v1 corpus:** ENS (RD 311/2022), NIS2 (Directive 2022/2555, Articles 20, 21 and 23), GDPR
-Articles 32 to 34 and the LOPDGDD articles in the catalog. DORA, its RTS and the NIS2
+**v1 corpus:** ENS (RD 311/2022), NIS2 (Directive 2022/2555, Articles 20, 21 and 23), the
+GDPR pack and the LOPDGDD articles in the catalog. DORA, its RTS and the NIS2
 Implementing Regulation (about 140 KB gzipped together) join when the budget allows.
 
 ## Acceptance criteria

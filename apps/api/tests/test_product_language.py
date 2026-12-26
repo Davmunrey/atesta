@@ -23,6 +23,7 @@ SPANISH = {
     "apps/api/src/atesta_api/platform/document_words.toml",
     "apps/web/src/lib/assistant/normalize.ts",
     "apps/web/src/content/assistant-synonyms.json",
+    "packages/core/src/atesta_core/ai_text.py",
     "packages/core/src/atesta_core/documents.py",
     "packages/core/src/atesta_core/client_questions.py",
     "packages/core/src/atesta_core/questionnaire_sheet.py",

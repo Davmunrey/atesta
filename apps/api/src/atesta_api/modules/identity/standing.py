@@ -100,6 +100,16 @@ def is_stopped(session: Session, org_id: uuid.UUID) -> bool:
     return row is not None and (row.suspended_at is not None or row.paused_at is not None)
 
 
+def may_write_to_outsiders(session: Session, org_id: uuid.UUID) -> bool:
+    """For jobs that email people without an account, in the organization's context: only while it
+    can still write here and has not asked to close."""
+    state = standing(session, org_id)
+    closing = session.scalar(
+        select(Organization.closure_requested_at).where(Organization.id == org_id)
+    )
+    return not (state.suspended or state.paused or state.trial_ended) and closing is None
+
+
 def enforce(
     session: Session,
     org_id: uuid.UUID,

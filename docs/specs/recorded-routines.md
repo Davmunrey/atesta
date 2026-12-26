@@ -2,6 +2,7 @@
 
 - Issues: #165 (part A), #166 (part B). Builds on `control-evidence-statements.md`, `rbac.md` and `readiness-cockpit.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
+- Training: `employee-training.md` extends the "Training acknowledgements" part and, where they differ, replaces it.
 - Policies: `written-policies.md` (#584) extends and, where they differ, replaces the "Policies" part below.
 
 Organizational measures are evidenced by what people do: reviewing access, approving policies,
@@ -80,7 +81,8 @@ control, so it shows wherever evidence is read.
     `starts: classified`): the clock is due at the earlier of the two times, and the outer limit
     lapses when the classification comes after it, so the clock then runs from classification
     alone;
-  - the flag it needs (significant, or personal data; `starts: classified` needs significant);
+  - the flag it needs (significant, or personal data; `starts: classified` needs significant), or a case
+    that the pack defines (`incident-situations.md`);
   - the requirement it serves, which must exist in the pack.
 
   Durations are copied from the official text:

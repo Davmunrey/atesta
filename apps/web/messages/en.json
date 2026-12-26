@@ -37,9 +37,10 @@
       "body": "Opening an invitation keeps its code in tab storage under the name <key>invitation</key>, so it can be recovered after sign-in. This is not a cookie. It remains for the tab session and is removed when you accept the invitation.",
       "supplier": "If you answer a questionnaire as a supplier, the link’s code, your answers, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answers, and everything is removed when you close the tab.",
       "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished.",
+      "employees": "If you complete a training or report something without an account, the link’s code and what you have answered or written are kept in the tab’s storage so that reloading the page does not lose them: <training>training</training> and <answers>answers</answers> for a training, <report>report</report> and <draft>draft</draft> for a report. What you wrote is erased when you send the report or pass the training, and everything is removed when you close the tab.",
       "measure": "What you type when you assess a measure and have not saved yet is kept in the tab under the name <key>drafts</key>, so that leaving the page does not lose it. It is removed when you save it, cancel, sign out or close the tab.",
       "evidence": "If you answer a request for evidence, the link’s code, your answer, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answer, and everything goes when you close the tab.",
-      "mail": "A link in an email to confirm a training (<training>training</training>) or to stop a kind of email (<unsubscribe>unsubscribe</unsubscribe>) keeps its code in the tab in the same way, until you close it.",
+      "mail": "A link in an email to stop a kind of email keeps its code in the tab in the same way (<unsubscribe>unsubscribe</unsubscribe>), until you close it.",
       "browser": "The app also keeps these small choices in the browser. They hold no personal data and stay until you delete the site's data. A name that ends in a colon is followed by the organization's identifier.",
       "keep": {
         "menu": "whether the menu is folded.",
@@ -61,27 +62,29 @@
   },
   "landing": {
     "headline": "Walk into the audit knowing <hl>what you will be asked</hl>.",
-    "sub": "Grulla keeps your compliance in one place, picks a sample as an auditor would and tells you what they would object to in your records.",
+    "sub": "Grulla is compliance software: it keeps your records in one place, picks a sample as an auditor would and tells you what they would object to.",
     "requestAccess": "Request access",
     "signIn": "Sign in",
     "soon": "Coming soon",
     "frameworks": {
       "title": "A page for each framework",
-      "body": "Start with the one you are being asked for. The others build on what you already have, each as a separate module.",
+      "body": "Start with the one you are asked for. The others build on it.",
       "count": "{count, plural, one {# requirement} other {# requirements}}",
       "lines": {
-        "ens_rd311_2022": "With the official text, the CCN's evidence guide and a free self-check.",
         "iso27001_2022": "Clauses 4 to 10 and Annex A, with our own guides and your statement of applicability.",
+        "soc2": "The 61 criteria, with our own guides, to prepare the report an independent auditor issues.",
+        "ens_rd311_2022": "With the official text, the CCN's evidence guide and a free self-check.",
         "nis2": "Governance, risk management and the deadlines to report an incident.",
         "dora": "ICT risk, incidents and providers, with the register of information.",
-        "gdpr_art32": "Security and breaches, alongside your record of processing."
+        "gdpr_art32": "Principles, rights, security and breaches, alongside your record of processing."
       },
-      "note": "All of them are drafts, awaiting qualified review. The catalog also has the LOPDGDD and SOC 2."
+      "note": "All of them are drafts, awaiting qualified review. Also in the catalog: LOPDGDD, Cyber Resilience Act, EU AI Act, NIST CSF 2.0, ISO 27017, 27018, 27701 and 42001.",
+      "compare": "Compare them side by side"
     },
     "close": {
       "title": "Bring your next audit and we will rehearse it with you",
       "body": "Tell us which frameworks you are being asked for and we will show you a rehearsal with sample data.",
-      "diagnosis": "Is it the ENS? Take the free self-check first"
+      "diagnosis": "Is it ISO 27001? Take the free self-check first"
     },
     "sample": "Sample data",
     "view": {
@@ -136,13 +139,14 @@
         "caption": "Common control: {control}",
         "framework": "Framework",
         "requirement": "Requirement",
-        "note": "Draft mapping, awaiting qualified review. References to a law link to their source; the ISO 27001 titles are written by Grulla.",
+        "note": "Draft mapping, awaiting qualified review. References to a law link to their source; the ISO 27001 and SOC 2 titles are written by Grulla.",
         "names": {
           "ens_rd311_2022": "ENS",
           "nis2": "NIS2",
           "gdpr_art32": "GDPR",
           "dora": "DORA",
-          "iso27001_2022": "ISO 27001"
+          "iso27001_2022": "ISO 27001",
+          "soc2": "SOC 2"
         }
       },
       "breadth": {
@@ -361,12 +365,12 @@
         "body": "The same measures, against today's records. It helps you prepare: it does not predict the audit's result."
       },
       "frameworks": {
-        "title": "Record it once and it counts in five frameworks",
-        "body": "Reviewing who has access to what appears in the ENS, ISO 27001, NIS2, DORA and the GDPR, each in its own words. In Grulla it is a single record.",
+        "title": "Record it once and it counts in six frameworks",
+        "body": "Reviewing who has access to what appears in ISO 27001, SOC 2, the ENS, NIS2, DORA and the GDPR, each in its own words. In Grulla it is a single record.",
         "note": "The mappings between frameworks are a draft, awaiting qualified review."
       }
     },
-    "frameworksLine": "ENS, ISO 27001, NIS2, DORA and GDPR."
+    "frameworksLine": "ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR."
   },
   "errors": {
     "compliance": {
@@ -386,6 +390,8 @@
       "access_review_closed": "The review is closed and takes no more decisions.",
       "access_review_pending": "Some accounts have no decision yet; decide them all before closing.",
       "policy_not_found": "This policy does not exist.",
+      "policy_section_not_found": "That section is no longer in the text. Reload the page.",
+      "policy_section_too_long": "This section is too long for a draft by AI. Split it into two sections, or edit it by hand.",
       "training_not_found": "We could not find that training course.",
       "training_link_invalid": "This training link is not valid. Ask whoever sent it for a new one.",
       "training_closed": "This training course is closed and takes no more confirmations.",
@@ -396,6 +402,10 @@
       "clock_met": "That deadline is already recorded.",
       "clock_waiting": "That deadline starts once the previous one is recorded.",
       "report_month_invalid": "The month is not valid or has not started yet.",
+      "situation_unknown": "That case does not belong to a framework your organization follows.",
+      "situation_recorded": "That case is already recorded.",
+      "situation_too_early": "Record first the case this one follows.",
+      "situation_before_aware": "The case cannot be earlier than becoming aware of the incident.",
       "incident_classified": "This incident already has its classification as significant recorded.",
       "classified_before_aware": "The classification cannot be earlier than becoming aware of the incident.",
       "proposal_pending": "This measure already has a pending proposal. Confirm or reject it before sending another.",
@@ -554,6 +564,17 @@
       "client_questionnaire_status": "The questionnaire changed status in the meantime. Reload the page.",
       "client_questionnaire_sent_later": "The date sent cannot be in the future.",
       "client_questionnaire_unanswered": "You cannot mark it as sent with no answers.",
+      "links_unavailable": "This installation cannot make links for employees yet: its notifications key is missing.",
+      "report_decided": "Someone has already decided what to do with this report.",
+      "report_full": "No more reports can be received right now. Tell the person responsible in your organization directly.",
+      "report_link_invalid": "This link no longer works. Ask your organization for the current one.",
+      "training_answers_missing": "Some questions have no answer. Answer them all.",
+      "training_attempts": "There have been too many attempts at this training. Ask your organization for help.",
+      "training_name_missing": "Give your name and your email.",
+      "training_nobody": "Nobody on the list is in that group. Add people first or choose another group.",
+      "training_people_limit": "That is more people than your organization can have on the list. Remove those who left, or ask us about your plan.",
+      "training_person_not_found": "This person is no longer on the list.",
+      "training_policy_unapproved": "Only policies written in Grulla with an approved text can be part of a training course.",
       "trust_page_changed": "Someone else changed this page after you opened it, and nothing was saved. Copy what you typed and reload the page.",
       "trust_page_unsaved": "Save the page first.",
       "trust_page_choice_invalid": "Something you picked can no longer be shown. Reload the page and choose again.",
@@ -728,6 +749,16 @@
     },
     "dossier": {
       "copies_unavailable": "This installation cannot issue verifiable copies. Write to the Grulla team."
+    },
+    "ai": {
+      "busy": "Another draft is still being written. Try again in a minute.",
+      "limit_reached": "Your organization has reached this month’s limit for drafts by AI. It starts again next month. You can still write it yourself.",
+      "needs_plan": "Drafts by AI come with a plan. They are not part of the trial.",
+      "off": "Drafts by AI are off in this organization. An owner can turn them on in Settings.",
+      "provider_changed": "The provider changed while you were reading. Check who it is now and decide again.",
+      "provider_unavailable": "The AI provider is not answering. Try again later, or write it yourself.",
+      "rejected": "The draft did not rest on your records, so we discarded it. Try again, or write it yourself.",
+      "unavailable": "Drafts by AI are not available."
     }
   },
   "app": {
@@ -1423,6 +1454,7 @@
       "incident_created": "Recorded an incident",
       "incident_note": "Added a note to an incident",
       "incident_clock_met": "Marked an incident report as sent",
+      "incident_situation": "Recorded a case with its own deadlines on an incident",
       "incident_closed": "Closed an incident",
       "organization_exported": "Exported the organization's data",
       "organization_files_exported": "Downloaded all the organization's files",
@@ -1587,8 +1619,18 @@
       "client_questionnaire_sent": "Marked a client's questionnaire as sent",
       "client_questionnaire_reopened": "Reopened a client's questionnaire",
       "client_questionnaire_dropped": "Discarded a client's questionnaire",
+      "ai_enabled": "Turned on drafts by AI",
+      "ai_disabled": "Turned off drafts by AI",
+      "ai_drafted": "Asked AI for a draft",
       "client_questionnaire_exported": "Filled in the file of a client's questionnaire",
       "framework_copy_issued": "Issued a verifiable copy of a dossier",
+      "training_people_added": "Added people to the training list",
+      "training_people_removed": "Removed a person from the training list",
+      "employee_report_received": "Someone on the team reported something odd",
+      "employee_report_link_opened": "Created the link for the team to report with",
+      "employee_report_link_closed": "Closed the link for the team to report with",
+      "employee_report_became_incident": "Recorded a team report as an incident",
+      "employee_report_dismissed": "Decided that a team report needs nothing more",
       "evidence_request_created": "Asked for evidence by link",
       "evidence_request_link_replaced": "Replaced the link of an evidence request",
       "evidence_request_answered": "Somebody answered an evidence request",
@@ -1807,6 +1849,7 @@
         "meeting": "Hold “{title}” on {date} and approve its minutes",
         "law_change": "Review the regulatory change “{title}”",
         "client_questionnaire": "Answer the questionnaire “{title}” by {date}",
+        "employee_report": "{count, plural, one {Decide about a report from your team} other {Decide about # reports from your team}}",
         "evidence_answer": "Check the answer to “{title}” and decide whether it is evidence",
         "evidence_unanswered": "Ask again for “{title}”: nobody answered by {date}"
       },
@@ -2056,11 +2099,11 @@
     },
     "training": {
       "title": "Training",
-      "intro": "Share a link to the material; each person confirms they have read it, without a Grulla account. Closing it records evidence with the number of confirmations.",
+      "intro": "Choose Grulla's guides, your policies or your own material, and who has to complete it. People need no Grulla account. Closing the course records evidence with who it was for and how many completed it.",
       "loading": "Loading…",
       "list": "Training courses",
       "empty": "No training courses yet.",
-      "emptyHelp": "This shows that your team knows the security rules. Start with a short document: each person confirms that they have read it.",
+      "emptyHelp": "This shows that your team knows the security rules. Start with the list of people, then choose a guide: Grulla writes to each person and tells you who is missing.",
       "campaign": "Training",
       "count": "{count, plural, =0 {No confirmations} one {# confirmation} other {# confirmations}}",
       "state": "Status",
@@ -2068,13 +2111,12 @@
       "closesOn": "Ends on {date}",
       "ended": "Ended on {date}; ready to close",
       "create": "New training course",
-      "createHelp": "The link is shown only once. Share it by email or in your team's chat; Grulla sends no email.",
+      "createHelp": "Each person reads it and answers a few questions. You can close it when everyone has finished.",
       "campaignTitle": "Training name",
-      "material": "Link to the material (https)",
       "closes": "Closing date",
-      "add": "Create and get the link",
+      "add": "Create the course",
       "linkTitle": "Link to share",
-      "linkHelp": "Copy it now: it will not be shown again. Anyone with it can confirm they read the material.",
+      "linkHelp": "Copy it now: it will not be shown again. Anyone with it can complete the course.",
       "linkLabel": "Training link",
       "copy": "Copy the link",
       "copied": "Link copied",
@@ -2085,7 +2127,58 @@
       "name": "Name",
       "email": "Email",
       "when": "Date",
-      "nobody": "Nobody has confirmed yet."
+      "nobody": "Nobody has confirmed yet.",
+      "peopleLink": "People",
+      "progress": "{done} of {people}",
+      "guides": "Grulla's guides",
+      "guideMinutes": "{count, plural, one {# minute} other {# minutes}}",
+      "guidePreview": "Read “{title}”",
+      "guideNote": "Written by Grulla as general guidance; no qualified expert has reviewed them yet. Each has an example and {count, plural, one {# question} other {# questions}}. 75% right is a pass.",
+      "guideExample": "Example",
+      "guideQuestions": "Questions",
+      "policies": "Your approved policies",
+      "ownMaterial": "Link to your own material (https, optional)",
+      "chooseSomething": "Choose at least one guide, one policy or your own material.",
+      "audience": "Who it is for",
+      "everyone": "{count, plural, =0 {Everyone on the list (nobody yet)} one {The # person on the list} other {The # people on the list}}",
+      "teams": "Some teams",
+      "teamList": "Teams",
+      "anyone": "Whoever has the link",
+      "anyoneHelp": "You share the link yourself. Grulla cannot tell you who is missing.",
+      "listEmpty": "The list of people is empty. <link>Add people</link> so that Grulla can write to them and tell you who is missing.",
+      "remind": "Reminders to those who are missing",
+      "reminds": {
+        "never": "None",
+        "weekly": "Every week",
+        "monthly": "Every month"
+      },
+      "noMail": "This installation sends no email: share the link yourself.",
+      "createdTitle": "Course created",
+      "createdMail": "{count, plural, one {Grulla is writing to # person} other {Grulla is writing to # people}}, each with their own link. Emails over the daily limit go out the next day, while the course is open.",
+      "createdNoMail": "Copy the link and share it: this installation sends no email.",
+      "linkAlso": "This link works for anyone who did not get the email. Names are typed there and not verified, so those answers are shown apart. It will not be shown again.",
+      "missing": "{count, plural, =0 {Nobody is missing.} one {# person missing.} other {# people missing.}}",
+      "typed": "{count, plural, one {# confirmed} other {# confirmed}} only through the shared link.",
+      "typedOn": "Shared link, {date}",
+      "typedByAll": "These people used the shared link: their names were typed, not verified.",
+      "typedNote": "The name was typed, not verified",
+      "includes": "What it includes",
+      "whoFor": "Who it is for",
+      "forTeams": "Teams: {teams}",
+      "forEveryone": "Everyone on the list",
+      "reminders": "Reminders",
+      "team": "Team",
+      "completedOn": "Completed on {date}",
+      "notYet": "Not completed",
+      "left": "No longer on the list",
+      "result": "Best result",
+      "score": "{correct} of {questions}",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "lastMail": "Last email",
+      "noEmail": "None",
+      "others": "Others who completed it",
+      "policyVersion": "{title}, version {version}",
+      "ownMaterialShort": "Your own material"
     },
     "incidents": {
       "title": "Incidents",
@@ -2113,7 +2206,7 @@
       "record": "Record",
       "clocks": "Reporting deadlines",
       "clocksHelp": "Deadlines of the frameworks the organization follows. Mark each notice once you have sent it.",
-      "unfollowed": "{count, plural, one {{frameworks} also sets deadlines for a significant incident} other {{frameworks} also set deadlines for a significant incident}}, but the organization does not follow {count, plural, one {it} other {them}}.",
+      "unfollowed": "{count, plural, one {{frameworks} also sets deadlines for this incident} other {{frameworks} also set deadlines for this incident}}, but the organization does not follow {count, plural, one {it} other {them}}.",
       "unfollowedChoose": "If {count, plural, one {it applies} other {they apply}} to you, <link>choose what to follow in Frameworks</link>.",
       "unfollowedAsk": "If {count, plural, one {it applies} other {they apply}} to you, ask an administrator to follow {count, plural, one {it} other {them}}.",
       "clock": "Deadline",
@@ -2125,6 +2218,12 @@
       "running": "Running",
       "late": "Overdue",
       "waiting": "Starts once the previous report is sent",
+      "waitingFor": "Starts once you record: {situation}",
+      "situations": "Cases with deadlines of their own",
+      "addSituation": "Add a case with its own deadlines",
+      "recordSituation": "Record the case",
+      "knownAt": "Since when",
+      "knownAtHelp": "When you became aware of it or, for a fix, when it became available. If that was before you knew of the incident, give the time you knew of the incident.",
       "sent": "Mark as sent",
       "updates": "Entries",
       "noUpdates": "No entries.",
@@ -2137,6 +2236,7 @@
         "clock": "Report sent: {clock}",
         "closed": "Incident closed",
         "classified": "Classified as significant on {time}",
+        "situation": "Case recorded: {situation}, since {time}",
         "rated": "Class and impact: {incidentClass}, {impact}"
       },
       "flags": "Characteristics",
@@ -2391,7 +2491,13 @@
       "history": "Plan history",
       "recorded": "Audit planned",
       "changed": "Changed: {fields}",
-      "emptyHelp": "ENS and ISO 27001 ask for planned audits. Give the first one a date and a scope; you can choose the auditor later."
+      "emptyHelp": "ENS and ISO 27001 ask for planned audits. Give the first one a date and a scope; you can choose the auditor later.",
+      "aiPoints": "Points to check with AI",
+      "aiPointsHelp": "What to look at in one measure, from what is recorded about it. It grades nothing: you do.",
+      "aiFramework": "Framework",
+      "aiMeasure": "Measure to audit",
+      "aiAsk": "Suggest points",
+      "aiFinding": "Write a finding from this"
     },
     "continuity": {
       "title": "Business continuity",
@@ -2590,7 +2696,79 @@
       "retireConfirm": "Retire",
       "printVersion": "Version {version}, approved by {approver} on {date}",
       "printDraft": "Text {number}, not approved",
-      "printHash": "SHA-256: {hash}"
+      "printHash": "SHA-256: {hash}",
+      "aiDraft": "Draft a section with AI",
+      "aiDraftHelp": "From this policy, your notes and your approved policies. Nothing is saved until you save it.",
+      "aiSection": "Section",
+      "aiChoose": "Choose a section",
+      "aiBeginning": "Beginning of the text",
+      "aiWish": "What it must say (optional)",
+      "aiWishHelp": "For example, what you do today, how often and who does it. Do not write names.",
+      "aiAsk": "Write a draft",
+      "aiUse": "Open it in the editor"
+    },
+    "trainingPeople": {
+      "title": "People",
+      "intro": "Whoever has to complete your training courses. Grulla keeps their name, work email and team, and nothing else. They need no account.",
+      "loading": "Loading…",
+      "list": "People",
+      "empty": "Nobody on the list yet.",
+      "emptyHelp": "Paste the names and emails from your payroll or directory. Then every course tells you who is missing.",
+      "count": "{count, plural, one {# person} other {# people}} of up to {limit}",
+      "name": "Name",
+      "email": "Email",
+      "team": "Team",
+      "pending": "Pending courses",
+      "none": "None",
+      "add": "Add people",
+      "addHelp": "One person per line: name, email and team. If the email is already on the list, the name and team are updated. New people get the open courses that are for them.",
+      "lines": "People",
+      "linesHelp": "{count, plural, =0 {For example: Ana Pérez, ana@example.com, Sales} one {# person ready} other {# people ready}}",
+      "badLines": "{count, plural, one {# line has no valid email and is left out: {lines}} other {# lines have no valid email and are left out: {lines}}}",
+      "file": "Or a CSV file",
+      "save": "Add to the list",
+      "saved": "{added, plural, =0 {Nobody new} one {# person added} other {# people added}}; {updated, plural, =0 {nobody updated} one {# person updated} other {# people updated}}.",
+      "remove": "Remove",
+      "removeName": "Remove {name}",
+      "removeAsk": "{name} gets no more emails and their link stops working. What they completed stays.",
+      "removeConfirm": "Remove from the list",
+      "cancel": "Cancel",
+      "actions": "Actions"
+    },
+    "reports": {
+      "title": "Reports from your team",
+      "help": "Anyone who works with you can report something odd through one link, without an account. You decide whether it is an incident. Owners and administrators get an email, at most one an hour.",
+      "loading": "Loading…",
+      "closedLink": "Your team has no link to report with.",
+      "open": "Create the link",
+      "replace": "Replace the link",
+      "closeLink": "Close the link",
+      "linkLabel": "Link to report something",
+      "copy": "Copy the link",
+      "copied": "Link copied",
+      "replaceAsk": "The current link stops working at once, wherever you published it. Open training courses show the new one: to shut out someone who has a training link, close that course too.",
+      "closeAsk": "The link stops working at once. The reports you received stay.",
+      "confirmReplace": "Replace it",
+      "confirmClose": "Close it",
+      "cancel": "Cancel",
+      "unavailable": "This installation cannot make links for employees yet: its notifications key is missing.",
+      "none": "No reports yet.",
+      "waiting": "{count, plural, =0 {Nothing waiting for a decision} one {# report waiting for your decision} other {# reports waiting for your decision}}",
+      "noticed": "Noticed on {time}",
+      "received": "Received on {time}",
+      "from": "From {name}",
+      "anonymous": "No name given",
+      "contact": "Contact: {contact}",
+      "incident": "Record as an incident",
+      "dismiss": "Nothing more to do",
+      "why": "Why nothing more is needed",
+      "saveDismiss": "Save the decision",
+      "becameIncident": "Recorded as an incident",
+      "dismissed": "Nothing more to do: {note}",
+      "decided": "{by}, on {time}",
+      "someone": "Someone who has left",
+      "decidedList": "{count, plural, one {# decided report} other {# decided reports}}",
+      "incidentHelp": "Give it a short title of your own. The time you became aware starts as the moment the report arrived."
     }
   },
   "trainingLink": {
@@ -2606,7 +2784,31 @@
     "read": "I have read the material",
     "confirm": "Confirm",
     "done": "Thank you. Your confirmation is recorded.",
-    "already": "You had already confirmed this training with this email."
+    "already": "You had already confirmed this training with this email.",
+    "from": "{organization} asks you to complete this training.",
+    "minutes": "It takes about {count, plural, one {# minute} other {# minutes}}.",
+    "until": "You have until {date}.",
+    "forPerson": "For {name}",
+    "part": "Part {number} of {parts}",
+    "example": "An example",
+    "questions": "Questions",
+    "next": "Continue",
+    "back": "Back",
+    "policyVersion": "Version {version}",
+    "readPolicy": "I have read this policy and accept it",
+    "lastPart": "Finish",
+    "finishIntro": "Send your answers. You will see at once which were right.",
+    "finishRead": "Confirm that you have read it all.",
+    "send": "Send",
+    "passed": "You have completed the training: {correct} of {questions} right. It is recorded.",
+    "failedTitle": "Not yet: {correct} of {questions} right",
+    "failed": "You need 75%. Read the notes below and try again; there is no hurry.",
+    "retry": "Try again",
+    "review": "Your answers",
+    "right": "Right",
+    "wrong": "Wrong",
+    "completed": "You have already completed this training. There is nothing else to do.",
+    "report": "Have you seen something odd? <link>Tell your organization</link>."
   },
   "integrations": {
     "title": "Integrations",
@@ -2966,7 +3168,7 @@
     "policyUnapproved": "not approved",
     "nextReview": "next review: {date}",
     "accessReviewClosed": "{total, plural, one {# account reviewed} other {# accounts reviewed}} (keep: {keep}; revoke: {revoke}); closed on {date}",
-    "trainingClosed": "{count, plural, one {# confirmation} other {# confirmations}}; closed on {date}",
+    "trainingClosed": "{count, plural, one {# confirmation} other {# confirmations}}{shared, plural, =0 {} other {, # through a shared link, where the name is typed and not verified}}; closed on {date}",
     "incidentClosed": "became aware on {aware}; closed on {date}",
     "reviewCites": "{count, plural, one {Cites one item of evidence: {titles}.} other {Cites # items of evidence: {titles}.}}",
     "reviewCitesNone": "The review cites no evidence.",
@@ -3590,6 +3792,7 @@
       "list_gaps_api_v1_gaps_get": "Measures not assessed, not implemented or partially implemented, per framework.",
       "list_due_api_v1_due_get": "What falls due: policy reviews, overdue access reviews, unclosed training, incident reporting deadlines, supplier reviews, contracts and certificates, internal audits, findings with no corrective action, continuity plans to approve, review or test, objectives and meetings.",
       "list_incidents_api_v1_incidents_get": "Open incidents with their reporting deadlines.",
+      "list_incident_situations_api_v1_incidents_situations_get": "Cases with reporting deadlines of their own.",
       "read_incident_api_v1_incidents__incident_id__get": "One incident with its updates and reporting deadlines.",
       "propose_api_v1_frameworks__framework_key__measures__code__proposals_post": "Proposes a self-assessment of a measure, with its reason. It stays pending and changes nothing until a person confirms it in the app.",
       "create_incident_api_v1_incidents_post": "Records an incident.",
@@ -3688,6 +3891,7 @@
         "list_gaps": "What is still to assess or implement.",
         "list_due_items": "What falls due and the running deadlines.",
         "list_incidents": "Open incidents and their deadlines.",
+        "list_incident_situations": "Cases with reporting deadlines of their own.",
         "get_incident": "One incident with its updates.",
         "record_evidence": "Records evidence on a common control.",
         "propose_assessment": "Proposes a self-assessment; a person confirms it.",
@@ -3773,8 +3977,9 @@
       "diagnosis": "ENS self-check",
       "frameworks": "Frameworks",
       "names": {
-        "ens": "ENS",
         "iso27001": "ISO 27001",
+        "soc2": "SOC 2",
+        "ens": "ENS",
         "nis2": "NIS2",
         "dora": "DORA",
         "gdpr": "GDPR"
@@ -3784,9 +3989,14 @@
         "iso27001": "Information security",
         "nis2": "Essential and important entities",
         "dora": "Financial entities",
-        "gdpr": "Personal data"
+        "gdpr": "Personal data",
+        "soc2": "Service providers and their customers"
       },
-      "diagnosisLine": "See which ENS measures apply to you"
+      "diagnosisLine": "See which ENS measures apply to you",
+      "selfCheck": "{name} self-check",
+      "selfCheckLine": "What could you show tomorrow?",
+      "compare": "Compare frameworks",
+      "compareLine": "Which one applies to you, side by side"
     },
     "footer": {
       "tagline": "Audit readiness. It does not certify compliance.",
@@ -3795,7 +4005,8 @@
       "legal": "Legal",
       "contact": "Contact",
       "how": "How it works",
-      "verify": "Check a dossier"
+      "verify": "Check a dossier",
+      "tools": "Free, without an account"
     },
     "customers": {
       "title": "Organizations using Grulla"
@@ -3804,7 +4015,20 @@
     "copy": {
       "done": "Copied",
       "failed": "Could not copy"
-    }
+    },
+    "crumbs": {
+      "home": "Home",
+      "frameworks": "Frameworks",
+      "iso27001": "ISO 27001",
+      "soc2": "SOC 2",
+      "ens": "ENS",
+      "nis2": "NIS2",
+      "dora": "DORA",
+      "gdpr": "GDPR",
+      "iso27001Check": "Self-check",
+      "ensCheck": "Self-check"
+    },
+    "selfCheckShare": "Twelve questions. Free, and without an account."
   },
   "product": {
     "title": "What you can do with <hl>Grulla</hl>",
@@ -3945,9 +4169,12 @@
     "list": {
       "title": "{count, plural, one {# requirement} other {All # requirements}}",
       "official": "The text is the official one. This is the index; inside, each full text sits next to your assessment.",
-      "own": "Titles and guides are written by Grulla. The standard's text is copyrighted, and you read it in your own copy.",
+      "own": "Titles, guides and evidence are written by Grulla and await qualified review. The standard's text is copyrighted, and you read it in your own copy.",
       "count": "{count, plural, one {# requirement} other {# requirements}}",
-      "related": "Also in the catalog:"
+      "related": "Also in the catalog:",
+      "evidence": "Evidence to have ready",
+      "requirement": "Requirement",
+      "code": "Reference"
     },
     "rehearsal": {
       "title": "Rehearse it before the audit",
@@ -4018,7 +4245,7 @@
       },
       "gdpr": {
         "title": "GDPR: processing, requests and breaches <hl>in one register</hl>",
-        "sub": "The security of processing in Articles 32 to 34, next to the registers kept by whoever looks after personal data.",
+        "sub": "The articles that bind controllers and processors, next to the registers kept by whoever looks after personal data.",
         "p1": {
           "title": "Record of processing",
           "body": "Each activity with its basis, periods and processors. Print or download it if the authority asks."
@@ -4031,8 +4258,25 @@
           "title": "Breaches",
           "body": "The 72-hour deadline and the documentation of each one, in the same incident."
         }
+      },
+      "soc2": {
+        "title": "SOC 2: the records <hl>behind the report</hl>",
+        "sub": "The 61 Trust Services Criteria by their identifier, each with its status, its owner and what proves it. The report is issued by an independent auditor (CPA), not by Grulla.",
+        "p1": {
+          "title": "Only the categories you promise",
+          "body": "The common criteria are part of every report. If availability, confidentiality, processing integrity or privacy is outside yours, you mark it as not applicable and say why."
+        },
+        "p2": {
+          "title": "Records that cover the period",
+          "body": "A Type 2 report covers months, not one day. Access reviews, training, incidents and supplier reviews are kept with their date."
+        },
+        "p3": {
+          "title": "If you already work with ISO 27001",
+          "body": "What you record on a common control shows up in both. The mapping between them is a draft."
+        }
       }
-    }
+    },
+    "check": "Take the free self-check"
   },
   "ensCheck": {
     "title": "Which <hl>ENS</hl> measures apply to you?",
@@ -4227,6 +4471,10 @@
         "name": "Auditor's question",
         "help": "At most one notification a day, when the external auditor asks about a measure. It does not include the text of the question."
       },
+      "employee_report": {
+        "name": "Reports from your team",
+        "help": "At most one notification an hour, when someone reports something odd through your link. It does not include what they wrote."
+      },
       "weekly_summary": {
         "name": "Weekly summary",
         "help": "Mondays at 8:00: results, scans, connections and due dates."
@@ -4319,7 +4567,7 @@
   },
   "consultancies": {
     "title": "Your clients' compliance, <hl>under your name</hl>",
-    "sub": "For consultancies and IT teams: one sign-in, each client in its own organization, and a portfolio that shows who has overdue work. For the ENS, ISO 27001, NIS2, DORA or the GDPR, whichever each client needs.",
+    "sub": "For consultancies and IT teams: one sign-in, each client in its own organization, and a portfolio that shows who has overdue work. For ISO 27001, SOC 2, the ENS, NIS2, DORA or the GDPR, whichever each client needs.",
     "example": "See a sample portfolio",
     "how": "How working with several clients goes",
     "p1": {
@@ -6264,6 +6512,7 @@
       "check_fails": "It is declared as implemented, but an automated check was not passed.",
       "accounts_to_remove": "The access review “{title}”, closed on {date}, decided to remove {count, plural, one {# account} other {# accounts}}. What shows that {count, plural, one {it no longer has} other {they no longer have}} access?",
       "training_reach": "The training “{title}” closed on {date} with {count, plural, one {# confirmation} other {# confirmations}}. How many people were meant to complete it?",
+      "training_missing": "The training “{title}” closed on {date} with {count, plural, one {# person who had} other {# people who had}} not completed it. What did you do about them?",
       "policy_unapproved": "The policy “{title}” is not approved.",
       "policy_review_due": "The policy “{title}” was due for review by {date}.",
       "supplier_unreviewed": "The supplier “{title}” has never been reviewed.",
@@ -6291,6 +6540,7 @@
       "check_fails": "Fix what the automated check finds for {code}",
       "accounts_to_remove": "Show that the accounts in “{title}” were removed",
       "training_reach": "Explain who the training “{title}” had to reach",
+      "training_missing": "Train whoever did not complete “{title}”",
       "policy_unapproved": "Approve the policy “{title}”",
       "policy_review_due": "Review the policy “{title}”",
       "supplier_unreviewed": "Review the supplier “{title}”",
@@ -6359,7 +6609,7 @@
     },
     "try": {
       "title": "Try it: four sample questions",
-      "body": "They belong to the sample company. Answer as if it were yours: could you show it tomorrow?",
+      "body": "The sample company is preparing ISO 27001. Answer as if it were yours: could you show it tomorrow?",
       "note": "Nothing is stored or sent, and it predicts no result.",
       "progress": "{answered, plural, =0 {You have not answered yet.} other {Answered {answered} of {total}.}} {missing, plural, =0 {} one {You cannot show 1.} other {You cannot show #.}}",
       "plan": "What would go into the plan, with an owner and a date",
@@ -6565,15 +6815,15 @@
   },
   "meta": {
     "home": {
-      "title": "Grulla: walk into the audit knowing what you will be asked",
-      "description": "Compliance in one place for ENS, ISO 27001, NIS2, DORA and GDPR, with a rehearsal that tells you what an auditor would object to in your records."
+      "title": "Grulla: compliance software for ISO 27001, SOC 2 and ENS",
+      "description": "Compliance software for ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR. It rehearses the audit on your own records and tells you what an auditor would object to."
     },
     "product": {
       "title": "Product: from the requirement to the dossier · Grulla",
       "description": "Self-assessment, plan, risks, suppliers, policies, continuity, incidents, rehearsal and dossier. Each module with its screen."
     },
     "rehearsal": {
-      "title": "Audit rehearsal · Grulla",
+      "title": "Audit rehearsal: what an auditor would ask you · Grulla",
       "description": "How Grulla draws the sample, what it looks at in your records and what an audit rehearsal does not do."
     },
     "ens": {
@@ -6581,8 +6831,8 @@
       "description": "The 73 measures of the Spanish National Security Framework with their official text, the categories and which apply to you."
     },
     "iso27001": {
-      "title": "ISO 27001: clauses and Annex A with evidence · Grulla",
-      "description": "The ISO 27001 controls with our own guides, statement of applicability, internal audit and management review."
+      "title": "ISO 27001 controls and the evidence for each · Grulla",
+      "description": "The clauses and the 93 controls of Annex A, one by one, with the evidence to have ready for each. In our own words, free and without an account."
     },
     "nis2": {
       "title": "NIS2: governance, risk and incident reports · Grulla",
@@ -6609,7 +6859,7 @@
       "description": "Read-only access with an end date, questions on the measure itself and a dossier with the official text next to the evidence."
     },
     "security": {
-      "title": "Security: what Grulla reads and where it keeps the data · Grulla",
+      "title": "Security: what we read and where your data lives · Grulla",
       "description": "Read-only permissions, data in Spain and the rules behind each of Grulla's security promises."
     },
     "help": {
@@ -6651,6 +6901,18 @@
     "verify": {
       "title": "Check a dossier · Grulla",
       "description": "Check in your browser, without an account and without sending the file, that a dossier came from Grulla and that nobody has changed it."
+    },
+    "soc2": {
+      "title": "SOC 2 criteria and the evidence for each · Grulla",
+      "description": "The 61 Trust Services Criteria by identifier, with the evidence to have ready for each. The report is issued by an independent auditor."
+    },
+    "iso27001Check": {
+      "title": "ISO 27001 self-check: what could you show tomorrow · Grulla",
+      "description": "Twelve questions and a list of the evidence you still have to gather for ISO 27001. Free, without an account, and nothing is sent."
+    },
+    "frameworks": {
+      "title": "ISO 27001, SOC 2, ENS, NIS2, DORA and GDPR compared · Grulla",
+      "description": "Who each framework applies to, who checks it and what you get at the end, side by side, and which one to start with."
     }
   },
   "trialEnd": {
@@ -7075,7 +7337,10 @@
     "ticks": "This sheet has a column to tick for each answer. Grulla does not tick them: use the table of answers and tick them yourself.",
     "sections": "{count, plural, one {# line may be a section heading} other {# lines may be section headings}}",
     "sectionsAsk": "Treat them as questions",
-    "cut": "The file has a longer text: only its first 4,000 characters are here."
+    "cut": "The file has a longer text: only its first 4,000 characters are here.",
+    "aiAsk": "Draft the text with AI",
+    "aiUse": "Use this text",
+    "aiReplace": "Replace my text with this"
   },
   "verifiable": {
     "open": "Verifiable copy",
@@ -7209,6 +7474,142 @@
     "left": "This task has left your queue.",
     "nothingLeft": "Nothing else is waiting.",
     "home": "Go to Home"
+  },
+  "selfCheck": {
+    "title": "What could you show an <hl>{name}</hl> auditor tomorrow?",
+    "sub": "{count, plural, one {# question} other {# questions}} and you have the list of what is missing. Free, with no sign-up and no email: your answers stay in your browser.",
+    "note": "The titles and the evidence come from Grulla's own guides, not the standard's text, and await qualified review. These are {asked} of its {total, plural, one {# reference} other {# references}}: enough to start, not the whole audit.",
+    "show": "To show:",
+    "questions": "Could you show it?",
+    "plan": "What you have to gather",
+    "clear": "You could show these. An auditor may ask about any of the other {rest}.",
+    "copy": "Copy the list for Excel",
+    "code": "Reference",
+    "subject": "Subject",
+    "evidence": "Evidence",
+    "all": "{total, plural, one {See the reference} other {See all # references}}",
+    "close": {
+      "title": "Now you know what is missing. Give it an owner and a date",
+      "body": "Write to us and we will show you how Grulla turns each gap into a task, with sample data."
+    }
+  },
+  "compare": {
+    "title": "Six frameworks, and <hl>which one is yours</hl>",
+    "sub": "Who each one applies to, who checks it and what you get at the end. Two are chosen, because a customer asks; the ENS comes with Spain's public sector; three are law.",
+    "table": {
+      "title": "Side by side",
+      "caption": "The six frameworks side by side",
+      "framework": "Framework",
+      "who": "Who it applies to",
+      "checks": "Who checks it",
+      "ends": "What you get",
+      "size": "In Grulla",
+      "source": "Official source",
+      "count": "{count, plural, one {# requirement} other {# requirements}}",
+      "note": "It is a summary, not legal advice. Whether a law applies to you depends on your sector, your size and your country: read the source or ask a lawyer."
+    },
+    "rows": {
+      "iso27001": {
+        "who": "Any organization that decides to have it, often because a customer asks for the certificate.",
+        "checks": "A certification body. ISO itself does not certify.",
+        "ends": "A certificate, kept with regular audits."
+      },
+      "soc2": {
+        "who": "Companies that provide a service and hold their customers' data, usually when a US customer asks.",
+        "checks": "An independent auditor (CPA).",
+        "ends": "A report: Type 1 describes one day, Type 2 covers a period."
+      },
+      "ens": {
+        "who": "Spain's public sector and the companies that provide it with services.",
+        "checks": "A certification body in the Medium and High categories. In Basic, a self-assessment is enough.",
+        "ends": "A certificate of conformity, or a declaration in Basic."
+      },
+      "nis2": {
+        "who": "Essential and important entities in the sectors of Annexes I and II of the Directive, as a rule from medium size up.",
+        "checks": "The competent authority of each Member State.",
+        "ends": "No certificate. It is the law, through each country's own rules."
+      },
+      "dora": {
+        "who": "Financial entities in the EU, and their ICT providers through the contract.",
+        "checks": "The competent financial authority.",
+        "ends": "No certificate. It is the law, directly in every Member State."
+      },
+      "gdpr": {
+        "who": "Whoever processes personal data of people in the EU, whatever their size.",
+        "checks": "The data protection authority.",
+        "ends": "No certificate is required. It is the law, directly in every Member State."
+      }
+    },
+    "start": {
+      "title": "Which one to start with",
+      "iso27001": {
+        "when": "A European customer asks how you protect their data",
+        "do": "ISO 27001. Many of the records it asks for also serve the others."
+      },
+      "soc2": {
+        "when": "A US customer asks for your report",
+        "do": "SOC 2. If you already have ISO 27001, a good part of the records are the same."
+      },
+      "ens": {
+        "when": "You sell to Spain's public sector",
+        "do": "The ENS. The self-check tells you your category and your measures."
+      },
+      "law": {
+        "when": "A law already applies to you",
+        "do": "NIS2, DORA or the GDPR. Start with the deadlines for reporting an incident: they run from the moment you know."
+      }
+    },
+    "shared": {
+      "title": "You do not start over with the second",
+      "body": "One control can answer requirements from several frameworks. In Grulla you record it once. This is an example, and the mapping is a draft."
+    },
+    "close": "Tell us which one you are being asked for."
+  },
+  "reportLink": {
+    "unavailable": "Link unavailable",
+    "loading": "Loading…",
+    "missing": "The link is missing. Open it exactly as you received it.",
+    "title": "Report something odd",
+    "intro": "Tell {organization} about a suspicious email, a lost device or anything else that worries you. If in doubt, send it.",
+    "urgent": "If it is happening now, call the person responsible as well.",
+    "what": "What happened",
+    "whatHelp": "What you saw and what you did. Do not write passwords.",
+    "when": "When you noticed",
+    "name": "Your name (optional)",
+    "contact": "How to reach you (optional)",
+    "privacy": "Only the people who handle this in {organization} read it.",
+    "send": "Send the report",
+    "sentTitle": "Thank you",
+    "sent": "{organization} has received your report.",
+    "another": "Report something else"
+  },
+  "ai": {
+    "title": "Drafts by AI",
+    "on": "On since {date}.",
+    "off": "Off. Nothing is sent to an AI provider.",
+    "needsPlan": "They come with a plan. They are not part of the trial.",
+    "terms": {
+      "what": "It drafts sections of your policies, answers to clients’ questionnaires, and points to check in an internal audit.",
+      "where": "{provider} processes the text in the European Union. Grulla only uses providers that do not train models with it.",
+      "sent": "What is sent: your policies’ texts, each measure’s state, reviews and open corrective actions, how much evidence it has and from when, your notes on it, the client’s question, and answers you gave before. Never uploaded files or scan results.",
+      "names": "Email addresses, phone numbers, bank accounts and Spanish identity numbers are removed first. Names inside a text are not detected.",
+      "person": "Nothing is saved, sent or graded by itself. Your team reads each draft and decides."
+    },
+    "used": "Used this month: {percent} of the limit.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "writing": "Writing a draft. It can take half a minute.",
+    "notEnough": "Your records do not say enough to write this. Write it yourself this time.",
+    "draft": "Draft by AI",
+    "readFirst": "Draft by AI from your own records. Read it before you use it.",
+    "toCheck": "{count, plural, one {Check this: no source has it.} other {Check these: no source has them.}}",
+    "leftOut": "In the section today, and not in the draft:",
+    "restsOn": "Rests on {sources}",
+    "sources": "{count, plural, one {See the source} other {See the # sources}}",
+    "kinds": {
+      "check": "To check",
+      "weak": "Looks weak"
+    }
   },
   "evidenceLink": {
     "unavailable": "Request not available",

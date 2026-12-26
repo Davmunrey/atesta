@@ -3,6 +3,7 @@
 # API, static web export and the demo organization. Local only; it never touches port 5432.
 # ATESTA_VERIFY_POSTGRES_IMAGE names another Postgres image, for where Docker Hub is not reachable.
 # Usage: stack.sh up [--chat] | down | status
+#   It always starts a stand-in for the provider of AI drafts (http://localhost:9200): no model.
 #   --chat also starts the worker and the simulator of Slack and Teams (http://localhost:9100)
 #   COMPANY_SIGN_IN=1 before it adds a stand-in for Microsoft and Google sign-in on port 9002.
 set -euo pipefail
@@ -15,7 +16,7 @@ ADMIN="postgresql+psycopg://postgres@127.0.0.1:$PG_PORT"
 IMAGE=${ATESTA_VERIFY_POSTGRES_IMAGE:-$(sed -n 's/^ *image: \(postgres:.*\)$/\1/p' "$ROOT/compose.yaml")}
 
 down() {
-  for name in worker chat web api company cognito; do
+  for name in worker chat web api ai company cognito; do
     [ -f "$STATE/$name.pid" ] || continue
     # set -m made each service a process group, so its children stop with it.
     kill -- "-$(cat "$STATE/$name.pid")" 2>/dev/null || true
@@ -45,7 +46,7 @@ up() {
   docker info >/dev/null 2>&1 || { echo "Docker is not running" >&2; exit 1; }
   [ -f "$ROOT/apps/web/out/index.html" ] || { echo "run pnpm --dir apps/web build first" >&2; exit 1; }
   down
-  for port in 3000 8000 9000 9002 9100; do
+  for port in 3000 8000 9000 9002 9100 9200; do
     if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
       echo "port $port is in use by something this script did not start" >&2
       exit 1
@@ -84,7 +85,8 @@ up() {
   ATESTA_SESSION_KEY=$(head -c 32 /dev/urandom | base64)
   ATESTA_WEBHOOK_KEY=$(head -c 32 /dev/urandom | base64)
   ATESTA_DOSSIER_KEY=$(head -c 32 /dev/urandom | base64)
-  export ATESTA_SESSION_KEY ATESTA_WEBHOOK_KEY ATESTA_DOSSIER_KEY
+  ATESTA_NOTIFICATIONS_KEY=$(head -c 32 /dev/urandom | base64)
+  export ATESTA_SESSION_KEY ATESTA_WEBHOOK_KEY ATESTA_DOSSIER_KEY ATESTA_NOTIFICATIONS_KEY
   if [ "${COMPANY_SIGN_IN:-}" = 1 ]; then
     start company http://localhost:9002/oauth2/v3/certs \
       uv run python apps/api/devtools/fake_company_idp.py
@@ -92,6 +94,8 @@ up() {
     eval "$(uv run python apps/api/devtools/fake_company_idp.py --env)"
     set +a
   fi
+  start ai http://localhost:9200/ uv run python apps/api/devtools/fake_ai.py
+  eval "$(uv run python apps/api/devtools/fake_ai.py --env)"
   if [ "$CHAT" = --chat ]; then
     uv run python apps/api/devtools/fake_chat.py --env >"$STATE/chat.env"
     # shellcheck source=/dev/null
@@ -104,13 +108,13 @@ up() {
   start api http://localhost:8000/health \
     uv run uvicorn atesta_api.main:app --port 8000 --no-access-log
   cd apps/web
-  NO_REFERRER=/invite,/training,/unsubscribe,/supplier-questionnaire,/evidence start web http://localhost:3000/ \
+  NO_REFERRER=/invite,/training,/report,/unsubscribe,/supplier-questionnaire,/evidence start web http://localhost:3000/ \
     node node_modules/@atesta/ui/scripts/serve.mjs
   node scripts/demo-seed.ts
 }
 
 status() {
-  for name in cognito company api web chat worker; do
+  for name in cognito company ai api web chat worker; do
     if [ -f "$STATE/$name.pid" ] && kill -0 "$(cat "$STATE/$name.pid")" 2>/dev/null; then
       echo "$name running"
     else

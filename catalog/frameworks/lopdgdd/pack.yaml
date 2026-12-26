@@ -1,6 +1,6 @@
 id: lopdgdd
 name: LOPDGDD · Security of processing
-version: lo-3-2018.draft1
+version: lo-3-2018.draft2
 jurisdiction: ES
 source: https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673
 license_notes: Legislative text excluded from copyright under Article 13 of RDL 1/1996. Official Spanish
@@ -21,9 +21,9 @@ attributes:
     adicional primera se dirige a los responsables del artículo 77.1 (sector público).
   scope_en: Processing of personal data under Spanish law, which complements the GDPR. The first additional
     provision addresses the controllers of Article 77.1 (public sector).
-  applicability_es: Se lee junto al marco GDPR · Art. 32-34. Revisa con tu delegado de protección de datos
+  applicability_es: Se lee junto al marco GDPR. Revisa con tu delegado de protección de datos
     qué tratamientos están afectados y qué medidas corresponden.
-  applicability_en: Read it together with the GDPR · Art. 32-34 framework. Review with your data protection
+  applicability_en: Read it together with the GDPR framework. Review with your data protection
     officer which processing activities are affected and which measures apply.
   limitations_es: Importados los artículos 5, 28, 31, 32 y 33 y la disposición adicional primera; los
     demás preceptos figuran en la cobertura con su motivo. No hay texto oficial en inglés.

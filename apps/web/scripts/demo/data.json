@@ -71,6 +71,60 @@
       ]
     ]
   },
+  "guided_training": {
+    "title": "Security basics",
+    "guides": [
+      "phishing"
+    ],
+    "people": [
+      {
+        "full_name": "Anna Garcia",
+        "email": "anna.garcia@example.test",
+        "team": "Sales"
+      },
+      {
+        "full_name": "Louis Perez",
+        "email": "louis.perez@example.test",
+        "team": "Support"
+      },
+      {
+        "full_name": "Martha Reed",
+        "email": "martha.reed@example.test",
+        "team": "Support"
+      }
+    ],
+    "answered": [
+      {
+        "full_name": "Anna Garcia",
+        "email": "anna.garcia@example.test",
+        "answers": {
+          "phishing": [
+            1,
+            2,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "full_name": "Louis Perez",
+        "email": "louis.perez@example.test",
+        "answers": {
+          "phishing": [
+            1,
+            2,
+            0,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  "employee_report": {
+    "what": "I got an email from a supplier asking me to change the account we pay them to. I have not answered.",
+    "name": "Anna Garcia",
+    "contact": "anna.garcia@example.test"
+  },
   "incident": {
     "title": "Phishing email with a clicked link",
     "hours_ago": 30,

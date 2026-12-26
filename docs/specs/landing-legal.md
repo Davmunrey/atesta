@@ -522,6 +522,53 @@ todas las páginas a poner, sitemap, absolutamente todo lo necesario"; what the 
 
 **Copy budget:** `/producto` 550 words.
 
+Amendment A10: ISO 27001 and SOC 2 for whoever arrives without the ENS (#821). Status: **built** under the owner's
+delegation of product decisions (24/12/2026: "Adelante con todo, tú siempre decides"). The home still opens with the
+rehearsal of A8 and its ENS sample, because only the ENS has an official evidence guide in the catalog.
+
+- [x] The menu, the footer, the home's list and its last scene go in the order of `content/frameworks.json`: ISO 27001,
+      SOC 2, the ENS, NIS2, DORA and the GDPR. The home keeps 80 sheets, now of six frameworks.
+- [x] **`/frameworks/soc-2`:** the component of A8 over the pack `soc2`. It says that the report is an independent
+      auditor's (CPA), that a Type 2 covers a period, and that the pack is a draft without the text of the criteria.
+- [x] **`/frameworks/<slug>/self-check`:** for each framework that lists requirement codes under `check` in that file; today,
+      twelve of ISO 27001. Each question is the pack's own title and the evidence its own guide ends with, so no word of
+      the standard is shown (rule 10, `reference-packs.md`). The answers are the rehearsal's: "I can show it" or "I cannot
+      show it".
+- [x] The result is the list of what is missing, to copy into a spreadsheet. No score, no percentage, no "ready". It says
+      how many references it leaves out, that the guides await qualified review and that nothing is sent. Nothing is stored.
+- [x] The sample rehearsal of `/audit-rehearsal` (A9, #722) is of ISO 27001, and the ISO page shows it too. Each question sits on a
+      requirement mapped to the common control of the register it comes from.
+- **Copy budget:** the self-check 200 words.
+
+Amendment A11: less empty space, and pages that answer what people search for (#822). Status: **built** at the owner's
+request (25/12/2026: "Prepárate a mejorar la presencia y la optimización de la web", and of the desktop pages, "Hay como
+mucho hueco vacío no?").
+
+- [x] **Space:** every public page takes the space between sections from one value, `--section-space` (4 rem at most, from
+      7.5). Headings with short copy sit beside it, over content that takes the whole width; a question and its two answers
+      share a line on a desktop. In the home's story the sample stands between the copy and the pile, and the card and the
+      sample's sheets take the width they have.
+- [x] **Nothing over anything** (the owner, 25/12/2026: "En los primeros tramos de scrolling se solapa todo"), in the stories
+      of `/` and `/ens`. The first two scenes' copy shows once the sheets have made room, and the first holds at the top
+      until the next scene. Loose sheets keep to their own cell, the pile is laid in courses, and both start under the
+      measured copy. A link to the first scene stops where its copy is at rest. Sheets may still cross each other while
+      they fall. `landing.spec.ts` reads the text against the sheets all along the scroll, at four sizes.
+- [x] **Evidence beside each requirement:** `/frameworks/<slug>` shows the evidence the pack's own guide ends with, for every
+      requirement of a pack that has guides (ISO 27001 and SOC 2 today). Our own words, marked as awaiting qualified review;
+      never the standard's text (rule 10). A pack without guides keeps its list.
+- [x] **`/frameworks`:** the six side by side: who each applies to, who checks it, what you get, its count and its official
+      source, then where to start by what you are asked for. It says that it is a summary and not legal advice. The ENS row
+      follows RD 311/2022, art. 38.1. It shows no count of requirements shared between frameworks while the mappings
+      await review.
+- [x] **Named in plain words:** the home says that Grulla is compliance software, in its title, its description and its first
+      sentence. Titles name what the page answers.
+- [x] **Breadcrumbs** on `/frameworks`, the pages under it and `/ens-check`, with the same steps as `BreadcrumbList` data. `/ens` opens
+      with its story and shows none, so it declares none.
+- [x] The ISO 27001 self-check has its own picture for a shared link, and the site an icon for a phone's home screen.
+- **Not done, on purpose:** `llms.txt` or special markup for AI answers (Google's guide on AI features asks for neither: it
+  asks for original content that is easy to find), a page per control written to rank, and `FAQPage` data.
+- **Copy budget:** `/frameworks` 450 words.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

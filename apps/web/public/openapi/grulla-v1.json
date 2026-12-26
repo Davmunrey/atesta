@@ -550,6 +550,137 @@
         "title": "AssessmentOut",
         "type": "object"
       },
+      "CampaignForKey": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "material_url": {
+            "title": "Material Url",
+            "type": "string"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "material_url",
+          "closes_on",
+          "created_at",
+          "closed_at",
+          "acknowledged"
+        ],
+        "title": "CampaignForKey",
+        "type": "object"
+      },
       "CampaignIn": {
         "properties": {
           "closes_on": {
@@ -573,64 +704,10 @@
         },
         "required": [
           "title",
-          "material_url",
-          "closes_on"
+          "closes_on",
+          "material_url"
         ],
         "title": "CampaignIn",
-        "type": "object"
-      },
-      "CampaignOut": {
-        "properties": {
-          "acknowledged": {
-            "title": "Acknowledged",
-            "type": "integer"
-          },
-          "closed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Closed At"
-          },
-          "closes_on": {
-            "format": "date",
-            "title": "Closes On",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "material_url": {
-            "title": "Material Url",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "material_url",
-          "closes_on",
-          "created_at",
-          "closed_at",
-          "acknowledged"
-        ],
-        "title": "CampaignOut",
         "type": "object"
       },
       "Category": {
@@ -787,6 +864,17 @@
           "title_es": {
             "title": "Title Es",
             "type": "string"
+          },
+          "waits_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waits For"
           }
         },
         "required": [
@@ -804,11 +892,16 @@
         "title": "ClockOut",
         "type": "object"
       },
-      "CreatedCampaign": {
+      "CreatedCampaignForKey": {
         "properties": {
           "acknowledged": {
             "title": "Acknowledged",
             "type": "integer"
+          },
+          "addressed": {
+            "default": false,
+            "title": "Addressed",
+            "type": "boolean"
           },
           "closed_at": {
             "anyOf": [
@@ -827,10 +920,40 @@
             "title": "Closes On",
             "type": "string"
           },
+          "completed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "guides": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Guides",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -845,9 +968,51 @@
             "title": "Material Url",
             "type": "string"
           },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "policies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "remind": {
+            "$ref": "#/components/schemas/Remind",
+            "default": "never"
+          },
+          "teams": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed"
           }
         },
         "required": [
@@ -860,7 +1025,7 @@
           "acknowledged",
           "link"
         ],
-        "title": "CreatedCampaign",
+        "title": "CreatedCampaignForKey",
         "type": "object"
       },
       "Decision": {
@@ -1087,7 +1252,8 @@
               "evidence_answer",
               "evidence_unanswered",
               "supplier_followup",
-              "client_questionnaire"
+              "client_questionnaire",
+              "employee_report"
             ],
             "title": "Kind",
             "type": "string"
@@ -1996,6 +2162,15 @@
           "significant": {
             "title": "Significant",
             "type": "boolean"
+          },
+          "situations": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Situations",
+            "type": "array"
           },
           "title": {
             "maxLength": 200,
@@ -3065,6 +3240,30 @@
         "title": "PolicyForKey",
         "type": "object"
       },
+      "PolicyRef": {
+        "properties": {
+          "policy_id": {
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_id",
+          "title",
+          "version"
+        ],
+        "title": "PolicyRef",
+        "type": "object"
+      },
       "ProposalIn": {
         "properties": {
           "applicability": {
@@ -3310,6 +3509,14 @@
         ],
         "title": "RegisterFacts",
         "type": "object"
+      },
+      "Remind": {
+        "enum": [
+          "never",
+          "weekly",
+          "monthly"
+        ],
+        "type": "string"
       },
       "Report": {
         "properties": {
@@ -3761,6 +3968,84 @@
         "title": "ScanPage",
         "type": "object"
       },
+      "SituationOut": {
+        "description": "A case with deadlines of its own that a framework names, with its official text. Only those\nof a framework the organization follows can be recorded.",
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "followed": {
+            "title": "Followed",
+            "type": "boolean"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text En"
+          },
+          "text_es": {
+            "title": "Text Es",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "framework_key",
+          "framework_name",
+          "title_es",
+          "title_en",
+          "after",
+          "section",
+          "text_es",
+          "text_en",
+          "source",
+          "followed"
+        ],
+        "title": "SituationOut",
+        "type": "object"
+      },
       "Treatment": {
         "enum": [
           "mitigate",
@@ -3818,11 +4103,35 @@
           "kind": {
             "$ref": "#/components/schemas/UpdateKind"
           },
+          "known_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known At"
+          },
           "note": {
             "default": "",
             "maxLength": 2000,
             "title": "Note",
             "type": "string"
+          },
+          "situation": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situation"
           }
         },
         "required": [
@@ -3836,7 +4145,8 @@
           "note",
           "clock",
           "closed",
-          "classified"
+          "classified",
+          "situation"
         ],
         "type": "string"
       },
@@ -3868,6 +4178,18 @@
           "kind": {
             "$ref": "#/components/schemas/RecordedKind"
           },
+          "known_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known At"
+          },
           "note": {
             "title": "Note",
             "type": "string"
@@ -3886,6 +4208,17 @@
             "format": "date-time",
             "title": "Recorded At",
             "type": "string"
+          },
+          "situation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situation"
           }
         },
         "required": [
@@ -4779,6 +5112,45 @@
         "x-grulla-scope": "routines:write"
       }
     },
+    "/api/v1/incidents/situations": {
+      "get": {
+        "description": "Cases with deadlines of their own, for the updates of kind situation.",
+        "operationId": "list_incident_situations_api_v1_incidents_situations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SituationOut"
+                  },
+                  "title": "Response List Incident Situations Api V1 Incidents Situations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Incident Situations",
+        "x-grulla-scope": "incidents:read"
+      }
+    },
     "/api/v1/incidents/{incident_id}": {
       "get": {
         "operationId": "read_incident_api_v1_incidents__incident_id__get",
@@ -5191,7 +5563,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/CampaignOut"
+                    "$ref": "#/components/schemas/CampaignForKey"
                   },
                   "title": "Response List Campaigns Api V1 Training Campaigns Get",
                   "type": "array"
@@ -5236,7 +5608,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreatedCampaign"
+                  "$ref": "#/components/schemas/CreatedCampaignForKey"
                 }
               }
             },

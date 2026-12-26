@@ -36,19 +36,27 @@
   }
   .landing-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
 
-  /* Sections: a hairline divider with the highlighter tab, generous rhythm. */
-  .landing-band { position: relative; display: grid; gap: 2rem; width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: clamp(4rem, 9vw, 7.5rem); border-top: 1px solid var(--color-border-subtle); }
+  /* Sections: a hairline divider with the highlighter tab. Every public page takes the same space from
+     --section-space, so that a section is its content and not the air around it (amendment A11). */
+  .landing { --section-space: clamp(2.5rem, 4.5vw, 4rem); }
+  .landing-band { position: relative; display: grid; gap: 2rem; width: calc(100% - 2.5rem); max-width: 73.5rem; margin-inline: auto; padding-block: var(--section-space); border-top: 1px solid var(--color-border-subtle); }
   .landing-band::before { content: ""; position: absolute; top: -2px; left: 0; width: 3rem; height: 4px; background: var(--color-brand); }
   .landing-h2, .landing-moment-title { max-width: 16ch; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
   .landing-statement { max-width: 48ch; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem); line-height: 1.5; color: var(--color-muted); }
   @media (min-width: 64rem) {
-    .landing-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; column-gap: 4rem; }
+    .landing-split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; column-gap: 4rem; }
+    /* A heading and its sentence side by side, over content that takes the whole width. */
+    .landing .wide-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: end; }
+    .landing .wide-head .landing-h2 { max-width: 20ch; }
+    .wide-head > .landing-sub { margin-top: 0; }
+    /* Over three or more columns a heading has the whole width. */
+    .landing :is(.landing-why, .page-band) > .landing-h2:has(+ ul) { max-width: 28ch; }
     .landing-split > .landing-consultancies { grid-column: 1 / -1; }
   }
 
   .landing-soon { display: inline-block; margin-left: 0.5rem; padding: 0.125rem 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; color: var(--color-muted); vertical-align: middle; }
 
-  .landing-band-copy { display: grid; gap: 1.5rem; }
+  :is(.landing-band-copy, .wide-head) { display: grid; gap: 1.5rem; }
   .landing-consultancies { max-width: 80ch; padding-top: 1rem; color: var(--color-muted); }
 
   /* Product frames: ink bar with the mark, the highlighter tab and the sample-data label. */
@@ -81,10 +89,20 @@
   }
 
   /* The close: ink, with a hairline seam where the ink footer begins (A4). */
-  .landing-close { display: grid; justify-items: start; gap: 2rem; padding: clamp(4rem, 10vw, 8rem) max(1.25rem, calc((100% - 73.5rem) / 2)); border-bottom: 1px solid var(--color-on-ink-muted); background: var(--color-ink); color: var(--color-on-ink); }
+  .landing-close { display: grid; justify-items: start; gap: 1.5rem; padding: clamp(3rem, 5.5vw, 5rem) max(1.25rem, calc((100% - 73.5rem) / 2)); border-bottom: 1px solid var(--color-on-ink-muted); background: var(--color-ink); color: var(--color-on-ink); }
   .landing-close-body { max-width: 52ch; margin-top: -0.75rem; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--color-on-ink-muted); }
   .landing-close-seal { width: 3.5rem; height: 3.5rem; }
   .landing-close-title { max-width: 18ch; font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 1.3rem + 3vw, 4rem); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+  /* The title on the left and what to press on the right, on one line. */
+  @media (min-width: 64rem) {
+    .landing-close:has(> .landing-close-seal) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 4rem; align-items: end; }
+    .landing-close > .landing-close-seal { grid-column: 1 / -1; }
+    .landing-close:has(> .landing-close-seal) .landing-close-title { max-width: 24ch; }
+    .landing-close > .landing-actions { margin-top: 0; }
+    /* With a paragraph under the title (/security), what to press stays beside both. */
+    .landing-close > .landing-close-title + p { grid-column: 1; }
+    .landing-close > .landing-close-title + p + a { grid-area: 2 / 2 / span 2; }
+  }
   .landing-cta.landing-cta-ink { background: var(--color-cta); color: var(--color-ink); }
   .landing-close :focus-visible { outline-color: var(--color-cta); }
 
@@ -229,7 +247,9 @@
     .story-rail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
     .story-stage { position: sticky; top: 0; display: block; height: 100lvh; overflow: clip; }
     .story-stage > * { position: absolute; top: 0; left: 0; margin: 0; opacity: 0; }
-    .story-stage .story-tile { will-change: transform; transition: background-color 260ms var(--ease-soft), border-color 260ms var(--ease-soft), color 260ms var(--ease-soft); }
+    /* On a short window a sheet is thinner than its code's line: the code stays centred, and is not cut. */
+    .story-stage .story-tile { grid-template-rows: minmax(0, 1fr); will-change: transform; transition: background-color 260ms var(--ease-soft), border-color 260ms var(--ease-soft), color 260ms var(--ease-soft); }
+    @media (max-height: 45rem) { .story-stage .story-tile { font-size: 0.6875rem; } }
     .story-stage:not([data-codes="true"]) .story-tile > span { display: none; }
     /* Too small for its code, a sheet shows two lines of writing. */
     .story-stage:not([data-codes="true"]) .story-tile::before { content: ""; width: 56%; height: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 5px 0 currentColor; opacity: 0.32; transform: translateY(-2.5px); }
@@ -255,7 +275,12 @@
     .story-stage .story-card[data-tight="3"] .rehearsal-objection { font-size: 0.875rem; }
 
     .story-hero { min-height: calc(100svh - 5.375rem); align-content: start; padding-block: clamp(1.75rem, 7svh, 5.5rem) 0; }
-    .story-tender { position: relative; z-index: 3; min-height: 140svh; padding-block: 12svh 60svh; }
+    /* A link to the scene stops where its copy is at rest: the page's scroll padding is taken back. */
+    .story-tender { position: relative; z-index: 3; min-height: 150svh; padding-block: 12svh 8svh; scroll-margin-top: -4.5rem; }
+    /* It holds over the drawn sheets until the next scene arrives. */
+    .story-tender-copy { position: sticky; top: 12svh; }
+    /* use-stage.ts fades a scene's copy; what has the focus is always seen. */
+    :is(.story-tender-copy, .story-copy-inner):focus-within { opacity: 1 !important; }
     .story-hero-copy { position: relative; z-index: 3; }
     .story-light { position: relative; }
 
@@ -292,6 +317,13 @@
       .story-copy { z-index: 3; top: 0; display: grid; align-content: center; width: 40%; min-height: 100svh; padding-block: 5rem 2rem; }
       .story-copy-inner { gap: 1.5rem; }
     }
+    /* On a tall desktop screen the card fills the room it has; `data-tight` still takes over when it does not fit. */
+    @media (min-width: 64rem) and (min-height: 48rem) {
+      .story-stage .story-card:not([data-tight="3"]) { gap: 1rem; padding: 2.25rem; font-size: 1.125rem; }
+      .story-stage .story-card :is(.story-card-label, .rehearsal-answer) { font-size: 0.9375rem; }
+      .story-stage .rehearsal-task { font-size: 1rem; }
+      .story-stage .rehearsal-objection { font-size: 1.625rem; }
+    }
   }
 
   /* After the story. The frameworks, one row each (A8). */
@@ -304,6 +336,10 @@
   .framework-links span { grid-column: 1 / -1; max-width: 56ch; color: var(--color-muted); }
   .framework-links a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
   .framework-links-note { margin-top: 1rem; max-width: 60ch; }
+  .framework-links-note a { display: inline; color: var(--color-fg); text-underline-offset: 0.2em; }
+  @media (min-width: 64rem) {
+    .framework-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; }
+  }
 
   .landing-cycle-views { display: grid; gap: 1.5rem; }
   .landing-cycle .story-source { margin-top: 0.5rem; }
@@ -313,7 +349,6 @@
     .landing-cycle-views { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   }
   /* The other registers (A7): tabs beside one product view; a single scrolling row on a phone. */
-  .landing-breadth .landing-h2 { max-width: 20ch; }
   .breadth-sample { margin-top: 1rem; }
   .breadth { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; }
   .breadth-tabs { display: flex; gap: 0.25rem; margin-inline: -1.25rem; padding: 0.25rem 1.25rem; overflow-x: auto; scrollbar-width: none; }
@@ -329,21 +364,23 @@
   .breadth-report dd { max-width: 58ch; margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.5; }
   .breadth-also { max-width: 80ch; color: var(--color-muted); }
   @media (min-width: 64rem) {
-    .landing-breadth .landing-band-copy { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: end; }
     .breadth { grid-template-columns: 14rem minmax(0, 1fr); align-items: start; }
     .breadth-tabs { flex-direction: column; margin-inline: 0; padding: 0; overflow: visible; }
     .breadth-tabs [aria-selected="true"]::after { inset: 0.75rem auto 0.75rem 0; border-bottom: 0; border-left: 3px solid currentColor; }
     .breadth > [role="tabpanel"] { grid-column: 2; grid-row: 1; }
   }
 
-  /* Why Atesta (A7): one row per reader, their situation beside what they get. */
+  /* Why Atesta (A7): each reader's situation over what they get, side by side where there is room. */
   .landing-why ul { border-top: 1px solid var(--color-border-subtle); }
   .landing-why li { display: grid; gap: 0.5rem 4rem; padding-block: clamp(1.5rem, 3vw, 2.25rem); border-bottom: 1px solid var(--color-border-subtle); }
   .why-who { font-weight: 500; color: var(--color-muted); }
   .why-claim { max-width: 26ch; font-family: var(--font-display); font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
   .why-body { max-width: 60ch; margin-top: 0.75rem; color: var(--color-muted); }
   .why-body a { color: var(--color-fg); text-decoration: underline; }
-  @media (min-width: 64rem) { .landing-why li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (min-width: 64rem) {
+    .landing-why ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 3rem; border-top: 0; }
+    .landing-why li { align-content: start; border-top: 1px solid var(--color-border); border-bottom: 0; padding-bottom: 0; }
+  }
 
   .landing-questions details { border-bottom: 1px solid var(--color-border-subtle); }
   .landing-questions details:first-child { border-top: 1px solid var(--color-border-subtle); }

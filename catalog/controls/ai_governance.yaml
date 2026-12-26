@@ -1,0 +1,24 @@
+id: ctl.ai_governance
+title_es: "IA responsable: inventario, impacto y supervisión"
+title_en: "Responsible AI: inventory, impact and oversight"
+description_es: |-
+  1. Inventaría los sistemas de IA que desarrollas, vendes o usas: finalidad, datos, modelo, proveedor y responsable. Descarta los usos prohibidos.
+  2. Valora antes de empezar, y al cambiar, qué puede causar cada sistema a las personas y a terceros; decide quién lo supervisa y puede pararlo.
+  3. Documenta el origen y la calidad de los datos, las pruebas, los límites conocidos y lo que se explica a quien lo usa.
+  4. Vigila su funcionamiento, conserva registros y trata errores, quejas e incidentes.
+  Evidencia: inventario de sistemas de IA, evaluaciones de impacto, pruebas con fecha, instrucciones de uso y registros de supervisión.
+  Verificación: elige un sistema en uso y sigue su expediente desde la decisión de usarlo hasta su última revisión.
+  Límite: revisión documental candidata; contrasta cada requisito con su fuente oficial.
+description_en: |-
+  1. Inventory the AI systems you develop, sell or use: purpose, data, model, provider and owner. Rule out prohibited uses.
+  2. Before starting, and on each change, assess what each system can cause to people and third parties; decide who oversees it and can stop it.
+  3. Document where the data comes from and its quality, the tests, the known limits and what users are told.
+  4. Watch how it performs, keep logs and handle errors, complaints and incidents.
+  Evidence: inventory of AI systems, impact assessments, dated tests, instructions for use and oversight records.
+  Verification: pick one system in use and follow its file from the decision to use it to its latest review.
+  Limit: candidate documentary review; check every requirement against its official source.
+manual: true
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+- https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727

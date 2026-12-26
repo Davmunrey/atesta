@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.continuity import continuity_dues
+from atesta_api.modules.compliance.employee_reports import waiting_reports
 from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
 from atesta_api.modules.compliance.law_changes import pending_law_changes
 from atesta_api.modules.compliance.meetings import meeting_dues
@@ -436,6 +437,7 @@ class DueItem(BaseModel):
         "evidence_unanswered",
         "supplier_followup",
         "client_questionnaire",
+        "employee_report",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = (
@@ -487,22 +489,19 @@ RECORD_OF: dict[str, RecordKind] = {
 def routines_due(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[DueItem]:
-    # An auditor never sees clients' questionnaires, nor what was asked of others through a link.
-    own = member.role != Role.AUDITOR
-    return due_items(session, member.organization_id, client_questionnaires=own, requests=own)
+    return due_items(session, member.organization_id, for_staff=member.role != Role.AUDITOR)
 
 
 def due_items(
     session: Session,
     org: uuid.UUID,
     clocks: list[ClockDef] | None = None,
-    client_questionnaires: bool = False,
-    requests: bool = False,
+    for_staff: bool = False,
 ) -> list[DueItem]:
     """What falls due in the organization, overdue first (the app and API keys share it). The
     portfolio passes the catalog's `clocks`, read once for all its organizations.
-    `client_questionnaires` and `requests`, the evidence asked for through a link, only for people
-    of the organization who can act on them: not for an auditor or an API key."""
+    `for_staff` adds what only people of the organization act on, not an auditor or an API key:
+    clients' questionnaires, evidence asked for by link and employees' reports (their specs)."""
     today = local_today()
     soon = today + timedelta(days=DUE_SOON_DAYS)
     latest = latest_approvals(session, org)
@@ -679,7 +678,7 @@ def due_items(
         for p in privacy_dues(session, org)
         if p.due_on is None or p.due_on <= soon
     ]
-    if client_questionnaires:
+    if for_staff:
         items += [
             DueItem(
                 kind="client_questionnaire",
@@ -691,7 +690,7 @@ def due_items(
             for q in open_questionnaires(session, org)
             if q.due_on is not None and q.due_on <= soon
         ]
-    if requests:
+    if for_staff:
         items += [
             DueItem(
                 kind="evidence_unanswered" if w.unanswered_since else "evidence_answer",
@@ -703,6 +702,19 @@ def due_items(
             )
             for w in waiting_requests(session, org, today)
         ]
+    reports = waiting_reports(session, org) if for_staff else []
+    if reports:  # one item for all: its title is how many wait
+        report_id, received_at = reports[0]
+        items.append(
+            DueItem(
+                kind="employee_report",
+                id=report_id,
+                title=str(len(reports)),
+                due_on=None,
+                overdue=False,
+                detected_on=local_day(received_at),
+            )
+        )
     for incident in open_incidents(session, org, clocks):
         if incident.personal_data and not incident.breach_recorded:
             items.append(

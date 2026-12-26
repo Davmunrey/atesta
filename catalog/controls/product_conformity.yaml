@@ -1,0 +1,24 @@
+id: ctl.product_conformity
+title_es: Conformidad, documentación y soporte del producto
+title_en: Product conformity, documentation and support
+description_es: |-
+  1. Identifica cada producto y versión, su uso previsto, su clasificación y tu papel: fabricante, importador, distribuidor o proveedor.
+  2. Mantén el expediente técnico: diseño, evaluación de riesgos, componentes de terceros, pruebas y normas aplicadas.
+  3. Sigue el procedimiento de evaluación que corresponda y conserva la declaración y el marcado.
+  4. Fija el periodo de soporte, entrega instrucciones de uso seguro y ofrece un contacto para avisar de fallos.
+  Evidencia: lista de productos y versiones, expediente técnico, declaración firmada, instrucciones y fechas de soporte.
+  Verificación: toma una versión publicada y comprueba que su expediente describe lo que se entregó.
+  Límite: revisión documental candidata; contrasta cada requisito con su fuente oficial.
+description_en: |-
+  1. Identify each product and version, its intended use, its classification and your role: manufacturer, importer, distributor or provider.
+  2. Keep the technical file: design, risk assessment, third-party components, tests and standards applied.
+  3. Follow the assessment procedure that applies, and keep the declaration and the marking.
+  4. Set the support period, deliver instructions for secure use and offer a contact to report flaws.
+  Evidence: list of products and versions, technical file, signed declaration, instructions and support dates.
+  Verification: take one published version and check that its file describes what was delivered.
+  Limit: candidate documentary review; check every requirement against its official source.
+manual: true
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+- https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2847

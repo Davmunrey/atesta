@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
+import { useAiOn } from "@/lib/api/ai";
 import { type PolicyDetail, type PolicyText, usePolicy, usePolicyText, useRetirePolicy, useSingleMutate } from "@/lib/api/routines";
 import { type Membership, orgHome, orgPolicies } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
@@ -11,6 +12,8 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, useCreatePanel } from "./create-panel";
+import { PolicyDraftPanel } from "./policy-draft";
 import { PolicyStatus } from "./policies-view";
 import { ApproveForm } from "./policy-approval";
 import { PolicyChanges, PolicyDocument } from "./policy-document";
@@ -21,10 +24,11 @@ export function PolicyView({ org, policyId }: { org: Membership; policyId: strin
   const t = useTranslations("routines.policy");
   const l = useTranslations("routines.policies");
   const query = usePolicy(org.organization_id, policyId);
+  const ai = useAiOn(org);
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: l("title"), href: orgPolicies(org.organization_id) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={l("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={l("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
-  return <Policy org={org} policy={query.data} crumbs={crumbs} />;
+  return <Policy org={org} policy={query.data} crumbs={crumbs} ai={ai} />;
 }
 
 function useDay() {
@@ -44,7 +48,7 @@ function saveFile(title: string, text: PolicyText) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000); // Safari still reads it after the click
 }
 
-function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail; crumbs: { label: string; href?: string }[] }) {
+function Policy({ org, policy, crumbs, ai }: { org: Membership; policy: PolicyDetail; crumbs: { label: string; href?: string }[]; ai: boolean }) {
   const t = useTranslations("routines.policy");
   const l = useTranslations("routines.policies");
   const format = useFormatter();
@@ -52,6 +56,8 @@ function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail
   const orgId = org.organization_id;
   const [reading, setReading] = useState<number | null>(null); // an older text; null is the latest
   const [editing, setEditing] = useState(false);
+  const [proposed, setProposed] = useState<string>(); // by a draft, opened in the editor
+  const drafting = useCreatePanel();
   const [comparing, setComparing] = useState(false);
   const older = usePolicyText(orgId, policy.id, reading);
   const changed = hasUnapprovedChanges(policy);
@@ -63,6 +69,7 @@ function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail
   const shown = reading === null ? policy.text : older.data ?? null;
   const approval = shown ? policy.approvals.find((a) => a.text_number === shown.number) : undefined;
   const who = (email: string | null) => email ?? t("someone");
+  const edit = (body?: string) => { setComparing(false); setProposed(body); setEditing(true); };
   const read = (number: number) => { setEditing(false); setComparing(false); setReading(number === policy.text_number ? null : number); document.getElementById("policy-text")?.scrollIntoView({ block: "start" }); };
   const controls = policy.controls.map((c) => c.title_en || c.title_es);
   return <div className="panel-grid written-policy">
@@ -79,7 +86,9 @@ function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail
       <div id="policy-text" className="policy-main">
         <Panel title={shown && !editing ? t("text", { number: shown.number }) : t("textTitle")}
           description={shown && !editing ? <>{t("savedBy", { who: who(shown.written_by), date: day(shown.written_at) })}{shown.note ? ` · ${shown.note}` : ""}</> : undefined}
-          actions={writer && policy.text && !editing && reading === null ? <button type="button" className="dashboard-button" onClick={() => { setComparing(false); setEditing(true); }}>{t("edit")}</button> : null}>
+          actions={writer && policy.text && !editing && reading === null ? <>
+            {ai ? <CreateButton panel={drafting} secondary>{t("aiDraft")}</CreateButton> : null}
+            <button type="button" className="dashboard-button" onClick={() => edit()}>{t("edit")}</button></> : null}>
           {shown && !editing ? <p className="policy-print-only">{approval ? t("printVersion", { version: approval.version, approver: approval.approver_name, date: day(approval.approved_on) }) : t("printDraft", { number: shown.number })}<br />{t("printHash", { hash: shown.sha256 })}</p> : null}
           {reading !== null ? <p className="policy-older">{t("viewing", { number: reading })} <button type="button" className="dashboard-button" onClick={() => setReading(null)}>{t("backToLatest")}</button></p> : null}
           {changed && approvedNumber !== null && !editing && reading === null ? <div className="policy-compare">
@@ -87,14 +96,15 @@ function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail
             {comparing ? approvedText.isError ? <LoadError error={approvedText.error} onRetry={() => void approvedText.refetch()} />
               : approvedText.data && policy.text ? <PolicyChanges title={t("changesTitle", { version: policy.latest!.version })} before={approvedText.data.body} after={policy.text.body} /> : <Loading /> : null}
           </div> : null}
-          {editing ? <PolicyEditor orgId={orgId} policyId={policy.id} latest={policy.text} onDone={() => setEditing(false)} />
+          {editing ? <PolicyEditor orgId={orgId} policyId={policy.id} latest={policy.text} proposed={proposed} onDone={() => setEditing(false)} />
             : reading !== null && older.isError ? <LoadError error={older.error} onRetry={() => void older.refetch()} />
             : reading !== null && !shown ? <Loading />
             : shown ? <>
               {writer && reading === null && shown.gaps.length > 0 ? <GapForm key={shown.number} orgId={orgId} policyId={policy.id} text={shown} /> : null}
               <PolicyDocument body={shown.body} />
-            </> : <NoText policy={policy} writer={writer} onWrite={() => setEditing(true)} />}
+            </> : <NoText policy={policy} writer={writer} onWrite={() => edit()} />}
         </Panel>
+        {ai && writer && policy.text ? <PolicyDraftPanel key={policy.text.number} orgId={orgId} policyId={policy.id} text={policy.text} panel={drafting} onUse={edit} /> : null}
       </div>
       <div className="policy-side">
         {active ? <Approval policy={policy} orgId={orgId} admin={admin} busy={editing || reading !== null} /> : null}

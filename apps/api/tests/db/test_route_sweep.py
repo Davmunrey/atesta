@@ -29,6 +29,7 @@ TOKEN_ROUTES = {
     ("GET", "/api/v1/gaps"),
     ("GET", "/api/v1/due"),
     ("GET", "/api/v1/incidents"),
+    ("GET", "/api/v1/incidents/situations"),
     ("GET", "/api/v1/incidents/{incident_id}"),
     ("POST", "/api/v1/frameworks/{framework_key}/measures/{code}/proposals"),
     ("POST", "/api/v1/incidents"),
@@ -71,6 +72,7 @@ OPEN_TO_KEYS = {
     ("GET", f"{ORG}/training-campaigns"),
     ("POST", f"{ORG}/training-campaigns"),
     ("GET", f"{ORG}/incidents"),
+    ("GET", f"{ORG}/incidents/situations"),
     ("GET", f"{ORG}/incidents/{{incident_id}}"),
     ("POST", f"{ORG}/incidents"),
     ("POST", f"{ORG}/incidents/{{incident_id}}/updates"),
@@ -126,6 +128,16 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/policies/{{policy_id}}/retirement"),
     ("GET", f"{ORG}/training-campaigns/{{campaign_id}}"),  # names and emails of who confirmed
     ("POST", f"{ORG}/training-campaigns/{{campaign_id}}/close"),
+    # who works here, what they completed and what they report (employee-training spec)
+    ("GET", f"{ORG}/training-guides"),
+    ("GET", f"{ORG}/training-people"),
+    ("POST", f"{ORG}/training-people"),
+    ("DELETE", f"{ORG}/training-people/{{person_id}}"),
+    ("GET", f"{ORG}/employee-reports"),
+    ("POST", f"{ORG}/employee-reports/link"),
+    ("DELETE", f"{ORG}/employee-reports/link"),
+    ("POST", f"{ORG}/employee-reports/{{report_id}}/incident"),
+    ("POST", f"{ORG}/employee-reports/{{report_id}}/dismissal"),
     ("GET", f"{ORG}/incidents/exchanges"),
     ("GET", f"{ORG}/incidents/criteria"),
     ("POST", f"{ORG}/incidents/{{incident_id}}/ratings"),
@@ -204,6 +216,15 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/action"),
     ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/answer"),
     # clients' questionnaires: what a person is about to tell a client (#727)
+    # AI drafts: an owner's decision, and text a person asked for and reads (ai-drafts spec)
+    ("GET", f"{ORG}/ai"),
+    ("PUT", f"{ORG}/ai"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/ai-draft"),
+    (
+        "POST",
+        f"{ORG}/client-questionnaires/{{questionnaire_id}}/questions/{{question_id}}/ai-draft",
+    ),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/ai-points"),
     ("GET", f"{ORG}/client-questionnaires"),
     ("GET", f"{ORG}/client-questionnaires/{{questionnaire_id}}"),
     ("POST", f"{ORG}/client-questionnaires"),
@@ -423,6 +444,9 @@ PUBLIC = {
     ("POST", "/api/v1/evidence-request/answer"),
     ("POST", "/api/v1/evidence-request/link"),
     ("GET", "/api/v1/trust/{address}"),
+    # What anyone who works there reports: a sealed token, ADR-012 amendment 20 (employee-training).
+    ("POST", "/api/v1/employee-reports"),
+    ("POST", "/api/v1/employee-reports/link"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
     ("POST", "/api/v1/unsubscribe"),
     # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).

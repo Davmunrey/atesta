@@ -7,6 +7,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 import httpx
 from fastapi import FastAPI
 
+from atesta_api.modules.ai.api import Provider, install_ai, set_provider
 from atesta_api.modules.compliance.api import (
     CopyKeys,
     configure_copies,
@@ -50,6 +51,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         wire_identity(app, client)
         wire_connections(app, client)
         configure_chat(chat_config_from_env(client))  # without ATESTA_CHAT_KEY chat is off
+        set_provider(Provider.from_env(client))  # without its settings AI drafts are off
         async with AsyncExitStack() as stack:
             if run_mcp := getattr(app.state, "mcp_session_manager", None):
                 await stack.enter_async_context(run_mcp())
@@ -74,6 +76,7 @@ def create_app() -> FastAPI:
     install_evidence(created)
     install_connections(created)
     install_notifications(created)
+    install_ai(created)
     created.include_router(scanning_router)
     created.include_router(scan_results_router)
     created.add_api_route("/health", health, methods=["GET"])

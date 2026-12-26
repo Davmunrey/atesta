@@ -1,0 +1,116 @@
+id: iso42001_2023
+name: ISO/IEC 42001:2023
+version: 2023.draft1
+jurisdiction: international; voluntary
+source: https://www.iso.org/standard/42001
+license_notes: ISO/IEC standards are copyrighted. The pack stores identifiers only, with titles and guides
+  written by Grulla. No clause, control text or control title is reproduced.
+status: draft
+attributes:
+  content_state: reference
+  assessment_enabled: false
+  summary_es: 'Las 70 referencias de la norma de gestión de la inteligencia artificial: 32 apartados del
+    4 al 10 y los 38 controles del anexo A, cada una con una guía escrita por Grulla y las evidencias
+    que conviene reunir. No contiene el texto de la norma. Mapeos candidatos pendientes de revisión cualificada.'
+  summary_en: 'The 70 references of the artificial intelligence management standard: 32 clauses from 4
+    to 10 and the 38 controls of Annex A, each with a guide written by Grulla and the evidence worth gathering.
+    It does not contain the text of the standard. Candidate mappings await qualified review.'
+  scope_es: Enumera los sistemas de IA que desarrollas, ofreces o usas, con su finalidad y su responsable.
+  scope_en: List the AI systems you develop, provide or use, with their purpose and owner.
+  applicability_es: Sirve a cualquier organización que desarrolle, ofrezca o use IA. Elige los controles
+    del anexo A según tus riesgos y justifica en la declaración de aplicabilidad los que dejas fuera.
+  applicability_en: It suits any organization that develops, provides or uses AI. Choose the Annex A controls
+    by your risks and justify in the statement of applicability those you leave out.
+  limitations_es: No equivale a cumplir el Reglamento de IA de la UE, que tiene su propio marco. Faltan
+    la revisión cualificada de guías y mapeos y el texto de la norma, que debes consultar en una copia
+    con licencia. El certificado solo lo emite una entidad independiente.
+  limitations_en: It does not amount to complying with the EU AI Act, which has its own framework. Qualified
+    review of guides and mappings is missing, as is the text of the standard, which you must read in a
+    licensed copy. Only an independent body issues the certificate.
+  preparation_controls:
+  - ctl.security_governance
+  - ctl.risk_analysis
+  - ctl.ai_governance
+  - ctl.asset_inventory
+  - ctl.change_vulnerability_review
+  - ctl.people_awareness
+  - ctl.incident_response
+  - ctl.information_handling
+  - ctl.supplier_cloud_review
+  - ctl.internal_audit_review
+  - ctl.capacity_resilience
+  - ctl.privacy_management
+  - ctl.security_testing
+  - ctl.threat_monitoring
+  - ctl.product_conformity
+  - ctl.activity_logging_review
+  - ctl.processing_integrity
+  - ctl.access_review
+  - ctl.secure_procurement
+  source_refs:
+  - https://www.iso.org/standard/42001
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: '4'
+    title: 4 · Contexto y alcance
+    title_en: 4 · Context and scope
+  - prefix: '5'
+    title: 5 · Dirección
+    title_en: 5 · Leadership
+  - prefix: '6'
+    title: 6 · Planificación
+    title_en: 6 · Planning
+  - prefix: '6.1'
+    title: 6.1 · Riesgos
+    title_en: 6.1 · Risks
+  - prefix: '7'
+    title: 7 · Medios y personas
+    title_en: 7 · Means and people
+  - prefix: '7.5'
+    title: 7.5 · Documentos
+    title_en: 7.5 · Documents
+  - prefix: '8'
+    title: 8 · Funcionamiento
+    title_en: 8 · Operation
+  - prefix: '9'
+    title: 9 · Seguimiento
+    title_en: 9 · Follow-up
+  - prefix: '9.2'
+    title: 9.2 · Auditoría interna
+    title_en: 9.2 · Internal audit
+  - prefix: '9.3'
+    title: 9.3 · Revisión de la dirección
+    title_en: 9.3 · Management review
+  - prefix: '10'
+    title: 10 · Mejora
+    title_en: 10 · Improvement
+  - prefix: A.2
+    title: A.2 · Reglas sobre la IA
+    title_en: A.2 · Rules on AI
+  - prefix: A.3
+    title: A.3 · Personas responsables
+    title_en: A.3 · People in charge
+  - prefix: A.4
+    title: A.4 · Componentes de cada sistema
+    title_en: A.4 · Components of each system
+  - prefix: A.5
+    title: A.5 · Consecuencias de la IA
+    title_en: A.5 · Consequences of AI
+  - prefix: A.6.1
+    title: A.6.1 · Bases del desarrollo
+    title_en: A.6.1 · Ground rules for development
+  - prefix: A.6.2
+    title: A.6.2 · De la idea a la operación
+    title_en: A.6.2 · From idea to operation
+  - prefix: A.7
+    title: A.7 · Datos
+    title_en: A.7 · Data
+  - prefix: A.8
+    title: A.8 · Información a usuarios y terceros
+    title_en: A.8 · Informing users and others
+  - prefix: A.9
+    title: A.9 · Uso responsable
+    title_en: A.9 · Responsible use
+  - prefix: A.10
+    title: A.10 · Proveedores y clientes
+    title_en: A.10 · Suppliers and customers

@@ -86,8 +86,39 @@ def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts
     return read(session, org, month)
 
 
+def queue_training_mail(session: Session, org: uuid.UUID, campaign_id: uuid.UUID) -> None:
+    from atesta_api.modules.compliance.training_people import queue_mail  # noqa: PLC0415 - lazy, see due_items
+
+    queue_mail(session, org, campaign_id)
+
+
+def owed_training_mail(
+    session: Session, org: uuid.UUID, campaign_id: uuid.UUID, *, now: datetime
+) -> list[uuid.UUID]:
+    """Who a training owes an email, the first or a reminder (employee-training spec)."""
+    from atesta_api.modules.compliance.training_mail import owed_training_mail as read  # noqa: PLC0415 - lazy, see due_items
+
+    return read(session, org, campaign_id, now=now)
+
+
+def mail_training(
+    session: Session, org: uuid.UUID, recipient_id: uuid.UUID, *, now: datetime
+) -> bool:
+    """Send one of those emails and mark it, unless it is no longer owed."""
+    from atesta_api.modules.compliance.training_mail import mail_training as send  # noqa: PLC0415 - lazy, see due_items
+
+    return send(session, org, recipient_id, now=now)
+
+
+def queue_training_reminders(session: Session, org: uuid.UUID, *, now: datetime) -> None:
+    from atesta_api.modules.compliance.training_mail import queue_training_reminders as queue  # noqa: PLC0415 - lazy, see due_items
+
+    queue(session, org, now=now)
+
+
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.ai_drafts import router as ai_drafts_router
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.asset_import import router as asset_import_router
@@ -110,6 +141,10 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.dossier import router as dossier_router
     from atesta_api.modules.compliance.dossier_copies import public_router as copy_keys_router
     from atesta_api.modules.compliance.dossier_copies import router as copies_router
+    from atesta_api.modules.compliance.employee_reports import (
+        public_router as employee_report_link_router,
+    )
+    from atesta_api.modules.compliance.employee_reports import router as employee_reports_router
     from atesta_api.modules.compliance.forms import router as forms_router
     from atesta_api.modules.compliance.goals import router as goals_router
     from atesta_api.modules.compliance.handover import router as handover_router
@@ -153,6 +188,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
     from atesta_api.modules.compliance.training import router as training_router
+    from atesta_api.modules.compliance.training_people import router as training_people_router
     from atesta_api.modules.compliance.trust_page import public_router as trust_address_router
     from atesta_api.modules.compliance.trust_page import router as trust_page_router
 
@@ -181,8 +217,12 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(search_router)
     app.include_router(routines_router)
     app.include_router(policies_router)
+    app.include_router(ai_drafts_router)
     app.include_router(training_router)
     app.include_router(training_link_router)
+    app.include_router(training_people_router)
+    app.include_router(employee_reports_router)
+    app.include_router(employee_report_link_router)
     app.include_router(exchange_router)  # before incidents: /incidents/exchanges is not an id
     app.include_router(incidents_router)
     app.include_router(handover_router)

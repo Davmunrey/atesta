@@ -14,9 +14,11 @@ export type PolicyText = components["schemas"]["TextOut"];
 export type PolicyTemplate = components["schemas"]["PolicyTemplateOut"];
 export type DueItem = components["schemas"]["DueItem"];
 export type TrainingCampaign = components["schemas"]["CampaignOut"];
+export type TrainingDetail = components["schemas"]["CampaignDetail"];
 export type Incident = components["schemas"]["IncidentOut"];
 export type IncidentClock = components["schemas"]["ClockOut"];
 export type IncidentExchange = components["schemas"]["ExchangeOut"];
+export type IncidentSituation = components["schemas"]["SituationOut"];
 export type IncidentCriterion = components["schemas"]["CriterionOut"];
 
 const org = (orgId: string) => ({ params: { path: { org_id: orgId } } });
@@ -152,7 +154,7 @@ export function useTrainingCampaign(orgId: string, campaignId: string) {
 }
 
 export function useCreateTraining(orgId: string) {
-  return useRoutineMutation(orgId, (body: components["schemas"]["CampaignIn"]) =>
+  return useRoutineMutation(orgId, (body: components["schemas"]["TrainingIn"]) =>
     unwrap(api.POST("/api/v1/orgs/{org_id}/training-campaigns", { ...org(orgId), body })));
 }
 
@@ -163,10 +165,12 @@ export function useCloseTraining(orgId: string, campaignId: string) {
 
 /** The public training link (no account): the token goes in the body, never in a URL. */
 export type TrainingLink = components["schemas"]["PublicCampaign"];
+export type Acknowledged = components["schemas"]["Acknowledged"];
 
 export function useTrainingLink(token: string | null) {
   return useQuery({
     queryKey: ["training-link", token], retry: false, enabled: token !== null,
+    staleTime: Infinity, // read once: a later answer, or a failure, must not take the page away from who is on it
     queryFn: () => unwrapRead(api.POST("/api/v1/training/link", { body: { token: token ?? "" } })),
   });
 }
@@ -184,6 +188,11 @@ export function useIncidents(orgId: string) {
 /** Official texts that explain the incident flags, from the active packs (recorded-routines spec). */
 export function useIncidentCriteria(orgId: string) {
   return useQuery({ queryKey: ["incident-criteria", orgId], retry: false, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/incidents/criteria", org(orgId))) });
+}
+
+/** Cases with deadlines of their own, from the active packs (incident-situations spec). */
+export function useIncidentSituations(orgId: string) {
+  return useQuery({ queryKey: ["incidents", orgId, "situations"], retry: false, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/incidents/situations", org(orgId))) });
 }
 
 export function useIncident(orgId: string, incidentId: string) {

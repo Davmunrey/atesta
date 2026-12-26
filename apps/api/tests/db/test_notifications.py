@@ -67,6 +67,7 @@ def test_owners_and_admins_get_every_type_on_and_only_optional_ones_can_be_turne
         "law_change": (True, True),
         "due_digest": (True, True),
         "auditor_question": (True, True),
+        "employee_report": (True, True),
         "weekly_summary": (True, True),
         "monthly_report": (True, True),
         "work_assigned": (True, True),

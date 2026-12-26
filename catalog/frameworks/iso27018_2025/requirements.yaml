@@ -1,0 +1,405 @@
+# Identifiers of the standard with titles and guides written by Grulla (reference-packs spec).
+# This is not the text of the standard, which is copyrighted and never stored here.
+requirements:
+- id: A.2.1
+  title_es: Ayudar al cliente a atender los derechos de las personas
+  title_en: Helping the customer answer people's requests
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Da al cliente herramientas o un canal para acceder, corregir y borrar datos personales
+      dentro del plazo que tenga.
+
+
+      Evidencia: funciones disponibles y solicitudes atendidas.'
+    guidance_en: 'Give the customer tools or a channel to access, correct and delete personal data within
+      their deadline.
+
+
+      Evidence: available functions and handled requests.'
+    section: A.2.1
+- id: A.3.1
+  title_es: Los datos del cliente, solo para el servicio
+  title_en: Customer data, only for the service
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'No uses los datos personales para nada que no esté en las instrucciones del cliente.
+
+
+      Evidencia: cláusula del contrato y usos internos comprobados.'
+    guidance_en: 'Do not use the personal data for anything outside the customer''s instructions.
+
+
+      Evidence: contract clause and checked internal uses.'
+    section: A.3.1
+- id: A.3.2
+  title_es: Sin fines comerciales propios
+  title_en: No commercial aims of your own
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'No hagas publicidad con esos datos sin un consentimiento expreso, y no lo exijas para
+      contratar.
+
+
+      Evidencia: contrato y revisión de campañas.'
+    guidance_en: 'Do not advertise with that data without express consent, and do not demand it as a condition
+      to contract.
+
+
+      Evidence: contract and review of campaigns.'
+    section: A.3.2
+- id: A.5.1
+  title_es: Los archivos temporales tienen fecha de caducidad
+  title_en: Temporary files have an expiry date
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Borra los archivos temporales con datos personales en un plazo documentado y comprueba
+      que el proceso funciona.
+
+
+      Evidencia: plazo definido y resultado de la limpieza.'
+    guidance_en: 'Delete temporary files with personal data within a documented period and check that
+      the process works.
+
+
+      Evidence: defined period and clean-up result.'
+    section: A.5.1
+- id: A.6.1
+  title_es: Avisar si una autoridad pide los datos
+  title_en: Giving notice if an authority wants the data
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Comunica al cliente cualquier petición legal de sus datos antes de responder, salvo
+      que esté prohibido.
+
+
+      Evidencia: procedimiento y avisos hechos.'
+    guidance_en: 'Tell the customer about any legal demand for their data before answering, unless it
+      is forbidden.
+
+
+      Evidence: procedure and notices given.'
+    section: A.6.1
+- id: A.6.2
+  title_es: Apuntar cada entrega de datos a terceros
+  title_en: Noting each handover to third parties
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Registra qué datos personales entregaste, a quién, cuándo y por orden de quién.
+
+
+      Evidencia: registro de cesiones.'
+    guidance_en: 'Record which personal data you handed over, to whom, when and on whose order.
+
+
+      Evidence: disclosure log.'
+    section: A.6.2
+- id: A.8.1
+  title_es: Subcontratistas a la vista del cliente
+  title_en: Subcontractors in the customer's sight
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Di qué subcontratistas tratan datos y en qué países antes de usarlos, y avisa de los
+      cambios.
+
+
+      Evidencia: lista de subencargados y avisos de cambio.'
+    guidance_en: 'Say which subcontractors process data and in which countries before using them, and
+      announce changes.
+
+
+      Evidence: list of subprocessors and change notices.'
+    section: A.8.1
+- id: A.10.1
+  title_es: Avisar pronto de una brecha
+  title_en: Early warning of a breach
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Comunica sin demora al cliente cualquier acceso no autorizado a sus datos, con lo que
+      sabes y lo que haces.
+
+
+      Evidencia: registro de brechas y avisos con hora.'
+    guidance_en: 'Tell the customer without delay about any unauthorized access to their data, with what
+      you know and what you are doing.
+
+
+      Evidence: breach log and time-stamped notices.'
+    section: A.10.1
+- id: A.10.2
+  title_es: Guardar las políticas que ya no están en vigor
+  title_en: Keeping policies that are no longer in force
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Conserva las versiones antiguas de políticas y procedimientos durante un plazo definido,
+      por si hay que explicarlas.
+
+
+      Evidencia: archivo de versiones y plazo.'
+    guidance_en: 'Keep old versions of policies and procedures for a set period, in case they must be
+      explained.
+
+
+      Evidence: version archive and period.'
+    section: A.10.2
+- id: A.10.3
+  title_es: Devolver o borrar al terminar
+  title_en: Give back or erase at the end
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Escribe cómo devuelves, traspasas o eliminas los datos al acabar el servicio, copias
+      incluidas, y enséñalo al cliente.
+
+
+      Evidencia: política de salida y certificados de borrado.'
+    guidance_en: 'Write how you give back, hand over or remove the data when the service ends, backups
+      included, and show it to the customer.
+
+
+      Evidence: exit policy and deletion certificates.'
+    section: A.10.3
+- id: A.11.1
+  title_es: Confidencialidad por escrito para quien accede
+  title_en: Written confidentiality for those with access
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Haz firmar un compromiso a todo el que pueda ver datos personales, y que dure tras su
+      salida.
+
+
+      Evidencia: compromisos firmados.'
+    guidance_en: 'Have everyone who can see personal data sign a commitment that lasts beyond their stay.
+
+
+      Evidence: signed commitments.'
+    section: A.11.1
+- id: A.11.2
+  title_es: Imprimir lo mínimo
+  title_en: Printing as little as possible
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Limita la impresión de datos personales y controla las copias que existan.
+
+
+      Evidencia: norma de impresión y excepciones.'
+    guidance_en: 'Limit the printing of personal data and control the copies that exist.
+
+
+      Evidence: printing rule and exceptions.'
+    section: A.11.2
+- id: A.11.3
+  title_es: Saber quién restauró datos y por qué
+  title_en: Knowing who restored data and why
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Autoriza y registra cada restauración: responsable, datos recuperados y motivo.
+
+
+      Evidencia: registro de restauraciones.'
+    guidance_en: 'Authorize and log each restore: who did it, what was recovered and why.
+
+
+      Evidence: restore log.'
+    section: A.11.3
+- id: A.11.4
+  title_es: Soportes que salen, con permiso y cifrados
+  title_en: Media that leaves, authorized and encrypted
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Exige autorización para sacar soportes con datos personales y haz que nadie más pueda
+      leerlos.
+
+
+      Evidencia: autorizaciones y cifrado de soportes.'
+    guidance_en: 'Require authorization to take out media with personal data and make it unreadable to
+      anyone else.
+
+
+      Evidence: authorizations and media encryption.'
+    section: A.11.4
+- id: A.11.5
+  title_es: Evitar memorias y discos sin cifrar
+  title_en: Avoiding unencrypted sticks and disks
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Prohíbe los dispositivos portátiles que no admitan cifrado y documenta cada excepción
+      inevitable.
+
+
+      Evidencia: bloqueo configurado y excepciones.'
+    guidance_en: 'Ban portable devices that cannot be encrypted and document each unavoidable exception.
+
+
+      Evidence: configured block and exceptions.'
+    section: A.11.5
+- id: A.11.6
+  title_es: Cifrar lo que viaja por internet
+  title_en: Encrypting what travels over the internet
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Cifra los datos personales antes de enviarlos por redes públicas.
+
+
+      Evidencia: configuración de cifrado y pruebas.'
+    guidance_en: 'Encrypt personal data before sending it over public networks.
+
+
+      Evidence: encryption settings and tests.'
+    section: A.11.6
+- id: A.11.7
+  title_es: Destruir bien el papel
+  title_en: Destroying paper properly
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Tritura o destruye los documentos impresos con datos personales de forma que no se puedan
+      recomponer.
+
+
+      Evidencia: procedimiento y certificados de destrucción.'
+    guidance_en: 'Shred or destroy printed documents with personal data so they cannot be put back together.
+
+
+      Evidence: procedure and destruction certificates.'
+    section: A.11.7
+- id: A.11.8
+  title_es: Una cuenta para cada persona
+  title_en: One account for each person
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Prohíbe las cuentas compartidas entre quienes acceden a los datos, para saber quién
+      hizo qué.
+
+
+      Evidencia: lista de cuentas y revisión.'
+    guidance_en: 'Ban shared accounts among those who access the data, so you know who did what.
+
+
+      Evidence: account list and review.'
+    section: A.11.8
+- id: A.11.9
+  title_es: No dar a otro la cuenta de quien se fue
+  title_en: Not handing a leaver's account to someone else
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Desactiva las cuentas que ya no se usan y no las reasignes a otra persona.
+
+
+      Evidencia: bajas recientes y cuentas inactivas.'
+    guidance_en: 'Deactivate accounts no longer in use and do not reassign them to another person.
+
+
+      Evidence: recent leavers and inactive accounts.'
+    section: A.11.9
+- id: A.11.10
+  title_es: La lista vigente de quién puede entrar
+  title_en: The current list of who may come in
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Mantén al día el registro de usuarios autorizados y lo que pueden hacer.
+
+
+      Evidencia: registro de usuarios con permisos.'
+    guidance_en: 'Keep the register of authorized users and what they may do up to date.
+
+
+      Evidence: register of users with permissions.'
+    section: A.11.10
+- id: A.11.11
+  title_es: Medidas mínimas escritas en el contrato
+  title_en: Minimum measures written into the contract
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Incluye en el contrato con el cliente las medidas de seguridad que garantizas, y no
+      las rebajes por tu cuenta.
+
+
+      Evidencia: cláusulas de seguridad y sus cambios.'
+    guidance_en: 'Put the security measures you guarantee in the customer contract, and do not lower them
+      on your own.
+
+
+      Evidence: security clauses and their changes.'
+    section: A.11.11
+- id: A.11.12
+  title_es: Las mismas medidas para el subcontratista
+  title_en: The same measures for the subcontractor
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Exige por contrato a cada subcontratista un nivel de protección que no sea menor que
+      el tuyo.
+
+
+      Evidencia: contratos con subcontratistas y revisiones.'
+    guidance_en: 'By contract, hold each subcontractor to a level of protection no lower than yours.
+
+
+      Evidence: contracts with subcontractors and reviews.'
+    section: A.11.12
+- id: A.11.13
+  title_es: Un cliente no ve restos de otro
+  title_en: One customer sees no remains of another
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Asegura que el espacio de almacenamiento reutilizado no muestra datos de quien lo usó
+      antes.
+
+
+      Evidencia: configuración y prueba de aislamiento.'
+    guidance_en: 'Make sure reused storage space shows no data from whoever used it before.
+
+
+      Evidence: configuration and isolation test.'
+    section: A.11.13
+- id: A.12.1
+  title_es: En qué países están los datos
+  title_en: Which countries hold the data
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Documenta y comunica dónde pueden guardarse los datos personales, subcontratistas incluidos.
+
+
+      Evidencia: lista de ubicaciones publicada.'
+    guidance_en: 'Document and share where personal data may be stored, subcontractors included.
+
+
+      Evidence: published list of locations.'
+    section: A.12.1
+- id: A.12.2
+  title_es: Que los datos lleguen a quien deben
+  title_en: Making sure data reaches the right place
+  applies_to: []
+  source: https://www.iso.org/standard/27018
+  attributes:
+    guidance_es: 'Comprueba con controles técnicos que lo enviado por la red llega al destinatario previsto.
+
+
+      Evidencia: controles de envío y pruebas.'
+    guidance_en: 'Check with technical controls that what is sent over the network reaches the intended
+      recipient.
+
+
+      Evidence: transfer controls and tests.'
+    section: A.12.2

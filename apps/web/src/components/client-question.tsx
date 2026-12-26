@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { useDraftClientAnswer } from "@/lib/api/ai";
 import { type AnswerValue, type ClientQuestion as Question, type ClientQuestionnaire, type TopicRecords, useAnswerClientQuestion, useChooseTopic, VALUES } from "@/lib/api/client-questionnaires";
 import { type Membership, orgClientQuestionnaire, orgMeasure, orgPolicy } from "@/lib/org";
 import { announce } from "@atesta/ui/announcer";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
+import { AiDraftResult } from "./ai-draft";
 import { MeasureRow } from "./measure-sheet";
 import { useDay } from "./record-facts";
 
@@ -16,7 +18,7 @@ const ONLY_TEXT = "text";
 export type Draft = { value: string | null; text: string };
 type Props = {
   org: Membership; questionnaire: ClientQuestionnaire; question: Question; number: number; records: Map<string, TopicRecords>;
-  editable: boolean; open: boolean; drafts: Map<string, Draft>; onToggle: (open: boolean) => void; onAnswered: () => void;
+  editable: boolean; /** Whether a draft by AI can be asked for. */ ai: boolean; open: boolean; drafts: Map<string, Draft>; onToggle: (open: boolean) => void; onAnswered: () => void;
 };
 
 /** One question of a client: closed, where it stands; open, the answer and where Atesta takes it from. */
@@ -41,7 +43,7 @@ export function ClientQuestion(props: Props) {
   </MeasureRow>;
 }
 
-function Body({ org, questionnaire, question: q, records, editable, drafts, onAnswered }: Props) {
+function Body({ org, questionnaire, question: q, records, editable, ai, drafts, onAnswered }: Props) {
   const t = useTranslations("clientQuestionnaires");
   const day = useDay();
   const format = useFormatter();
@@ -50,7 +52,7 @@ function Body({ org, questionnaire, question: q, records, editable, drafts, onAn
   const topics = q.topics.map((key) => records.get(key)).filter((r) => r !== undefined);
   const said = q.answer ?? q.proposal;
   return <div className="client-body">
-    {editable ? <Answer key={JSON.stringify([q.answer?.answered_at, q.topics, q.topic_chosen, q.proposal?.source, q.proposal?.value, q.proposal?.text])} orgId={orgId} questionnaire={questionnaire} question={q} drafts={drafts} onAnswered={onAnswered} />
+    {editable ? <Answer key={JSON.stringify([q.answer?.answered_at, q.topics, q.topic_chosen, q.proposal?.source, q.proposal?.value, q.proposal?.text])} orgId={orgId} questionnaire={questionnaire} question={q} ai={ai} drafts={drafts} onAnswered={onAnswered} />
       : q.answer ? <div><p><strong>{t(`values.${q.answer.value ?? ONLY_TEXT}`)}</strong></p>{q.answer.text ? <p className="typed-lines">{q.answer.text}</p> : null}</div>
         : <p className="text-muted">{t("savedNothing")}</p>}
     <div className="client-why">
@@ -73,10 +75,12 @@ function Source({ orgId, question: q, on }: { orgId: string; question: Question;
     {p.cut ? <>{" "}{t("cut")}</> : null}{p.before ? <>{" "}<Link href={orgClientQuestionnaire(orgId, p.before.questionnaire_id)} className="text-link underline">{t("openBefore")}</Link></> : null}</p>;
 }
 
-function Answer({ orgId, questionnaire, question: q, drafts, onAnswered }: { orgId: string; questionnaire: ClientQuestionnaire; question: Question; drafts: Map<string, Draft>; onAnswered: () => void }) {
+function Answer({ orgId, questionnaire, question: q, ai, drafts, onAnswered }: { orgId: string; questionnaire: ClientQuestionnaire; question: Question; ai: boolean; drafts: Map<string, Draft>; onAnswered: () => void }) {
   const t = useTranslations("clientQuestionnaires");
   const id = useId();
   const save = useAnswerClientQuestion(orgId, questionnaire.id, q.id);
+  const ask = useDraftClientAnswer(orgId, questionnaire.id, q.id);
+  const box = useRef<HTMLTextAreaElement>(null);
   const said = q.answer ?? q.proposal;
   // An explanation needs no yes or no; any other question without a value waits for the person to choose one.
   const starts: Draft = { value: said?.value ?? (q.answer || q.reasons.includes("open_question") ? ONLY_TEXT : null), text: said?.text ?? "" };
@@ -98,9 +102,12 @@ function Answer({ orgId, questionnaire, question: q, drafts, onAnswered }: { org
     <fieldset><legend>{t("answer")}</legend>
       {[...VALUES, ONLY_TEXT].map((v) => <label key={v} className="radio"><input type="radio" name={`${id}-value`} value={v} required checked={draft.value === v} onChange={() => change({ ...draft, value: v })} />{t(`values.${v as AnswerValue}`)}</label>)}</fieldset>
     <label htmlFor={`${id}-text`}>{t("text")}</label>
-    <textarea id={`${id}-text`} rows={5} maxLength={4000} lang={questionnaire.lang} required={draft.value === ONLY_TEXT} value={draft.text} onChange={(e) => change({ ...draft, text: e.target.value })} />
+    <textarea id={`${id}-text`} ref={box} rows={5} maxLength={4000} lang={questionnaire.lang} required={draft.value === ONLY_TEXT} value={draft.text} onChange={(e) => change({ ...draft, text: e.target.value })} />
     {save.isError ? <ErrorMessage error={save.error} /> : null}
-    <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t(q.answer ? "saveOnly" : "saveNext")}</button></div>
+    <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t(q.answer ? "saveOnly" : "saveNext")}</button>
+      {ai ? <button type="button" className="dashboard-button" disabled={ask.isPending} onClick={() => ask.mutate()}>{t("aiAsk")}</button> : null}</div>
+    {ai ? <AiDraftResult asked={ask} lang={questionnaire.lang}>{(made) => <button type="button" className="dashboard-button"
+      onClick={() => { change({ ...draft, text: made.parts.map((p) => p.text).join("\n\n") }); ask.reset(); box.current?.focus(); }}>{t(draft.text ? "aiReplace" : "aiUse")}</button>}</AiDraftResult> : null}
   </form>;
 }
 
