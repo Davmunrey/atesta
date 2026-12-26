@@ -190,7 +190,7 @@ it("joins the home's records only once it is used", async () => {
   const quiet = { [`GET ${base}/policies`]: [200, []], [`GET ${base}/access-reviews`]: [200, []], [`GET ${base}/training-campaigns`]: [200, []], [`GET ${base}/incidents`]: [200, []], [`GET ${base}/suppliers`]: [200, []], [`GET ${base}/internal-audits`]: [200, []] } as Record<string, [number, unknown]>;
   stubApi({ ...quiet, ...lists() });
   renderWithProviders(<RecordsGlance org={org("owner")} />);
-  await screen.findByRole("link", { name: "Internal audits" });
+  await screen.findByRole("link", { name: "Audits" });
   expect(screen.queryByText("Governance")).toBeNull();
   cleanup();
   stubApi({ ...quiet, ...lists([], [sitting({ approval })]) }); // meetings alone are enough

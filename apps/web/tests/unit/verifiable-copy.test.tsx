@@ -2,8 +2,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { DossierDocument } from "@/components/dossier-view";
+import { OwnSample } from "@/components/public/own-sample";
+import { RepeatedDraws } from "@/components/public/repeated-draws";
 import { VerifyCopy } from "@/components/public/verify-copy";
 import { VerifiableCopies } from "@/components/verifiable-copies";
+import type { Dossier } from "@/lib/api/dossier";
 import { checkCopy, inGroups, type VerifiedCopy } from "@/lib/verifiable-copy";
 import fixture from "../fixtures/verifiable-copy.json";
 import { renderWithProviders, stubApi } from "./render";
@@ -89,10 +92,10 @@ it("compares a document with the ones the copy lists", async () => {
   renderWithProviders(<VerifyCopy />);
   open("Verifiable copy", text(fixture.complete));
   await screen.findByText("Authentic");
-  open("Document you received", fixture.document, "renombrado.pdf");
+  open("Documents you received", fixture.document, "renombrado.pdf");
   expect(await screen.findByText("It is the same document")).toBeTruthy();
   expect(screen.getByText("It matches “politica.pdf” byte for byte, recorded with the date 22 November 2026 under measures op.acc.6 and org.1.")).toBeTruthy();
-  open("Document you received", `${fixture.document}.`, "otro.pdf");
+  open("Documents you received", `${fixture.document}.`, "otro.pdf");
   expect(await screen.findByText("Not in this copy")).toBeTruthy();
   expect(screen.queryByText("It is the same document")).toBeNull();
 });
@@ -108,7 +111,7 @@ function watched<T>(value: T, path: string, absent: Set<string>): T {
 }
 
 // Fields the page learnt to read after format 1 was fixed: optional there, and listed in the API's `SHOWN`.
-const LATER = ["dossier.framework_status", "dossier.routines.trainings.completed"];
+const LATER = ["dossier.framework_status", "dossier.routines.trainings.completed", "dossier.samples", "dossier.summary.review_overlap", "dossier.summary.routines.access_removals_pending", "dossier.routines.access_reviews.removals_pending", ...["assessed_by", "assessed_at", "controls.observed_at", "controls.reviewed_by", "controls.evidence.recorded_by", "one_person", "old_evidence"].map((f) => `dossier.requirements.${f}`)];
 
 it.each(["complete", "applicability"] as const)("draws the %s copy without reading a field that it does not hold", (contents) => {
   const copy = decode(fixture[contents].payload);
@@ -187,4 +190,60 @@ it("lets an auditor read the list and says who issues, and says when there is no
   expect(asAuditor.queryByRole("button", { name: "Create and download" })).toBeNull();
   cleanup();
   expect(await panel().findByText("This installation cannot issue verifiable copies yet.")).toBeTruthy();
+});
+
+it("draws measures from the signed content, repeats a draw with its seed, and sends nothing (issue 824)", async () => {
+  const requests = stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  open("Verifiable copy", text(fixture.complete));
+  const section = within(await screen.findByRole("region", { name: "Draw your own sample" }));
+  const drawn = async (seed: string) => {
+    fireEvent.change(section.getByLabelText("Seed (optional)"), { target: { value: seed } });
+    fireEvent.click(section.getByRole("button", { name: "Draw" }));
+    if (seed) await section.findByText(seed); else await section.findByText(/^[0-9a-f]{16}$/);
+    return section.getAllByRole("listitem").map((li) => li.textContent);
+  };
+  fireEvent.change(section.getByLabelText("How many measures"), { target: { value: "1" } });
+  const first = await drawn("ours");
+  expect(first).toHaveLength(1);
+  expect(first[0]).toMatch(/Read from a connected system|Only what people|Nothing recorded/);
+  await drawn("");
+  expect(await drawn("ours")).toEqual(first);
+  expect(document.querySelector(section.getAllByRole("link")[0]!.getAttribute("href")!.replaceAll(".", "\\."))).toBeTruthy(); // its record, below
+  expect(requests).toHaveLength(1); // the public keys
+});
+
+it("links a drawn measure only to a record that exists, and counts no file with malware (issue 824)", async () => {
+  const dossier = decode(fixture.complete.payload).dossier as Dossier;
+  const [first] = dossier.requirements.filter((r) => r.controls.some((c) => c.evidence.length > 0));
+  const blocked = first!.controls.map((c) => ({ ...c, manual: true, observed_status: null, review: null, evidence: c.evidence.map((e) => ({ ...e, scan_status: "threats_found" as const })) }));
+  const base = { ...first!, decision: "applies" as const, has_evidence: false };
+  const requirements = [{ ...base, code: "with.row", controls: blocked }, { ...base, code: "no.row", controls: [], expected_evidence: null }];
+  renderWithProviders(<OwnSample dossier={{ ...dossier, requirements }} organization="Acme" language="en" />);
+  fireEvent.click(screen.getByRole("button", { name: "Draw" }));
+  const [withRow, noRow] = await screen.findAllByRole("listitem");
+  expect(within(withRow!).getByRole("link", { name: "with.row" })).toBeTruthy();
+  expect(withRow!.textContent).toContain("Nothing recorded");
+  expect(noRow!.textContent).toContain("no.row");
+  expect(within(noRow!).queryByRole("link")).toBeNull();
+});
+
+it("compares several documents at once", async () => {
+  stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  open("Verifiable copy", text(fixture.complete));
+  await screen.findByText("Authentic");
+  fireEvent.change(screen.getByLabelText("Documents you received"), { target: { files: [new File(["a"], "a.pdf"), new File(["b"], "b.pdf")] } });
+  expect(await screen.findByText(/matches “a\.pdf”/)).toBeTruthy();
+  expect(screen.getByText(/matches “b\.pdf”/)).toBeTruthy();
+});
+
+it("repeats the draw of the auditor's samples, and says when the measures are others (issue 825)", async () => {
+  const population = "op.acc.1 op.acc.2 op.exp.1 op.exp.2 op.exp.3 mp.info.1 org.1 org.2".split(" ");
+  const sample = (id: string, codes: string[]) => ({ id, title: id, created_at: "2026-11-20T10:00:00Z", method: "drawn" as const, seed: "seed-1", population, measures: codes.map((code) => ({ code, state: "open" as const })) });
+  const real = ["org.1", "org.2", "op.acc.1", "mp.info.1", "op.exp.3"];
+  renderWithProviders(<RepeatedDraws samples={[sample("Drawn", real), sample("Picked", [...real.slice(1), "op.acc.2"]), { ...sample("Chosen", real), method: "chosen", seed: null }]} />);
+  expect(await screen.findByText("“Drawn”: the seed gives the same measures.")).toBeTruthy();
+  expect(screen.getByText("“Picked”: the seed gives other measures. Ask the auditor.")).toBeTruthy();
+  expect(screen.queryByText(/Chosen/)).toBeNull();
 });

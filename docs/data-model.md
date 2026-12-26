@@ -50,11 +50,11 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` |
 | Guided start | `start_answers` |
 | Assessment | `framework_scopes`, `framework_goals` (which frameworks an organization follows, and the date of its audit), `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
-| Questions from an auditor | `audit_questions`, `audit_question_messages` |
+| Questions and samples from an auditor | `audit_samples`, `audit_questions`, `audit_question_messages` |
 | Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk; one that a failure proposed keeps its `control_key` or `continuity_test_id`), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
 | Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
 | Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |
-| Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
+| Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions`, `access_removals` |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
 | Training | `training_campaigns`, `training_acknowledgements`, `training_people` (employees, without an account), `training_recipients` (whom a training is for, and what was emailed), `training_attempts` |
 | Incidents | `incidents`, `incident_updates` |
@@ -63,7 +63,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Supplier assessments | `supplier_questionnaires`, `supplier_questionnaire_versions`, `supplier_assessments` (the link's token only as its SHA-256), `supplier_responses`, `supplier_evaluations`, `supplier_followups`, `supplier_followup_updates` |
 | Public trust page | `trust_pages` (one row per organization: what was picked, and its public address) |
 | Official forms and reports | `form_rows`, `form_row_versions`, `authority_reports`, `authority_report_versions` |
-| Internal audits | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_reports` |
+| Audits, internal and external | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_followups`, `internal_audit_reports` |
 | Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
 | Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |
 | Privacy | `privacy_profiles`, `privacy_reviews`, `processing_activities`, `processing_activity_versions`, `supplier_processing`, `impact_screenings`, `impact_assessments`, `impact_decisions`, `privacy_requests`, `privacy_request_updates`, `incident_breaches` |

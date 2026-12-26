@@ -4,8 +4,7 @@ with a summary for management. Counts and dates only, never a score (ADR-005, cl
 
 import uuid
 from collections import Counter
-from collections.abc import Sequence
-from dataclasses import asdict
+from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -15,6 +14,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import Feature, require_feature
+from atesta_api.modules.compliance.audit_samples import DossierSample, dossier_samples
 from atesta_api.modules.compliance.audits import InternalAuditSummary, list_internal_audits
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
@@ -27,6 +27,7 @@ from atesta_api.modules.compliance.incidents import (
     list_incidents,
     open_incidents,
 )
+from atesta_api.modules.compliance.measure_records import MeasureRecords
 from atesta_api.modules.compliance.meetings import MeetingSummary, meetings
 from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
@@ -60,8 +61,14 @@ from atesta_api.modules.compliance.routines import (
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import SupplierSummary, list_suppliers
 from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
-from atesta_api.modules.evidence.api import ScanStatus, evidence_by_control
-from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.modules.evidence.api import (
+    EvidenceView,
+    ScanStatus,
+    evidence_by_control,
+    pieces_by_control,
+    pieces_by_id,
+)
+from atesta_api.modules.identity.api import Author, Member, Role, authors, require_member
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
@@ -79,6 +86,7 @@ class RoutineState(BaseModel):
     policies_due: int
     policies_unapproved: int
     access_reviews_overdue: int
+    access_removals_pending: int = 0  # accounts to remove, with no record of what became of them
     trainings_unclosed: int
     risk_reviews_due: int
     register_risks_due: int
@@ -101,11 +109,26 @@ class RoutineState(BaseModel):
     supplier_followups_due: int
 
 
+class ReviewOverlap(BaseModel):
+    assessed: int
+    by_reviewer: int
+
+
 class DossierSummary(BaseModel):
     counts: FrameworkReadiness | None  # None when the framework has no requirements
     review: AssessmentReviewOut | None
+    # The measures assessed, and how many of them by whoever recorded the review.
+    review_overlap: ReviewOverlap | None = None
     corrective_actions: list[CorrectiveActionOut]
     routines: RoutineState
+
+
+class RecordedBy(BaseModel):
+    """Whoever recorded something, for a reader who does not see the list of members. Both are
+    None once they have left the organization."""
+
+    name: str | None  # their email when they gave no name
+    role: Role | None  # today's
 
 
 class EvidenceItem(BaseModel):
@@ -119,6 +142,7 @@ class EvidenceItem(BaseModel):
     file_name: str | None
     sha256: str | None
     scan_status: ScanStatus | None
+    recorded_by: RecordedBy | None = None  # None: a tool sent it
 
 
 class DossierControl(BaseModel):
@@ -127,7 +151,9 @@ class DossierControl(BaseModel):
     title_en: str
     manual: bool
     observed_status: Observation | None
+    observed_at: datetime | None = None  # the oldest scan behind that status
     review: ReviewOut | None
+    reviewed_by: RecordedBy | None = None
     evidence: list[EvidenceItem]  # the newest ones
     evidence_total: int
 
@@ -140,8 +166,14 @@ class DossierRequirement(BaseModel):
     decision: str
     implementation: str | None
     justification: str
+    assessed_by: RecordedBy | None = None  # with its date, whoever declared the measure
+    assessed_at: datetime | None = None
     controls: list[DossierControl]
     has_evidence: bool  # on one of its controls, or cited by the assessment
+    # Implemented, and one person assessed it, reviewed its controls and wrote all its evidence.
+    one_person: bool = False
+    # Implemented, and its newest evidence was over a year old that day (the rehearsal's own mark).
+    old_evidence: bool = False
     expected_evidence: ExpectedEvidence | None  # the pack's candidate checklist, cited
 
 
@@ -177,6 +209,28 @@ class Dossier(BaseModel):
     groups_es: list[GroupTitle]  # the official headings, for the index
     requirements: list[DossierRequirement]
     routines: DossierRoutines
+    samples: list[
+        DossierSample
+    ] = []  # what an external auditor asked for and concluded (issue 825)
+
+
+def _named(people: Mapping[uuid.UUID, Author], user_id: uuid.UUID | None) -> RecordedBy | None:
+    found = people.get(user_id) if user_id else None
+    return RecordedBy(name=found.name, role=found.role) if found else None
+
+
+def _item(e: EvidenceView, people: Mapping[uuid.UUID, Author]) -> EvidenceItem:
+    return EvidenceItem(
+        title=e.title,
+        statement=e.statement,
+        reference_url=e.reference_url,
+        collected_at=e.collected_at,
+        source_type=e.source_type,
+        file_name=e.file_name,
+        sha256=e.sha256,
+        scan_status=e.scan_status,
+        recorded_by=_named(people, e.author),
+    )
 
 
 def dossier_requirements(
@@ -190,11 +244,33 @@ def dossier_requirements(
     keys = {c.key for r in requirements for c in r.controls}
     evidence = evidence_by_control(session, organization_id, keys)
     rows = {row.code: row for row in statement}
-    evidenced = evidenced_codes(
+    today = local_today()
+    declared = _assessments(session, organization_id, framework_key)
+    evidenced = evidenced_codes(session, organization_id, framework_key, declared)
+    records = MeasureRecords(
+        assessments=declared,
+        planned=set(),
+        measures={r.code: r for r in requirements},
+        by_control=pieces_by_control(session, organization_id, keys),
+        cited=pieces_by_id(
+            session,
+            organization_id,
+            {
+                i
+                for r in requirements
+                if r.code in declared
+                for i in declared[r.code].evidence_statement_ids
+            },
+        ),
+    )
+    people = authors(
         session,
         organization_id,
-        framework_key,
-        _assessments(session, organization_id, framework_key),
+        [
+            *(e.author for found in evidence.values() for e in found.items),
+            *(c.review.reviewed_by for r in requirements for c in r.controls if c.review),
+            *(declared[r.code].recorded_by for r in requirements if r.code in declared),
+        ],
     )
     return [
         DossierRequirement(
@@ -205,6 +281,8 @@ def dossier_requirements(
             decision=rows[r.code].decision if r.code in rows else "undecided",
             implementation=rows[r.code].implementation if r.code in rows else None,
             justification=rows[r.code].justification if r.code in rows else "",
+            assessed_by=_named(people, assessment.recorded_by) if assessment else None,
+            assessed_at=assessment.recorded_at if assessment else None,
             controls=[
                 DossierControl(
                     key=c.key,
@@ -212,17 +290,22 @@ def dossier_requirements(
                     title_en=c.title_en,
                     manual=c.manual,
                     observed_status=c.observed_status,
+                    observed_at=c.observed_at,
                     review=c.review,
-                    evidence=[EvidenceItem(**asdict(e)) for e in found.items] if found else [],
+                    reviewed_by=_named(people, c.review.reviewed_by) if c.review else None,
+                    evidence=[_item(e, people) for e in found.items] if found else [],
                     evidence_total=found.total if found else 0,
                 )
                 for c in r.controls
                 for found in (evidence.get(c.key),)
             ],
             has_evidence=r.code in evidenced,
+            one_person=records.one_person(r.code),
+            old_evidence=records.old_evidence(r.code, today),
             expected_evidence=r.guidance.expected_evidence if r.guidance else None,
         )
         for r in requirements
+        for assessment in (declared.get(r.code),)
     ]
 
 
@@ -242,6 +325,21 @@ def dossier(
     return found
 
 
+def _overlap(
+    session: Session,
+    org: uuid.UUID,
+    framework_key: str,
+    codes: Collection[str],
+    review: AssessmentReviewOut | None,
+) -> ReviewOverlap | None:
+    """Over the measures that the counts are about: not the ones retired from the catalog."""
+    if review is None:
+        return None
+    assessments = _assessments(session, org, framework_key)
+    by = [a.recorded_by for code, a in assessments.items() if code in codes]
+    return ReviewOverlap(assessed=len(by), by_reviewer=by.count(review.recorded_by))
+
+
 def build_dossier(framework_key: str, member: Member, session: Session) -> Dossier:
     """Also read by a verifiable copy (dossier_copies.py): what the page shows is chosen there."""
     org = member.organization_id
@@ -254,11 +352,12 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
     )
     counts = next(iter(framework_counts(session, org, shapes, today)), None)
     due_items = routines_due(member, session)
-    # Audits of this framework, or of none in particular: the counts and the list speak of the same.
+    # Internal audits of this framework, or of none in particular (external-audits spec): the
+    # counts and the list speak of the same.
     audits = [
         a
         for a in list_internal_audits(member, session)
-        if not a.frameworks or framework_key in a.frameworks
+        if a.kind == "internal" and (not a.frameworks or framework_key in a.frameworks)
     ]
     covering = {a.id for a in audits}
     due = Counter(
@@ -281,7 +380,12 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         statement.rows,
     )
     since = datetime.now(UTC) - RECENT
+    reviews = [
+        r for r in list_access_reviews(member, session) if r.closed_at and r.closed_at >= since
+    ]
+    review = _review(session, org, framework_key)
     return Dossier(
+        samples=dossier_samples(session, org, framework_key),
         framework_key=detail.key,
         framework_name=detail.name,
         framework_version=detail.version,
@@ -291,12 +395,16 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         signer=statement.signer,
         summary=DossierSummary(
             counts=counts,
-            review=_review(session, org, framework_key),
+            review=review,
+            review_overlap=_overlap(
+                session, org, framework_key, shapes[0].codes if shapes else (), review
+            ),
             corrective_actions=corrective_actions(session, org, Parent(framework_key)),
             routines=RoutineState(
                 policies_due=due["policy_review"],
                 policies_unapproved=due["policy_unapproved"],
                 access_reviews_overdue=due["access_review_overdue"],
+                access_removals_pending=sum(r.removals_pending for r in reviews),
                 trainings_unclosed=due["training_unclosed"],
                 risk_reviews_due=due["risk_review"],
                 register_risks_due=due["register_risk_review"],
@@ -324,11 +432,7 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         requirements=requirements,
         routines=DossierRoutines(
             policies=list_policies(member, session),
-            access_reviews=[
-                r
-                for r in list_access_reviews(member, session)
-                if r.closed_at and r.closed_at >= since
-            ],
+            access_reviews=reviews,
             trainings=[
                 c for c in list_campaigns(member, session) if c.closed_at and c.closed_at >= since
             ],

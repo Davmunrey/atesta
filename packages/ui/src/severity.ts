@@ -6,7 +6,7 @@ export type Severity = "clock" | "overdue" | "missing" | "pending" | "done";
 
 export const STATE_SEVERITY = {
   policyUnapproved: "missing", policyReviewOverdue: "overdue", policyCurrent: "done", policyChanges: "pending", policyRetired: "pending",
-  reviewOpen: "pending", reviewLate: "overdue", reviewClosed: "done",
+  reviewOpen: "pending", reviewLate: "overdue", reviewClosed: "done", removalMissing: "missing", removalRecorded: "done",
   trainingOpen: "pending", trainingEnded: "overdue", trainingClosed: "done",
   incidentOverdue: "overdue", incidentClosed: "done",
   // Supplier register (supplier-register spec): the review of a supplier, and each of its documents.
@@ -16,6 +16,7 @@ export const STATE_SEVERITY = {
   assetUnowned: "missing", assetEnded: "pending",
   // Internal audits (internal-audits spec): the audit, and each finding by the kind a person gave it.
   auditPlanned: "pending", auditOverdue: "overdue", auditConcluded: "done", auditCancelled: "pending", auditUnanswered: "missing",
+  auditToCheck: "missing", findingClosed: "done", auditStepDone: "done", auditStepLate: "overdue", auditNothingToShow: "missing",
   findingMajor: "overdue", findingMinor: "missing", findingObservation: "pending", findingWithdrawn: "pending",
   // Business continuity (business-continuity spec): the service, and each test by the outcome a person chose.
   continuityUnapproved: "missing", continuityReviewOverdue: "overdue", continuityUntested: "missing", continuityTestOverdue: "overdue", continuityCurrent: "done", continuityEnded: "pending",
@@ -49,6 +50,8 @@ export const STATE_SEVERITY = {
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",
   // An auditor's question (auditor-questions spec): it waits for an answer, for the auditor, or is over.
   questionWaits: "missing", questionAnswered: "pending", questionResolved: "done",
+  // What the auditor concluded about a measure of their sample (issue 816).
+  conclusionSufficient: "done", conclusionInsufficient: "missing",
   recordsLate: "overdue", recordsAct: "missing", recordsClear: "done", recordsEmpty: "pending",
   // Evidence file malware scan (evidence-malware-scanning spec).
   fileScanPending: "pending", fileClean: "done", fileBlocked: "overdue", fileNotScanned: "missing",

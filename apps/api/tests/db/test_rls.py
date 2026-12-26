@@ -149,6 +149,8 @@ INSERT INTO corrective_action_updates (id, organization_id, action_id, status, r
   SELECT gen_random_uuid(), :o, id, 'open', :u FROM a;
 INSERT INTO record_owners (id, organization_id, record_kind, record_id, set_by)
   VALUES (gen_random_uuid(), :o, 'policy', gen_random_uuid(), :u);
+INSERT INTO audit_samples (id, organization_id, framework_key, title, reason, drawn, population,
+  created_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 't', 'r', false, '[]', :u);
 WITH q AS (INSERT INTO audit_questions (id, organization_id, framework_key, requirement_code,
   asked_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 'r1', :u) RETURNING id)
 INSERT INTO audit_question_messages (id, organization_id, question_id, turn, body, written_by)
@@ -163,6 +165,9 @@ e AS (INSERT INTO access_review_entries (id, organization_id, review_id, account
   SELECT gen_random_uuid(), :o, id, 'a' FROM r RETURNING id)
 INSERT INTO access_review_decisions (id, organization_id, entry_id, decision, decided_by)
   SELECT gen_random_uuid(), :o, id, 'keep', :u FROM e;
+INSERT INTO access_removals (id, organization_id, entry_id, outcome, done_on, note, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'removed', current_date, 'n', :u FROM access_review_entries
+  WHERE organization_id = :o;
 WITH p AS (INSERT INTO policies (id, organization_id, title, location_url, review_months,
   created_by)
   VALUES (gen_random_uuid(), :o, 't', 'https://example.com/p', 12, :u) RETURNING id)
@@ -216,7 +221,9 @@ v AS (INSERT INTO internal_audit_versions (id, organization_id, audit_id, title,
   planned_on, recorded_by)
   SELECT gen_random_uuid(), :o, id, 't', 's', 'c', current_date, :u FROM a),
 f AS (INSERT INTO internal_audit_findings (id, organization_id, audit_id, kind, title, detail,
-  recorded_by) SELECT gen_random_uuid(), :o, id, 'minor', 't', 'd', :u FROM a)
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'minor', 't', 'd', :u FROM a RETURNING id),
+w AS (INSERT INTO internal_audit_followups (id, organization_id, finding_id, kind, note,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'cause', 'n', :u FROM f)
 INSERT INTO internal_audit_reports (id, organization_id, audit_id, finished_on, auditor,
   independence, conclusion, recorded_by)
   SELECT gen_random_uuid(), :o, id, current_date, 'a', 'i', 'c', :u FROM a;

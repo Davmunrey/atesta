@@ -125,6 +125,22 @@ for (const a of demo.audits) {
   if (a.report) await call(api, "POST", `${url}/conclude`, { ...a.report, finished_on: today });
 }
 
+// The certification body's audit, its nonconformities followed up, and the next one on the plan's date (external-audits spec).
+{
+  const x = demo.external_audit;
+  const audit = await call(api, "POST", `${o}/internal-audits`, { ...x.plan, planned_on: daysFromNow(-x.finished_days_ago), frameworks: [FRAMEWORK] });
+  const url = `${o}/internal-audits/${audit.id}`;
+  for (const { finding, cause, correction, check } of x.findings) {
+    const one = `${url}/findings/${(await call(api, "POST", `${url}/findings`, finding)).findings.at(-1).id}`;
+    await call(api, "POST", `${one}/cause`, { cause });
+    const { findings } = await call(api, "POST", `${one}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(7) });
+    await call(api, "POST", `${f}/corrective-actions/${findings.at(-1).action.id}/close`, { outcome: "done", note: correction });
+    if (check) await call(api, "POST", `${one}/check`, check);
+  }
+  await call(api, "POST", `${url}/conclude`, { ...x.report, finished_on: daysFromNow(-x.finished_days_ago), certificate_until: daysFromNow(x.certificate_in_days),
+    next_audit: { ...x.next_audit, planned_on: daysFromNow(demo.plan.audit_in_days) } });
+}
+
 for (const c of demo.continuity) {
   const service = await call(api, "POST", `${o}/continuity`, c.service);
   named[`continuity:${c.service.name}`] = service.id;

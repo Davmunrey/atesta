@@ -110,6 +110,11 @@ def raised(measure: MeasureFacts, today: date) -> list[Raised]:
     return [*_evidence(measure.pieces, today), *_controls(measure.controls, today)]
 
 
+def is_old(newest: date, today: date) -> bool:
+    """Whether a measure's newest evidence is old: the dossier says it with the same mark."""
+    return add_months(newest, OLD_AFTER_MONTHS) < today
+
+
 def _evidence(pieces: Sequence[Piece], today: date) -> Iterable[Raised]:
     if not pieces:
         yield Raised("no_evidence")
@@ -117,7 +122,7 @@ def _evidence(pieces: Sequence[Piece], today: date) -> Iterable[Raised]:
     if not any(p.opens for p in pieces):
         yield Raised("only_words")
     newest = max(p.collected_on for p in pieces)
-    if add_months(newest, OLD_AFTER_MONTHS) < today:
+    if is_old(newest, today):
         yield Raised("old_evidence", newest)
 
 

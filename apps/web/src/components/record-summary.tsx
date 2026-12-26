@@ -34,7 +34,7 @@ export function useRecordStates() {
     },
     access: (list: AccessReviewSummary[]): RecordState => {
       const s = reviewSummary(list, today);
-      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
+      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending }), s.unproved > 0 && t("access.unproved", { count: s.unproved })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
     },
     training: (list: TrainingCampaign[]): RecordState => {
       const late = overdueTrainings(list, today);
@@ -55,7 +55,7 @@ export function useRecordStates() {
     lawChanges: (pending: number): RecordState => ({ needs: some(pending > 0 && t("lawChanges.pending", { count: pending })), late: false, calm: t("lawChanges.calm") }),
     audits: (list: AuditSummary[]): RecordState => {
       const s = auditSummary(list, today);
-      return { needs: some(s.overdue > 0 && t("audits.overdue", { count: s.overdue }), s.unanswered > 0 && t("audits.unanswered", { count: s.unanswered })), late: s.overdue > 0,
+      return { needs: some(s.overdue > 0 && t("audits.overdue", { count: s.overdue }), s.unanswered > 0 && t("audits.unanswered", { count: s.unanswered }), s.toCheck > 0 && t("audits.toCheck", { count: s.toCheck })), late: s.overdue > 0,
         calm: t(s.planned === 0 ? "audits.calmNone" : "audits.calm") };
     },
     continuity: (list: ContinuitySummary[]): RecordState => {

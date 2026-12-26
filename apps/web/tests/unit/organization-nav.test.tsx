@@ -52,7 +52,7 @@ it("shows an auditor only what they may read, with the end of their access", asy
   window.history.replaceState(null, "", "/app/org?org=primary");
   renderShell("auditor");
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Internal audits", "Monthly report", "Auditor's questions"]);
+  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Audits", "Monthly report", "Auditor's questions"]);
   expect(screen.getByRole("note").textContent).toBe("Auditor access, to read and ask questions, until 31 December 2026");
 });
 

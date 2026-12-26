@@ -113,6 +113,17 @@ def action_facts(
     """Open ones as of today, in the frameworks the organization can open, and those done in the
     period that have not been reopened."""
     dues = [state.due_on for action, state in open_actions(session, org) if corrects(action)]
+    return ActionFacts(
+        open=len(dues),
+        overdue=sum(d is not None and d < today for d in dues),
+        closed=len(actions_done(session, org, start=start, end=end)),
+    )
+
+
+def actions_done(
+    session: Session, org: uuid.UUID, *, start: datetime, end: datetime
+) -> list[datetime]:
+    """When each corrective action done in the period was closed, without those opened again."""
     a, u = CorrectiveAction, CorrectiveActionUpdate
     latest = session.scalars(
         select(u)
@@ -125,11 +136,7 @@ def action_facts(
         .ext(distinct_on(u.action_id))
         .order_by(u.action_id, u.recorded_at.desc(), u.id.desc())
     )
-    return ActionFacts(
-        open=len(dues),
-        overdue=sum(d is not None and d < today for d in dues),
-        closed=sum(row.status == "done" and row.recorded_at >= start for row in latest),
-    )
+    return [row.recorded_at for row in latest if row.status == "done" and row.recorded_at >= start]
 
 
 def risk_facts(session: Session, org: uuid.UUID, *, today: date) -> list[RiskFact]:

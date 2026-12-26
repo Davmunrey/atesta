@@ -118,6 +118,11 @@
   .law-change > .routine-form, .law-reviews { margin-top: 1rem; }
   .law-provisions { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-block: 0.75rem; font-size: 0.875rem; }
   .law-note { margin-top: 1rem; max-width: 72ch; }
+  /* An audit's finding (external-audits spec): its state beside its kind, and the causes and checks people recorded. */
+  @media (max-width: 40rem) { .getting-started li > .step-when { grid-column: 2; } }
+  .finding-state { display: grid; gap: 0.25rem; justify-items: start; }
+  .finding-followups { display: grid; gap: 0.625rem; margin-top: 0.75rem; font-size: 0.875rem; max-width: 72ch; }
+  .finding-followups strong { font-weight: 500; }
   /* A rehearsal's question (audit-rehearsal spec): its text, then the two answers; the task's button comes after them. */
   .rehearsal-question { grid-template-columns: minmax(0, 1fr) auto; }
   .rehearsal-left:empty { display: none; }

@@ -1,6 +1,15 @@
 {
  "policies": [
   [
+   "access_removals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "access_review_decisions",
    "tenant_isolation",
    "ALL",
@@ -218,6 +227,15 @@
   ],
   [
    "audit_rehearsals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "audit_samples",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -641,6 +659,15 @@
   ],
   [
    "internal_audit_findings",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "internal_audit_followups",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -1443,6 +1470,12 @@
  ],
  "grants": [
   [
+   "access_removals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "access_review_decisions",
    "",
    "atesta_app",
@@ -1546,6 +1579,12 @@
   ],
   [
    "audit_rehearsals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "audit_samples",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -1819,6 +1858,12 @@
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "internal_audit_followups",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "internal_audit_reports",

@@ -78,6 +78,8 @@ _CONTROL = _of(
     "title_en",
     "manual",
     "observed_status",
+    "observed_at",
+    "reviewed_by",
     "evidence",
     "evidence_total",
     review={**_REVIEW, "evidence": _each("title")},
@@ -86,7 +88,18 @@ _ROUTINES = _of(
     policies=_each(
         "id", "title", "next_review_on", latest=_of("version", "approver_name", "approved_on")
     ),
-    access_reviews=_each("id", "title", "system", "total", "keep", "revoke", "closed_at"),
+    access_reviews=_each(
+        "id",
+        "title",
+        "system",
+        "total",
+        "keep",
+        "revoke",
+        "closed_at",
+        "removed",
+        "kept_after_all",
+        "removals_pending",
+    ),
     trainings=_each("id", "title", "acknowledged", "completed", "closed_at"),
     incidents=_each("id", "title", "aware_at", "closed_at"),
     suppliers=_each(
@@ -159,6 +172,7 @@ SHOWN: dict[Contents, dict[str, Any]] = {
         **_IDENTITY,
         "summary": _of(
             "routines",
+            "review_overlap",
             counts=_COUNTS,
             review=_of("reviewer_name", "reviewer_role", "reviewed_on", "conclusions"),
             corrective_actions=_each(
@@ -173,11 +187,24 @@ SHOWN: dict[Contents, dict[str, Any]] = {
             "title_en",
             "decision",
             "implementation",
+            "assessed_by",
+            "assessed_at",
             "has_evidence",
+            "one_person",
+            "old_evidence",
             "expected_evidence",
             controls={"__all__": _CONTROL},
         ),
         "routines": _ROUTINES,
+        "samples": _each(
+            "id",
+            "title",
+            "created_at",
+            "method",
+            "seed",
+            "population",
+            measures=_each("code", "state"),
+        ),
     },
     "applicability": {
         **_IDENTITY,

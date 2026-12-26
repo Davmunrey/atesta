@@ -118,7 +118,7 @@ it("puts a client's answer in its box and leaves the value to the person", async
 
 it("suggests points for one measure, and a finding from one still needs its kind and title", async () => {
   const plan = { title: "Access", scope: "All", criteria: "Policy", frameworks: ["alpha"], auditor: "", planned_on: "2027-01-10", cancelled_reason: "" };
-  const audit = { id: "a1", version_id: "v1", created_at: "2026-01-01T00:00:00Z", ...plan, report: null, major: 0, minor: 0, observations: 0, without_action: 0, findings: [], versions: [{ ...plan, recorded_at: "2026-02-01T00:00:00Z" }] };
+  const audit = { id: "a1", kind: "internal", to_check: 0, version_id: "v1", created_at: "2026-01-01T00:00:00Z", ...plan, report: null, major: 0, minor: 0, observations: 0, without_action: 0, findings: [], versions: [{ ...plan, recorded_at: "2026-02-01T00:00:00Z" }] };
   const requests = stubApi({ [`GET ${api}/internal-audits/a1`]: [200, audit], [`GET ${api}/ai`]: status(),
     [`GET ${api}/frameworks/alpha/register`]: [200, { items: [{ code: "a.1", title_es: "Accesos", title_en: "Access", assessment: null, proposal: { decision: "applies", level: null, rule: null } }, { code: "a.2", title_es: "No", title_en: null, assessment: { applicability: "not_applicable" }, proposal: { decision: "applies", level: null, rule: null } }, { code: "a.3", title_es: "Fuera", title_en: null, assessment: null, proposal: { decision: "not_applicable", level: null, rule: null } }] }],
     [`POST ${api}/internal-audits/a1/ai-points`]: [200, draft({ to_check: [], parts: [{ kind: "check", text: "Ask for the last review.", sources: ["S1"] }, { kind: "weak", text: "No evidence.", sources: ["S1"] }] })] });
@@ -144,4 +144,14 @@ it("suggests points for one measure, and a finding from one still needs its kind
   fireEvent.click(screen.getByRole("button", { name: "Points to check with AI" }));
   expect(within(screen.getByRole("dialog")).getByText("Ask for the last review.")).toBeTruthy();
   expect(posts(requests)).toHaveLength(1);
+});
+
+it("offers no points for an audit that somebody outside makes", async () => {
+  const plan = { title: "Renewal", scope: "All", criteria: "Policy", frameworks: ["alpha"], auditor: "", planned_on: "2027-01-10", cancelled_reason: "" };
+  const audit = { id: "a1", kind: "renewal", to_check: 0, version_id: "v1", created_at: "2026-01-01T00:00:00Z", ...plan, report: null, major: 0, minor: 0, observations: 0, without_action: 0, findings: [], versions: [{ ...plan, recorded_at: "2026-02-01T00:00:00Z" }] };
+  const requests = stubApi({ [`GET ${api}/internal-audits/a1`]: [200, audit], [`GET ${api}/ai`]: status(), [`GET ${api}/internal-audits/a1/preparation`]: [404, {}] });
+  renderWithProviders(<AuditView org={org("member")} auditId="a1" />);
+  expect(await screen.findByRole("button", { name: "Record a finding" })).toBeTruthy();
+  await vi.waitFor(() => { if (!requests.some((r) => r.url.endsWith("/ai"))) throw new Error("not asked yet"); });
+  expect(screen.queryByRole("button", { name: "Points to check with AI" })).toBeNull();
 });

@@ -71,6 +71,7 @@ from atesta_api.modules.scanning.runners import (
 from atesta_api.modules.scanning.scoring import (
     RESCORE_TASK,
     current_check_results,
+    latest_check_dates,
     latest_check_results,
     rescore_reviews,
     snapshot_scores,
@@ -126,6 +127,7 @@ __all__ = [
     "ingest_collected",
     "ingest_scan",
     "current_check_results",
+    "latest_check_dates",
     "latest_check_results",
     "madrid_day",
     "output_prefix",

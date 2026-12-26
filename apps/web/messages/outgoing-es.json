@@ -33,6 +33,7 @@
     "noRequirements": "Este marco aún no tiene medidas importadas.",
     "review": "Revisión del responsable de seguridad",
     "reviewBy": "{name} ({role}), {date}.",
+    "reviewOverlap": "Quien registró esta revisión también evaluó {own} de {assessed, plural, one {# medida evaluada} other {las # medidas evaluadas}}.",
     "noReview": "Sin revisión registrada.",
     "routinesState": "Registros periódicos pendientes",
     "routinesClear": "No hay registros periódicos pendientes.",
@@ -40,6 +41,7 @@
       "policiesDue": "{count, plural, one {# política por revisar} other {# políticas por revisar}}",
       "policiesUnapproved": "{count, plural, one {# política sin aprobar} other {# políticas sin aprobar}}",
       "accessReviewsOverdue": "{count, plural, one {# revisión de accesos vencida} other {# revisiones de accesos vencidas}}",
+      "accessRemovals": "{count, plural, one {# cuenta a retirar sin constancia de qué pasó con ella} other {# cuentas a retirar sin constancia de qué pasó con ellas}}",
       "trainingsUnclosed": "{count, plural, one {# formación por cerrar} other {# formaciones por cerrar}}",
       "incidentClocksOverdue": "{count, plural, one {# plazo de notificación vencido} other {# plazos de notificación vencidos}}",
       "suppliersDue": "{count, plural, one {# proveedor por revisar} other {# proveedores por revisar}}",
@@ -73,12 +75,27 @@
       "undecided": "Sin decidir"
     },
     "evidence": "Evidencias por requisito",
-    "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas.",
+    "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas. Se marca la medida cuya evidencia más reciente tiene más de un año: la marca es de Grulla, ninguna guía la fija.",
+    "observed": "{result}, en el escaneo del {date}",
     "reviewed": "{result}, según la revisión del {date}. Vigente hasta el {until}.",
+    "reviewedBy": "Revisión de {who}.",
+    "assessedBy": "Evaluación de {who}, {date}.",
+    "person": "{name} ({role})",
+    "unnamed": "alguien que no puso su nombre ({role})",
+    "someoneGone": "alguien que ya no está en la organización",
+    "people": {
+      "owner": "propietario",
+      "admin": "administrador",
+      "member": "colaborador",
+      "auditor": "auditor externo"
+    },
     "reviewExpired": "Revisión caducada el {until}: ya no vale como prueba. La del {date} dio «{result}».",
     "notReviewed": "Sin revisión vigente",
     "contradicted": "{count, plural, one {# medida consta implantada, pero su revisión vigente dice que no:} other {# medidas constan implantadas, pero su revisión vigente dice que no:}}",
     "unevidenced": "{count, plural, one {# medida implantada sin evidencia:} other {# medidas implantadas sin evidencia:}}",
+    "oldEvidence": "{count, plural, one {# medida implantada cuya evidencia más reciente tiene más de un año:} other {# medidas implantadas cuya evidencia más reciente tiene más de un año:}}",
+    "oldMark": "{pieces} · hace más de un año",
+    "onePerson": "{count, plural, one {# medida implantada que una sola persona evaluó, revisó y probó:} other {# medidas implantadas que una sola persona evaluó, revisó y probó:}}",
     "openAll": "Abrir todas",
     "closeAll": "Cerrar todas",
     "pieces": "{count, plural, one {# evidencia} other {# evidencias}} · última, {date}",
@@ -106,6 +123,9 @@
     "policyUnapproved": "sin aprobar",
     "nextReview": "próxima revisión: {date}",
     "accessReviewClosed": "{total, plural, one {# cuenta revisada} other {# cuentas revisadas}} (mantener: {keep}; retirar: {revoke}); cerrada el {date}",
+    "accessRemovals": "{removed} de {revoke} retiradas con registro",
+    "accessKept": "{count, plural, one {# se mantuvo al final, con su motivo} other {# se mantuvieron al final, con su motivo}}",
+    "accessUnproved": "{count, plural, other {# sin constancia}}",
     "trainingClosed": "{count, plural, one {# confirmación} other {# confirmaciones}}{shared, plural, =0 {} other {, # con un enlace compartido, donde el nombre se escribe y no se comprueba}}; cerrada el {date}",
     "incidentClosed": "constancia el {aware}; cerrado el {date}",
     "reviewCites": "{count, plural, one {Cita una evidencia: {titles}.} other {Cita # evidencias: {titles}.}}",
@@ -142,7 +162,25 @@
     "hideReasons": "Ocultar decisiones y justificaciones",
     "closing": "Firma y datos técnicos",
     "openEvidence": "Ver las evidencias de {code}",
-    "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros."
+    "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros.",
+    "supportTitle": "En qué se apoyan las medidas",
+    "support": "De {count, plural, one {# medida que aplica} other {las # medidas que aplican}}, {read} tienen un resultado que Grulla leyó de un sistema conectado, {recorded} se apoyan solo en lo que registraron personas u otras herramientas, y {none} no tienen ni lo uno ni lo otro.",
+    "samples": "Muestras del auditor externo",
+    "samplesHelp": "Las medidas por las que preguntó alguien invitado como auditor externo y lo que concluyó de cada una. La organización no puede dejar fuera una muestra ni cambiar una conclusión. Grulla no verifica quién es el auditor y no concluye nada por su cuenta.",
+    "sample": "Muestra",
+    "sampleState": "Conclusión",
+    "sampleDrawn": "{count, plural, one {# medida sacada} other {# medidas sacadas}} al azar de las {of} que aplicaban",
+    "sampleChosen": "{count, plural, one {# medida elegida} other {# medidas elegidas}} por el auditor; aplicaban {of}",
+    "sampled": {
+      "insufficient": "{count, plural, one {# no suficiente} other {# no suficientes}}",
+      "open": "{count, plural, one {# aún abierta} other {# aún abiertas}}",
+      "sufficient": "{count, plural, one {# suficiente} other {# suficientes}}"
+    },
+    "sampledState": {
+      "insufficient": "No suficiente",
+      "open": "Aún abierta",
+      "sufficient": "Suficiente"
+    }
   },
   "trainingLink": {
     "unavailable": "Formación no disponible",
@@ -201,6 +239,8 @@
     "control": "Medida común",
     "controlState": "Estado de la medida común",
     "source": "Origen",
+    "recordedBy": "Registrada por",
+    "assessedBy": "Evaluación de",
     "title": "Título",
     "text": "Contenido",
     "link": "Enlace",
@@ -418,6 +458,64 @@
       "training_answers_missing": "Hay preguntas sin responder. Respóndelas todas.",
       "training_attempts": "Ha habido demasiados intentos en esta formación. Pide ayuda a tu organización.",
       "training_name_missing": "Escribe tu nombre y tu correo."
+    }
+  },
+  "auditSample": {
+    "fileName": "Muestra de auditoría",
+    "subtitle": "{organization} · Papel de trabajo del auditor externo",
+    "notice": "Las conclusiones son del auditor. Grulla guarda lo que escribió cada parte y no concluye nada.",
+    "framework": "Marco",
+    "requestedOn": "Pedida el",
+    "reason": "Por qué esta muestra",
+    "how": "Cómo se eligió",
+    "drawn": "{count, plural, one {# medida sacada} other {# medidas sacadas}} al azar de las {of} que aplicaban ese día, primero una de cada grupo",
+    "chosen": "{count, plural, one {# medida elegida} other {# medidas elegidas}} por el auditor; ese día aplicaban {of}",
+    "seed": "Semilla del sorteo",
+    "progress": "Cerradas",
+    "progressValue": "{closed} de {count, plural, other {#}}; {insufficient} no suficientes",
+    "results": "Conclusiones",
+    "sheet": "Conclusiones",
+    "facts": "Muestra",
+    "fact": "Concepto",
+    "value": "Valor",
+    "measure": "Medida",
+    "measureTitle": "Título",
+    "stateColumn": "Estado",
+    "conclusionColumn": "Conclusión",
+    "note": "Qué se comprobó y por qué",
+    "closedOn": "Cerrada el",
+    "thread": "Preguntas y respuestas",
+    "when": "Cuándo",
+    "who": "Quién",
+    "text": "Texto",
+    "population": "Medidas que aplicaban ese día",
+    "state": {
+      "waiting_organization": "Sin responder",
+      "waiting_auditor": "Respondida",
+      "resolved": "Cerrada"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organización",
+      "accepted": "Auditor, al cerrar"
+    },
+    "conclusion": {
+      "sufficient": "Suficiente",
+      "insufficient": "No suficiente"
+    },
+    "signer": "Auditor",
+    "signature": "Firma y fecha"
+  },
+  "readerSample": {
+    "sheet": "Muestra para comprobar",
+    "supportColumn": "En qué se apoya",
+    "checked": "Qué he comprobado",
+    "enough": "¿Suficiente?",
+    "how": "{count, plural, one {# medida sacada} other {# medidas sacadas}} al azar de las {of} que aplican, por quien comprobó la copia. Semilla: {seed}.",
+    "support": {
+      "read": "Leído de un sistema conectado",
+      "recorded": "Solo lo que registraron personas u otras herramientas",
+      "none": "Nada registrado"
     }
   },
   "reportLink": {

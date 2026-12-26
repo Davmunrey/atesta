@@ -72,7 +72,7 @@ service is not deployed. Each row names what stands in the way; the tables below
 | Webhooks carry ids only, are signed, and never reach an internal address | ADR-018 | `apps/api/tests/test_webhook_send.py`, `apps/api/tests/db/test_webhooks.py` |
 | Sign-in with Microsoft and Google (off by default) needs a verified address and proof of a second factor | ADR-019 | `apps/api/tests/test_company_sign_in.py`, `apps/api/tests/db/test_company_session.py` |
 | A verifiable copy of a dossier is signed, and a private key never appears among the published ones | ADR-021 | `apps/api/tests/test_dossier_copies.py`, `apps/api/tests/db/test_dossier_copies.py` |
-| An auditor writes only questions on a measure and messages to the Grulla team | auditor-questions spec | `apps/api/tests/db/test_audit_questions.py`, `apps/api/tests/db/test_route_sweep.py` |
+| An auditor writes only questions on a measure, samples of measures and messages to the Grulla team | auditor-questions spec | `apps/api/tests/db/test_audit_questions.py`, `apps/api/tests/db/test_route_sweep.py` |
 | Secrets never reach scanner logs | rule 2 | `scanner/tests/test_scrub.py` |
 | Raw resource dumps never leave the scan container | scanner-connectors spec D10 | `scanner/tests/test_strip.py` |
 | Session tokens live only in AES-GCM sealed, HttpOnly cookies; PKCE, state and nonce checked; tokens never logged | web-shell spec | `apps/api/src/atesta_api/modules/identity/bff.py`, `apps/api/tests/db/test_bff.py` |

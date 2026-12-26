@@ -30,11 +30,16 @@ export function lastClosed(records: { closed_at: string | null }[]): string | nu
   return records.map((r) => r.closed_at).filter((d): d is string => d !== null).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
 }
 
+const YEAR = 365 * 86_400_000;
+
 export function reviewSummary(reviews: AccessReviewSummary[], today: string) {
   const open = reviews.filter((r) => !r.closed_at);
   return {
     total: reviews.length, open: open.length, closed: reviews.length - open.length,
     pending: open.reduce((n, r) => n + r.pending, 0),
+    /** Decided to be removed in a review closed in the last 12 months, as the queue asks, with no record of
+     *  what became of them (issue 815). */
+    unproved: reviews.filter((r) => r.closed_at !== null && Date.parse(today) - Date.parse(r.closed_at) <= YEAR).reduce((n, r) => n + r.removals_pending, 0),
     lastClosed: lastClosed(reviews),
     late: open.filter((r) => r.due_on !== null && r.due_on !== undefined && r.due_on < today).length,
   };
@@ -65,13 +70,14 @@ export function supplierSummary(suppliers: SupplierSummary[], today: string) {
   };
 }
 
-/** Internal audits: those still to be done, and nonconformities of concluded ones that nobody answered. */
+/** Audits: those still to be done, and nonconformities of concluded ones that nobody answered or checked. */
 export function auditSummary(audits: AuditSummary[], today: string) {
   const planned = audits.filter((a) => !a.report && !a.cancelled_reason);
   return {
     planned: planned.length,
     overdue: planned.filter((a) => a.planned_on < today).length,
     unanswered: audits.reduce((n, a) => n + (a.report ? a.without_action : 0), 0),
+    toCheck: audits.reduce((n, a) => n + (a.report ? a.to_check : 0), 0),
   };
 }
 

@@ -1,7 +1,7 @@
 # Spec: verifiable dossier
 
 - Requirement ids: FR-10, NFR-05 (docs/prd.md)
-- Issue: #726. Builds on `auditor-dossier.md`, `document-downloads.md`, `claims-honesty.md`. Decision: ADR-021
+- Issues: #726, #824, #825. Builds on `auditor-dossier.md`, `document-downloads.md`, `claims-honesty.md`. Decision: ADR-021
 - Status: built
 
 ## Problem
@@ -17,7 +17,8 @@ line on the way. They ask for access, for screenshots, or take it on trust.
   - **complete:** what the dossier page shows;
   - **applicability:** the counts and the statement of applicability, for a reader who should not see
     incidents, risks or suppliers. The copy says that it is an extract.
-- [x] **Only what the page shows.** The file is built from a closed list of fields. No user id, no
+- [x] **Only what the page shows.** The file is built from a closed list of fields. It names whoever assessed,
+  reviewed or added a piece, as the page does (issue #812). No user id, no
   internal note, no link or contact that the page leaves out. A test compares the list with what the page reads.
 - [x] **Signed in a published standard:** JSON Web Signature (RFC 7515), ES256. The public keys are at
   `GET /api/v1/dossier-copy-keys`, so any JOSE library checks a copy without Atesta's page.
@@ -31,8 +32,26 @@ line on the way. They ask for access, for screenshots, or take it on trust.
   6. authentic, but of a newer format than the page knows.
 
   Nothing from a file whose signature does not hold is ever shown.
-- [x] **Check an evidence document.** On a complete copy, the reader drops a document they were sent.
-  The page computes its SHA-256 and says which measures list it, or that none does and why that can be.
+- [x] **Check the evidence documents.** On a complete copy, the reader drops the documents they were sent, one
+  or several. The page computes each SHA-256 and says which measures list it, or that none does and why
+  that can be.
+- [x] **The reader's own sample (#824).** On a complete copy, the reader says how many measures and the page
+  draws them from the ones that apply, after the signature was checked and in the browser. So whoever
+  issued the copy neither chose them nor knows them.
+  - The draw is the product's own (`atesta_core.rehearsal.draw`: one from each group first, then at
+    random), written again in `apps/web/src/lib/draw.ts`. A test on each side holds the same example.
+  - The seed is shown and can be typed: the same copy and the same seed give the same measures.
+  - Each measure links to its record and says what it rests on. The list saves as a Word file with room
+    for what the reader checks. Nothing is sent or kept.
+- [x] **The auditor's samples (#825).** A complete copy carries every sample that an external auditor
+  requested on the framework (`auditor-questions.md`): its name, date, whether the measures were drawn or
+  chosen, and each measure as enough, not enough or open. Never the auditor's notes nor the conversation. A
+  drawn one carries its seed and the measures it was drawn from: the page repeats the draw and says
+  whether it gives the same measures.
+- [x] **What the measures rest on (#824).** The dossier, its files and a checked copy say how many of the
+  measures that apply have a result that Atesta read from a connected system (a check that passed or
+  failed), how many rest only on what people or other tools recorded, and how many on nothing. It comes
+  from what a copy already holds, so older copies say it too. It counts; it does not grade.
 - [x] **Age in view.** The date the copy was issued is in the heading of the result.
 - [x] **What it does not prove,** in view beside the result: that what was declared is true, who is
   behind the organization's name, that nothing changed since, or that it is an electronic signature, a

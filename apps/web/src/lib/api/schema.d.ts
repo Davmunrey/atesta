@@ -801,6 +801,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/access-reviews/{review_id}/removals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Access Removals
+         * @description What became of accounts to remove, once the review is closed. The latest record counts. With
+         *     none left without one, the evidence is written, and again when a correction changes it.
+         */
+        post: operations["record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/activity": {
         parameters: {
             query?: never;
@@ -1036,6 +1057,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/audit-questions/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Samples
+         * @description The latest first. Those of a framework the plan no longer has are kept but not listed, as
+         *     its questions.
+         */
+        get: operations["list_audit_samples_api_v1_orgs__org_id__audit_questions_samples_get"];
+        put?: never;
+        /** Request Audit Sample */
+        post: operations["request_audit_sample_api_v1_orgs__org_id__audit_questions_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept": {
         parameters: {
             query?: never;
@@ -1048,7 +1091,8 @@ export interface paths {
         /**
          * Accept Audit Answer
          * @description Any auditor of the organization: the one who asked may no longer have access. Only on what
-         *     they have read: an answer added meanwhile is not accepted unseen.
+         *     they have read: an answer added meanwhile is not accepted unseen. A measure of a sample is
+         *     closed with a conclusion, and only that one (issue 816).
          */
         post: operations["accept_audit_answer_api_v1_orgs__org_id__audit_questions__question_id__accept_post"];
         delete?: never;
@@ -3117,6 +3161,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/cause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Finding Cause
+         * @description Before or after the conclusion. A new cause replaces the last one, and both are kept.
+         */
+        post: operations["record_finding_cause_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__cause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Finding
+         * @description Whether the correction worked, once it is done. If it did not, the work opens again.
+         */
+        post: operations["check_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
         parameters: {
             query?: never;
@@ -3128,6 +3212,23 @@ export interface paths {
         put?: never;
         /** Withdraw Finding */
         post: operations["withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit Preparation */
+        get: operations["audit_preparation_api_v1_orgs__org_id__internal_audits__audit_id__preparation_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6146,8 +6247,23 @@ export interface components {
             id: string;
             /** Keep */
             keep: number;
+            /**
+             * Kept After All
+             * @default 0
+             */
+            kept_after_all: number;
             /** Pending */
             pending: number;
+            /**
+             * Removals Pending
+             * @default 0
+             */
+            removals_pending: number;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
             /** Revoke */
             revoke: number;
             /** System */
@@ -6175,8 +6291,23 @@ export interface components {
             id: string;
             /** Keep */
             keep: number;
+            /**
+             * Kept After All
+             * @default 0
+             */
+            kept_after_all: number;
             /** Pending */
             pending: number;
+            /**
+             * Removals Pending
+             * @default 0
+             */
+            removals_pending: number;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
             /** Revoke */
             revoke: number;
             /** System */
@@ -7314,11 +7445,7 @@ export interface components {
             criteria: string;
             /** Frameworks */
             frameworks?: string[];
-            /**
-             * Planned On
-             * Format: date
-             */
-            planned_on: string;
+            planned_on: components["schemas"]["AuditDate"];
             /** Scope */
             scope: string;
             /** Title */
@@ -7329,6 +7456,8 @@ export interface components {
              */
             version_id: string;
         };
+        /** Format: date */
+        AuditDate: string;
         /** AuditFigure */
         AuditFigure: {
             /**
@@ -7378,6 +7507,26 @@ export interface components {
             /** Starts On */
             starts_on?: string | null;
         };
+        /**
+         * AuditFindingFollowup
+         * @description The cause somebody gave, or a check of whether the correction worked.
+         */
+        AuditFindingFollowup: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cause" | "check";
+            /** Note */
+            note: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Worked */
+            worked: boolean | null;
+        };
         /** AuditFindingIn */
         AuditFindingIn: {
             /** Detail */
@@ -7393,6 +7542,8 @@ export interface components {
             action: components["schemas"]["AuditFindingAction"] | null;
             /** Detail */
             detail: string;
+            /** Followups */
+            followups: components["schemas"]["AuditFindingFollowup"][];
             /**
              * Id
              * Format: uuid
@@ -7404,13 +7555,15 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+            state: components["schemas"]["FindingState"] | null;
             /** Title */
             title: string;
             /** Withdrawn At */
             withdrawn_at: string | null;
         };
-        /** AuditPlanIn */
-        AuditPlanIn: {
+        AuditKind: "internal" | components["schemas"]["ExternalKind"];
+        /** AuditNewIn */
+        AuditNewIn: {
             /**
              * Auditor
              * @default
@@ -7425,11 +7578,9 @@ export interface components {
             criteria: string;
             /** Frameworks */
             frameworks?: string[];
-            /**
-             * Planned On
-             * Format: date
-             */
-            planned_on: string;
+            /** @default internal */
+            kind: components["schemas"]["AuditKind"];
+            planned_on: components["schemas"]["AuditDate"];
             /** Scope */
             scope: string;
             /** Title */
@@ -7459,6 +7610,8 @@ export interface components {
             messages: components["schemas"]["MessageOut"][];
             /** Requirement Code */
             requirement_code: string;
+            /** Sample Id */
+            sample_id: string | null;
             status: components["schemas"]["QuestionStatus"];
             /** Title En */
             title_en: string | null;
@@ -7467,24 +7620,32 @@ export interface components {
         };
         /** AuditReportIn */
         AuditReportIn: {
+            /** Answers Due On */
+            answers_due_on?: string | null;
             /** Auditor */
             auditor: string;
+            /** Certificate Until */
+            certificate_until?: string | null;
             /** Conclusion */
             conclusion: string;
+            finished_on: components["schemas"]["AuditDate"];
             /**
-             * Finished On
-             * Format: date
+             * Independence
+             * @default
              */
-            finished_on: string;
-            /** Independence */
             independence: string;
+            next_audit?: components["schemas"]["NextAuditIn"] | null;
             /** Report Url */
             report_url?: string | null;
         };
         /** AuditReportOut */
         AuditReportOut: {
+            /** Answers Due On */
+            answers_due_on: string | null;
             /** Auditor */
             auditor: string;
+            /** Certificate Until */
+            certificate_until: string | null;
             /** Conclusion */
             conclusion: string;
             /**
@@ -8454,6 +8615,8 @@ export interface components {
              */
             recorded_at: string;
         };
+        /** @enum {string} */
+        Conclusion: "sufficient" | "insufficient";
         /**
          * Condition
          * @description True when `column` holds one of `values`, or none of them when `negated`. With `field`,
@@ -8978,6 +9141,8 @@ export interface components {
             mapping_reviewed: boolean;
             /** Mapping Source */
             mapping_source: string;
+            /** Observed At */
+            observed_at?: string | null;
             observed_status: components["schemas"]["Observation"] | null;
             /** Remediation Refs */
             remediation_refs: string[];
@@ -9556,6 +9721,8 @@ export interface components {
             /** Withdrawn At */
             withdrawn_at: string | null;
         };
+        /** @enum {string} */
+        Declared: "implemented" | "partially_implemented" | "not_implemented" | "not_applicable";
         /** DeletionIn */
         DeletionIn: {
             /** Confirm Email */
@@ -9711,6 +9878,11 @@ export interface components {
             /** Requirements */
             requirements: components["schemas"]["DossierRequirement"][];
             routines: components["schemas"]["DossierRoutines"];
+            /**
+             * Samples
+             * @default []
+             */
+            samples: components["schemas"]["DossierSample"][];
             /** Signer */
             signer: {
                 [key: string]: string | null;
@@ -9732,8 +9904,11 @@ export interface components {
             key: string;
             /** Manual */
             manual: boolean;
+            /** Observed At */
+            observed_at?: string | null;
             observed_status: components["schemas"]["Observation"] | null;
             review: components["schemas"]["ReviewOut"] | null;
+            reviewed_by?: components["schemas"]["RecordedBy"] | null;
             /** Title En */
             title_en: string;
             /** Title Es */
@@ -9741,6 +9916,9 @@ export interface components {
         };
         /** DossierRequirement */
         DossierRequirement: {
+            /** Assessed At */
+            assessed_at?: string | null;
+            assessed_by?: components["schemas"]["RecordedBy"] | null;
             /** Code */
             code: string;
             /** Controls */
@@ -9754,6 +9932,16 @@ export interface components {
             implementation: string | null;
             /** Justification */
             justification: string;
+            /**
+             * Old Evidence
+             * @default false
+             */
+            old_evidence: boolean;
+            /**
+             * One Person
+             * @default false
+             */
+            one_person: boolean;
             /** Source */
             source: string | null;
             /** Title En */
@@ -9790,12 +9978,38 @@ export interface components {
             /** Trainings */
             trainings: components["schemas"]["CampaignOut"][];
         };
+        /**
+         * DossierSample
+         * @description A sample as the dossier tells it (issue 825), without the notes or the conversation.
+         */
+        DossierSample: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Measures */
+            measures: components["schemas"]["atesta_api__modules__compliance__audit_samples__SampledMeasure"][];
+            method: components["schemas"]["Method"];
+            /** Population */
+            population: string[];
+            /** Seed */
+            seed: string | null;
+            /** Title */
+            title: string;
+        };
         /** DossierSummary */
         DossierSummary: {
             /** Corrective Actions */
             corrective_actions: components["schemas"]["CorrectiveActionOut"][];
             counts: components["schemas"]["FrameworkReadiness"] | null;
             review: components["schemas"]["AssessmentReviewOut"] | null;
+            review_overlap?: components["schemas"]["ReviewOverlap"] | null;
             routines: components["schemas"]["RoutineState"];
         };
         /** @enum {string} */
@@ -9822,7 +10036,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -9941,6 +10155,7 @@ export interface components {
             id: string;
             /** Note */
             note: string;
+            removal?: components["schemas"]["RemovalOut"] | null;
         };
         /** EvaluationIn */
         EvaluationIn: {
@@ -10067,6 +10282,7 @@ export interface components {
             collected_at: string;
             /** File Name */
             file_name: string | null;
+            recorded_by?: components["schemas"]["RecordedBy"] | null;
             /** Reference Url */
             reference_url: string | null;
             /** Scan Status */
@@ -10296,6 +10512,8 @@ export interface components {
             /** Risk */
             risk: string;
         };
+        /** @enum {string} */
+        ExternalKind: "certification" | "surveillance" | "renewal";
         /** FeedEvent */
         FeedEvent: {
             /** Action */
@@ -10406,6 +10624,18 @@ export interface components {
             options: components["schemas"]["Candidate"][];
             value: components["schemas"]["Candidate"] | null;
         };
+        /** FindingCauseIn */
+        FindingCauseIn: {
+            /** Cause */
+            cause: string;
+        };
+        /** FindingCheckIn */
+        FindingCheckIn: {
+            /** Note */
+            note: string;
+            /** Worked */
+            worked: boolean;
+        };
         /** FindingOut */
         FindingOut: {
             /** Check Id */
@@ -10453,6 +10683,8 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** @enum {string} */
+        FindingState: "unanswered" | "correcting" | "to_check" | "closed" | "dropped";
         /** FollowupIn */
         FollowupIn: {
             /** Assessment Id */
@@ -11396,10 +11628,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["AuditKind"];
             /** Major */
             major: number;
             /** Minor */
             minor: number;
+            /** Not Closed */
+            not_closed: number;
             /** Observations */
             observations: number;
             /**
@@ -11412,6 +11647,8 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+            /** To Check */
+            to_check: number;
             /**
              * Version Id
              * Format: uuid
@@ -11442,10 +11679,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["AuditKind"];
             /** Major */
             major: number;
             /** Minor */
             minor: number;
+            /** Not Closed */
+            not_closed: number;
             /** Observations */
             observations: number;
             /**
@@ -11458,6 +11698,8 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+            /** To Check */
+            to_check: number;
             /**
              * Version Id
              * Format: uuid
@@ -11954,6 +12196,19 @@ export interface components {
              */
             sign_in: "email" | "microsoft" | "google";
         };
+        /** MeasureChange */
+        MeasureChange: {
+            before: components["schemas"]["Declared"];
+            /** Code */
+            code: string;
+            /** Framework Key */
+            framework_key: string;
+            now: components["schemas"]["Declared"];
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string;
+        };
         /** MeasureDetail */
         MeasureDetail: {
             /** Applicability Es */
@@ -12362,6 +12617,7 @@ export interface components {
         MessageOut: {
             /** Body */
             body: string;
+            conclusion: components["schemas"]["Conclusion"] | null;
             turn: components["schemas"]["atesta_api__modules__compliance__audit_questions__Turn"];
             /**
              * Written At
@@ -12374,6 +12630,8 @@ export interface components {
              */
             written_by: string;
         };
+        /** @enum {string} */
+        Method: "chosen" | "drawn";
         /** MethodOut */
         MethodOut: {
             /** Asset Types */
@@ -12576,6 +12834,14 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** @enum {string} */
+        NewKey: "policies" | "suppliers" | "assets" | "risks" | "incidents";
+        /** NewRecords */
+        NewRecords: {
+            /** Count */
+            count: number;
+            key: components["schemas"]["NewKey"];
+        };
         /** NewReportIn */
         NewReportIn: {
             /** Incident Id */
@@ -12596,6 +12862,13 @@ export interface components {
             owner_user_id?: string | null;
             /** Starts On */
             starts_on?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** NextAuditIn */
+        NextAuditIn: {
+            kind: components["schemas"]["ExternalKind"];
+            planned_on: components["schemas"]["AuditDate"];
             /** Title */
             title: string;
         };
@@ -12903,6 +13176,8 @@ export interface components {
         OrganizationReadiness: {
             /** Assessed */
             assessed: number;
+            /** Audit Id */
+            audit_id: string | null;
             /** Audit On */
             audit_on: string | null;
             /** Followed */
@@ -13514,6 +13789,30 @@ export interface components {
             enabled: boolean;
             kind: components["schemas"]["Kind"];
         };
+        /** Preparation */
+        Preparation: {
+            /** Changed */
+            changed: components["schemas"]["MeasureChange"][];
+            /** First Assessed */
+            first_assessed: number;
+            /** New */
+            new: components["schemas"]["NewRecords"][];
+            previous: components["schemas"]["PreviousAudit"] | null;
+            /** Shown */
+            shown: components["schemas"]["Shown"][];
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Steps */
+            steps: components["schemas"]["PreparationStep"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
         /** PreparationControl */
         PreparationControl: {
             /** Checks */
@@ -13533,6 +13832,25 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** PreparationStep */
+        PreparationStep: {
+            /**
+             * By
+             * Format: date
+             */
+            by: string;
+            /** Count */
+            count: number;
+            /** Done */
+            done: boolean;
+            /** Frameworks */
+            frameworks: string[];
+            key: components["schemas"]["StepKey"];
+            /** Planned On */
+            planned_on: string | null;
+            /** Unevidenced */
+            unevidenced: number;
+        };
         /** Preview */
         Preview: {
             /** Access Expires On */
@@ -13542,6 +13860,22 @@ export interface components {
             /** Organization Name */
             organization_name: string;
             role: components["schemas"]["Role"];
+        };
+        /** PreviousAudit */
+        PreviousAudit: {
+            /**
+             * Finished On
+             * Format: date
+             */
+            finished_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AuditKind"];
+            /** Title */
+            title: string;
         };
         /** PrivacyProfileIn */
         PrivacyProfileIn: {
@@ -14466,6 +14800,16 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * RecordedBy
+         * @description Whoever recorded something, for a reader who does not see the list of members. Both are
+         *     None once they have left the organization.
+         */
+        RecordedBy: {
+            /** Name */
+            name: string | null;
+            role: components["schemas"]["Role"] | null;
+        };
         RecordedKind: components["schemas"]["UpdateKind"] | "rated";
         /** @enum {string} */
         RecordedStatus: "pass" | "fail" | "manual" | "not_applicable";
@@ -14620,7 +14964,7 @@ export interface components {
             /** Requests */
             requests: number;
             /** Sample */
-            sample: components["schemas"]["SampledMeasure"][];
+            sample: components["schemas"]["atesta_api__modules__compliance__rehearsals__SampledMeasure"][];
             /**
              * Started At
              * Format: date-time
@@ -14705,6 +15049,49 @@ export interface components {
         RelatedState: components["schemas"]["Implementation"] | "not_applicable";
         /** @enum {string} */
         Remind: "never" | "weekly" | "monthly";
+        /**
+         * RemovalIn
+         * @description One record for one or more accounts: often one person removes several at once.
+         */
+        RemovalIn: {
+            /**
+             * Done On
+             * Format: date
+             */
+            done_on: string;
+            /** Entry Ids */
+            entry_ids: string[];
+            /** Note */
+            note: string;
+            outcome: components["schemas"]["RemovalOutcome"];
+            /** Reference Url */
+            reference_url?: string | null;
+        };
+        /** RemovalOut */
+        RemovalOut: {
+            /**
+             * Done On
+             * Format: date
+             */
+            done_on: string;
+            /** Note */
+            note: string;
+            outcome: components["schemas"]["RemovalOutcome"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /** Reference Url */
+            reference_url: string | null;
+        };
+        /** @enum {string} */
+        RemovalOutcome: "removed" | "kept";
         /** Report */
         Report: {
             actions: components["schemas"]["ActionFacts"] | null;
@@ -15182,6 +15569,13 @@ export interface components {
              */
             valid_until: string;
         };
+        /** ReviewOverlap */
+        ReviewOverlap: {
+            /** Assessed */
+            assessed: number;
+            /** By Reviewer */
+            by_reviewer: number;
+        };
         /** @enum {string} */
         ReviewStatus: "pass" | "fail";
         /** RiskAboveLimit */
@@ -15447,6 +15841,11 @@ export interface components {
         };
         /** RoutineState */
         RoutineState: {
+            /**
+             * Access Removals Pending
+             * @default 0
+             */
+            access_removals_pending: number;
             /** Access Reviews Overdue */
             access_reviews_overdue: number;
             /** Audit Findings Without Action */
@@ -15536,17 +15935,54 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
-        /** SampledMeasure */
-        SampledMeasure: {
-            /** Code */
-            code: string;
-            implementation: components["schemas"]["Implementation"] | null;
-            reason: components["schemas"]["PickReason"];
-            /** Title En */
-            title_en: string | null;
-            /** Title Es */
-            title_es: string | null;
+        /**
+         * SampleIn
+         * @description `body` is the request that every measure gets. The measures are named, or drawn: how many.
+         */
+        SampleIn: {
+            /** Body */
+            body: string;
+            /** Framework Key */
+            framework_key: string;
+            /** Reason */
+            reason: string;
+            /** Requirement Codes */
+            requirement_codes?: string[] | null;
+            /** Size */
+            size?: number | null;
+            /** Title */
+            title: string;
         };
+        /** SampleOut */
+        SampleOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            method: components["schemas"]["Method"];
+            /** Population */
+            population: string[];
+            /** Question Ids */
+            question_ids: string[];
+            /** Reason */
+            reason: string;
+            /** Seed */
+            seed: string | null;
+            /** Title */
+            title: string;
+        };
+        /** @enum {string} */
+        SampledState: "open" | "sufficient" | "insufficient";
         /** ScaleTerm */
         ScaleTerm: {
             /** En */
@@ -15802,6 +16238,21 @@ export interface components {
         };
         /** @enum {string} */
         Severity: "degraded" | "down";
+        /**
+         * Shown
+         * @description What was recorded as done in one register since the last audit.
+         */
+        Shown: {
+            /** Count */
+            count: number;
+            key: components["schemas"]["ShownKey"];
+            /** Last On */
+            last_on: string | null;
+            /** Months */
+            months: number;
+        };
+        /** @enum {string} */
+        ShownKey: "access_reviews" | "policies" | "training" | "suppliers" | "continuity" | "risk_analyses" | "internal_audits" | "minutes" | "incidents" | "corrective_actions";
         /** ShownQuestion */
         ShownQuestion: {
             /** Answer */
@@ -15977,6 +16428,8 @@ export interface components {
              */
             written_at: string;
         };
+        /** @enum {string} */
+        StepKey: "nonconformities" | "internal_audit" | "risk_analysis" | "measures" | "rehearsal" | "management_review" | "falls_due";
         /** StoppedService */
         StoppedService: {
             /** Approved */
@@ -17369,13 +17822,36 @@ export interface components {
         };
         /** AcceptIn */
         atesta_api__modules__compliance__audit_questions__AcceptIn: {
+            conclusion?: components["schemas"]["Conclusion"] | null;
             /** Messages Read */
             messages_read: number;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** @enum {string} */
         atesta_api__modules__compliance__audit_questions__Turn: "question" | "answer" | "accepted";
+        /** SampledMeasure */
+        atesta_api__modules__compliance__audit_samples__SampledMeasure: {
+            /** Code */
+            code: string;
+            state: components["schemas"]["SampledState"];
+        };
         /** @enum {string} */
         atesta_api__modules__compliance__law_changes__Outcome: "no_action" | "action_needed";
+        /** SampledMeasure */
+        atesta_api__modules__compliance__rehearsals__SampledMeasure: {
+            /** Code */
+            code: string;
+            implementation: components["schemas"]["Implementation"] | null;
+            reason: components["schemas"]["PickReason"];
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string | null;
+        };
         /** @enum {string} */
         atesta_api__modules__compliance__suppliers__Outcome: "acceptable" | "with_measures" | "not_acceptable";
         /**
@@ -18761,6 +19237,42 @@ export interface operations {
             };
         };
     };
+    record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_activity_api_v1_orgs__org_id__activity_get: {
         parameters: {
             query?: {
@@ -19307,6 +19819,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_samples_api_v1_orgs__org_id__audit_questions_samples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_audit_sample_api_v1_orgs__org_id__audit_questions_samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"];
                 };
             };
             /** @description Validation Error */
@@ -23736,7 +24314,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AuditPlanIn"];
+                "application/json": components["schemas"]["AuditNewIn"];
             };
         };
         responses: {
@@ -23973,6 +24551,80 @@ export interface operations {
             };
         };
     };
+    record_finding_cause_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__cause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingCauseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post: {
         parameters: {
             query?: never;
@@ -23993,6 +24645,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_preparation_api_v1_orgs__org_id__internal_audits__audit_id__preparation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preparation"];
                 };
             };
             /** @description Validation Error */

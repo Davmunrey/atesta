@@ -3,6 +3,7 @@
 import json
 import uuid
 from collections.abc import Iterator
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -203,3 +204,154 @@ def test_expected_evidence_reaches_the_register_and_the_dossier(
     assert by_code["m.evid"]["controls"] == []
     assert by_code["m.evid"]["expected_evidence"] == SERVED
     assert by_code["m.cat"]["expected_evidence"] is None
+
+
+def _reviewed(client: TestClient, org: str, control: str, sub: str) -> None:
+    """A review that passes the control on its newest evidence."""
+    url = f"/api/v1/orgs/{org}/controls/{control}"
+    evidence = client.get(url + "/evidence", headers=auth(sub)).json()
+    response = client.post(
+        url + "/reviews",
+        json={
+            "status": "pass",
+            "rationale": "Read.",
+            "valid_until": (local_today() + timedelta(days=30)).isoformat(),
+            "evidence_ids": [evidence["items"][0]["id"]],
+        },
+        headers=auth(sub),
+    )
+    assert response.status_code == 201, response.text
+
+
+def test_the_dossier_names_who_recorded_each_thing_and_a_tool_names_nobody(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    """Issue #812: an auditor reads who assessed, reviewed and proved."""
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    admin = _add(superuser, client, org, "admin", None)
+    client.patch("/api/v1/me", json={"display_name": "Ana Pérez"}, headers=auth(subs["owner"]))
+    client.post(
+        base(org, framework) + "/register/m.cat", json=assessment(), headers=auth(subs["owner"])
+    )
+    _statement(client, org, control, admin, "Security policy")
+    _reviewed(client, org, control, admin)
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "DELETE FROM memberships WHERE organization_id = :o AND user_id ="
+                " (SELECT id FROM users WHERE cognito_sub = :s)"
+            ),
+            {"o": org, "s": admin},
+        )
+    auditor = _add(superuser, client, org, "auditor", _future())
+    body = client.get(base(org, framework) + "/dossier", headers=auth(auditor)).json()
+    measure = next(r for r in body["requirements"] if r["code"] == "m.cat")
+    assert measure["assessed_by"] == {"name": "Ana Pérez", "role": "owner"}
+    assert measure["assessed_at"]
+    (seen,) = measure["controls"]
+    gone = {"name": None, "role": None}
+    assert (seen["reviewed_by"], seen["evidence"][0]["recorded_by"]) == (gone, gone)
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE evidence SET source_type = 'api', source_id = gen_random_uuid()"
+                " WHERE organization_id = :o"
+            ),
+            {"o": org},
+        )
+    assert _control(client, org, framework, subs["owner"])["evidence"][0]["recorded_by"] is None
+
+
+def test_the_dossier_says_when_one_person_did_it_all(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    """Issue #813: a fact for the auditor, and it goes away once somebody else reviews."""
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    owner, admin = subs["owner"], _add(superuser, client, org, "admin", None)
+
+    def seen() -> tuple[list[str], Any]:
+        body = client.get(base(org, framework) + "/dossier", headers=auth(owner)).json()
+        codes = [r["code"] for r in body["requirements"] if r["one_person"]]
+        return codes, body["summary"]["review_overlap"]
+
+    client.post(base(org, framework) + "/register/m.cat", json=assessment(), headers=auth(owner))
+    _statement(client, org, control, owner, "Security policy")
+    assert seen() == ([], None)
+    _reviewed(client, org, control, owner)
+    review = client.post(
+        base(org, framework) + "/assessment-reviews",
+        json={
+            "reviewer_name": "Ana Pérez",
+            "reviewer_role": "Security lead",
+            "reviewed_on": local_today().isoformat(),
+            "conclusions": "Good.",
+        },
+        headers=auth(owner),
+    )
+    assert review.status_code == 201, review.text
+    assert seen() == (["m.cat"], {"assessed": 1, "by_reviewer": 1})
+    by_tool = "UPDATE evidence SET source_type = :t, source_id = :i WHERE organization_id = :o"
+    with superuser.begin() as conn:
+        before = conn.execute(
+            text("SELECT source_type, source_id FROM evidence WHERE organization_id = :o"),
+            {"o": org},
+        ).one()
+        conn.execute(text(by_tool), {"t": "api", "i": uuid.uuid4(), "o": org})
+    assert seen()[0] == []  # what a tool sent is not the person's own evidence
+    with superuser.begin() as conn:
+        conn.execute(text(by_tool), {"t": before[0], "i": before[1], "o": org})
+        conn.execute(
+            text(
+                "UPDATE requirements SET retired_at = now() WHERE code = 'm.cat'"
+                " AND framework_key = :k"
+            ),
+            {"k": framework},
+        )
+    assert seen()[1] == {"assessed": 0, "by_reviewer": 0}  # a retired measure is not counted
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE requirements SET retired_at = NULL WHERE code = 'm.cat'"
+                " AND framework_key = :k"
+            ),
+            {"k": framework},
+        )
+    _reviewed(client, org, control, admin)
+    assert seen() == ([], {"assessed": 1, "by_reviewer": 1})
+
+
+def test_an_implemented_measure_is_marked_when_its_newest_evidence_is_over_a_year_old(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    """Issue #814: over a year, not a year; and new evidence clears it."""
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+
+    def old() -> bool:
+        body = client.get(base(org, framework) + "/dossier", headers=auth(owner)).json()
+        marked = {r["code"] for r in body["requirements"] if r["old_evidence"]}
+        assert marked <= {"m.cat"}
+        return bool(marked)
+
+    def aged(years: int, days: int) -> None:
+        with superuser.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE evidence SET collected_at = now() - make_interval(years => :y,"
+                    " days => :d) WHERE organization_id = :o"
+                ),
+                {"o": org, "y": years, "d": days},
+            )
+
+    client.post(base(org, framework) + "/register/m.cat", json=assessment(), headers=auth(owner))
+    assert not old()  # nothing to be old
+    _statement(client, org, control, owner, "Security policy")
+    aged(0, 360)
+    assert not old()
+    aged(1, 2)
+    assert old()
+    _statement(client, org, control, owner, "Security policy, renewed")
+    assert not old()

@@ -3,6 +3,7 @@
 import os
 import uuid
 from collections import defaultdict
+from datetime import datetime
 from typing import Annotated, cast
 
 from atesta_core.controls import control_status
@@ -41,7 +42,11 @@ from atesta_api.modules.compliance.register import official_order
 from atesta_api.modules.compliance.reviews import current_reviews
 from atesta_api.modules.compliance.scoring import active_control_checks, active_frameworks
 from atesta_api.modules.identity.api import Member, require_member
-from atesta_api.modules.scanning.api import ScanNotFoundError, latest_check_results
+from atesta_api.modules.scanning.api import (
+    ScanNotFoundError,
+    latest_check_dates,
+    latest_check_results,
+)
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.devenv import DEV_ENVS
 
@@ -64,10 +69,12 @@ def _controls(
     matches: bool,
 ) -> dict[str, list[ControlDetail]]:
     observations: dict[tuple[str, str], list[str]] = defaultdict(list)
+    dates: dict[tuple[str, str], datetime] = {}
     if snapshot is not None and matches:
         try:
             for engine, check, status in latest_check_results(session, snapshot.scan_id):
                 observations[engine, check].append(status)
+            dates = latest_check_dates(session, snapshot.scan_id)
         except ScanNotFoundError:
             pass  # Old snapshots may outlive their scan; absence is never a passing result.
     rows = session.execute(
@@ -114,6 +121,14 @@ def _controls(
                 mapping_reviewed=mapping.reviewed_by is not None,
                 mapping_source=mapping.source,
                 observed_status=_observation(statuses),
+                observed_at=min(
+                    (
+                        dates[check.engine, check.check_id]
+                        for check in control_checks
+                        if (check.engine, check.check_id) in dates
+                    ),
+                    default=None,
+                ),
                 checks=control_checks,
                 review=reviews.get(control.key),
             )

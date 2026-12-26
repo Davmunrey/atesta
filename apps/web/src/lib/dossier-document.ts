@@ -28,16 +28,24 @@ export function useDossierText() {
   const english = useLocale() !== "es";
   const day = (v: string, dateStyle: "medium" | "long" = "medium") =>
     format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle, ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
+  /** Whoever recorded something, with their role today (issue 812). Whoever left has neither, and whoever gave no name only a role. */
+  const who = (p: Control["reviewed_by"]) => !p ? null : !p.role ? t("someoneGone") : p.name ? t("person", { name: p.name, role: t(`people.${p.role}`) }) : t("unnamed", { role: t(`people.${p.role}`) });
+  /** What became of the accounts to remove (issue 815). A copy issued before says nothing about it. */
+  const removals = (r: Routines["access_reviews"][number]) => r.revoke === 0 || (r.removals_pending as number | undefined) === undefined ? [] : [
+    t("accessRemovals", { removed: r.removed, revoke: r.revoke }), r.kept_after_all > 0 ? t("accessKept", { count: r.kept_after_all }) : null,
+    r.removals_pending > 0 ? t("accessUnproved", { count: r.removals_pending }) : null].filter((x) => x !== null);
   const next = (on: string | null) => on ? ` · ${t("nextReview", { date: day(on) })}` : "";
   return {
     day,
+    who,
+    assessed: (r: Requirement) => r.assessed_by && r.assessed_at ? t("assessedBy", { who: who(r.assessed_by)!, date: day(r.assessed_at) }) : null,
     title: (x: { title_es: string | null; title_en: string | null }) => (english && x.title_en ? x.title_en : x.title_es) ?? "",
     implementation: (row: Dossier["applicability"][number]) => row.decision === "not_applicable" ? states("not_applicable") : row.implementation ? states(row.implementation) : states("pending"),
     counts: (c: NonNullable<Dossier["summary"]["counts"]>): [string, number][] => ([["total", c.total - c.to_confirm], ["assessed", c.assessed], ["implemented", c.implemented], ["partial", c.partial],
       ["notImplemented", c.not_implemented], ["notApplicable", c.not_applicable], ["toConfirm", c.to_confirm], ["overdue", c.overdue]] as const)
       .filter(([k, v]) => k !== "toConfirm" || v > 0).map(([k, v]) => [t(`counts.${k}`), v]),
     pending: (r: Dossier["summary"]["routines"]): string[] => ([
-      ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue],
+      ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue], ["accessRemovals", r.access_removals_pending ?? 0],
       ["trainingsUnclosed", r.trainings_unclosed], ["incidentClocksOverdue", r.incident_clocks_overdue],
       ["suppliersDue", r.suppliers_due], ["suppliersUnreviewed", r.suppliers_unreviewed], ["supplierDocumentsDue", r.supplier_documents_due],
       ["auditsDue", r.audits_due], ["auditFindingsWithoutAction", r.audit_findings_without_action],
@@ -55,15 +63,20 @@ export function useDossierText() {
       const found = r.controls.flatMap((c) => c.evidence).filter((e) => e.scan_status !== "threats_found");
       const count = new Set(found.map((e) => JSON.stringify([e.collected_at, e.title, e.statement, e.sha256]))).size;
       if (count === 0) return t(r.has_evidence ? "citedOnly" : "noPieces");
-      return t(r.controls.some((c) => c.evidence_total > c.evidence.length) ? "piecesOrMore" : "pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
+      const said = t(r.controls.some((c) => c.evidence_total > c.evidence.length) ? "piecesOrMore" : "pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
+      return outdated(r) ? t("oldMark", { pieces: said }) : said;
     },
     /** A manual control's result is the reviewer's, with its date and how long it holds (issue 668). */
     control: (c: Control) => {
-      if (!c.manual) return observations(c.observed_status ?? "missing");
+      if (!c.manual) {
+        const result = observations(c.observed_status ?? "missing");
+        return c.observed_status && c.observed_at ? t("observed", { result, date: day(c.observed_at) }) : result;
+      }
       if (!c.review) return t("notReviewed");
       const facts = { result: review(`status.${c.review.status}`), date: day(c.review.reviewed_at), until: day(c.review.valid_until) };
       return t(c.review.expired ? "reviewExpired" : "reviewed", facts);
     },
+    reviewer: (c: Control) => c.manual && c.reviewed_by ? t("reviewedBy", { who: who(c.reviewed_by)! }) : null,
     /** What the reviewer wrote. */
     rationale: (c: Control) => c.manual ? c.review?.rationale ?? null : null,
     /** An uploaded document: its name and hash, and what the malware scan leaves in doubt. */
@@ -73,12 +86,26 @@ export function useDossierText() {
     more: (c: Control) => c.evidence_total > c.evidence.length ? t("moreEvidence", { shown: c.evidence.length, total: c.evidence_total }) : null,
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
+    /** Of the measures that apply, what each rests on (issue 824). */
+    support: ({ requirements }: Pick<Dossier, "requirements">) => {
+      const all = requirements.filter((r) => r.decision === "applies").map(supportOf);
+      const of = (kind: Support) => all.filter((s) => s === kind).length;
+      return all.length > 0 ? t("support", { count: all.length, read: of("read"), recorded: of("recorded"), none: of("none") }) : null;
+    },
+    /** Whether whoever recorded the security officer's review was reading their own work (issue 813). */
+    overlap: ({ review_overlap: o }: Dossier["summary"]) => o && o.by_reviewer > 0 ? t("reviewOverlap", { own: o.by_reviewer, assessed: o.assessed }) : null,
+    /** What an external auditor asked for and concluded (issue 825). A copy issued before has none. */
+    samples: ({ samples }: Pick<Dossier, "samples">) => (samples ?? []).map((s) => {
+      const said = (state: (typeof s.measures)[number]["state"]) => s.measures.filter((m) => m.state === state).map((m) => m.code);
+      return { id: s.id, title: s.title, how: `${day(s.created_at)} · ${t(s.method === "drawn" ? "sampleDrawn" : "sampleChosen", { count: s.measures.length, of: s.population.length })}`,
+        states: (["insufficient", "open", "sufficient"] as const).map((state) => ({ state, codes: said(state), text: t(`sampled.${state}`, { count: said(state).length }) })).filter((x) => x.codes.length > 0) };
+    }),
     /** Every kind of record, in the page's order, with its entries, as they stood when the dossier was generated. */
     records: ({ policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risks, risk_analyses, processing_activities, privacy_requests, objectives, meetings }: Routines, generated_at: string): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
       { heading: t("policies"), none: t("none"), entries: policies.map((p) => ({ id: p.id, entry: [p.title,
         (p.latest ? t("policyApproved", { version: p.latest.version, approver: p.latest.approver_name, date: day(p.latest.approved_on) }) : t("policyUnapproved")) + next(p.next_review_on)] })) },
       { heading: t("accessReviews"), none: t("none"), entries: access_reviews.map((r) => ({ id: r.id, entry: [`${r.title} (${r.system})`,
-        t("accessReviewClosed", { total: r.total, keep: r.keep, revoke: r.revoke, date: day(r.closed_at!) })] })) },
+        [t("accessReviewClosed", { total: r.total, keep: r.keep, revoke: r.revoke, date: day(r.closed_at!) }), ...removals(r)].join(" · ")] })) },
       { heading: t("trainings"), none: t("none"), entries: trainings.map((c) => ({ id: c.id, entry: [c.title, t("trainingClosed", { count: c.acknowledged, shared: c.completed === undefined ? 0 : c.acknowledged - (c.completed ?? 0), date: day(c.closed_at!) })] })) },
       { heading: t("incidents"), none: t("none"), entries: incidents.map((i) => ({ id: i.id, entry: [i.title, t("incidentClosed", { aware: day(i.aware_at), date: day(i.closed_at!) })] })) },
       { heading: t("suppliers"), none: t("noSuppliers"), entries: suppliers.map((x) => ({ id: x.id, entry: [`${x.name} (${x.service})`, [
@@ -123,8 +150,25 @@ export const unevidenced = (r: Requirement) => r.decision === "applies" && r.imp
 export const contradicted = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented"
   && r.controls.some((c) => c.manual && c.review !== null && !c.review.expired && c.review.status === "fail");
 
+/** Implemented, on evidence over a year old the day the dossier was generated (issue 814). */
+export const outdated = (r: Requirement) => r.old_evidence === true;
+
+/** Implemented, with nobody but its author behind it: assessed, reviewed and proved by one person (issue 813). */
+export const alone = (r: Requirement) => r.one_person === true;
+
+/** Whether the dossier has a row for a measure, to link to. */
+export const hasRow = (r: Requirement) => r.controls.length > 0 || Boolean(r.expected_evidence);
+
+export type Support = "read" | "recorded" | "none";
+/** What a measure rests on (issue 824): a check that Atesta read from a connected system, only what somebody
+ *  or another tool recorded, or nothing. A copy issued before says it too: it is all in its controls. */
+export function supportOf(r: Requirement): Support {
+  if (r.controls.some((c) => !c.manual && (c.observed_status === "pass" || c.observed_status === "fail"))) return "read";
+  return r.has_evidence || r.controls.some((c) => c.evidence.some((e) => e.scan_status !== "threats_found") || c.review !== null) ? "recorded" : "none";
+}
+
 /** What an auditor would ask about first, in order; only the kinds that have a measure. */
-export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced]] as const)
+export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced], ["oldEvidence", outdated], ["onePerson", alone]] as const)
   .map(([kind, test]) => ({ kind, requirements: requirements.filter(test) })).filter((d) => d.requirements.length > 0);
 
 export type EvidenceGroup = { id: string; prefix: string; title: string; lang?: "es"; requirements: Requirement[] };
@@ -135,7 +179,7 @@ export function evidenceGroups(d: Dossier, english: boolean): EvidenceGroup[] {
   const headings = new Map(d.groups_es.map((g) => [g.prefix, g]));
   const groups: EvidenceGroup[] = [];
   for (const r of d.requirements) {
-    if (r.controls.length === 0 && !r.expected_evidence) continue;
+    if (!hasRow(r)) continue;
     const prefix = r.code.includes(".") ? r.code.slice(0, r.code.lastIndexOf(".")) : r.code;
     if (groups.at(-1)?.prefix !== prefix) {
       const heading = headings.get(prefix);
@@ -165,18 +209,21 @@ export function useDossierDocument() {
     const applicability: Table = { name: t("applicability"), columns: [t("code"), t("measure"), t("decision"), t("implementation"), t("justification")],
       rows: d.applicability.map((r) => [r.code, r.title_es, t(`decisions.${r.decision}`), text.implementation(r), r.justification]) };
     const evidence = (r: Requirement): Cell[][] => r.controls.flatMap((c) => {
-      const control: Cell[] = [text.title(c), [text.control(c), text.rationale(c), text.citation(c), text.more(c)].filter(Boolean).join("\n")];
-      return c.evidence.length === 0 ? [[...control, null, null, null, null, null]]
-        : c.evidence.map((e): Cell[] => [...control, { date: localDay(e.collected_at, zone) }, t(`sources.${e.source_type}`), e.title, e.statement ?? text.file(e), e.reference_url]);
+      const control: Cell[] = [text.title(c), [text.control(c), text.reviewer(c), text.rationale(c), text.citation(c), text.more(c)].filter(Boolean).join("\n")];
+      return c.evidence.length === 0 ? [[...control, null, null, null, null, null, null]]
+        : c.evidence.map((e): Cell[] => [...control, { date: localDay(e.collected_at, zone) }, t(`sources.${e.source_type}`), text.who(e.recorded_by), e.title, e.statement ?? text.file(e), e.reference_url]);
     });
-    const evidenceColumns = [f("control"), f("controlState"), f("date"), f("source"), f("title"), f("text"), f("link")];
+    const evidenceColumns = [f("control"), f("controlState"), f("date"), f("source"), f("recordedBy"), f("title"), f("text"), f("link")];
     const rows = new Map(d.applicability.map((r) => [r.code, r]));
-    const reviewText = review ? [t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") }), review.conclusions].filter(Boolean).join("\n") : t("noReview");
+    const reviewText = review ? [t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") }), text.overlap(d.summary), review.conclusions].filter(Boolean).join("\n") : t("noReview");
     const pending = text.pending(routines);
+    const support = text.support(d);
+    const samples = text.samples(d);
     const list = (items: Item[], none: string): Block => items.length > 0 ? { kind: "list", items } : { kind: "text", text: none };
 
     const requirement = (r: Requirement): Block[] => [
       { kind: "heading", level: 3, text: `${r.code} ${text.title(r)}` },
+      ...[text.assessed(r)].filter((x) => x !== null).map((x): Block => ({ kind: "text", text: x })),
       ...(r.expected_evidence ? [
         { kind: "text", text: `${expected("title", { count: r.expected_evidence.items.length })}. ${r.expected_evidence.reviewed_by && r.expected_evidence.reviewed_on
           ? expected("reviewed", { name: r.expected_evidence.reviewed_by, date: text.day(r.expected_evidence.reviewed_on, "long") }) : expected("candidate")}` },
@@ -184,8 +231,8 @@ export function useDossierDocument() {
       ] satisfies Block[] : []),
       ...r.controls.flatMap((c): Block[] => [
         { kind: "facts", items: [[text.title(c), text.control(c)]] },
-        ...[text.rationale(c), text.citation(c), text.more(c)].filter((x) => x !== null).map((x): Block => ({ kind: "text", text: x })),
-        list(c.evidence.map((e) => ({ text: `${text.day(e.collected_at)} · ${t(`sources.${e.source_type}`)}\n${e.title}. ${e.statement ?? text.file(e)}`, link: e.reference_url })), t("noEvidence")),
+        ...[text.reviewer(c), text.rationale(c), text.citation(c), text.more(c)].filter((x) => x !== null).map((x): Block => ({ kind: "text", text: x })),
+        list(c.evidence.map((e) => ({ text: `${text.day(e.collected_at)} · ${[t(`sources.${e.source_type}`), text.who(e.recorded_by)].filter(Boolean).join(" · ")}\n${e.title}. ${e.statement ?? text.file(e)}`, link: e.reference_url })), t("noEvidence")),
       ]),
     ];
 
@@ -196,6 +243,7 @@ export function useDossierDocument() {
     const evidenceRows = (r: Requirement) => r.controls.length > 0 ? evidence(r) : [none];
     const summaryRows: Cell[][] = [
       ...(counts ? text.counts(counts).map(([label, n]): Cell[] => [label, n]) : []),
+      ...(support ? [[t("supportTitle"), support]] : []),
       [t("review"), reviewText], ...pending.map((p): Cell[] => [t("routinesState"), p]), ...doubted.map((x): Cell[] => [t("evidence"), x]),
       ...corrective_actions.map((a): Cell[] => [t("correctiveActions"), action(a)]),
     ];
@@ -208,6 +256,7 @@ export function useDossierDocument() {
         { kind: "heading", level: 1, text: t("summary") },
         { kind: "text", text: t("summaryHelp") },
         counts ? { kind: "facts", items: text.counts(counts) } : { kind: "text", text: t("noRequirements") },
+        ...(support ? [{ kind: "text", text: support }] satisfies Block[] : []),
         { kind: "heading", level: 2, text: t("review") }, { kind: "text", text: reviewText },
         ...(corrective_actions.length > 0 ? [{ kind: "heading", level: 2, text: t("correctiveActions") },
           { kind: "list", items: corrective_actions.map(action) }] satisfies Block[] : []),
@@ -216,6 +265,9 @@ export function useDossierDocument() {
         { kind: "heading", level: 1, text: t("evidence") }, { kind: "text", text: t("evidenceHelp") },
         ...doubted.map((x): Block => ({ kind: "text", text: x })),
         ...evidenceGroups(d, lang === "en").flatMap((g): Block[] => [{ kind: "heading", level: 2, text: g.title === g.prefix ? g.prefix : `${g.title} (${g.prefix})` }, ...g.requirements.flatMap(requirement)]),
+        ...(samples.length > 0 ? [{ kind: "heading", level: 1, text: t("samples") }, { kind: "text", text: t("samplesHelp") },
+          ...samples.flatMap((s): Block[] => [{ kind: "heading", level: 2, text: s.title }, { kind: "text", text: s.how },
+            { kind: "list", items: s.states.map((x) => `${x.text}: ${x.codes.join(", ")}`) }])] satisfies Block[] : []),
         { kind: "heading", level: 1, text: t("routines") },
         ...records.flatMap((r): Block[] => [{ kind: "heading", level: 2, text: r.heading }, list(r.entries.map(({ entry }) => entry.join(": ")), r.none)]),
         { kind: "heading", level: 1, text: t("closing") },
@@ -225,13 +277,15 @@ export function useDossierDocument() {
       sheets: [
         { name: t("summary"), columns: [f("item"), f("value")], rows: summaryRows },
         applicability,
-        { name: t("evidence"), columns: [t("code"), t("measure"), ...evidenceColumns], rows: d.requirements.flatMap((r) => evidenceRows(r).map((e): Cell[] => [r.code, text.title(r), ...e])) },
+        { name: t("evidence"), columns: [t("code"), t("measure"), f("assessedBy"), ...evidenceColumns], rows: d.requirements.flatMap((r) => evidenceRows(r).map((e): Cell[] => [r.code, text.title(r), text.who(r.assessed_by), ...e])) },
         ...(expectedTable.rows.length > 0 ? [expectedTable] : []),
+        ...(samples.length > 0 ? [{ name: t("samples"), columns: [t("sample"), f("detail"), t("sampleState"), t("code")],
+          rows: samples.flatMap((s) => s.states.flatMap((x) => x.codes.map((code): Cell[] => [s.title, s.how, t(`sampledState.${x.state}`), code]))) }] : []),
         { name: t("routines"), columns: [f("record"), f("title"), f("detail")], rows: records.flatMap((r) => r.entries.map(({ entry }): Cell[] => [r.heading, ...entry])) },
       ],
-      flat: { name: t("title"), columns: [...applicability.columns, ...evidenceColumns], rows: d.requirements.flatMap((r) => {
+      flat: { name: t("title"), columns: [...applicability.columns, f("assessedBy"), ...evidenceColumns], rows: d.requirements.flatMap((r) => {
         const row = rows.get(r.code);
-        const measure: Cell[] = [r.code, text.title(r), t(`decisions.${r.decision as "applies"}`), row ? text.implementation(row) : null, r.justification];
+        const measure: Cell[] = [r.code, text.title(r), t(`decisions.${r.decision as "applies"}`), row ? text.implementation(row) : null, r.justification, text.who(r.assessed_by)];
         return evidenceRows(r).map((e): Cell[] => [...measure, ...e]);
       }) },
     };

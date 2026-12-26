@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DossierView } from "@/components/dossier-view";
 import { downloaded, renderWithProviders, stubApi } from "./render";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
 const auditor = { organization_id: "primary", organization_name: "Synthetic Team", role: "auditor" as const, access_expires_on: "2027-01-01", closure_erase_after: null };
 const url = "/api/v1/orgs/primary/frameworks/ens/dossier";
 const dossier = {
@@ -175,7 +175,7 @@ it("downloads what the page shows, in every format (#635)", async () => {
   expect([...md.text.matchAll(/^##+ (.*)$/gm)].map((m) => m[1])).toEqual(headings);
   for (const text of ["It is not a certification", "Ana Pérez (Security lead)", "Activar MFA · Done", "Activado en todas las cuentas", "Restauración correcta.", "Example Cloud (Email): criticality: Critical", "abc123"]) expect(md.text).toContain(text);
   const csv = await downloaded("csv");
-  expect(csv.text).toContain("op.acc.6,Mecanismo de autenticación,Applies,Implemented,,Administrator MFA,Check passed,2026-11-22,Sent by a tool,Prueba de restauración,Restauración correcta.,https://ci.example.test/run/1");
+  expect(csv.text).toContain("op.acc.6,Mecanismo de autenticación,Applies,Implemented,,,Administrator MFA,Check passed,2026-11-22,Sent by a tool,,Prueba de restauración,Restauración correcta.,https://ci.example.test/run/1");
   expect((await downloaded("xlsx")).text).toContain("Evidence by requirement");
   expect((await downloaded("docx")).text).toContain("Mecanismo de autenticación");
 });
@@ -264,4 +264,69 @@ it("says nothing about validation when the framework is released", async () => {
   renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
   await screen.findByText(/It is not a certification/);
   expect(screen.queryByText(/has not validated/)).toBeNull();
+});
+
+it("says who assessed, reviewed and added each piece, and when each check was made (issue 812)", async () => {
+  const ana = { name: "Ana Pérez", role: "admin" as const };
+  const review = { id: "r1", control_key: "ctl.a", status: "pass" as const, rationale: "Acta.", valid_until: "2027-10-01", reviewed_by: "u1", reviewed_at: "2026-10-02T09:30:00Z", expired: false, evidence: [] };
+  const [first] = dossier.requirements;
+  const scanned = { ...first!.controls[0]!, observed_at: "2026-11-21T08:00:00Z", evidence: [{ ...first!.controls[0]!.evidence[0]!, source_type: "user", recorded_by: { name: null, role: null } }] };
+  const manual = { key: "ctl.a", title_es: "Copias", title_en: "Backups", manual: true, observed_status: "manual", review, reviewed_by: { name: null, role: "owner" }, evidence: [], evidence_total: 0 };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...first!, assessed_by: ana, assessed_at: "2026-11-20T08:00:00Z", controls: [scanned, manual] }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  const lines = ["Assessed by Ana Pérez (admin) on 20 Nov 2026.", "Check passed, in the scan of 21 Nov 2026", "Recorded in Grulla · someone who is no longer in the organization", "Reviewed by someone who gave no name (owner)."];
+  for (const line of lines) expect(evidence.textContent).toContain(line);
+  const file = (await downloaded("md")).text;
+  for (const line of lines) expect(file).toContain(line);
+});
+
+it("says when one person assessed, reviewed and proved a measure, and recorded the review of it all (issue 813)", async () => {
+  const [first] = dossier.requirements;
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, summary: { ...dossier.summary, review_overlap: { assessed: 10, by_reviewer: 7 } }, requirements: [{ ...first!, one_person: true }, { ...first!, code: "op.acc.7", one_person: false }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  const overlap = "Whoever recorded this review also assessed 7 of the 10 measures assessed.";
+  expect(within(evidence).getByText(/that one person assessed, reviewed and proved:/).parentElement!.textContent).toBe("1 implemented measure that one person assessed, reviewed and proved: op.acc.6");
+  expect(screen.getByRole("region", { name: "Management summary" }).textContent).toContain(overlap);
+  const { text } = await downloaded("md");
+  expect(text).toContain(overlap);
+  expect(text).toContain("1 implemented measure that one person assessed, reviewed and proved: op.acc.6");
+});
+
+it("marks an implemented measure whose newest evidence was over a year old that day (issue 814)", async () => {
+  const [first] = dossier.requirements;
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...first!, old_evidence: true }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  expect(within(evidence).getByText(/implemented measure whose newest/).parentElement!.textContent).toBe("1 implemented measure whose newest evidence is over a year old: op.acc.6");
+  expect(evidence.querySelector(".dossier-pieces")!.textContent).toBe("1 piece of evidence · latest, 22 Nov 2026 · over a year old");
+});
+
+it("says what became of the accounts to remove (issue 815)", async () => {
+  const review = { id: "r1", title: "Q4", system: "Microsoft 365", due_on: null, created_at: "2026-11-01T00:00:00Z", closed_at: "2026-11-10T12:00:00Z", total: 12, keep: 8, revoke: 4, pending: 0, removed: 2, kept_after_all: 1, removals_pending: 1 };
+  const summary = { ...dossier.summary, routines: { ...dossier.summary.routines, access_removals_pending: 1 } };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, summary, routines: { ...dossier.routines, access_reviews: [review] } }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const item = (await screen.findByText("Q4 (Microsoft 365)")).closest("li")!;
+  expect(item.textContent).toBe("Q4 (Microsoft 365): 12 accounts reviewed (keep: 8; revoke: 4); closed on 10 Nov 2026 · 2 of 4 removals recorded · 1 kept after all, with its reason · 1 with no record");
+  expect(screen.getByText("1 account to remove with no record of what became of it")).toBeTruthy();
+});
+
+it("says what an external auditor sampled and concluded, on the page and in the files (issue 825)", async () => {
+  const sample = { id: "s1", title: "First sample", created_at: "2026-11-20T10:00:00Z", method: "drawn", seed: "s1", population: ["R1", "R2", "R3", "R4"],
+    measures: [{ code: "R1", state: "sufficient" }, { code: "R2", state: "insufficient" }, { code: "R3", state: "open" }] };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, samples: [sample] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const section = within(await screen.findByRole("region", { name: "Samples of the external auditor" }));
+  expect(section.getByText(/3 measures drawn at random from the 4 that applied/)).toBeTruthy();
+  expect(section.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1 not enough: R2", "1 still open: R3", "1 enough: R1"]);
+  expect(screen.getByRole("link", { name: "Samples of the external auditor" })).toBeTruthy(); // the index
+});
+
+it("has no section for samples without one", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  await screen.findByRole("heading", { name: "Recurring records (last 12 months)" });
+  expect(screen.queryByText("Samples of the external auditor")).toBeNull();
 });

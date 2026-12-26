@@ -37,6 +37,10 @@ it("shows the days left and the pace, says when the date has passed, and lets on
   expect(screen.getByText("5 measures still open: at 3 a week you will finish on time.")).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
   unmount();
+  const held = renderWithProviders(<AuditDate r={r({ audit_on: inDays(14), audit_id: "a1" })} orgId="primary" canEdit />);
+  expect(screen.getByRole("link", { name: "Prepare the audit" }).getAttribute("href")).toBe("/app/audit?org=primary&id=a1"); // an external audit sets it
+  expect(screen.queryByRole("button")).toBeNull();
+  held.unmount();
   renderWithProviders(<AuditDate r={r({ audit_on: inDays(-3) })} orgId="primary" canEdit />);
   expect(screen.getByText(/^The audit date passed on/)).toBeTruthy();
   expect(screen.queryByText(/a week you will finish on time/)).toBeNull();

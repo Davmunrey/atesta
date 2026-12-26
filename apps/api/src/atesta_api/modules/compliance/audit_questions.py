@@ -11,10 +11,10 @@ import uuid
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
@@ -40,6 +40,7 @@ from atesta_api.platform.db import DbSession
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/audit-questions", tags=["compliance"])
 
 type Turn = Literal["question", "answer", "accepted"]
+type Conclusion = Literal["sufficient", "insufficient"]
 type QuestionStatus = Literal["waiting_organization", "waiting_auditor", "resolved"]
 STATUS: dict[Turn, QuestionStatus] = {
     "question": "waiting_organization",
@@ -70,11 +71,26 @@ class QuestionIn(MessageIn):
 
 class AcceptIn(BaseModel):
     messages_read: int  # how many the auditor had in front of them; they are only ever added
+    # What the auditor concludes about a measure of a sample, and why; both or none (issue 816).
+    conclusion: Conclusion | None = None
+    note: str = ""
+
+    @field_validator("note")
+    @classmethod
+    def note_text(cls, value: str) -> str:
+        return _clean(value, 4000, 0)
+
+    @model_validator(mode="after")
+    def both(self) -> Self:
+        if (self.conclusion is None) != (self.note == ""):
+            raise ValueError("a conclusion and its note go together")
+        return self
 
 
 class MessageOut(BaseModel):
     turn: Turn
     body: str
+    conclusion: Conclusion | None  # only when an auditor closes a measure of a sample
     written_by: uuid.UUID
     written_at: datetime
 
@@ -86,6 +102,7 @@ class AuditQuestionOut(BaseModel):
     requirement_code: str
     title_es: str | None  # None once the catalog no longer has the measure
     title_en: str | None
+    sample_id: uuid.UUID | None  # the sample it belongs to, if any
     status: QuestionStatus
     can_reply: bool  # by the reader: an auditor, an admin, or whoever the measure is assigned to
     messages: list[MessageOut]  # oldest first
@@ -132,6 +149,7 @@ def _out(session: Session, member: Member, rows: Sequence[AuditQuestion]) -> lis
             requirement_code=r.requirement_code,
             title_es=titles.get((r.framework_key, r.requirement_code), (None, None))[0],
             title_en=titles.get((r.framework_key, r.requirement_code), (None, None))[1],
+            sample_id=r.sample_id,
             status=STATUS[messages[r.id][-1].turn],
             can_reply=member.role != Role.MEMBER or (r.framework_key, r.requirement_code) in mine,
             messages=messages[r.id],
@@ -153,7 +171,12 @@ def _owned(session: Session, member: Member, keys: set[str]) -> set[tuple[str, s
 
 
 def _write(
-    session: Session, member: Member, question: AuditQuestion, turn: Turn, body: str
+    session: Session,
+    member: Member,
+    question: AuditQuestion,
+    turn: Turn,
+    body: str,
+    conclusion: Conclusion | None = None,
 ) -> None:
     """Add the turn and its audit event, without its text."""
     session.add(
@@ -162,6 +185,7 @@ def _write(
             question_id=question.id,
             turn=turn,
             body=body,
+            conclusion=conclusion,
             written_by=member.user_id,
             written_at=func.clock_timestamp(),  # after the lock, so the last turn is the latest
         )
@@ -279,12 +303,15 @@ def accept_audit_answer(
     session: DbSession,
 ) -> AuditQuestionOut:
     """Any auditor of the organization: the one who asked may no longer have access. Only on what
-    they have read: an answer added meanwhile is not accepted unseen."""
+    they have read: an answer added meanwhile is not accepted unseen. A measure of a sample is
+    closed with a conclusion, and only that one (issue 816)."""
     _auditor(member)
     question, now = _get(session, member, question_id)
+    if (question.sample_id is None) != (body.conclusion is None):
+        raise HTTPException(422, detail={"code": "compliance.audit_conclusion_sample"})
     if now.status == "resolved":
         raise HTTPException(409, detail={"code": "compliance.question_resolved"})
     if len(now.messages) != body.messages_read:
         raise HTTPException(409, detail={"code": "compliance.question_changed"})
-    _write(session, member, question, "accepted", "")
+    _write(session, member, question, "accepted", body.note, body.conclusion)
     return _out(session, member, [question])[0]

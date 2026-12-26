@@ -117,6 +117,7 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/controls/{{control_key}}/reviews"),
     ("POST", f"{ORG}/access-reviews/{{review_id}}/decisions"),
     ("POST", f"{ORG}/access-reviews/{{review_id}}/close"),
+    ("POST", f"{ORG}/access-reviews/{{review_id}}/removals"),
     ("POST", f"{ORG}/policies"),
     ("POST", f"{ORG}/policies/{{policy_id}}/approvals"),
     # a policy's text: a person writes, approves and retires it, and keys get no document (#584)
@@ -208,6 +209,11 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/tasks/{{task_id}}/plan"),
     ("POST", f"{ORG}/tasks/{{task_id}}/reopen"),
     # internal audits and continuity: no scope yet, as suppliers
+    # an external audit: where the organization is weak, and what its people state about a
+    # nonconformity (external-audits spec)
+    ("GET", f"{ORG}/internal-audits/{{audit_id}}/preparation"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/cause"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/check"),
     # an audit rehearsal: where the organization is weak, answered by its people (#688)
     ("GET", f"{ORG}/audit-rehearsals"),
     ("GET", f"{ORG}/audit-rehearsals/{{rehearsal_id}}"),
@@ -376,6 +382,8 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/webhooks/{{webhook_id}}/deliveries/{{delivery_id}}/resend"),
     # the auditor's conversation with the organization
     ("GET", f"{ORG}/audit-questions"),
+    ("GET", f"{ORG}/audit-questions/samples"),
+    ("POST", f"{ORG}/audit-questions/samples"),
     ("POST", f"{ORG}/audit-questions"),
     ("POST", f"{ORG}/audit-questions/{{question_id}}/messages"),
     ("POST", f"{ORG}/audit-questions/{{question_id}}/accept"),
@@ -461,6 +469,7 @@ PUBLIC = {
 # reviewed change to this list.
 DIALOGUE = {
     ("POST", "/api/v1/orgs/{org_id}/audit-questions"),
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions/samples"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept"),
     ("POST", "/api/v1/orgs/{org_id}/support"),

@@ -74,6 +74,7 @@ Start with the question you have.
 - [company-sign-in](specs/company-sign-in.md)
 - [connector-definitions](specs/connector-definitions.md)
 - [console-navigation](specs/console-navigation.md)
+- [external-audits](specs/external-audits.md)
 - [queue](specs/queue.md)
 - [console-redesign](specs/console-redesign.md)
 - [console-shell](specs/console-shell.md)

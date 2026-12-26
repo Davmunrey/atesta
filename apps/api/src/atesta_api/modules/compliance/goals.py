@@ -5,17 +5,24 @@ deleted and no score changes (ADR-005): this only says what to show.
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.models import FrameworkGoal, Incident, IncidentUpdate
+from atesta_api.modules.compliance.models import (
+    FrameworkGoal,
+    Incident,
+    IncidentUpdate,
+    InternalAudit,
+    InternalAuditReport,
+    InternalAuditVersion,
+)
 from atesta_api.modules.compliance.register import _framework
 from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
 from atesta_api.modules.identity.api import Member, Role, require_role
@@ -92,6 +99,7 @@ def record_goal(session: Session, member: Member, framework_key: str, body: Goal
             followed=body.followed,
             audit_on=body.audit_on,
             set_by=member.user_id,
+            set_at=func.clock_timestamp(),  # after any lock, so the last one written is the latest
         )
     )
     session.flush()
@@ -108,6 +116,70 @@ def record_goal(session: Session, member: Member, framework_key: str, body: Goal
         _tell_open_incidents(session, member.organization_id)
 
 
+def open_external_audits(session: Session, org: uuid.UUID) -> dict[str, tuple[date, uuid.UUID]]:
+    """The soonest external audit still to be finished of each framework that has one: its date
+    is the framework's audit date (external-audits spec)."""
+    plan, report = InternalAuditVersion, InternalAuditReport
+    latest = (
+        select(plan)
+        .join(
+            InternalAudit,
+            (InternalAudit.organization_id == plan.organization_id)
+            & (InternalAudit.id == plan.audit_id),
+        )
+        .where(
+            plan.organization_id == org,
+            InternalAudit.kind != "internal",
+            ~select(report.id)
+            .where(report.organization_id == org, report.audit_id == plan.audit_id)
+            .exists(),
+        )
+        .ext(distinct_on(plan.audit_id))
+        .order_by(plan.audit_id, plan.recorded_at.desc(), plan.id.desc())
+    )
+    soonest: dict[str, tuple[date, uuid.UUID]] = {}
+    for row in session.scalars(latest):
+        if row.cancelled_reason:
+            continue
+        for key in row.frameworks:
+            found = (row.planned_on, row.audit_id)
+            soonest[key] = min(soonest.get(key, found), found)
+    return soonest
+
+
+def lock_audit_dates(session: Session, org: uuid.UUID) -> None:
+    """Whoever writes an audit date reads the audits after the writer before it has finished."""
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"audit_dates:{org}"},
+    )
+
+
+def refresh_audit_dates(session: Session, member: Member, keys: Iterable[str]) -> None:
+    """After an external audit of these frameworks changed: their audit date follows it."""
+    lock_audit_dates(session, member.organization_id)
+    dates, current = (
+        open_external_audits(session, member.organization_id),
+        goals(session, member.organization_id),
+    )
+    for key in sorted(set(keys)):
+        before = current.get(key)
+        audit_on = dates[key][0] if key in dates else None
+        if audit_on != (before.audit_on if before else None):
+            goal = GoalIn(followed=before.followed if before else True, audit_on=audit_on)
+            record_goal(session, member, key, goal)
+
+
+def check_audit_date(
+    session: Session, org: uuid.UUID, framework_key: str, audit_on: date | None
+) -> None:
+    """There is one audit date: while an external audit stands, it is changed there."""
+    lock_audit_dates(session, org)
+    standing = open_external_audits(session, org).get(framework_key)
+    if standing and standing[0] != audit_on:
+        raise HTTPException(409, detail={"code": "compliance.audit_date_in_register"})
+
+
 # Outside the plan gate on purpose: choosing not to follow a framework never needs a plan.
 @router.post("/frameworks/{framework_key}/goal", status_code=201)
 def set_goal(
@@ -117,5 +189,6 @@ def set_goal(
     session: DbSession,
 ) -> GoalIn:
     _framework(session, framework_key)  # 404 when there is none
+    check_audit_date(session, member.organization_id, framework_key, body.audit_on)
     record_goal(session, member, framework_key, body)
     return body

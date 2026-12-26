@@ -603,6 +603,27 @@ class RecordOwner(TenantMixin, Base):
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class AuditSample(TenantMixin, Base):
+    """The measures an external auditor asked about at once, chosen by them or drawn, and why
+    (auditor-questions spec, issue 816). Append-only; each measure is a question."""
+
+    __tablename__ = "audit_samples"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(btrim(reason)) BETWEEN 1 AND 2000", name="reason_length"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text)
+    drawn: Mapped[bool]  # by the id, which is the seed; otherwise the auditor chose
+    population: Mapped[list[str]] = mapped_column(JSONB)  # what applied that day
+    created_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AuditQuestion(TenantMixin, Base):
     """What the external auditor asks about one measure (auditor-questions spec). Its text and its
     state are its messages."""
@@ -610,7 +631,20 @@ class AuditQuestion(TenantMixin, Base):
     __tablename__ = "audit_questions"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "sample_id"],
+            ["audit_samples.organization_id", "audit_samples.id"],
+            ondelete="RESTRICT",
+        ),
         Index("ix_audit_questions_measure", "organization_id", "framework_key", "requirement_code"),
+        Index(
+            "uq_audit_questions_sample_measure",
+            "organization_id",
+            "sample_id",
+            "requirement_code",
+            unique=True,
+            postgresql_where=text("sample_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -618,6 +652,7 @@ class AuditQuestion(TenantMixin, Base):
     requirement_code: Mapped[str] = mapped_column(Text)
     asked_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
     asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    sample_id: Mapped[uuid.UUID | None]  # the sample it belongs to, if any
 
 
 class AuditQuestionMessage(TenantMixin, Base):
@@ -637,6 +672,11 @@ class AuditQuestionMessage(TenantMixin, Base):
             "char_length(body) <= 4000 AND (turn = 'accepted' OR char_length(body) > 0)",
             name="body",
         ),
+        CheckConstraint(
+            "conclusion IS NULL OR (conclusion IN ('sufficient', 'insufficient')"
+            " AND turn = 'accepted' AND char_length(body) > 0)",
+            name="conclusion",
+        ),
         Index("ix_audit_question_messages_latest", "organization_id", "question_id", "written_at"),
     )
 
@@ -644,6 +684,7 @@ class AuditQuestionMessage(TenantMixin, Base):
     question_id: Mapped[uuid.UUID]
     turn: Mapped[str] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text, server_default="")
+    conclusion: Mapped[str | None] = mapped_column(Text)  # the auditor's, on a sample
     written_by: Mapped[uuid.UUID]
     written_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -711,6 +752,38 @@ class AccessReviewDecision(TenantMixin, Base):
     note: Mapped[str] = mapped_column(Text, server_default="")
     decided_by: Mapped[uuid.UUID]
     decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AccessRemoval(TenantMixin, Base):
+    """What became of an account that a closed review decided to remove. Append-only."""
+
+    __tablename__ = "access_removals"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "entry_id"],
+            ["access_review_entries.organization_id", "access_review_entries.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("outcome IN ('removed', 'kept')", name="outcome"),
+        CheckConstraint("length(btrim(note)) BETWEEN 1 AND 1000", name="note_length"),
+        CheckConstraint(
+            "left(reference_url, 8) = 'https://' AND length(reference_url) <= 2000",
+            name="reference_https",
+        ),
+        Index("ix_access_removals_latest", "organization_id", "entry_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    entry_id: Mapped[uuid.UUID]
+    outcome: Mapped[str] = mapped_column(Text)
+    done_on: Mapped[date] = mapped_column(Date)
+    note: Mapped[str] = mapped_column(Text)
+    reference_url: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Policy(TenantMixin, Base):
@@ -1339,13 +1412,21 @@ class SupplierReview(TenantMixin, Base):
 FINDING_KINDS = ("major", "minor", "observation")
 
 
+AUDIT_KINDS = ("internal", "certification", "surveillance", "renewal")
+
+
 class InternalAudit(TenantMixin, Base):
-    """An internal audit's identity; its plan is in its versions and its outcome in its report."""
+    """An audit's identity, internal or external (external-audits spec); its plan is in its
+    versions and its outcome in its report."""
 
     __tablename__ = "internal_audits"
-    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint(f"kind IN ({_sql_list(AUDIT_KINDS)})", name="kind"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    kind: Mapped[str] = mapped_column(Text, server_default="internal")  # never changes
     created_by: Mapped[uuid.UUID]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -1425,6 +1506,37 @@ class InternalAuditFinding(TenantMixin, Base):
     withdrawn_by: Mapped[uuid.UUID | None]
 
 
+class InternalAuditFollowup(TenantMixin, Base):
+    """Append-only: the cause of a nonconformity, or a check of whether its correction worked. A
+    person states both; the latest of each kind is current (external-audits spec)."""
+
+    __tablename__ = "internal_audit_followups"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "finding_id"],
+            ["internal_audit_findings.organization_id", "internal_audit_findings.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("kind IN ('cause', 'check')", name="kind"),
+        CheckConstraint("length(btrim(note)) BETWEEN 1 AND 2000", name="note_length"),
+        CheckConstraint("(kind = 'check') = (worked IS NOT NULL)", name="check_has_result"),
+        Index(
+            "ix_internal_audit_followups_finding", "organization_id", "finding_id", "recorded_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    finding_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text)
+    worked: Mapped[bool | None]
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class InternalAuditReport(TenantMixin, Base):
     """Append-only, one per audit: who audited, why they are independent, and the conclusion.
     A person states it; Atesta never grades an audit or an auditor (ADR-005)."""
@@ -1435,9 +1547,7 @@ class InternalAuditReport(TenantMixin, Base):
         UniqueConstraint("organization_id", "audit_id"),
         _of_audit(),
         CheckConstraint("length(btrim(auditor)) BETWEEN 1 AND 200", name="auditor_length"),
-        CheckConstraint(
-            "length(btrim(independence)) BETWEEN 1 AND 1000", name="independence_length"
-        ),
+        CheckConstraint("length(independence) <= 1000", name="independence_length"),
         CheckConstraint("length(btrim(conclusion)) BETWEEN 1 AND 3000", name="conclusion_length"),
         CheckConstraint(
             "report_url IS NULL"
@@ -1450,9 +1560,11 @@ class InternalAuditReport(TenantMixin, Base):
     audit_id: Mapped[uuid.UUID]
     finished_on: Mapped[date] = mapped_column(Date)
     auditor: Mapped[str] = mapped_column(Text)
-    independence: Mapped[str] = mapped_column(Text)
+    independence: Mapped[str] = mapped_column(Text)  # empty only for an external audit
     conclusion: Mapped[str] = mapped_column(Text)
     report_url: Mapped[str | None] = mapped_column(Text)
+    answers_due_on: Mapped[date | None] = mapped_column(Date)  # external audits only
+    certificate_until: Mapped[date | None] = mapped_column(Date)  # external audits only
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

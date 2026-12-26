@@ -408,6 +408,10 @@
   .verify-limits li::marker { color: var(--color-muted); }
   .verify-documents, .verify-dossier { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--color-border-subtle); }
   .verify-documents { max-width: 44rem; }
+  .verify-draw { display: grid; gap: 0.5rem 1rem; align-items: end; }
+  .verify-draw > span { display: grid; gap: 0.25rem; }
+  .verify-draw > .button-primary { justify-self: start; }
+  @media (min-width: 40rem) { .verify-draw { grid-template-columns: 10rem minmax(0, 1fr) auto; } .verify-draw > p { grid-column: 1 / -1; } }
   .verify-documents > h2, .verify-dossier-head h2 { font-size: 1.25rem; font-weight: 600; }
   .verify-dossier-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .verify-dossier .dossier-index { top: 1.5rem; }

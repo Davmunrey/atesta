@@ -248,6 +248,7 @@ def test_observations_use_snapshot_scan_time_and_never_another_tenant(
     assert data["catalog_matches_snapshot"] is True
     configuration = data["requirements"][0]["controls"][0]
     assert configuration["observed_status"] == "fail"
+    assert datetime.fromisoformat(configuration["observed_at"]) == datetime(2026, 1, 1, tzinfo=UTC)
     assert configuration["checks"] == [
         {"engine": "prowler", "check_id": check, "observed_status": "fail"}
     ]

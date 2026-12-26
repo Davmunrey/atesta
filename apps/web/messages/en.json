@@ -389,6 +389,8 @@
       "access_review_entry_not_found": "This account is not part of the review.",
       "access_review_closed": "The review is closed and takes no more decisions.",
       "access_review_pending": "Some accounts have no decision yet; decide them all before closing.",
+      "access_review_open": "Close the review first, then record its removals.",
+      "access_review_not_to_remove": "One of these accounts was not to be removed. Reload the page.",
       "policy_not_found": "This policy does not exist.",
       "policy_section_not_found": "That section is no longer in the text. Reload the page.",
       "policy_section_too_long": "This section is too long for a draft by AI. Split it into two sections, or edit it by hand.",
@@ -412,6 +414,9 @@
       "proposal_decided": "This proposal has already been confirmed or rejected.",
       "proposal_not_found": "We could not find that proposal.",
       "question_changed": "There is a new answer. Read it before you mark the question as resolved.",
+      "audit_conclusion_sample": "A measure of a sample is closed with a conclusion, and any other question without one. Reload the page.",
+      "audit_sample_nothing_to_draw": "No measure of this framework applies yet, so there is nothing to draw. Choose the measures yourself.",
+      "audit_sample_limit": "This framework already has 50 samples, the most it can have. Ask about more measures one by one.",
       "question_not_found": "This question does not exist.",
       "question_resolved": "The auditor has already marked this question as resolved.",
       "action_not_found": "This corrective action does not exist.",
@@ -472,6 +477,13 @@
       "audit_finding_not_found": "We could not find that finding.",
       "audit_finding_withdrawn": "This finding is withdrawn.",
       "audit_finding_has_action": "This finding already has a corrective action.",
+      "audit_needs_framework": "An external audit covers at least one framework. Tick it and save again.",
+      "audit_needs_independence": "Say why the auditor is independent of what they audited.",
+      "audit_not_external": "Only an external audit has a certificate, an answer date and a next audit.",
+      "audit_finding_no_followup": "An observation or a withdrawn finding has no cause or check.",
+      "audit_finding_not_to_check": "Close the corrective action first, then check whether it worked.",
+      "audit_date_in_register": "This date belongs to an external audit. Change it in that audit.",
+      "audit_not_ahead": "This audit is finished, cancelled or internal, so there is nothing to prepare.",
       "continuity_not_found": "We could not find that service.",
       "continuity_changed": "Someone changed this service while you had it open, and nothing was saved. Check the new version and try again.",
       "continuity_ended": "This service has ended. Remove the end date to continue with it.",
@@ -1443,6 +1455,7 @@
       "access_review_created": "Opened an access review",
       "access_review_decided": "Decided on an account in an access review",
       "access_review_closed": "Closed an access review",
+      "access_review_removals_recorded": "Recorded what became of accounts to remove",
       "api_token_created": "Created an integration token",
       "api_token_revoked": "Revoked an integration token",
       "connection_verified": "Connection verified as read-only",
@@ -1489,6 +1502,7 @@
       "agent_grant_created": "Authorized an AI agent",
       "agent_grant_revoked": "Revoked an AI agent's authorization",
       "audit_question_asked": "Asked about a measure",
+      "audit_sample_requested": "Requested a sample",
       "audit_question_answered": "Answered the auditor",
       "audit_question_accepted": "Marked a question as resolved",
       "corrective_action_created": "Added a corrective action",
@@ -1540,6 +1554,16 @@
       "internal_audit_finding_withdrawn": "Withdrew an audit finding",
       "internal_audit_finding_actioned": "Opened the corrective action of a finding",
       "internal_audit_concluded": "Finished an internal audit",
+      "internal_audit_finding_cause": "Recorded the cause of a nonconformity",
+      "internal_audit_finding_checked": "Checked whether a correction worked",
+      "external_audit_created": "Planned an external audit",
+      "external_audit_updated": "Changed the plan of an external audit",
+      "external_audit_finding_recorded": "Recorded a finding of an external audit",
+      "external_audit_finding_withdrawn": "Withdrew a finding of an external audit",
+      "external_audit_finding_actioned": "Opened the corrective action of an external finding",
+      "external_audit_concluded": "Finished an external audit",
+      "external_audit_finding_cause": "Recorded the cause of an external nonconformity",
+      "external_audit_finding_checked": "Checked whether an external correction worked",
       "continuity_created": "Recorded a service in continuity",
       "continuity_updated": "Changed the continuity of a service",
       "continuity_approved": "Recorded the approval of a continuity plan",
@@ -1817,6 +1841,7 @@
         "policy_unapproved": "Record the approval of the policy “{title}”",
         "access_review": "Finish the access review “{title}” by {date}",
         "access_review_overdue": "Finish the access review “{title}” (due {date})",
+        "access_removal": "Record that the accounts to remove in “{title}” were removed",
         "training_open": "Get everyone to complete the training “{title}” by {date}",
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
@@ -1832,7 +1857,13 @@
         "register_risk_review": "Review the risk “{title}” by {date}",
         "register_risk_unevaluated": "Evaluate the risk “{title}”",
         "internal_audit": "Finish the internal audit “{title}”, planned for {date}",
-        "audit_finding": "Open the corrective action for the finding “{title}”",
+        "audit_finding": "Answer the nonconformity “{title}”",
+        "audit_finding_by": "Answer the nonconformity “{title}” by {date}",
+        "external_audit": "Be ready for the audit “{title}” on {date}",
+        "audit_finding_check": "Check that the correction of “{title}” worked",
+        "audit_next": "Plan the audit that follows “{title}”",
+        "audit_certificate": "Renew the certificate of “{title}”, which ends on {date}",
+        "audit_step": "{title}, by {date}",
         "continuity_unapproved": "Approve the impact analysis and continuity plan of “{title}”",
         "continuity_review": "Review the continuity of “{title}” by {date}",
         "control_worsened": "“{title}” no longer passes its check (seen on {date})",
@@ -1851,7 +1882,8 @@
         "client_questionnaire": "Answer the questionnaire “{title}” by {date}",
         "employee_report": "{count, plural, one {Decide about a report from your team} other {Decide about # reports from your team}}",
         "evidence_answer": "Check the answer to “{title}” and decide whether it is evidence",
-        "evidence_unanswered": "Ask again for “{title}”: nobody answered by {date}"
+        "evidence_unanswered": "Ask again for “{title}”: nobody answered by {date}",
+        "external_audit_late": "Record the result of the audit “{title}”, planned for {date}"
       },
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}",
@@ -1916,13 +1948,15 @@
       "label": "Audit date",
       "set": "Set the audit date",
       "change": "Change",
+      "prepare": "Prepare the audit",
       "save": "Save date",
       "cancel": "Cancel",
       "left": "{days, plural, =0 {Audit today, {date}} one {# day left until the audit ({date})} other {# days left until the audit ({date})}}",
       "past": "The audit date passed on {date}",
       "pace": "{count, plural, one {# measure still open} other {# measures still open}}: at {perWeek} a week you will finish on time.",
       "open": "{count, plural, one {# measure still open} other {# measures still open}}.",
-      "none": "No measures left open."
+      "none": "No measures left open.",
+      "see": "See the audit"
     },
     "areas": {
       "title": "Where most of the work is left",
@@ -2011,7 +2045,7 @@
     "auditQuestions": "Auditor's questions",
     "privacy": "Privacy",
     "risks": "Risks",
-    "audits": "Internal audits",
+    "audits": "Audits",
     "continuity": "Continuity",
     "governance": "Governance",
     "rehearsals": "Rehearsal",
@@ -2032,6 +2066,7 @@
       "state": "Status",
       "decided": "{decided} of {total, plural, one {# account decided} other {# accounts decided}}",
       "closedOn": "Closed on {date}",
+      "removalsPending": "{count, plural, one {# account to remove with no record} other {# accounts to remove with no record}}",
       "dueOn": "Due {date}",
       "open": "Open",
       "create": "New review",
@@ -2051,7 +2086,42 @@
       "decisionFor": "Decision for {account}",
       "keep": "Keep",
       "revoke": "Revoke",
-      "pending": "Not decided"
+      "pending": "Not decided",
+      "removals": {
+        "record": "Record removals",
+        "column": "Removal",
+        "missing": "No record",
+        "pending": "{count, plural, one {# account was to be removed and nothing says that it was. Remove it in your system, check it, and record it here: an auditor will ask.} other {# accounts were to be removed and nothing says that they were. Remove them in your system, check it, and record it here: an auditor will ask.}}",
+        "help": "Grulla removes nothing in your systems. It keeps what you record and who recorded it.",
+        "which": "Accounts",
+        "all": "Select all",
+        "outcome": "What happened",
+        "outcomes": {
+          "removed": "Access removed",
+          "kept": "It stays after all"
+        },
+        "on": {
+          "removed": "Removed on",
+          "kept": "Decided on"
+        },
+        "note": {
+          "removed": "How it was checked",
+          "kept": "Why it stays"
+        },
+        "noteHelp": {
+          "removed": "For example: the account no longer appears in the list of users exported today.",
+          "kept": "For example: the backups need it, and its password has changed."
+        },
+        "link": "Link to the proof (optional)",
+        "save": "Save",
+        "done": {
+          "removed": "Removed on {date}",
+          "kept": "Kept after all, {date}"
+        },
+        "proof": "Open the proof",
+        "correct": "Correct",
+        "correctFor": "Correct the record of {account}"
+      }
     },
     "policies": {
       "title": "Policies",
@@ -2415,8 +2485,8 @@
       "saved": "Class and impact saved."
     },
     "audits": {
-      "title": "Internal audits",
-      "intro": "What you audit and when, what was found and who corrects it. Each conclusion is kept as evidence.",
+      "title": "Audits",
+      "intro": "Your internal audits and those of your certification body: when they are, what they found and who corrects it. The conclusion of an internal audit is kept as evidence.",
       "loading": "Loading…",
       "list": "Audit programme",
       "empty": "No audits planned yet.",
@@ -2427,14 +2497,28 @@
       "undecided": "To be decided",
       "findingCounts": "{major, plural, one {# major} other {# major}}, {minor, plural, one {# minor} other {# minor}} and {observations, plural, one {# observation} other {# observations}}",
       "withoutAction": "{count, plural, one {# nonconformity with no corrective action} other {# nonconformities with no corrective action}}",
+      "unanswered": "{count, plural, one {# nonconformity unanswered} other {# nonconformities unanswered}}",
       "concludedOn": "Finished on {date}",
       "cancelled": "Cancelled",
       "lateSince": "Planned for {date}, not finished",
       "plannedFor": "Planned for {date}",
       "create": "Plan an audit",
-      "createHelp": "You can then record the findings and the conclusion.",
+      "createHelp": "You can then record the findings and the conclusion. An external audit also gets a list of what to have done before its date.",
       "add": "Plan audit",
       "name": "Audit name",
+      "type": "Type of audit",
+      "types": {
+        "internal": "Internal audit",
+        "certification": "Certification audit",
+        "surveillance": "Surveillance audit",
+        "renewal": "Recertification audit"
+      },
+      "typeHelp": {
+        "internal": "Internal audit: your own check",
+        "certification": "Certification: the first by a certification body",
+        "surveillance": "Surveillance: the yearly one between certifications",
+        "renewal": "Recertification: renews the certificate"
+      },
       "plannedOn": "Planned date",
       "auditorPlanned": "Who will do it (optional)",
       "plannedAuditor": "Planned auditor",
@@ -2443,6 +2527,7 @@
       "criteriaHelp": "For example, a framework, a policy or a procedure.",
       "frameworks": "Frameworks it covers",
       "frameworksHelp": "It will appear in the dossier of the ones you tick. If you tick none, it will appear in all of them.",
+      "frameworksExternal": "Tick at least one. The date of this audit becomes its audit date.",
       "noFrameworks": "None in particular",
       "cancelledReason": "Reason for cancelling",
       "cancelledHelp": "Leave it empty while it still stands. Once written, the audit is kept as cancelled and raises no more notifications.",
@@ -2451,7 +2536,7 @@
       "save": "Save",
       "cancel": "Cancel",
       "notRecorded": "Not recorded",
-      "findingsHelp": "A nonconformity is a requirement that is not met, and it needs a corrective action. An observation is a possible improvement.",
+      "findingsHelp": "A nonconformity is a requirement that is not met. It needs a corrective action and, in an external audit, its cause. An observation is a possible improvement.",
       "noFindings": "No findings yet.",
       "kinds": {
         "major": "Major nonconformity",
@@ -2471,6 +2556,26 @@
       "withdraw": "Withdraw",
       "withdrawConfirm": "It will be kept as withdrawn and no longer count. Withdraw it?",
       "withdrawn": "Withdrawn on {date}",
+      "states": {
+        "unanswered": "Unanswered",
+        "to_check": "Correction to check",
+        "closed": "Closed"
+      },
+      "toCheck": "{count, plural, one {# correction to check} other {# corrections to check}}",
+      "addCause": "Record the cause",
+      "changeCause": "Change the cause",
+      "cause": "Why it happened",
+      "causeHelp": "The reason behind it, not what was found. Earlier versions are kept.",
+      "causeSave": "Save the cause",
+      "check": "Check the correction",
+      "checkQuestion": "Did the correction work?",
+      "checkYes": "Yes, close the nonconformity",
+      "checkNo": "No, open the corrective action again",
+      "checkNote": "What you looked at",
+      "checkSave": "Save the check",
+      "causeOn": "Cause, {date}",
+      "workedOn": "Checked on {date}: it worked",
+      "failedOn": "Checked on {date}: it did not work",
       "addFinding": "Record a finding",
       "addFindingHelp": "The auditor decides the kind.",
       "kind": "Kind",
@@ -2479,6 +2584,15 @@
       "addFindingAction": "Record finding",
       "conclude": "Finish the audit",
       "concludeHelp": "It is kept as evidence. The plan and the findings can no longer change; corrective actions carry on.",
+      "concludeExternalHelp": "The plan and the findings can no longer change; causes, corrective actions and checks carry on.",
+      "answersDue": "Answer the findings by",
+      "answersDueHelp": "Optional. The date the certification body gave you.",
+      "certificateUntil": "Certificate valid until",
+      "certificateUntilHelp": "Optional. You are reminded before it ends.",
+      "nextHelp": "Optional. Give its date and it is planned now, with the same scope.",
+      "nextOn": "Date of the next audit",
+      "nextType": "Type of the next audit",
+      "nextTitle": "{type} {year}",
       "finishedOn": "Finish date",
       "auditorDone": "Who audited",
       "reportUrl": "Link to the report (https, optional)",
@@ -2491,7 +2605,92 @@
       "history": "Plan history",
       "recorded": "Audit planned",
       "changed": "Changed: {fields}",
-      "emptyHelp": "ENS and ISO 27001 ask for planned audits. Give the first one a date and a scope; you can choose the auditor later.",
+      "emptyHelp": "ENS and ISO 27001 ask for planned audits. Plan the next one of your certification body, or an internal one; you can choose the auditor later.",
+      "before": {
+        "title": "Before the audit",
+        "help": "Grulla's own list, with dates counted back from the audit. Each step is done when your records say so. It is not the auditor's list, and it does not say what the auditor will conclude.",
+        "progress": "{done, plural, one {# of {total} done} other {# of {total} done}}",
+        "by": "By {date}",
+        "late": "Was due on {date}",
+        "done": "Done",
+        "steps": {
+          "nonconformities": {
+            "title": "Close the nonconformities of earlier audits",
+            "done": "None is left open.",
+            "todo": "{count, plural, one {# is not closed yet.} other {# are not closed yet.}}"
+          },
+          "internal_audit": {
+            "title": "Finish an internal audit",
+            "done": "Finished in this cycle.",
+            "todo": "None finished in this cycle for {frameworks}.",
+            "planned": "Planned for {date}."
+          },
+          "risk_analysis": {
+            "title": "Have a risk analysis in force",
+            "done": "In force on the day of the audit. Its next review is on {date}.",
+            "todo": "None is accepted yet.",
+            "planned": "The one in force has to be reviewed by {date}, before the audit."
+          },
+          "measures": {
+            "title": "Assess every measure and show evidence",
+            "done": "All are assessed, and each implemented one has evidence.",
+            "unassessed": "{count, plural, one {# measure not assessed} other {# measures not assessed}}",
+            "unevidenced": "{count, plural, one {# implemented measure without evidence} other {# implemented measures without evidence}}",
+            "todo": "{list}."
+          },
+          "rehearsal": {
+            "title": "Rehearse the audit",
+            "done": "Rehearsed in this cycle, with nothing left to answer.",
+            "todo": "Not rehearsed in this cycle for {frameworks}.",
+            "left": "{count, plural, one {# question left to answer.} other {# questions left to answer.}}"
+          },
+          "management_review": {
+            "title": "Approve a management review",
+            "done": "One is approved in this cycle.",
+            "todo": "None is approved in this cycle.",
+            "planned": "Its meeting is on {date}, and its minutes are not approved."
+          },
+          "falls_due": {
+            "title": "Settle what falls due",
+            "done": "Nothing is late or due before the audit.",
+            "todo": "{count, plural, one {# thing is late or due before the audit.} other {# things are late or due before the audit.}}"
+          }
+        }
+      },
+      "since": {
+        "title": "Since the last audit",
+        "previous": "Since “{title}”, finished on {date}.",
+        "none": "No earlier external audit is recorded, so this begins on {date}.",
+        "changed": "What changed",
+        "unchanged": "No declaration has changed.",
+        "from": "From “{before}” to “{now}”",
+        "first": "{count, plural, one {# measure assessed for the first time.} other {# measures assessed for the first time.}}",
+        "more": "{count, plural, one {See # more} other {See # more}}",
+        "new": "New in the registers: {list}.",
+        "newKinds": {
+          "policies": "{count, plural, one {# policy} other {# policies}}",
+          "suppliers": "{count, plural, one {# supplier} other {# suppliers}}",
+          "assets": "{count, plural, one {# asset} other {# assets}}",
+          "risks": "{count, plural, one {# risk} other {# risks}}",
+          "incidents": "{count, plural, one {# incident} other {# incidents}}"
+        },
+        "shown": "What you can show",
+        "shownHelp": "What was finished or approved since then. An auditor looks for records from the whole period, not only from the last weeks.",
+        "kinds": {
+          "access_reviews": "Access reviews",
+          "policies": "Approved policies",
+          "training": "Training sessions",
+          "suppliers": "Supplier reviews",
+          "continuity": "Continuity tests",
+          "risk_analyses": "Risk analyses",
+          "internal_audits": "Internal audits",
+          "minutes": "Approved minutes",
+          "incidents": "Closed incidents",
+          "corrective_actions": "Closed corrective actions"
+        },
+        "count": "{count, plural, one {#, on {last}} other {#, in {months, plural, one {one month} other {# different months}}. The last on {last}}}",
+        "nothing": "Nothing recorded"
+      },
       "aiPoints": "Points to check with AI",
       "aiPointsHelp": "What to look at in one measure, from what is recorded about it. It grades nothing: you do.",
       "aiFramework": "Framework",
@@ -3052,6 +3251,8 @@
     "control": "Common control",
     "controlState": "Common control status",
     "source": "Source",
+    "recordedBy": "Recorded by",
+    "assessedBy": "Assessed by",
     "title": "Title",
     "text": "Content",
     "link": "Link",
@@ -3082,6 +3283,8 @@
     },
     "summary": "Management summary",
     "summaryHelp": "Recorded counts and dates; not a compliance score.",
+    "supportTitle": "What the measures rest on",
+    "support": "Of the {count, plural, one {# measure that applies} other {# measures that apply}}, {read} have a result that Grulla read from a connected system, {recorded} rest only on what people or other tools recorded, and {none} have neither.",
     "counts": {
       "total": "Measures to assess",
       "assessed": "Assessed",
@@ -3095,6 +3298,7 @@
     "noRequirements": "This framework has no imported measures yet.",
     "review": "Security officer review",
     "reviewBy": "{name} ({role}), {date}.",
+    "reviewOverlap": "Whoever recorded this review also assessed {own} of the {assessed, plural, one {# measure} other {# measures}} assessed.",
     "noReview": "No review recorded.",
     "routinesState": "Pending recurring records",
     "routinesClear": "No recurring records are pending.",
@@ -3102,6 +3306,7 @@
       "policiesDue": "{count, plural, one {# policy to review} other {# policies to review}}",
       "policiesUnapproved": "{count, plural, one {# policy not approved} other {# policies not approved}}",
       "accessReviewsOverdue": "{count, plural, one {# overdue access review} other {# overdue access reviews}}",
+      "accessRemovals": "{count, plural, one {# account to remove with no record of what became of it} other {# accounts to remove with no record of what became of them}}",
       "trainingsUnclosed": "{count, plural, one {# training course to close} other {# training courses to close}}",
       "incidentClocksOverdue": "{count, plural, one {# missed reporting deadline} other {# missed reporting deadlines}}",
       "suppliersDue": "{count, plural, one {# supplier to review} other {# suppliers to review}}",
@@ -3135,12 +3340,27 @@
       "undecided": "Undecided"
     },
     "evidence": "Evidence by requirement",
-    "evidenceHelp": "For each requirement, its common measures with the latest scan observation, the current review and the recorded evidence.",
+    "evidenceHelp": "For each requirement, its common measures with the latest scan observation, the current review and the recorded evidence. A measure is marked when its newest evidence is over a year old: that mark is Grulla's own, no guide sets it.",
+    "observed": "{result}, in the scan of {date}",
     "reviewed": "{result}, as reviewed on {date}. Valid until {until}.",
+    "reviewedBy": "Reviewed by {who}.",
+    "assessedBy": "Assessed by {who} on {date}.",
+    "person": "{name} ({role})",
+    "unnamed": "someone who gave no name ({role})",
+    "someoneGone": "someone who is no longer in the organization",
+    "people": {
+      "owner": "owner",
+      "admin": "admin",
+      "member": "contributor",
+      "auditor": "external auditor"
+    },
     "reviewExpired": "The review expired on {until} and no longer counts as proof. The review of {date} said “{result}”.",
     "notReviewed": "No current review",
     "contradicted": "{count, plural, one {# measure is recorded as implemented, but its current review says it is not:} other {# measures are recorded as implemented, but their current reviews say they are not:}}",
     "unevidenced": "{count, plural, one {# implemented measure without evidence:} other {# implemented measures without evidence:}}",
+    "oldEvidence": "{count, plural, one {# implemented measure whose newest evidence is over a year old:} other {# implemented measures whose newest evidence is over a year old:}}",
+    "oldMark": "{pieces} · over a year old",
+    "onePerson": "{count, plural, one {# implemented measure that one person assessed, reviewed and proved:} other {# implemented measures that one person assessed, reviewed and proved:}}",
     "openAll": "Open all",
     "closeAll": "Close all",
     "pieces": "{count, plural, one {# piece of evidence} other {# pieces of evidence}} · latest, {date}",
@@ -3159,6 +3379,22 @@
       "upload": "Document"
     },
     "routines": "Recurring records (last 12 months)",
+    "samples": "Samples of the external auditor",
+    "samplesHelp": "The measures that somebody invited as an external auditor asked about, and what they concluded on each one. The organization cannot leave out a sample or change a conclusion. Grulla does not verify who the auditor is, and concludes nothing itself.",
+    "sample": "Sample",
+    "sampleState": "Conclusion",
+    "sampleDrawn": "{count, plural, one {# measure} other {# measures}} drawn at random from the {of} that applied",
+    "sampleChosen": "{count, plural, one {# measure} other {# measures}} chosen by the auditor; {of} applied",
+    "sampled": {
+      "insufficient": "{count, plural, other {# not enough}}",
+      "open": "{count, plural, other {# still open}}",
+      "sufficient": "{count, plural, other {# enough}}"
+    },
+    "sampledState": {
+      "insufficient": "Not enough",
+      "open": "Still open",
+      "sufficient": "Enough"
+    },
     "policies": "Policies",
     "accessReviews": "Closed access reviews",
     "trainings": "Closed training courses",
@@ -3168,6 +3404,9 @@
     "policyUnapproved": "not approved",
     "nextReview": "next review: {date}",
     "accessReviewClosed": "{total, plural, one {# account reviewed} other {# accounts reviewed}} (keep: {keep}; revoke: {revoke}); closed on {date}",
+    "accessRemovals": "{removed} of {revoke} removals recorded",
+    "accessKept": "{count, plural, one {# kept after all, with its reason} other {# kept after all, with their reasons}}",
+    "accessUnproved": "{count, plural, other {# with no record}}",
     "trainingClosed": "{count, plural, one {# confirmation} other {# confirmations}}{shared, plural, =0 {} other {, # through a shared link, where the name is typed and not verified}}; closed on {date}",
     "incidentClosed": "became aware on {aware}; closed on {date}",
     "reviewCites": "{count, plural, one {Cites one item of evidence: {titles}.} other {Cites # items of evidence: {titles}.}}",
@@ -3400,7 +3639,8 @@
       "pending": "{count, plural, one {# account to decide} other {# accounts to decide}}",
       "late": "{count, plural, one {# review past its date} other {# reviews past their date}}",
       "calm": "No open reviews. The last one closed on {date}.",
-      "calmOpen": "Every account in the open reviews has a decision."
+      "calmOpen": "Every account in the open reviews has a decision.",
+      "unproved": "{count, plural, one {# account to remove with no record that it was} other {# accounts to remove with no record that they were}}"
     },
     "training": {
       "late": "{count, plural, one {# training course ended but not closed} other {# training courses ended but not closed}}",
@@ -3449,7 +3689,8 @@
     },
     "audits": {
       "overdue": "{count, plural, one {# audit past its date} other {# audits past their date}}",
-      "unanswered": "{count, plural, one {# nonconformity with no corrective action} other {# nonconformities with no corrective action}}",
+      "unanswered": "{count, plural, one {# nonconformity unanswered} other {# nonconformities unanswered}}",
+      "toCheck": "{count, plural, one {# correction to check} other {# corrections to check}}",
       "calm": "The audits still to be done are on schedule.",
       "calmNone": "No audits are pending."
     },
@@ -4623,7 +4864,7 @@
     "helpAuditor": "Your questions and those of other auditors, with the organization's answers. You can ask from each measure or from the dossier.",
     "loading": "Loading the questions…",
     "empty": "The auditor has not asked anything yet. When they do, their questions will appear here and you can answer them without email.",
-    "emptyAuditor": "There are no questions yet. Open a measure and select “Ask”.",
+    "emptyAuditor": "There are no questions yet. Request a sample here, or open a measure and select “Ask”.",
     "seeMeasures": "See the frameworks",
     "group": {
       "organization": {
@@ -4660,7 +4901,53 @@
     "accept": "Mark as resolved",
     "sent": "Question sent",
     "closed": "The auditor marked it as resolved. Only an auditor can reopen it, with another question.",
-    "notYours": "An administrator or the measure's owner answers."
+    "notYours": "An administrator or the measure's owner answers.",
+    "conclusion": {
+      "sufficient": "Enough",
+      "insufficient": "Not enough"
+    },
+    "concluded": {
+      "sufficient": "The auditor concluded: enough",
+      "insufficient": "The auditor concluded: not enough"
+    },
+    "conclude": "Is what you have seen enough?",
+    "concludeNote": "What you checked and why",
+    "concludeSend": "Close with this conclusion",
+    "samples": {
+      "request": "Request a sample",
+      "requestSampleHelp": "You ask the same about several measures at once. The organization answers each one, and you close each one with your conclusion.",
+      "name": "Name of the sample",
+      "framework": "Framework",
+      "how": "Which measures",
+      "draw": "Draw them at random",
+      "choose": "I choose them",
+      "size": "How many",
+      "sizeHelp": "Drawn from the measures that apply, one from each group first. The organization cannot change the draw.",
+      "which": "Measures",
+      "search": "Search by code or title",
+      "notApplicable": "does not apply, they say",
+      "noMatch": "No measure matches.",
+      "picked": "{count, plural, =0 {None chosen} one {# measure chosen} other {# measures chosen}}",
+      "tooMany": "{count, plural, other {# measures chosen}}. A sample holds {most} at most.",
+      "reason": "Why this sample",
+      "reasonHelp": "It stays in your working paper. The organization reads it.",
+      "requestText": "What you ask for",
+      "requestHelp": "The same text goes to every measure.",
+      "send": "Send the request",
+      "noFramework": "The organization follows no framework yet.",
+      "seeFrameworks": "See the frameworks",
+      "drawnFrom": "{count, plural, one {# measure} other {# measures}} drawn from the {of} that applied",
+      "chosenFrom": "{count, plural, one {# measure} other {# measures}} chosen by the auditor; {of} applied",
+      "progress": "{closed} of {count, plural, one {# closed} other {# closed}}",
+      "insufficientCount": "{count, plural, other {# not enough}}",
+      "measures": "{count, plural, one {# measure} other {# measures}}",
+      "paper": "Working paper",
+      "paperHelp": "What was asked, what was answered and each conclusion, to keep or to sign.",
+      "seedHelp": "With the seed and the list of measures in it, anyone can repeat the draw.",
+      "seed": "Seed of the draw",
+      "language": "Document in"
+    },
+    "concludeHelp": "The organization reads it. The dossier shows the conclusion and not this note."
   },
   "correctiveActions": {
     "title": "Corrective actions",
@@ -6384,6 +6671,7 @@
       "policy_unapproved": "Unapproved policy",
       "access_review": "Access review",
       "access_review_overdue": "Access review",
+      "access_removal": "Accounts to remove",
       "training_open": "Training under way",
       "incident_open": "Open incident",
       "risk_analysis_open": "Risk analysis not accepted",
@@ -6394,7 +6682,12 @@
       "supplier_document": "Supplier document",
       "audit": "Audit",
       "internal_audit": "Internal audit",
-      "audit_finding": "Audit finding without an action",
+      "audit_finding": "Audit finding to answer",
+      "external_audit": "External audit",
+      "audit_finding_check": "Correction to check",
+      "audit_next": "Next audit to plan",
+      "audit_certificate": "Certificate ends",
+      "audit_step": "Before the audit",
       "continuity_unapproved": "Unapproved continuity plan",
       "continuity_review": "Continuity review",
       "continuity_untested": "Untested continuity",
@@ -6510,7 +6803,7 @@
       "review_says_no": "It is declared as implemented, but the current review of one of its controls says otherwise.",
       "review_expired": "The review of one of its controls expired on {date}.",
       "check_fails": "It is declared as implemented, but an automated check was not passed.",
-      "accounts_to_remove": "The access review “{title}”, closed on {date}, decided to remove {count, plural, one {# account} other {# accounts}}. What shows that {count, plural, one {it no longer has} other {they no longer have}} access?",
+      "accounts_to_remove": "The access review “{title}”, closed on {date}, decided to remove {count, plural, one {# account with no record of what became of it. What shows that it no longer has access?} other {# accounts with no record of what became of them. What shows that they no longer have access?}}",
       "training_reach": "The training “{title}” closed on {date} with {count, plural, one {# confirmation} other {# confirmations}}. How many people were meant to complete it?",
       "training_missing": "The training “{title}” closed on {date} with {count, plural, one {# person who had} other {# people who had}} not completed it. What did you do about them?",
       "policy_unapproved": "The policy “{title}” is not approved.",
@@ -6526,7 +6819,7 @@
       "risk_unaccepted": "The risk analysis “{title}” has no accepted residual risk.",
       "risk_review_due": "The risk analysis “{title}” was due for review by {date}.",
       "incident_notice_late": "The incident “{title}” has {count, plural, one {# report past its deadline} other {# reports past their deadline}}.",
-      "audit_unanswered": "The internal audit “{title}”, finished on {date}, left {count, plural, one {# nonconformity} other {# nonconformities}} with no corrective action.",
+      "audit_unanswered": "The audit “{title}”, finished on {date}, left {count, plural, one {# nonconformity} other {# nonconformities}} unanswered.",
       "one_person": "In {count, plural, one {# measure} other {# measures}} of the sample, the same person declares the measure, reviews its controls and signs all the evidence. Who checks their work?"
     },
     "task": {
@@ -7355,7 +7648,7 @@
       "applicability": "Only the statement of applicability"
     },
     "contentsHelp": {
-      "complete": "Everything you see in the dossier, including incidents, risks and suppliers. Meant for the auditor.",
+      "complete": "Everything you see in the dossier, including incidents, risks and suppliers, and the names of whoever recorded it. Meant for the auditor.",
       "applicability": "The counts, and each measure with its decision and justification. Meant for a customer."
     },
     "create": "Create and download",
@@ -7440,16 +7733,36 @@
     "content": "Signed content",
     "print": "Print or save as PDF",
     "fingerprint": "Fingerprint of the copy (SHA-256)",
+    "sample": {
+      "title": "Draw your own sample",
+      "help": "You say how many measures; chance says which, one from each group first. It happens in your browser, on the signed content: the organization did not choose them and does not know.",
+      "size": "How many measures",
+      "seedField": "Seed (optional)",
+      "seedHelp": "With the same copy and the same seed, anybody gets the same measures. Leave it empty for a new draw.",
+      "draw": "Draw",
+      "drawn": "{count, plural, one {# measure} other {# measures}} drawn from the {of} that apply.",
+      "seed": "Seed",
+      "save": "Save the list (Word)"
+    },
+    "draws": {
+      "title": "Repeat the auditor’s draw",
+      "help": "The measures of these samples were drawn, not chosen. Here the draw is done again from the seed that the copy carries.",
+      "same": "Same measures",
+      "other": "Other measures",
+      "sameBody": "“{title}”: the seed gives the same measures.",
+      "otherBody": "“{title}”: the seed gives other measures. Ask the auditor.",
+      "seed": "Seed"
+    },
     "document": {
       "title": "Check the evidence too",
-      "choose": "Document you received",
-      "help": "A document sent to you separately. It is compared with the ones in the dossier, and it does not leave your browser either.",
+      "choose": "Documents you received",
+      "help": "One or several documents sent to you separately. They are compared with the ones in the dossier, and they do not leave your browser either.",
       "same": "It is the same document",
       "sameBody": "It matches “{name}” byte for byte, recorded with the date {date} under {count, plural, one {measure {measures}} other {measures {measures}}}.",
       "blocked": "Blocked by the malware scan",
       "missing": "Not in this copy",
       "missingBody": "No document in the copy matches “{name}”. It may be another version, or not among the 20 newest of its measure.",
-      "unreadable": "We could not read the document. Choose it again."
+      "unreadable": "We could not read “{name}”. Choose it again."
     }
   },
   "queue": {
@@ -7763,5 +8076,63 @@
     "controlsHelp": "Shown only while the organization’s records in Grulla support them.",
     "note": "{organization} wrote this page and chose what it shows. Grulla takes away what its records stop supporting. It is not a certification or an audit.",
     "updated": "Last changed on {date}."
+  },
+  "auditSample": {
+    "fileName": "Audit sample",
+    "subtitle": "{organization} · Working paper of the external auditor",
+    "notice": "The conclusions are the auditor’s. Grulla keeps what each party wrote and draws no conclusion.",
+    "framework": "Framework",
+    "requestedOn": "Requested on",
+    "reason": "Why this sample",
+    "how": "How it was chosen",
+    "drawn": "{count, plural, one {# measure} other {# measures}} drawn at random from the {of} that applied that day, one from each group first",
+    "chosen": "{count, plural, one {# measure} other {# measures}} chosen by the auditor; {of} applied that day",
+    "seed": "Seed of the draw",
+    "progress": "Closed",
+    "progressValue": "{closed} of {count, plural, other {#}}; {insufficient} not enough",
+    "results": "Conclusions",
+    "sheet": "Conclusions",
+    "facts": "Sample",
+    "fact": "Item",
+    "value": "Value",
+    "measure": "Measure",
+    "measureTitle": "Title",
+    "stateColumn": "State",
+    "conclusionColumn": "Conclusion",
+    "note": "What was checked and why",
+    "closedOn": "Closed on",
+    "thread": "Questions and answers",
+    "when": "When",
+    "who": "Who",
+    "text": "Text",
+    "population": "Measures that applied that day",
+    "state": {
+      "waiting_organization": "Unanswered",
+      "waiting_auditor": "Answered",
+      "resolved": "Closed"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organization",
+      "accepted": "Auditor, on closing"
+    },
+    "conclusion": {
+      "sufficient": "Enough",
+      "insufficient": "Not enough"
+    },
+    "signer": "Auditor",
+    "signature": "Signature and date"
+  },
+  "readerSample": {
+    "sheet": "Sample to check",
+    "supportColumn": "What it rests on",
+    "checked": "What I checked",
+    "enough": "Enough?",
+    "how": "{count, plural, one {# measure} other {# measures}} drawn at random from the {of} that apply, by whoever checked the copy. Seed: {seed}.",
+    "support": {
+      "read": "Read from a connected system",
+      "recorded": "Only what people or other tools recorded",
+      "none": "Nothing recorded"
+    }
   }
 }

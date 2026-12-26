@@ -145,8 +145,10 @@ from atesta_api.modules.identity.invitations import (
 from atesta_api.modules.identity.members import detach_member
 from atesta_api.modules.identity.models import Role
 from atesta_api.modules.identity.org_profile import (
+    Author,
     OrganizationProfile,
     Recipient,
+    authors,
     organization_created_at,
     organization_profile,
     outgoing_language,
@@ -252,6 +254,8 @@ __all__ = [
     "accounts_to_delete",
     "finish_account_deletion",
     "sign_in_accounts_from_env",
+    "Author",
+    "authors",
     "Trial",
     "trial",
     "CLOSURE_TASK",

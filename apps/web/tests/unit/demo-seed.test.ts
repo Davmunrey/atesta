@@ -44,10 +44,19 @@ it("sends supplier bodies the contract accepts", () => {
 
 it("sends internal audit bodies the contract accepts", () => {
   for (const a of demo.audits) {
-    conforms({ ...a.plan, planned_on: "2026-01-01", frameworks: ["ens_rd311_2022"] }, "AuditPlanIn");
+    conforms({ ...a.plan, planned_on: "2026-01-01", frameworks: ["ens_rd311_2022"] }, "AuditNewIn");
     for (const f of a.findings) conforms(Object.fromEntries(Object.entries(f).filter(([k]) => k !== "action_in_days")), "AuditFindingIn"); // the seed turns it into a date
     if (a.report) conforms({ ...a.report, finished_on: "2026-01-01" }, "AuditReportIn");
   }
+  const { plan, findings, report, next_audit } = demo.external_audit;
+  conforms({ ...plan, planned_on: "2026-01-01", frameworks: ["ens_rd311_2022"] }, "AuditNewIn");
+  for (const { finding, cause, check } of findings) {
+    conforms(finding, "AuditFindingIn");
+    conforms({ cause }, "FindingCauseIn");
+    if (check) conforms(check, "FindingCheckIn");
+  }
+  conforms({ ...report, finished_on: "2026-01-01", certificate_until: "2027-01-01" }, "AuditReportIn");
+  conforms({ ...next_audit, planned_on: "2026-06-01" }, "NextAuditIn");
 });
 
 it("sends business continuity bodies the contract accepts", () => {
