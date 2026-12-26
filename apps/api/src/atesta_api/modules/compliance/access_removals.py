@@ -1,5 +1,5 @@
 """What became of the accounts that an access review decided to remove (recorded-routines spec,
-issue 815). Atesta removes nothing in the customer's systems (rule 1): it keeps what a person
+issue 815). Grulla removes nothing in the customer's systems (rule 1): it keeps what a person
 recorded, and asks until every account has a record or is gone from the system (removal_checks.py).
 """
 

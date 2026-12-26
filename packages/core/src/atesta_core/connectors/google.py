@@ -15,7 +15,7 @@ _SERVICE_ACCOUNT_ID = re.compile(r"[0-9]{6,30}")  # OAuth client id or IAM uniqu
 
 
 def is_subject_email(value: str) -> bool:
-    """The super admin email Atesta reads as: never a path, a space or a control character."""
+    """The super admin email Grulla reads as: never a path, a space or a control character."""
     return len(value) <= 254 and _EMAIL.fullmatch(value) is not None
 
 

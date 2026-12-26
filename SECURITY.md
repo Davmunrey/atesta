@@ -85,7 +85,7 @@ service is not deployed. Each row names what stands in the way; the tables below
 | Locked, audited, cooled-down dependencies | ADR-006, ADR-013 | `.github/workflows/ci.yml` job `security` (pip-audit on the exported lock and the scanner requirements, pnpm audit on `pnpm-lock.yaml`, semgrep), `apps/api/tests/test_ci_workflow.py`, `.github/dependabot.yml` (7-day cooldown) |
 | No GPL or AGPL in the web bundle or the Python dependencies; LGPL only where listed | rule 4, ADR-006 | `apps/web/scripts/check-licenses.ts` (CI job `web`), `apps/api/devtools/python_licenses.py` (CI job `python`), `apps/api/tests/test_python_licenses.py` |
 | Strict Content Security Policy for the static web | web-shell spec | `packages/ui/scripts/csp.ts`, run by `pnpm build` in CI |
-| Uploaded evidence files are served only after GuardDuty Malware Protection for S3 reports them clean; a file with possible malware is blocked, kept under Object Lock, and owners and admins are told | evidence-malware-scanning spec, #401 | `apps/api/tests/db/test_evidence_malware.py`, `apps/api/tests/db/test_file_scan_job.py`, `apps/api/tests/test_malware_events.py`; the API role reads only versions tagged `NO_THREATS_FOUND` and only the scan role may write that tag (`infra/tests/test_infra.py`) |
+| Uploaded evidence files are served only after the scanner reports them clean (our own clamd on OVHcloud, GuardDuty Malware Protection for S3 on AWS); a file with possible malware is blocked, kept under Object Lock, and owners and admins are told | evidence-malware-scanning spec, #401; eu-hosting spec | `apps/api/tests/db/test_evidence_malware.py`, `apps/worker/tests/test_antivirus.py`, `apps/api/tests/db/test_antivirus_job.py`, `apps/api/tests/db/test_file_scan_job.py`, `apps/api/tests/test_malware_events.py`; on AWS the API role reads only versions tagged `NO_THREATS_FOUND` and only the scan role may write that tag (`infra/tests/test_infra.py`) |
 
 ## Trusted inputs and accepted gaps
 
@@ -131,9 +131,9 @@ for a control.
 - **Local Docker runner (development only).** The attempt's `out/` folder is opened to the
   container's user 10001 (`scanning/local.py`); `LocalDockerRunner` refuses to start outside a
   development `ATESTA_ENV`.
-- **Malware scanning has the limits of its scanner.** GuardDuty reports a file it cannot scan
-  (password-protected, over its quotas) as unsupported, and Grulla then refuses the download;
-  it cannot catch a threat its engine does not know. The local development stack has no scanner
+- **Malware scanning has the limits of its scanner.** A file that clamd or GuardDuty cannot scan
+  (password-protected, over its limits) is unsupported, and Grulla refuses the download;
+  neither can catch a threat its engine does not know. The local development stack has no scanner
   and marks files `not_scanned`. Results that cannot be placed wait in a dead-letter queue, with
   an alarm written in `infra/` and not applied yet (#773).
 - **Evidence lock in governance mode.** Stored evidence is retained 365 days under S3 Object

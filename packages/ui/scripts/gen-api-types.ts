@@ -1,6 +1,6 @@
 /**
  * Generates an app's typed API client types (schema.d.ts) from its API's OpenAPI document.
- * Shared by every Atesta web app (ADR-017, "API conventions"). Usage, from the app's directory:
+ * Shared by every Grulla web app (ADR-017, "API conventions"). Usage, from the app's directory:
  * node node_modules/@atesta/ui/scripts/gen-api-types.ts <openapi.json> <schema.d.ts>.
  * Each app keeps a unit test that fails when its committed file is stale.
  */

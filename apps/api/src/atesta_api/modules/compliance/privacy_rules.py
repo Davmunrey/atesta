@@ -26,7 +26,7 @@ class RuleSource(_Strict):
 
 
 class Rule(_Strict):
-    """One option or duty: Atesta's short label and the official text behind it."""
+    """One option or duty: Grulla's short label and the official text behind it."""
 
     key: str
     title_es: str

@@ -1679,7 +1679,7 @@ export interface paths {
         put?: never;
         /**
          * Choose Question Topic
-         * @description Which records answer it, when Atesta recognised others or none.
+         * @description Which records answer it, when Grulla recognised others or none.
          */
         post: operations["choose_question_topic_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__topic_post"];
         delete?: never;
@@ -1699,7 +1699,7 @@ export interface paths {
         put?: never;
         /**
          * Set Client Questionnaire Status
-         * @description Sent, dropped, or open again. Atesta sends nothing: a person says that they did.
+         * @description Sent, dropped, or open again. Grulla sends nothing: a person says that they did.
          */
         post: operations["set_client_questionnaire_status_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__status_post"];
         delete?: never;
@@ -1830,7 +1830,7 @@ export interface paths {
         get?: never;
         /**
          * Set Google Subject
-         * @description Onboarding step 3 for Google: who Atesta reads as. Never logged or audited (rule 2).
+         * @description Onboarding step 3 for Google: who Grulla reads as. Never logged or audited (rule 2).
          */
         put: operations["set_google_subject_api_v1_orgs__org_id__connections__connection_id__google_put"];
         post?: never;
@@ -2674,7 +2674,7 @@ export interface paths {
         put?: never;
         /**
          * Export Form
-         * @description The file for the authority. Atesta sends it to nobody.
+         * @description The file for the authority. Grulla sends it to nobody.
          */
         post: operations["export_form_api_v1_orgs__org_id__frameworks__framework_key__form_package_post"];
         delete?: never;
@@ -3027,7 +3027,7 @@ export interface paths {
         /**
          * Fill Workbook
          * @description The authority's workbook, chosen by the person, with the saved answers in it. The file is
-         *     neither stored nor logged, and Atesta sends it to nobody.
+         *     neither stored nor logged, and Grulla sends it to nobody.
          */
         post: operations["fill_workbook_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__workbook_post"];
         delete?: never;
@@ -3098,7 +3098,7 @@ export interface paths {
         };
         /**
          * Incident Criteria
-         * @description The official text that explains each incident flag, from the active packs. Atesta shows the
+         * @description The official text that explains each incident flag, from the active packs. Grulla shows the
          *     text; whether an incident meets it is the organization's decision (ADR-005).
          */
         get: operations["incident_criteria_api_v1_orgs__org_id__incidents_criteria_get"];
@@ -5390,7 +5390,7 @@ export interface paths {
         };
         /**
          * Read Support
-         * @description The reader's conversations with Atesta; an owner or an administrator reads all of them.
+         * @description The reader's conversations with Grulla; an owner or an administrator reads all of them.
          */
         get: operations["read_support_api_v1_orgs__org_id__support_get"];
         put?: never;
@@ -10792,7 +10792,7 @@ export interface components {
         };
         /**
          * ExpectedEvidence
-         * @description What an auditor is likely to ask for, in Atesta's own words with the guide reference.
+         * @description What an auditor is likely to ask for, in Grulla's own words with the guide reference.
          *     A candidate until the owner signs it: a signature is the reviewer's name and the date.
          */
         ExpectedEvidence: {
@@ -11319,7 +11319,7 @@ export interface components {
         };
         /**
          * GoogleSubjectIn
-         * @description The super admin Atesta reads as; the primary domain only when it differs (issue 398).
+         * @description The super admin Grulla reads as; the primary domain only when it differs (issue 398).
          */
         GoogleSubjectIn: {
             /** Email */
@@ -12436,7 +12436,7 @@ export interface components {
         };
         /**
          * MaturityLevel
-         * @description One step of a maturity scale. The names are Atesta's summary of the guide's levels.
+         * @description One step of a maturity scale. The names are Grulla's summary of the guide's levels.
          */
         MaturityLevel: {
             /** En */
@@ -13124,7 +13124,7 @@ export interface components {
         /**
          * NationalContext
          * @description What official national sources say about the act, checked on a date. The summary is
-         *     Atesta's own words; references quote the official text.
+         *     Grulla's own words; references quote the official text.
          */
         NationalContext: {
             /** Authorities */
@@ -14034,7 +14034,7 @@ export interface components {
         };
         /**
          * PolicyIn
-         * @description A template, a link, or neither: an empty policy to write in Atesta.
+         * @description A template, a link, or neither: an empty policy to write in Grulla.
          */
         PolicyIn: {
             locale?: components["schemas"]["Language"] | null;
@@ -15677,7 +15677,7 @@ export interface components {
         };
         /**
          * ReportWorkbook
-         * @description The authority's own file, which the person downloads there: Atesta does not serve it.
+         * @description The authority's own file, which the person downloads there: Grulla does not serve it.
          */
         ReportWorkbook: {
             /** Authority */
@@ -15773,7 +15773,7 @@ export interface components {
         RequestOutcome: "granted" | "partial" | "refused" | "no_data" | "forwarded";
         /**
          * RequirementContext
-         * @description Official text of one requirement (content model v2), or Atesta's own guide where the
+         * @description Official text of one requirement (content model v2), or Grulla's own guide where the
          *     standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
          *     category or dimension are optional; an act also published in English carries its official
          *     English text.
@@ -16303,7 +16303,7 @@ export interface components {
         };
         /**
          * Rule
-         * @description One option or duty: Atesta's short label and the official text behind it.
+         * @description One option or duty: Grulla's short label and the official text behind it.
          */
         Rule: {
             /** Cite En */
@@ -16542,7 +16542,7 @@ export interface components {
         };
         /**
          * ScopeGuideStep
-         * @description One valuation question: an asset type and one dimension key, in Atesta's own words.
+         * @description One valuation question: an asset type and one dimension key, in Grulla's own words.
          */
         ScopeGuideStep: {
             /**

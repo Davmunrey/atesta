@@ -1,4 +1,4 @@
-"""Calls to the Atesta API on behalf of a tool. The key travels only in the Authorization header,
+"""Calls to the Grulla API on behalf of a tool. The key travels only in the Authorization header,
 set by whoever built the httpx client; this module never sees or prints it (rule 2)."""
 
 from typing import Any

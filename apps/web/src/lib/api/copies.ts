@@ -16,7 +16,7 @@ export function useCopies(orgId: string, frameworkKey: string) {
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier/copies", path(orgId, frameworkKey))) });
 }
 
-/** `save` is part of issuing: Atesta keeps no file, so it runs even if the panel closed meanwhile. */
+/** `save` is part of issuing: Grulla keeps no file, so it runs even if the panel closed meanwhile. */
 export function useIssueCopy(orgId: string, frameworkKey: string, save: (copy: IssuedCopy) => void) {
   const client = useQueryClient();
   return useMutation({
@@ -29,5 +29,5 @@ export function useIssueCopy(orgId: string, frameworkKey: string, save: (copy: I
   });
 }
 
-/** Atesta's public keys, to check a copy. No session is needed, and nothing about the file is sent. */
+/** Grulla's public keys, to check a copy. No session is needed, and nothing about the file is sent. */
 export const copyKeys = async () => (await unwrap(api.GET("/api/v1/dossier-copy-keys"))).keys;

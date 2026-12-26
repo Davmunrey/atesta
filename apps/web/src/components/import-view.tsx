@@ -85,7 +85,7 @@ function Done({ result, errors, back, onAnother }: { result: ImportResult; error
   </Panel>;
 }
 
-/** What Atesta understood, what it needs to know, and the rows to confirm. */
+/** What Grulla understood, what it needs to know, and the rows to confirm. */
 function Review({ seen, options, busy, importing, error, onCheck, onApply }: {
   seen: ImportPreview; options: ImportOptions; busy: boolean; importing: boolean; error: unknown;
   onCheck: (options: ImportOptions) => void; onApply: (rows: number[]) => void;
@@ -141,7 +141,7 @@ function Understood({ seen, options, busy, onEdit, onCheck }: {
       if (meaning !== "?") (values[u.field] ??= {})[u.value] = meaning;
     });
     const defaults = Object.fromEntries(lacking.map((f) => [f.key, text(`default-${f.key}`).trim()]).filter(([, v]) => v));
-    // Another sheet or header has other columns and values: Atesta recognises them again.
+    // Another sheet or header has other columns and values: Grulla recognises them again.
     if (sheet !== seen.sheet) onCheck({ sheet, defaults });
     else if (header !== seen.header_row) onCheck({ sheet, header_row: header, defaults });
     else onCheck({

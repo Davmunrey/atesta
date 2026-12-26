@@ -1,4 +1,4 @@
-# Acts Atesta watches and the amendments it has recorded (law-watch spec, #602).
+# Acts Grulla watches and the amendments it has recorded (law-watch spec, #602).
 #
 # Facts only, copied from the BOE; no summary or interpretation of an amendment goes here.
 # `uv run python -m apps.api.devtools.law_watch` prints a draft for each new amendment. A person

@@ -24,7 +24,7 @@ import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./c
 import { DownloadDocument } from "./download-document";
 import { useDay } from "./record-facts";
 
-/** One questionnaire of a client (client-questionnaires spec): what it asks, what Atesta proposes and what a person answers. */
+/** One questionnaire of a client (client-questionnaires spec): what it asks, what Grulla proposes and what a person answers. */
 export function ClientQuestionnaireView({ org, questionnaireId }: { org: Membership; questionnaireId: string }) {
   const t = useTranslations("clientQuestionnaires");
   const orgId = org.organization_id;

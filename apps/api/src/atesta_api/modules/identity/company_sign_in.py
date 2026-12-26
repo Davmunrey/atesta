@@ -1,4 +1,4 @@
-"""Who a Microsoft or Google sign-in is, and whether Atesta accepts it (company-sign-in spec).
+"""Who a Microsoft or Google sign-in is, and whether Grulla accepts it (company-sign-in spec).
 
 The provider's immutable identifiers are the key and the email never is: in Microsoft a tenant's
 administrator can set it to any address. Nothing here logs a token, a code or an email.

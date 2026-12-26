@@ -1,7 +1,7 @@
 # Spec: connector definitions
 
 - Requirement ids: MF-02, FR-02 (docs/prd.md)
-- Status: draft
+- Status: built (in `main`, 2026-12-26), never run against a real account
 - Issues: #740 (format, engine, first applications), #741 (connecting one from the console),
   #746 (AWS, Azure and GitHub, read by Prowler), #747 (eight more applications), #771 (Okta, Google
   Cloud, NinjaOne, Jamf Pro, KnowBe4 and Backblaze)

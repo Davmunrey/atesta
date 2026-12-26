@@ -21,7 +21,7 @@ type Props = {
   editable: boolean; /** Whether a draft by AI can be asked for. */ ai: boolean; open: boolean; drafts: Map<string, Draft>; onToggle: (open: boolean) => void; onAnswered: () => void;
 };
 
-/** One question of a client: closed, where it stands; open, the answer and where Atesta takes it from. */
+/** One question of a client: closed, where it stands; open, the answer and where Grulla takes it from. */
 export function ClientQuestion(props: Props) {
   const { question: q, number, open, onToggle } = props;
   const t = useTranslations("clientQuestionnaires");

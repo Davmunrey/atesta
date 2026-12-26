@@ -8,7 +8,7 @@ export type Webhook = components["schemas"]["WebhookOut"];
 export type WebhookDelivery = components["schemas"]["DeliveryOut"];
 export type WebhookEvent = components["schemas"]["EventType"];
 
-/** Every notice Atesta can send, grouped as the form shows it (api-integrators spec, part B). */
+/** Every notice Grulla can send, grouped as the form shows it (api-integrators spec, part B). */
 export const WEBHOOK_EVENTS = {
   incidents: ["incident.created", "incident.updated", "incident.closed"],
   compliance: ["measure.assessed", "measure.assigned", "proposal.created", "proposal.decided", "control.reviewed", "corrective_action.created", "corrective_action.closed"],

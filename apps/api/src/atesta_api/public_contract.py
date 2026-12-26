@@ -3,7 +3,7 @@
 
 `public_document` cuts the app's OpenAPI document down to what a key can call, plus the webhook
 notices. `breaking_changes` names each difference that could break an integration written against
-an older copy. Atesta may add; it may not take away or ask for more.
+an older copy. Grulla may add; it may not take away or ask for more.
 """
 
 import json
@@ -19,7 +19,7 @@ KEY_TAG = "api-keys"
 SCOPE = "x-grulla-scope"
 _REF = "#/components/schemas/"
 # The body every refused request answers with. FastAPI documents its own 422 body, which
-# Atesta replaces, so the published file states the real one.
+# Grulla replaces, so the published file states the real one.
 _ERROR: Json = {
     "type": "object",
     "properties": {

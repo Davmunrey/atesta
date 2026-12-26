@@ -1,4 +1,4 @@
-"""The acts Atesta watches and their recorded amendments (law-watch spec).
+"""The acts Grulla watches and their recorded amendments (law-watch spec).
 
 Read from catalog/law_watch.yaml, outside the packs: recording an amendment never changes a
 pack's fingerprint. The file ties acts to frameworks, so no framework is named here (rule 9).

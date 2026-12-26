@@ -1,4 +1,4 @@
-"""How an Entra application of Atesta's proves who it is: a certificate, never a client secret
+"""How an Entra application of Grulla's proves who it is: a certificate, never a client secret
 (issue 363). Microsoft says secrets "should not be used in production environments" (Add
 credentials to your application, read 2026-11-23). The assertion follows "Assertion format" in
 Microsoft's certificate credentials page (read 2026-11-24). Nothing here logs an assertion or the

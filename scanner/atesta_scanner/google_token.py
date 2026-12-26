@@ -109,7 +109,7 @@ def _refusal(body: dict[str, object]) -> Exception:
         isinstance(description, str) and description.startswith("Invalid JWT")
     ):
         return TokenRefusedError("delegated_user")  # Google: the user does not exist
-    # Clock, signature, a deleted client or key, a bad scope, anything new: Atesta's credential.
+    # Clock, signature, a deleted client or key, a bad scope, anything new: Grulla's credential.
     return _unavailable("google refused atesta's service account credential")
 
 

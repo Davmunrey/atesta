@@ -1,7 +1,7 @@
 """What owners are told when their organization closes (customer-experience spec, #719).
 
 - **Started or cancelled by an owner:** `email_closure`, a job of that same request. A closure
-  Atesta starts or cancels goes through the service notice outbox instead (service.py).
+  Grulla starts or cancels goes through the service notice outbox instead (service.py).
 - **7 days and 1 day before the erasure:** `remind_closure`, in the daily job. A day without mail
   is caught up on the next one, and a closure that was cancelled reminds nobody.
 - **After the erasure:** `send_certificate`, from the erasure command. The organization and its

@@ -1,4 +1,4 @@
-"""A dump of a real database, restored into an empty one, is still Atesta (issue 774).
+"""A dump of a real database, restored into an empty one, is still Grulla (issue 774).
 
 RDS restores a whole instance to a point in time, which only AWS can rehearse. This proves the rest:
 that the data, the policies and the grants survive leaving one database for another, and that the

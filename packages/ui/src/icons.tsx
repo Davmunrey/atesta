@@ -1,4 +1,4 @@
-/** Atesta's drawn icon set (console-shell spec): 24-unit grid, 1.75 stroke, round joins, currentColor. */
+/** Grulla's drawn icon set (console-shell spec): 24-unit grid, 1.75 stroke, round joins, currentColor. */
 import type { ReactNode, SVGProps } from "react";
 
 const PATHS: Record<string, ReactNode> = {

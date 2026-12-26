@@ -3,9 +3,9 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
 
 /**
  * What customers see of the operator (operator-portal spec): the suspended page for an owner and a
- * member, the read-only notice after the trial, the billing details and the Atesta team in
- * Activity. The real API and database serve everything; the operator's writes (build step 4) are
- * not built yet, so their effect is patched into the responses that carry it.
+ * member, the read-only notice after the trial, the billing details and the Grulla team in
+ * Activity. The real API and database serve everything; the operator's writes belong to another
+ * service, which does not run here, so their effect is patched into the responses that carry it.
  */
 async function signUp(page: Page): Promise<string> {
   await page.goto("/app");

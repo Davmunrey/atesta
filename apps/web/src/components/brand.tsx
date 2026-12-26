@@ -29,7 +29,7 @@ export function PreparedWith({ orgId }: { orgId: string }) {
       {brand.contact ? <span className="block text-sm text-muted">{brand.contact}</span> : null}</p></div>;
 }
 
-/** In the top bar, after the organization: who helps with it, beside the Atesta name. */
+/** In the top bar, after the organization: who helps with it, beside the Grulla name. */
 export function TopbarBrand({ orgId }: { orgId: string }) {
   const t = useTranslations("consultancyBrand");
   const brand = useBrand(orgId, true, FOR_FRAME).data;
@@ -76,7 +76,7 @@ function BrandFields({ value, onChange, onWorking }: {
 const EMPTY: BrandIn = { name: "", contact: "", logo: null };
 const editable = (brand: Brand | null | undefined): BrandIn => brand ? { name: brand.name, contact: brand.contact, logo: brand.logo } : EMPTY;
 
-/** In Settings: the owner sees who appears beside Atesta in this organization, and can take it out. */
+/** In Settings: the owner sees who appears beside Grulla in this organization, and can take it out. */
 export function BrandPanel({ org }: { org: Membership }) {
   const t = useTranslations("consultancyBrand");
   const query = useBrand(org.organization_id);

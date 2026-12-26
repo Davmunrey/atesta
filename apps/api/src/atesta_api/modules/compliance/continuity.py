@@ -2,7 +2,7 @@
 approved them, and the tests of the plan.
 
 One generic model with no framework in it (rule 9). Approvals and tests write an evidence statement
-on the common control. Atesta never proposes an impact, an objective or an outcome (ADR-005): it
+on the common control. Grulla never proposes an impact, an objective or an outcome (ADR-005): it
 records what a person states and shows the times measured beside the objectives. Names, plans and
 scenarios are customer content: returned to members, never logged or copied into audit metadata.
 """

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Writing to the Atesta team from the help panel (customer-experience spec, issue 718). */
+/** Writing to the Grulla team from the help panel (customer-experience spec, issue 718). */
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { TeamHelp, type TeamView } from "@/components/assistant/support";

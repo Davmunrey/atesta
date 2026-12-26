@@ -1,5 +1,5 @@
 /*
- * Base element styles shared by every Atesta web app (ADR-017). Values come from tokens.css.
+ * Base element styles shared by every Grulla web app (ADR-017). Values come from tokens.css.
  * The package's own files are scanned for utility classes, as the app's are.
  */
 @source "../../";

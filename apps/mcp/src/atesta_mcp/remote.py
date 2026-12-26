@@ -4,11 +4,11 @@ with ATESTA_MCP_REMOTE=1 (ADR-016).
 Stateless and JSON-only. A request without a credential gets 401 before any MCP handling. Two
 credentials open it:
 
-- an Atesta API key. Tools forward that header to the same API
+- a Grulla API key. Tools forward that header to the same API
   in-process, where the key is checked like any other call;
 - an OAuth access token issued for this server (mcp-oauth spec, ADR-016 amendment 1), when the
   host turns OAuth on. The token is verified here and never forwarded: the API is entered
-  in-process as that agent, and the grant recorded in Atesta decides what it may do.
+  in-process as that agent, and the grant recorded in Grulla decides what it may do.
 
 Either way scopes, the rate limit, the usage log, tenancy and audit happen in the API.
 """
@@ -50,7 +50,7 @@ class AgentAccess(Protocol):
 
 
 class BearerGate:
-    """401 for any request without an Atesta key or, with OAuth on, a verified access token.
+    """401 for any request without a Grulla key or, with OAuth on, a verified access token.
     The API checks the key itself; an OAuth token is verified here and goes no further."""
 
     def __init__(self, app: ASGIApp, agents: AgentAccess | None = None) -> None:

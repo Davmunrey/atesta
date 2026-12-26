@@ -1,7 +1,7 @@
 /**
  * Fails on GPL or AGPL licensed packages and on packages with no declared license (ADR-006,
  * web-shell spec). LGPL is allowed: those libraries are used unmodified.
- * Shared by every Atesta web app (ADR-017). Usage, from the app's directory:
+ * Shared by every Grulla web app (ADR-017). Usage, from the app's directory:
  * pnpm licenses list --json | node node_modules/@atesta/ui/scripts/check-licenses.ts
  */
 import { readFileSync, realpathSync } from "node:fs";

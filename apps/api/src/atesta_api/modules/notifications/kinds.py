@@ -23,7 +23,7 @@ class Kind(StrEnum):
 
 # Security email nobody can turn off (owner, 2026-11-23).
 CRITICAL = frozenset({Kind.CONNECTION_ALERT, Kind.EVIDENCE_MALWARE, Kind.INCIDENT_CLOCK})
-# Service notices (suspended, reactivated, export requested, closure started by Atesta) are never
+# Service notices (suspended, reactivated, export requested, closure started by Grulla) are never
 # a preference: nobody can turn them off, and they reach a suspended organization.
 SERVICE = frozenset({Kind.SERVICE_NOTICE})
 # Mail that is still true days later: the daily job tries it again until someone reviews the change.

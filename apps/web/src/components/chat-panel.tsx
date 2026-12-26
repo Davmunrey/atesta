@@ -16,7 +16,7 @@ import { Empty, LoadError, Loading, Panel } from "@atesta/ui/page-frame";
 
 const DELIVERY = { pending: "deliveryPending", sent: "deliveryDelivered", failed: "deliveryFailed", cancelled: "deliveryCancelled" } as const;
 
-/** The channels Atesta writes to, for owners and admins (chat-notices spec). Nothing appears while
+/** The channels Grulla writes to, for owners and admins (chat-notices spec). Nothing appears while
  *  both platforms are off and no channel was connected. */
 export function ChatChannels({ orgId }: { orgId: string }) {
   const t = useTranslations("chat");

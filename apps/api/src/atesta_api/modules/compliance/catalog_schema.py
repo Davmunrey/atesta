@@ -59,7 +59,7 @@ class ExpectedEvidenceItem(Content):
 
 
 class ExpectedEvidence(Content):
-    """What an auditor is likely to ask for, in Atesta's own words with the guide reference.
+    """What an auditor is likely to ask for, in Grulla's own words with the guide reference.
     A candidate until the owner signs it: a signature is the reviewer's name and the date."""
 
     items: list[ExpectedEvidenceItem] = Field(min_length=1, max_length=8)
@@ -113,7 +113,7 @@ GuideText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 
 
 class ScopeGuideStep(Content):
-    """One valuation question: an asset type and one dimension key, in Atesta's own words."""
+    """One valuation question: an asset type and one dimension key, in Grulla's own words."""
 
     asset: Literal["information", "service"]
     key: Text
@@ -148,7 +148,7 @@ class ScopeGuide(Content):
 
 
 class RequirementContext(Content):
-    """Official text of one requirement (content model v2), or Atesta's own guide where the
+    """Official text of one requirement (content model v2), or Grulla's own guide where the
     standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
     category or dimension are optional; an act also published in English carries its official
     English text."""
@@ -298,7 +298,7 @@ class IncidentSituation(Content):
 
 
 class MaturityLevel(Content):
-    """One step of a maturity scale. The names are Atesta's summary of the guide's levels."""
+    """One step of a maturity scale. The names are Grulla's summary of the guide's levels."""
 
     key: Annotated[str, StringConstraints(pattern=r"^[A-Z0-9]{1,10}$")]
     points: Annotated[int, Field(ge=0, le=100)]
@@ -358,7 +358,7 @@ class IncidentExchange(Reviewable):
 
 
 class PackContext(Content):
-    # `reference`: identifiers of a licensed standard with Atesta's own guides, no official text.
+    # `reference`: identifiers of a licensed standard with Grulla's own guides, no official text.
     content_state: Literal["template", "reference", "partial", "complete"]
     assessment_enabled: Literal[False]
     summary_es: Text
@@ -538,7 +538,7 @@ class Authority(Content):
 
 class NationalContext(Content):
     """What official national sources say about the act, checked on a date. The summary is
-    Atesta's own words; references quote the official text."""
+    Grulla's own words; references quote the official text."""
 
     country: Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
     checked_on: date
@@ -739,7 +739,7 @@ class ReportOption(OptionItem):
 
 
 class ReportWorkbook(Content):
-    """The authority's own file, which the person downloads there: Atesta does not serve it."""
+    """The authority's own file, which the person downloads there: Grulla does not serve it."""
 
     authority: Text
     title: Text

@@ -264,7 +264,7 @@ def remove(
 
 
 def forget_person(conn: Connection, user_id: uuid.UUID) -> None:
-    """The Slack or Teams account of a person whose Atesta account is deleted, in every
+    """The Slack or Teams account of a person whose Grulla account is deleted, in every
     organization (account-deletion spec). As atesta_owner. The row stays for what was sent there."""
     conn.execute(
         update(ChatDestination)

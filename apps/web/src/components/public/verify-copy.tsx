@@ -16,7 +16,7 @@ const PROVES = ["origin", "whole", "date"] as const;
 const NOT = ["truth", "identity", "current", "legal"] as const;
 
 /** /verify (verifiable-dossier spec): someone with no account checks a copy they were sent. The file is read here,
- *  and only the public keys come from Atesta: nothing about the file leaves the browser. */
+ *  and only the public keys come from Grulla: nothing about the file leaves the browser. */
 export function VerifyCopy() {
   const t = useTranslations("verify");
   const [checked, setChecked] = useState<{ file: File; result: Result } | null>(null);

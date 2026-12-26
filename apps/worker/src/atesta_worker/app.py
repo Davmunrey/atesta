@@ -53,9 +53,9 @@ def make_connector(url: str | URL, sslmode: str) -> PsycopgConnector:
 
 
 def build_app(url: str | URL, sslmode: str, extra: Iterable[Blueprint] = ()) -> App:
-    """The worker's app. Refuses to start if any Atesta task takes a non-id argument.
+    """The worker's app. Refuses to start if any Grulla task takes a non-id argument.
 
-    Procrastinate's own builtin tasks are not checked: Atesta never defers them.
+    Procrastinate's own builtin tasks are not checked: Grulla never defers them.
     """
     install_log_redaction()  # Procrastinate logs a failed job with exc_info (rule 2)
     blueprints = [make_blueprint(), *extra]

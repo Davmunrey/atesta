@@ -1,5 +1,5 @@
 # Case for the qualified reviewer: one note per unsigned mapping (docs/specs/expert-review-pack.md).
-# Written by Atesta, never by the reviewer, and never read by the product. `covers` lists the
+# Written by Grulla, never by the reviewer, and never read by the product. `covers` lists the
 # official codes that the control's guide or checks address, at least in general terms; the
 # workbook works out the rest. A signature lives only in mappings.yaml.
 questions:

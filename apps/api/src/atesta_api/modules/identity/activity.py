@@ -34,7 +34,7 @@ class DayCount(BaseModel):
 class ActivityEvent(BaseModel):
     occurred_at: datetime
     actor_email: str | None  # None for system events or a user no longer in the org
-    # `atesta`: an operator action, shown as the Atesta team, never naming the staff member.
+    # `atesta`: an operator action, shown as the Grulla team, never naming the staff member.
     actor_kind: Literal["member", "system", "atesta"]
     action: str
     target_type: str

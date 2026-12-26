@@ -1,8 +1,8 @@
 """OAuth 2.1 for the hosted MCP server (mcp-oauth spec, ADR-016 amendment 1, issue 354).
 
-The Cognito user pool is the authorization server; Atesta issues no token. A token proves a
+The Cognito user pool is the authorization server; Grulla issues no token. A token proves a
 person at an approved client. What that agent may do comes from a grant an admin recorded in
-Atesta: an `api_tokens` row of kind `oauth`, found by the digest below.
+Grulla: an `api_tokens` row of kind `oauth`, found by the digest below.
 """
 
 import hashlib

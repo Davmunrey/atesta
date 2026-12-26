@@ -1,4 +1,4 @@
-"""The language of what leaves Atesta and the people notices go to (notifications spec PR 2),
+"""The language of what leaves Grulla and the people notices go to (notifications spec PR 2),
 its trial and the owners' read-only billing details (operator-portal spec).
 
 Other modules read these through identity.api; only the owner changes the language.
@@ -95,7 +95,7 @@ def organization_profile(session: Session, organization_id: uuid.UUID) -> Organi
 
 
 def organization_created_at(session: Session, organization_id: uuid.UUID) -> datetime:
-    """When the organization joined Atesta, read in its own context."""
+    """When the organization joined Grulla, read in its own context."""
     return session.execute(
         select(Organization.created_at).where(Organization.id == organization_id)
     ).scalar_one()

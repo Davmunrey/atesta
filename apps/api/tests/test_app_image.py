@@ -32,7 +32,7 @@ def test_installs_are_hash_locked_or_offline() -> None:
     installs = [line for line in DOCKERFILE.splitlines() if re.search(r"pip (install|wheel)", line)]
     assert len(installs) >= 3
     for line in installs:
-        # Third-party packages only by hash; Atesta's own packages only from the local tree.
+        # Third-party packages only by hash; Grulla's own packages only from the local tree.
         assert "--require-hashes" in line or ("--no-index" in line and "--no-deps" in line), line
 
 

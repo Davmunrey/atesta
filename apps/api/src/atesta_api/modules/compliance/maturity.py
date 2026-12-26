@@ -1,7 +1,7 @@
 """Maturity of a framework's measures, for its yearly status report (status-report-exchange spec).
 
 The scale is pack content (rule 9). A person records each level in the measure's assessment;
-Atesta computes the two indices the pack's guide defines and decides nothing (ADR-005).
+Grulla computes the two indices the pack's guide defines and decides nothing (ADR-005).
 """
 
 import csv

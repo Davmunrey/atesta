@@ -4,7 +4,7 @@
  * hash per page grew the header towards CloudFront's limit (#212), so every inline script moves
  * into a same-origin file named by its SHA-256 and `script-src 'self'` covers it.
  * Usage, from the app's directory after next build: node node_modules/@atesta/ui/scripts/csp.ts.
- * Shared by every Atesta web app (ADR-017); writes csp-policy.json next to the app's out/.
+ * Shared by every Grulla web app (ADR-017); writes csp-policy.json next to the app's out/.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";

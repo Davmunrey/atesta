@@ -1,7 +1,7 @@
 """Local stdio MCP server (mcp-server spec): `grulla-mcp` or `python -m atesta_mcp`.
 
 Reads GRULLA_API_URL and GRULLA_API_KEY from the environment, as the MCP specification asks
-stdio servers to do, and calls the Atesta API over HTTPS with that key. It never prints the key.
+stdio servers to do, and calls the Grulla API over HTTPS with that key. It never prints the key.
 """
 
 import os

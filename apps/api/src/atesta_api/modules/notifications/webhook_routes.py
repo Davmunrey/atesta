@@ -82,7 +82,7 @@ class WebhookOut(BaseModel):
 
 
 class Webhooks(BaseModel):
-    enabled: bool  # False: Atesta has no webhook key, so nothing can be added or sent
+    enabled: bool  # False: Grulla has no webhook key, so nothing can be added or sent
     limit: int
     endpoints: list[WebhookOut]
 

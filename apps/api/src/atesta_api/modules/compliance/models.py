@@ -398,7 +398,7 @@ class AssessmentProposal(TenantMixin, Base):
 
 class AssessmentReview(TenantMixin, Base):
     """The organization's own reviewer's analysis of its self-assessment (requirement-register
-    spec). Atesta records it; the customer's own reviewer is the reviewer, never Atesta."""
+    spec). Grulla records it; the customer's own reviewer is the reviewer, never Grulla."""
 
     __tablename__ = "assessment_reviews"
     __table_args__ = (
@@ -928,7 +928,7 @@ class Policy(TenantMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(Text)
-    location_url: Mapped[str | None] = mapped_column(Text)  # NULL when written in Atesta
+    location_url: Mapped[str | None] = mapped_column(Text)  # NULL when written in Grulla
     template_key: Mapped[str | None] = mapped_column(Text)
     review_months: Mapped[int]
     created_by: Mapped[uuid.UUID]
@@ -1505,7 +1505,7 @@ class LawChangeReview(TenantMixin, Base):
 
 
 class SupplierReview(TenantMixin, Base):
-    """Append-only: a person's review of a supplier. Atesta never chooses the outcome (ADR-005)."""
+    """Append-only: a person's review of a supplier. Grulla never chooses the outcome (ADR-005)."""
 
     __tablename__ = "supplier_reviews"
     __table_args__ = (
@@ -1664,7 +1664,7 @@ class InternalAuditFollowup(TenantMixin, Base):
 
 class InternalAuditReport(TenantMixin, Base):
     """Append-only, one per audit: who audited, why they are independent, and the conclusion.
-    A person states it; Atesta never grades an audit or an auditor (ADR-005)."""
+    A person states it; Grulla never grades an audit or an auditor (ADR-005)."""
 
     __tablename__ = "internal_audit_reports"
     __table_args__ = (
@@ -1765,7 +1765,7 @@ class AuditRehearsal(TenantMixin, Base):
 
 class AuditRehearsalQuestion(TenantMixin, Base):
     """What a rehearsal asks. Fixed when it starts; updated only to answer it and to name the
-    corrective action it opened. The answer is what a person says: Atesta does not check it."""
+    corrective action it opened. The answer is what a person says: Grulla does not check it."""
 
     __tablename__ = "audit_rehearsal_questions"
     __table_args__ = (
@@ -1821,7 +1821,7 @@ class ClientQuestionnaire(TenantMixin, Base):
     client: Mapped[str] = mapped_column(Text)
     title: Mapped[str] = mapped_column(Text)
     due_on: Mapped[date | None]
-    lang: Mapped[str] = mapped_column(Text)  # of the texts Atesta proposes
+    lang: Mapped[str] = mapped_column(Text)  # of the texts Grulla proposes
     status: Mapped[str] = mapped_column(Text, server_default="open")
     sent_on: Mapped[date | None]
     file: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
@@ -1831,7 +1831,7 @@ class ClientQuestionnaire(TenantMixin, Base):
 
 class ClientQuestion(TenantMixin, Base):
     """A question as the client wrote it. Updated only to keep the topic a person chose: NULL is
-    the one Atesta recognises, and an empty one is none."""
+    the one Grulla recognises, and an empty one is none."""
 
     __tablename__ = "client_questions"
     __table_args__ = (

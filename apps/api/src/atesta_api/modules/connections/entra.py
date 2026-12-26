@@ -1,6 +1,6 @@
 """Microsoft Entra sign-in for M365 onboarding (scanner-connectors spec, Microsoft 365 onboarding).
 
-Two app registrations in Atesta's tenant: "Grulla Sign-in" (openid profile, no application
+Two app registrations in Grulla's tenant: "Grulla Sign-in" (openid profile, no application
 permissions) binds a connection to the tenant of a real admin, and "Grulla Scanner" receives the
 admin consent. The protocol, the certificate credential and the ID token checks live in
 `platform/oidc.py`, shared with signing people in (ADR-019). Nothing here logs a code or a token.

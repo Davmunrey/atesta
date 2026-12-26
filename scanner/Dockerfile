@@ -1,4 +1,4 @@
-# Atesta scan runner (scanner-connectors spec, Scanner image and wrapper; ADR-002, ADR-004).
+# Grulla scan runner (scanner-connectors spec, Scanner image and wrapper; ADR-002, ADR-004).
 # Build from the repository root: docker build -f scanner/Dockerfile -t atesta-scanner .
 # The PowerShell and apt pins are the ones Prowler 5.52.0's own image uses (its Dockerfile is
 # unchanged since 5.49.0): https://raw.githubusercontent.com/prowler-cloud/prowler/5.52.0/Dockerfile

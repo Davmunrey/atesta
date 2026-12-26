@@ -17,7 +17,7 @@ _AUTH = {"m365": ["--certificate-auth"], "google_workspace": []}
 _CHECK_ID = re.compile(r"[a-z0-9]+(_[a-z0-9]+)+")
 # Prowler 5.52.0: certificate auth reads AZURE_CLIENT_ID, AZURE_TENANT_ID and
 # M365_CERTIFICATE_CONTENT (m365_provider.py:494); the Google provider reads only
-# GOOGLEWORKSPACE_* (googleworkspace_provider.py:247, :307-362). The M365 secret is Atesta's one
+# GOOGLEWORKSPACE_* (googleworkspace_provider.py:247, :307-362). The M365 secret is Grulla's one
 # certificate for every tenant (D5), so it never names a tenant: AZURE_TENANT_ID comes from the
 # job's pin, and a scan can only reach the tenant the connection pinned.
 # The Google subject is connection data, not a secret: the wrapper sets it from job.json (issue

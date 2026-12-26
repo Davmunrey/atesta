@@ -8,9 +8,9 @@ ADRs, specs and skills cite them as "CLAUDE.md rule n" or "rule n", and both mea
 
 Multi-framework compliance platform: continuous audit readiness for any framework, starting with
 ENS (RD 311/2022) and NIS2 for Spanish SMEs. Read-only connectors (Microsoft 365, Google
-Workspace; AWS from v1.1) feed a pinned Prowler scanner. Results land on common controls;
-framework packs map their requirements to those controls (ADR-011), so one scan scores every
-framework. Grulla builds evidence packs for auditors.
+Workspace) feed a pinned Prowler scanner, and connectors that are data (ADR-023) read other
+products. Results land on common controls; framework packs map their requirements to those controls
+(ADR-011), so one scan scores every framework. Grulla builds evidence packs for auditors.
 
 ## Architecture (see docs/adr)
 

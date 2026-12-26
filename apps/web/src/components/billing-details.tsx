@@ -7,7 +7,7 @@ import { Fact, Facts } from "@atesta/ui/facts";
 import { useBillingProfile } from "@/lib/api/hooks";
 import { legalEntity } from "@/content/legal-entity";
 
-/** The billing details Atesta recorded (operator-portal spec): owners read them, never edit them. */
+/** The billing details Grulla recorded (operator-portal spec): owners read them, never edit them. */
 export function BillingDetails({ orgId }: { orgId: string }) {
   const t = useTranslations("settings.billing");
   const locale = useLocale();

@@ -1,5 +1,5 @@
 /**
- * The API error envelope, shared by every Atesta web app (ADR-017, "API conventions"): an error
+ * The API error envelope, shared by every Grulla web app (ADR-017, "API conventions"): an error
  * answers `{"detail": {"code": ...}}`, and the app shows the message it keeps for that code.
  */
 export class ApiError extends Error {

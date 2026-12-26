@@ -13,7 +13,7 @@ from .test_members import events, org_with
 
 
 def active(superuser: Engine, connection_id: object) -> None:
-    """Verification is not built yet (PR 9): the test sets the state it would reach."""
+    """The state that a verification reaches, set directly."""
     with superuser.begin() as conn:
         conn.execute(
             text(

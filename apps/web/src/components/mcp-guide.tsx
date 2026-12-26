@@ -32,7 +32,7 @@ const SECTIONS = ["what", "safety", "setup", "hosted", "tools"] as const;
 const noChanges = () => () => {}; // the page's origin never changes while it is open
 const LOCAL_SERVERS = "https://modelcontextprotocol.io/docs/develop/connect-local-servers";
 
-/** How to connect an AI agent to Atesta over MCP (public-api-docs spec, issue 334). */
+/** How to connect an AI agent to Grulla over MCP (public-api-docs spec, issue 334). */
 export function McpGuide() {
   const t = useTranslations("mcpGuide");
   const configId = useId();

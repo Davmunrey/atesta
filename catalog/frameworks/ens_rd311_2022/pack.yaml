@@ -48,7 +48,7 @@ attributes:
     - https://www.ccn-cert.cni.es/es/seguridad-al-dia/novedades-ccn-cert/13155-el-ccn-actualiza-cuatro-guias-ccn-stic-de-su-serie-800-sobre-el-esquema-nacional-de-seguridad.html
   verified_on: '2026-11-13'
   # Scope guide (requirement-register spec, issue 225): the valuation order of CCN-STIC 803
-  # (June 2025), in Atesta's own words with section and page. Never copied; a candidate.
+  # (June 2025), in Grulla's own words with section and page. Never copied; a candidate.
   scope_guide:
     axis: nivel
     category_axis: categoría
@@ -306,7 +306,7 @@ attributes:
     reviewed_by: David Muñoz
     reviewed_on: 2026-11-23
   # Maturity scale and incident file (status-report-exchange spec, issues 541 and 542). The scale,
-  # the level per category and the 95 threshold are CCN-STIC 824's; level names are Atesta's
+  # the level per category and the 95 threshold are CCN-STIC 824's; level names are Grulla's
   # summary. Incident classes and impacts are printed in CCN-STIC 844, Annex III, which asks for an
   # exact match: both kinds of dash are the annex's. Candidates until reviewed. See SOURCES.md.
   maturity_scale:

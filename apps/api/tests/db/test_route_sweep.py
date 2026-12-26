@@ -103,7 +103,7 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/pause"),
     ("DELETE", f"{ORG}/pause"),
     ("POST", f"{ORG}/trial/extension"),  # an owner's 7 more days (#720)
-    # a person's conversation with the Atesta team (#718)
+    # a person's conversation with the Grulla team (#718)
     ("GET", f"{ORG}/support"),
     ("POST", f"{ORG}/support"),
     ("POST", f"{ORG}/support/{{thread_id}}/messages"),
@@ -469,7 +469,7 @@ PUBLIC = {
     ("POST", "/api/v1/employee-reports/link"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
     ("POST", "/api/v1/unsubscribe"),
-    # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).
+    # Signed by Slack or Microsoft, with a value Grulla sealed (chat-notices spec, amendment 14).
     ("POST", "/api/v1/chat/slack/actions"),
     ("POST", "/api/v1/chat/slack/commands"),
     ("POST", "/api/v1/chat/slack/events"),
@@ -477,7 +477,7 @@ PUBLIC = {
     *TOKEN_ROUTES,
 }
 # What an auditor may write: the questions about a measure (auditor-questions spec) and to the
-# Atesta team (customer-experience spec). Adding one is a
+# Grulla team (customer-experience spec). Adding one is a
 # reviewed change to this list.
 DIALOGUE = {
     ("POST", "/api/v1/orgs/{org_id}/audit-questions"),

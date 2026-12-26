@@ -5,7 +5,7 @@ The public endpoints follow the training link's rules (training.py): the token t
 URL fragment and the request body, the API keeps only its SHA-256, and it opens one row through
 the policy assessment_token_read (ADR-012 amendment 15). What the supplier writes is untrusted
 data (rule 5): stored once, returned to members, never logged or copied into audit metadata.
-Atesta contacts nobody and decides nothing: the level is arithmetic over checked answers.
+Grulla contacts nobody and decides nothing: the level is arithmetic over checked answers.
 """
 
 import secrets

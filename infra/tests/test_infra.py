@@ -84,7 +84,7 @@ def test_managed_login_v2_with_branding() -> None:
         COGNITO["aws_cognito_managed_login_branding.web"],
         STAFF["aws_cognito_managed_login_branding.operator"],
     ):
-        # Atesta's look in both pools (#666). Cognito refuses its own values next to settings.
+        # Grulla's look in both pools (#666). Cognito refuses its own values next to settings.
         assert "use_cognito_provided_values" not in branding
         assert "branding/managed-login.json" in branding["settings"]
         assets = {(a["category"], a["color_mode"]): a["bytes"] for a in branding["asset"]}

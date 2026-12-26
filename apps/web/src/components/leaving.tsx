@@ -16,7 +16,7 @@ import { Panel } from "@atesta/ui/page-frame";
 const PROVIDERS = [["m365", "microsoft"], ["google_workspace", "google"]] as const;
 
 /** What an owner takes with them (customer-experience spec): what people read first, then the raw copies, and last
- *  how to take Atesta out of the customer's own cloud. A suspended organization keeps the two exports only. */
+ *  how to take Grulla out of the customer's own cloud. A suspended organization keeps the two exports only. */
 export function TakeAway({ org }: { org: Membership }) {
   const t = useTranslations("settings");
   const path = `/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export`;
@@ -39,7 +39,7 @@ function Dossiers({ orgId }: { orgId: string }) {
     <Link className="dashboard-button action-link" href={orgDossier(orgId, r.key)} aria-label={t("take.openDossier", { framework: r.name })}>{t("take.open")}</Link></li>);
 }
 
-/** Read-only as it is, Atesta's access is the customer's to remove, in their own console. */
+/** Read-only as it is, Grulla's access is the customer's to remove, in their own console. */
 function RemoveAccess({ orgId }: { orgId: string }) {
   const t = useTranslations("settings");
   const connections = useConnections(orgId).data ?? [];

@@ -31,8 +31,8 @@ variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-gru
 
 ## Where it stands
 
-- **Not deployed.** Everything runs on a developer's machine and in CI. The AWS environment is written
-  in `infra/` and has never been applied, and no real customer tenant has been scanned.
+- **Not deployed.** Everything runs on a developer's machine and in CI. Production on OVHcloud and the AWS
+  option are written in `infra/` and have never been applied, and no real customer tenant has been scanned.
 - **Every framework pack is a draft:** ENS, NIS2 and its Implementing Regulation, GDPR, LOPDGDD,
   DORA and seven of its technical standards, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0, ISO/IEC 27001,
   27017, 27018, 27701 and 42001, and SOC 2. Few mappings have a
@@ -52,11 +52,11 @@ apps/
   web/        Next.js + TypeScript UI: the console and the public site
   operator/, operator-web/  The Grulla team's portal: API and UI (metadata only)
   mcp/        MCP server for AI agents
-scanner/      Container image: pinned Prowler + Grulla custom checks
+scanner/      Container image: pinned Prowler and the engine that reads connector definitions
 packages/
   core/       Pure domain logic: scoring, applicability, dates, risk, file formats
   ui/         Shared web UI (@atesta/ui): tokens, fonts, shared components, CSP build step
-catalog/      Common controls and framework packs (YAML): ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001, SOC 2
+catalog/      Common controls, framework packs, connectors, evidence guides and risk methods (YAML)
 infra/        OpenTofu (OVHcloud in the EU; AWS eu-south-2)
 docs/         Start at docs/README.md: requirements, architecture, data model, tests
 docs/adr/     Architecture decision records

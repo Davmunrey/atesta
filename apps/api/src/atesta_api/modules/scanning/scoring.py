@@ -42,7 +42,7 @@ def _ingested(session: Session, scan_id: uuid.UUID) -> Scan | None:
 def _scans_as_of(session: Session, scan: Scan) -> list[uuid.UUID]:
     """This scan and the latest of every other connection that has not ended.
 
-    A disconnected or revoked connection's last scan describes a tenant Atesta no longer reads:
+    A disconnected or revoked connection's last scan describes a tenant Grulla no longer reads:
     its passes would linger and its failures could never clear (spec: active connections).
     """
     ended = ended_connection_ids(session, scan.organization_id)

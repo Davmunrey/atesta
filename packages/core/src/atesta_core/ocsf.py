@@ -1,6 +1,6 @@
 """Strict reading of Prowler's OCSF Detection Findings (scanner-connectors spec, ingest).
 
-Only the fields Atesta keeps are read; anything else is ignored. Every string is untrusted data
+Only the fields Grulla keeps are read; anything else is ignored. Every string is untrusted data
 (rule 5), and error messages name the finding and the field, never a value from the output, so
 errors and logs never carry tenant data (rule 2).
 """
@@ -24,7 +24,7 @@ type _Path = tuple[str | int, ...]
 
 
 class OcsfError(ValueError):
-    """The engine output is not what Atesta reads."""
+    """The engine output is not what Grulla reads."""
 
 
 class TenantMismatchError(ValueError):

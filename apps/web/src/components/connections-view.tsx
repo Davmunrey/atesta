@@ -33,7 +33,7 @@ const STATE: Record<string, State> = {
 type Provider = "m365" | "google_workspace";
 const PROVIDERS: Provider[] = ["m365", "google_workspace"];
 const isGoogle = (c: Connection) => c.provider === "google_workspace";
-// Google: the super admin can be named while Atesta still provisions the accounts (issue 425).
+// Google: the super admin can be named while Grulla still provisions the accounts (issue 425).
 const NAMING: ReadonlySet<string> = new Set([...ONBOARDING, "pending_provisioning"]);
 /** Ready for Verificar: M365 once signed in and consented, Google once the super admin is named, an application once its key is stored. */
 const ready = (c: Connection) => ONBOARDING.has(c.status) && (c.with_key || (isGoogle(c) ? c.google_subject_set : c.consented));
@@ -158,7 +158,7 @@ function Permissions({ orgId, connection: c }: { orgId: string; connection: Conn
 }
 
 /** Google onboarding (scanner-connectors spec, steps 2 and 3): the two delegation entries to add,
- *  then the super admin Atesta reads as. Ids and scopes come from the API; the web types none. */
+ *  then the super admin Grulla reads as. Ids and scopes come from the API; the web types none. */
 function GoogleAccess({ orgId, connection: c, admin }: { orgId: string; connection: Connection; admin: boolean }) {
   const t = useTranslations("connections");
   const detail = useConnection(orgId, c.id, true);

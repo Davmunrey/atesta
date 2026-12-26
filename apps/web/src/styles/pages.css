@@ -212,7 +212,7 @@
     :is(.sec-split, #what-we-keep) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   }
 
-  /* What Atesta can touch: three nodes joined by labelled one-way edges, drawn as the figure enters.
+  /* What Grulla can touch: three nodes joined by labelled one-way edges, drawn as the figure enters.
      The edges run down on a phone and across from 64rem. There is no edge back: no write path. */
   .sec-diagram { margin: 0; display: grid; gap: 1.5rem; view-timeline: --sec-diagram block; }
   .sec-flow { display: grid; }

@@ -17,10 +17,10 @@ export function useGuideReference() {
 }
 
 /** What an auditor is likely to ask for: the pack's checklist, a candidate until the owner signs it,
- *  each item with its guide reference (requirement-register spec, issue 226). Atesta's own words; the guide is cited, not copied.
+ *  each item with its guide reference (requirement-register spec, issue 226). Grulla's own words; the guide is cited, not copied.
  *  A reference shared by every item is stated once. Variants: a disclosure in the console's measure
  *  sheet ("row"); the dossier's, opened only while printing ("print", ui-polish spec, issue 295); open
- *  in the public sample, which names the Atesta team, never a person ("sample", issue 426). */
+ *  in the public sample, which names the Grulla team, never a person ("sample", issue 426). */
 export function ExpectedEvidence({ evidence, variant = "row" }: { evidence: Evidence; variant?: "row" | "print" | "sample" }) {
   const t = useTranslations("expectedEvidence");
   const format = useFormatter();

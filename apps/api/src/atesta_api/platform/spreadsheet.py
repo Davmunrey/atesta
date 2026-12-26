@@ -124,7 +124,7 @@ def _csv(data: bytes) -> Sheet:
 
 
 def _unquoted(cell: str) -> str:
-    """Atesta's own exports put an apostrophe before a text that a sheet would run as a formula."""
+    """Grulla's own exports put an apostrophe before a text that a sheet would run as a formula."""
     return cell[1:] if cell[:1] == "'" and cell[1:2] in tuple("=+-@\t\r") else cell
 
 

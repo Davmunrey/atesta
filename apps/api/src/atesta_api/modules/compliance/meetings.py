@@ -2,7 +2,7 @@
 decided and who approved it.
 
 A management review is a meeting with figures from the records. They are read live until the minutes
-are approved, and kept as they were from then on. Atesta draws no conclusion from them (ADR-005).
+are approved, and kept as they were from then on. Grulla draws no conclusion from them (ADR-005).
 Everything people write here is customer content: returned to members, never logged or copied into
 audit metadata.
 """

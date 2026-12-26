@@ -41,7 +41,7 @@ function Requirements({ group, open }: { group: Group; open: boolean }) {
   </details>;
 }
 
-/** /frameworks/<slug> (landing-legal amendment A8, issue 707): one framework, what Atesta does for it and its
+/** /frameworks/<slug> (landing-legal amendment A8, issue 707): one framework, what Grulla does for it and its
  *  requirements, read from its pack at build time. The same component for every framework (rule 9). */
 export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
   const t = useTranslations("frameworkPages");

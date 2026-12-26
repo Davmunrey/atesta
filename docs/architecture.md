@@ -3,7 +3,7 @@
 How the parts of Grulla fit together. Each decision and its reasons are in an
 [ADR](README.md#architecture-decisions); this page is the map between them.
 
-**What is real today:** everything below runs on a developer's machine and in CI. The AWS part is
+**What is real today:** everything below runs on a developer's machine and in CI. Production is
 written in `infra/` and has never been applied.
 
 ## The system and what surrounds it
@@ -20,7 +20,7 @@ flowchart LR
   opapi --> db
   worker[Worker] --> db
   worker --> scan[Scan container]
-  scan -->|read-only| cloud[Microsoft 365, Google Workspace]
+  scan -->|read-only| cloud[Microsoft 365, Google Workspace and 30 applications]
   scan --> files[(Evidence store)]
   worker --> files
   api --> files
@@ -34,7 +34,7 @@ flowchart LR
 | Console and public site | `apps/web` | Next.js static export: no server of its own. Talks only to its own origin | Nothing; the API checks every request |
 | API | `apps/api` | FastAPI modular monolith. Signs people in and keeps the session in sealed cookies | Tokens after signature, issuer and audience checks |
 | Worker | `apps/worker` | Background jobs from a queue kept in PostgreSQL (ADR-003) | Job arguments, which are ids only |
-| Scan container | `scanner` | One per scan (ADR-004): checks that access is read-only, then runs the pinned Prowler | Its job and its credential |
+| Scan container | `scanner` | One per scan (ADR-004): checks that access is read-only, then runs the pinned Prowler, or reads the application as its file in `catalog/connectors/` says | Its job and its credential |
 | Operator API and portal | `apps/operator`, `apps/operator-web` | The Grulla team's tool: organization metadata, never content (ADR-017) | A separate staff sign-in and database role |
 | MCP server | `apps/mcp` | Tools for AI agents, each one a call to the API (ADR-016) | The caller's own key. The hosted form is off |
 

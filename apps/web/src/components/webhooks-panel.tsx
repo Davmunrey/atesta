@@ -17,7 +17,7 @@ import { SecretOnce } from "./secret-once";
 const DELIVERY = { pending: "deliveryPending", delivered: "deliveryDelivered", failed: "deliveryFailed", cancelled: "deliveryCancelled" } as const;
 const EVERY: WebhookEvent[] = EVENT_GROUPS.flatMap((group) => [...WEBHOOK_EVENTS[group]]);
 
-/** Addresses Atesta tells about changes, and the form for a new one (api-integrators spec, part
+/** Addresses Grulla tells about changes, and the form for a new one (api-integrators spec, part
  *  B). Nothing appears while webhooks are off and none was added. */
 export function WebhooksPanel({ orgId }: { orgId: string }) {
   const t = useTranslations("integrations.webhooks");

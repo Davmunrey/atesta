@@ -16,7 +16,7 @@ const STATES = { not_screened: "impactNotScreened", not_needed: "impactNotNeeded
   proceed: "impactDecided", consult: "impactConsult", stop: "impactStop", with_controller: "impactNotNeeded" } as const satisfies Record<ActivityDetail["impact"]["state"], State>;
 
 /** The impact assessment of one activity (privacy-register spec, issue 609): the check, the assessment
- *  and the decision, each by a person. Atesta quotes the criteria and concludes nothing (ADR-005). */
+ *  and the decision, each by a person. Grulla quotes the criteria and concludes nothing (ADR-005). */
 export function ImpactPanels({ activity: a, rules, org }: { activity: ActivityDetail; rules: PrivacyRules; org: Membership }) {
   const t = useTranslations("privacy.impact");
   const query = useImpact(org.organization_id, a.id);

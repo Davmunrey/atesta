@@ -1,5 +1,5 @@
 [
-  {"name": "bug", "color": "d73a4a", "description": "Something Atesta does is wrong"},
+  {"name": "bug", "color": "d73a4a", "description": "Something Grulla does is wrong"},
   {"name": "feature", "color": "a2eeef", "description": "A new capability, specified in docs/specs first"},
   {"name": "catalog", "color": "5319e7", "description": "Framework requirements, mappings, common controls or guides"},
   {"name": "security-hardening", "color": "b60205", "description": "Strengthens a security control"},

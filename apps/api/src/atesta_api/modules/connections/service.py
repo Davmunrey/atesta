@@ -429,7 +429,7 @@ def set_google_subject(
     primary_domain: str | None,
     user_id: uuid.UUID,
 ) -> Connection | None:
-    """The super admin Atesta reads as, and the customer's primary domain (onboarding step 3).
+    """The super admin Grulla reads as, and the customer's primary domain (onboarding step 3).
 
     The domain is the email's unless the admin sits on a secondary domain (owner, 2026-11-24).
     The email is never logged or put in the audit metadata (rule 2).

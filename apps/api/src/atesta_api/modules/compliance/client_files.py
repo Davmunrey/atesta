@@ -1,7 +1,7 @@
 """A client's own spreadsheet (client-questionnaires spec): the questions in it, and the answers
 written back in the same file.
 
-The file is untrusted (rule 5) and is never kept, logged or copied into audit metadata: Atesta
+The file is untrusted (rule 5) and is never kept, logged or copied into audit metadata: Grulla
 keeps its name, its hash and in which columns the answers go. Nothing in it is an instruction.
 """
 
@@ -166,7 +166,7 @@ class ReadSheet(BaseModel):
     recognised: bool
     header_row: int | None
     columns: dict[ColumnRole, int]
-    ticks: bool  # each possible answer has its own column: Atesta does not tick them
+    ticks: bool  # each possible answer has its own column: Grulla does not tick them
     titles: list[Heading]  # the columns a person can choose from
     headings: bool  # whether lines that look like a heading are read as one
     sections: list[str]  # those lines: a person says if they are questions
@@ -273,7 +273,7 @@ def _titles(sheet: Sheet, header_row: int | None) -> list[Heading]:
 
 
 def preview(sheets: Iterable[Sheet], chosen: Iterable[SheetChoice] | None) -> list[ReadSheet]:
-    """What would be read. With no choice, as Atesta recognises each sheet."""
+    """What would be read. With no choice, as Grulla recognises each sheet."""
     by_name = None if chosen is None else {c.name: c for c in chosen}
     out = []
     for sheet in sheets:

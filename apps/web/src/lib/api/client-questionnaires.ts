@@ -89,7 +89,7 @@ export function useAnswerClientQuestion(orgId: string, id: string, questionId: s
     unwrap(api.POST(`${QUESTION}/answer`, { params: { path: { org_id: orgId, questionnaire_id: id, question_id: questionId } }, body })));
 }
 
-/** Which records answer the question: a topic, none (""), or the one Atesta recognises (null). */
+/** Which records answer the question: a topic, none (""), or the one Grulla recognises (null). */
 export function useChooseTopic(orgId: string, id: string, questionId: string) {
   return useChange(orgId, id, (topic: string | null) =>
     unwrap(api.POST(`${QUESTION}/topic`, { params: { path: { org_id: orgId, questionnaire_id: id, question_id: questionId } }, body: { topic } })));

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useId, useState } from "react";
 
-/** A secret Atesta will not show again: its text, selectable, and a copy button. */
+/** A secret Grulla will not show again: its text, selectable, and a copy button. */
 export function SecretOnce({ value, title, help, label, copy, copied, children }: {
   value: string; title: string; help: string; label: string; copy: string; copied: string; children?: ReactNode;
 }) {

@@ -51,8 +51,8 @@ Start with the question you have.
 | [ADR-019: Members sign in with Microsoft or Google through Atesta's own OpenID Connect](adr/0019-company-sign-in.md) | proposed (2026-12-24) |
 | [ADR-020: The Slack and Teams apps write their own messages and read nothing](adr/0020-chat-apps.md) | accepted (2026-12-24) |
 | [ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser](adr/0021-verifiable-copies.md) | accepted (2026-12-25) |
-| [ADR-023: Connectors are data, and the API can write a credential it cannot read](adr/0023-connector-definitions.md) | accepted (2026-12-25) |
 | [ADR-022: Production on OVHcloud, inside the EU](adr/0022-eu-hosting-ovhcloud.md) | accepted (2026-12-25) |
+| [ADR-023: Connectors are data, and the API can write a credential it cannot read](adr/0023-connector-definitions.md) | accepted (2026-12-25) |
 
 ## Feature specs
 

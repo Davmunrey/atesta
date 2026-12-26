@@ -1,5 +1,5 @@
 /*
- * Component styles shared by every Atesta web app (ADR-017; ui-package spec): buttons, fields,
+ * Component styles shared by every Grulla web app (ADR-017; ui-package spec): buttons, fields,
  * the page header and breadcrumbs, panels, badges, data tables and
  * the loading, error and empty states. Values come from tokens.css. An app imports this file
  * before its own stylesheets, so an app rule of the same specificity wins over these; no

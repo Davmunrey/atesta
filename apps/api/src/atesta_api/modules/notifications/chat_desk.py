@@ -5,7 +5,7 @@ their membership, role and the organization's standing as the web app does. `run
 asked with a neutral reply, and each platform writes it in its own format (chat_forms.py).
 
 Seeing, assigning, changing a date and reporting an incident: nothing else. Assessing, approving
-and signing stay in Atesta (ADR-005). The compliance module does the work behind `ChatDesk`, so
+and signing stay in Grulla (ADR-005). The compliance module does the work behind `ChatDesk`, so
 this module never imports it.
 """
 
@@ -149,7 +149,7 @@ class Button:
 
 @dataclass(frozen=True, slots=True)
 class Unlinked:
-    """Nobody in Atesta linked this account, or not to the organization a button named."""
+    """Nobody in Grulla linked this account, or not to the organization a button named."""
 
     organization_id: str | None = None
 

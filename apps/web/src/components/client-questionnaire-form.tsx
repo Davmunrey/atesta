@@ -16,7 +16,7 @@ import { Loading } from "@atesta/ui/page-frame";
 
 const text = (form: HTMLFormElement, name: string) => String(new FormData(form).get(name) ?? "").trim();
 
-/** Who asks, how it is called, by when, and the language Atesta proposes the texts in. */
+/** Who asks, how it is called, by when, and the language Grulla proposes the texts in. */
 export function NamesFields({ id, names, spoken = "en" }: { id: string; names?: QuestionnaireNames; spoken?: OutgoingLanguage }) {
   const t = useTranslations("clientQuestionnaires");
   return <>
@@ -101,7 +101,7 @@ export function NewClientQuestionnaire({ orgId, spoken }: { orgId: string; spoke
 
 const choiceOf = (s: ReadSheet): SheetChoice => ({ name: s.name, header_row: s.header_row, columns: s.columns, headings: s.headings });
 
-/** What Atesta would read from one sheet, and how to correct it. */
+/** What Grulla would read from one sheet, and how to correct it. */
 function Sheet({ sheet: s, taken, busy, onTake, onEdit, onRead }: {
   sheet: ReadSheet; taken: boolean; busy: boolean; onTake: (on: boolean) => void; onEdit: () => void; onRead: (choice: SheetChoice) => void;
 }) {

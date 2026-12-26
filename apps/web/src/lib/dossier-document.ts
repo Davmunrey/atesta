@@ -146,7 +146,7 @@ export function useDossierText() {
 /** Implemented with no evidence, as the home and the framework page count it (home-roles spec). */
 export const unevidenced = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented" && !r.has_evidence;
 
-/** Implemented, while the review in force of one of its controls says it is not (issue 672). Atesta
+/** Implemented, while the review in force of one of its controls says it is not (issue 672). Grulla
  *  names the contradiction; which of the two is right is for the organization to settle (ADR-005). */
 export const contradicted = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented"
   && r.controls.some((c) => c.manual && c.review !== null && !c.review.expired && c.review.status === "fail");
@@ -161,7 +161,7 @@ export const alone = (r: Requirement) => r.one_person === true;
 export const hasRow = (r: Requirement) => r.controls.length > 0 || Boolean(r.expected_evidence);
 
 export type Support = "read" | "recorded" | "none";
-/** What a measure rests on (issue 824): a check that Atesta read from a connected system, only what somebody
+/** What a measure rests on (issue 824): a check that Grulla read from a connected system, only what somebody
  *  or another tool recorded, or nothing. A copy issued before says it too: it is all in its controls. */
 export function supportOf(r: Requirement): Support {
   if (r.controls.some((c) => !c.manual && (c.observed_status === "pass" || c.observed_status === "fail"))) return "read";
