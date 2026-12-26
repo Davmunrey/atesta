@@ -172,7 +172,7 @@ test("a training link is confirmed without an account, and an incident is record
   await expect(page.getByText("Incident closed. The evidence is recorded on the incident handling control.")).toBeVisible();
 });
 
-test("a guided training says who is missing, and what an employee reports becomes an incident", async ({ page, browser }) => {
+test("a guided training says who is missing, through the real API", async ({ page, browser }) => {
   const org = await createOrganization(page);
   await page.goto(`/app/training-people?org=${org}`);
   await page.getByRole("button", { name: "Add people", exact: true }).click();
@@ -217,7 +217,10 @@ test("a guided training says who is missing, and what an employee reports become
   await expect(page.getByText("1 person missing. 1 confirmed only through the shared link.")).toBeVisible();
   await expect(page.getByText("2 attempts", { exact: true })).toBeVisible();
   await expectSound(page, "who is missing");
+});
 
+test("what an employee reports without an account becomes an incident, through the real API", async ({ page, browser }) => {
+  const org = await createOrganization(page);
   await page.goto(`/app/incidents?org=${org}`);
   await page.getByRole("button", { name: "Create the link" }).click();
   const report = await page.getByLabel("Link to report something").inputValue();

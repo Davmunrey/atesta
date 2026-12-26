@@ -204,6 +204,7 @@ existed are recorded in the merged pull requests up to #110.
 - **Connectors cope better with answers that a vendor does not document.** (#839) An unexpected answer is tried again instead of ending the verification, and Google Cloud and Azure say in full what their verification covers.
 - **A new framework no longer switches itself on for an organization that already chose its own.** (#840) It waits under Frameworks until someone chooses it. Whoever never chose still follows them all.
 - **"Next task" no longer moves away when you go to press it.** After finishing a task from its panel, the form closes at once instead of a moment later. (#849)
+- **The browser test of guided training no longer runs out of time on a slow machine.** (#860) It covered two journeys in one test. Each now has its own, with the same steps and checks.
 
 ## v2026.12.1 (2026-12-25)
 
