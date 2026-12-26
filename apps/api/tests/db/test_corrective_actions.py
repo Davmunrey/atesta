@@ -221,7 +221,7 @@ def test_nobody_is_reminded_of_an_action_in_a_framework_the_plan_no_longer_grant
 
     assert seen() == (1, 1)
     grants = billing.parse_grants(
-        {"plans": {"starter": {}, "pro": {}, "business": {}}}, frozenset({pack})
+        {"plans": {"under_20": {}, "from_20_to_49": {}, "from_50": {}}}, frozenset({pack})
     )
     monkeypatch.setattr(billing, "_grants", lambda: grants)
     assert seen() == (0, 0)

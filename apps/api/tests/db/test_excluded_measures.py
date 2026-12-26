@@ -3,6 +3,7 @@
 import uuid
 from datetime import timedelta
 
+import pytest
 from atesta_api.modules.compliance.api import due_items, weekly_compliance
 from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
@@ -83,6 +84,7 @@ def test_a_finished_measure_raises_no_reminder_until_it_gets_worse(
         assert reminded() is expected
 
 
+@pytest.mark.usefixtures("small_plan_limited")
 def test_a_measure_outside_the_plan_raises_no_reminder(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], pack: str
 ) -> None:
@@ -104,5 +106,5 @@ def test_a_measure_outside_the_plan_raises_no_reminder(
         return len(daily), week.due_soon
 
     assert reminded() == (1, 1)
-    _plan(superuser, org, "starter")
+    _plan(superuser, org, "under_20")
     assert reminded() == (0, 0)

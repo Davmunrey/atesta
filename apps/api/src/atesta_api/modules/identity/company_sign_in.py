@@ -7,6 +7,7 @@ administrator can set it to any address. Nothing here logs a token, a code or an
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal, Protocol
 
 import httpx
@@ -51,6 +52,11 @@ def sign_in_method(subject: str) -> SignInMethod:
     if subject.startswith("microsoft:"):
         return "microsoft"
     return "google" if subject.startswith("google:") else "email"
+
+
+def shut_out(company_only_since: datetime | None, subject: str) -> bool:
+    """Whether an organization that asks for Microsoft or Google refuses this account."""
+    return company_only_since is not None and sign_in_method(subject) == "email"
 
 
 def _require_second_factor(claims: dict[str, Any]) -> None:

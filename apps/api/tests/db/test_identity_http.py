@@ -90,6 +90,7 @@ def test_create_org_makes_caller_owner_and_audits(client: TestClient, superuser:
             "organization_locale": "en",  # of what goes out: English by default
             "closure_origin": None,
             "paused_at": None,
+            "company_sign_in_only": False,
             "suspended": False,
             "suspended_at": None,
             "suspension_reason": None,

@@ -1020,10 +1020,11 @@
         "type": "string"
       },
       "Plan": {
+        "description": "By the size of the organization's staff, never by its people in Grulla.",
         "enum": [
-          "starter",
-          "pro",
-          "business"
+          "under_20",
+          "from_20_to_49",
+          "from_50"
         ],
         "title": "Plan",
         "type": "string"
@@ -2210,9 +2211,9 @@
               "anyOf": [
                 {
                   "enum": [
-                    "starter",
-                    "pro",
-                    "business",
+                    "under_20",
+                    "from_20_to_49",
+                    "from_50",
                     "default"
                   ],
                   "type": "string"
@@ -2855,7 +2856,7 @@
     },
     "/api/v1/plans": {
       "get": {
-        "description": "What the plan editor offers: plans with their limits, features and frameworks, and\nevery add-on, with the frameworks a framework add-on grants (issue 495).",
+        "description": "What the plan editor offers: plans with their limits, features and frameworks, and\nthe add-ons that some plan lacks, with the frameworks a framework add-on grants (issue 495).",
         "operationId": "plans_api_v1_plans_get",
         "responses": {
           "200": {

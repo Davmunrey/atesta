@@ -90,7 +90,7 @@ def _replan(superuser: Engine, org: str, plan: str | None) -> None:
 @pytest.fixture
 def published(client: TestClient, superuser: Engine, held: dict[str, Any]) -> dict[str, Any]:
     org, root = held["org"], held["root"]
-    _plan(superuser, org, "business")
+    _plan(superuser, org, "from_50")
     picked = {
         "intro": "We look after what you trust us with.",
         "contact_email": "security@example.com",
@@ -108,7 +108,7 @@ def published(client: TestClient, superuser: Engine, held: dict[str, Any]) -> di
 def test_nothing_is_picked_or_public_beforehand(
     client: TestClient, superuser: Engine, held: dict[str, Any]
 ) -> None:
-    _plan(superuser, held["org"], "business")
+    _plan(superuser, held["org"], "from_50")
     org, root = held["org"], held["root"]
     first = page(client, org, root)
     assert (first["version"], first["published"], first["address"]) == (0, False, None)
@@ -148,7 +148,7 @@ def test_a_trial_prepares_the_page_and_publishes_only_with_a_plan(
     )
     refused(public(client, saved["address"]), *NOT_FOUND)
     assert events(superuser, org, "trust_page.published") == 0
-    _plan(superuser, org, "business")
+    _plan(superuser, org, "from_50")
     assert page(client, org, root)["can_publish"] is True
     ok(act(client, org, root, "publish", {"version": 1}), 200)
     assert public(client, saved["address"]).status_code == 200
@@ -276,7 +276,7 @@ def test_a_version_somebody_replaced_is_neither_saved_nor_published(
     client: TestClient, superuser: Engine, held: dict[str, Any]
 ) -> None:
     org, root = held["org"], held["root"]
-    _plan(superuser, org, "business")
+    _plan(superuser, org, "from_50")
     ok(save(client, org, root, 0, intro="One"), 200)
     refused(save(client, org, root, 0, intro="Two"), 409, "compliance.trust_page_changed")
     ok(save(client, org, held["subs"]["owner"], 1, intro="Three"), 200)
@@ -300,11 +300,16 @@ def test_withdrawing_and_a_new_address_work_at_once(
 
 @pytest.mark.parametrize("why", ["suspended", "paused", "no plan", "plan"])
 def test_a_stopped_organization_shows_no_page(
-    client: TestClient, superuser: Engine, published: dict[str, Any], why: str
+    client: TestClient,
+    superuser: Engine,
+    published: dict[str, Any],
+    why: str,
+    request: pytest.FixtureRequest,
 ) -> None:
     org = published["org"]
     if why == "plan":
-        _replan(superuser, org, "starter")
+        request.getfixturevalue("small_plan_limited")
+        _replan(superuser, org, "under_20")
         response = call(client, "GET", org, published["root"], "trust-page", None)
         assert (response.status_code, response.json()["detail"]["code"]) == (
             403,

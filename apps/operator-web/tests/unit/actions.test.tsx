@@ -11,7 +11,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const org = {
   id: "o-1", name: "Clínica Norte S.L.", created_at: "2026-10-01T10:00:00Z", trial_ends_at: "2026-12-01T10:00:00Z", trial_ended: false,
   last_activity: null, state: "active", suspended_at: null, suspension_reason: null, closure: null, erasure: null,
-  plan: { plan: "business", default: true, addons: [], note: "", updated_at: null }, billing: null,
+  plan: { plan: "from_50", default: true, addons: [], note: "", updated_at: null }, billing: null,
   members: {}, pending_invitations: 0, connections: { by_provider: {}, health: "none", in_use: 0, limit: null },
   scans: { last_30_days: {}, last_finished: null }, api_keys: 0, api_calls_30_days: 0,
 };

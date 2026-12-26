@@ -61,12 +61,11 @@
       "closing": "Closing"
     },
     "plans": {
-      "starter": "Starter",
-      "pro": "Pro",
-      "business": "Business",
-      "default": "Default (no plan set)"
+      "under_20": "Fewer than 20 people",
+      "from_20_to_49": "20 to 49 people",
+      "from_50": "50 people or more",
+      "default": "No plan set"
     },
-    "defaultPlan": "{plan} (default)",
     "health": {
       "ok": "Healthy",
       "attention": "Needs attention",
@@ -228,10 +227,12 @@
     "title": "Change the plan",
     "plan": "Plan",
     "plans": {
-      "starter": "Starter",
-      "pro": "Pro",
-      "business": "Business"
+      "under_20": "Fewer than 20 people",
+      "from_20_to_49": "20 to 49 people",
+      "from_50": "50 people or more"
     },
+    "planHint": "How many people work in the organization, not how many use Grulla. Every plan has every framework and feature.",
+    "choose": "Choose the size of its staff",
     "addons": "Add-ons",
     "features": {
       "daily_monitoring": "Daily monitoring",

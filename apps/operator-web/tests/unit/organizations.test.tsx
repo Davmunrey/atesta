@@ -12,18 +12,18 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), useSearchPar
 beforeEach(() => { search = ""; replace.mockReset(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-const row = (n: number, extra: object = {}) => ({ id: `o-${n}`, name: `Organization ${n}`, state: "active", plan: "business", plan_default: true,
+const row = (n: number, extra: object = {}) => ({ id: `o-${n}`, name: `Organization ${n}`, state: "active", plan: "from_50", plan_default: true,
   members: 3, health: "ok", last_activity: "2026-11-20T10:00:00Z", created_at: "2026-11-01T10:00:00Z", ...extra });
 const page = (rows: object[], total = rows.length, n = 1) => ({ rows, total, page: n, page_size: 50 });
 
 it("lists organizations with their state, plan, members, connections and last activity", async () => {
-  const requests = stubApi({ "GET /api/v1/organizations": [200, page([row(1), row(2, { state: "suspended", plan: "pro", plan_default: false, health: "attention", last_activity: null })])] });
+  const requests = stubApi({ "GET /api/v1/organizations": [200, page([row(1), row(2, { state: "suspended", plan: "from_20_to_49", plan_default: false, health: "attention", last_activity: null })])] });
   renderWithProviders(<OrganizationList />);
   const table = within(await screen.findByRole("region", { name: "Organizations found" }));
   expect(table.getByRole("link", { name: "Organization 1" }).getAttribute("href")).toBe("/organization?id=o-1");
-  expect(table.getByText("Business (default)")).toBeTruthy();
+  expect(table.getByText("No plan set")).toBeTruthy();
   const suspended = table.getByRole("row", { name: /Organization 2/ });
-  for (const text of ["Suspended", "Pro", "Needs attention", "No activity"]) expect(within(suspended).getByText(text)).toBeTruthy();
+  for (const text of ["Suspended", "20 to 49 people", "Needs attention", "No activity"]) expect(within(suspended).getByText(text)).toBeTruthy();
   expect(suspended.querySelector('.badge[data-severity="overdue"]')?.textContent).toBe("Suspended");
   expect(new URL(requests[0]!.url).search).toBe("?sort=name&page=1");
 });
@@ -69,7 +69,7 @@ const detail = {
   id: "o-1", name: "Clínica Norte S.L.", created_at: "2026-10-01T10:00:00Z", trial_ends_at: "2026-10-15T10:00:00Z", trial_ended: true,
   last_activity: null, state: "suspended", suspended_at: "2026-11-20T09:00:00Z", suspension_reason: "non_payment",
   closure: { requested_at: "2026-11-21T09:00:00Z", origin: "operator", erase_after: "2026-12-21T09:00:00Z" },
-  plan: { plan: "business", default: true, addons: [], note: "", updated_at: null },
+  plan: { plan: "from_50", default: true, addons: [], note: "", updated_at: null },
   billing: { view: "summary", legal_name: "Clínica Norte Sociedad Limitada", complete: false },
   members: { owner: 1, auditor: 2, admin: 0 }, pending_invitations: 1,
   connections: { by_provider: { m365: { active: 1, incomplete: 1 } }, health: "attention", in_use: 2, limit: 1 },

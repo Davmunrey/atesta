@@ -327,7 +327,7 @@ INSERT INTO assessment_proposals (id, organization_id, framework_key, requiremen
   FROM api_tokens WHERE organization_id = :o;
 INSERT INTO api_token_usage (id, organization_id, token_id, method, route)
   SELECT gen_random_uuid(), :o, id, 'GET', '/api/v1/key' FROM api_tokens WHERE organization_id = :o;
-INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'starter');
+INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'under_20');
 INSERT INTO billing_profiles (organization_id, legal_name) VALUES (:o, 'Legal');
 INSERT INTO notification_preferences (organization_id, user_id, kind, enabled)
   VALUES (:o, :u, 'weekly_summary', false);

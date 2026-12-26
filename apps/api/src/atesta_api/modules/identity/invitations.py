@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.access import check_end_date, end_of
 from atesta_api.modules.identity.cognito import IdentityProvider
+from atesta_api.modules.identity.company_sign_in import shut_out
 from atesta_api.modules.identity.context import (
     ContextReason,
     enter_invitation_context,
@@ -272,15 +273,18 @@ def _still_open(session: Session, found: ColumnElement[bool]) -> Invitation:
     return invitation
 
 
-def _sent_by(session: Session, invitation: Invitation, invited: uuid.UUID | None) -> User:
-    """Who sent it, while they may still invite; the organization's context is entered."""
+def _sent_by(session: Session, invitation: Invitation, invited: User | None) -> User:
+    """Who sent it, while they may still invite and the person, once signed in, may enter; the
+    organization's context is entered."""
     org_id, role = invitation.organization_id, Role(invitation.role)
     enter_org_context(session, org_id, ContextReason.INVITATION)
     if is_suspended(session, org_id):  # the person sees the suspension notice (owner, 2026-11-24)
         raise error(403, "identity.organization_suspended")
     if is_stopped(session, org_id):  # paused by its owner: read-only, so nobody joins
         raise error(403, "identity.organization_paused")
-    people = {invitation.invited_by} if invited is None else {invitation.invited_by, invited}
+    if invited is not None and shut_out(_company_only_since(session, org_id), invited.cognito_sub):
+        raise error(403, "identity.company_sign_in_required")
+    people = {invitation.invited_by} | ({invited.id} if invited else set())
     roles = dict(
         session.execute(
             select(Membership.user_id, Membership.role).where(
@@ -288,12 +292,18 @@ def _sent_by(session: Session, invitation: Invitation, invited: uuid.UUID | None
             )
         ).all()
     )
-    if invited in roles:
+    if invited is not None and invited.id in roles:
         raise error(409, "identity.already_member")
     inviter = roles.get(invitation.invited_by)
     if inviter is None or RANK[Role(inviter)] < max(RANK[role], RANK[Role.ADMIN]):
         raise error(410, "identity.invitation_invalid")  # inviter removed or demoted
     return session.execute(select(User).where(User.id == invitation.invited_by)).scalar_one()
+
+
+def _company_only_since(session: Session, org_id: uuid.UUID) -> datetime | None:
+    return session.scalar(
+        select(Organization.company_sign_in_since).where(Organization.id == org_id)
+    )
 
 
 def _mine(
@@ -319,7 +329,7 @@ def _mine(
         raise error(403, "identity.email_unverified")
     if normalize_email(user.email) != normalize_email(invitation.email):
         raise error(403, "identity.email_mismatch")
-    return invitation, _sent_by(session, invitation, caller.user_id)
+    return invitation, _sent_by(session, invitation, user)
 
 
 class Preview(BaseModel):
@@ -335,6 +345,7 @@ class Offer(Preview):
 
 class LinkPreview(Preview):
     sent_to: str  # masked: enough to know which account to sign in with
+    company_sign_in_only: bool  # an account with email and password would be refused
 
 
 def _preview(session: Session, invitation: Invitation, sender: User) -> Preview:
@@ -362,7 +373,12 @@ def read_invitation_link(body: AcceptIn, session: DbSession) -> LinkPreview:
     enter_invitation_context(session, digest)
     invitation = _still_open(session, Invitation.token_sha256 == digest)
     offer = _preview(session, invitation, _sent_by(session, invitation, None))
-    return LinkPreview(**offer.model_dump(), sent_to=_masked(invitation.email))
+    since = _company_only_since(session, invitation.organization_id)
+    return LinkPreview(
+        **offer.model_dump(),
+        sent_to=_masked(invitation.email),
+        company_sign_in_only=since is not None,
+    )
 
 
 @accept_router.post("/invitations/preview")
@@ -395,9 +411,10 @@ def my_invitations(caller: CurrentCaller, session: DbSession) -> list[Offer]:
     for invitation_id in ids:
         with read_only_transaction() as own:
             enter_user_context(own, caller.sub, caller.user_id)
+            me = own.get_one(User, caller.user_id)
             try:
                 invitation = _still_open(own, Invitation.id == invitation_id)
-                offer = _preview(own, invitation, _sent_by(own, invitation, caller.user_id))
+                offer = _preview(own, invitation, _sent_by(own, invitation, me))
             except HTTPException:
                 continue
             offers.append(Offer(id=invitation_id, **offer.model_dump()))

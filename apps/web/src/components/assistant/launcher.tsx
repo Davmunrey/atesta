@@ -7,7 +7,7 @@ import { BrandMark } from "@atesta/ui/brand-mark";
 import { Icon } from "@atesta/ui/icons";
 import { useMe } from "@/components/auth-gate";
 import { useUnread } from "@/lib/api/support";
-import { selectOrg } from "@/lib/org";
+import { selectOrg, shutOut } from "@/lib/org";
 import type { Surface } from "./panel";
 
 const Panel = lazy(() => import("./panel"));
@@ -59,7 +59,8 @@ function forgetHelp() {
 export function AppAssistant() {
   const params = useSearchParams();
   const me = useMe();
-  const orgId = selectOrg(me.memberships, params.get("org"))?.organization_id ?? null;
+  const org = selectOrg(me.memberships, params.get("org"));
+  const orgId = org && !shutOut(org, me.sign_in) ? org.organization_id : null;
   const { unread } = useUnread(orgId, me.id);
   return <AssistantLauncher key={orgId} surface="app" orgId={orgId} unread={unread.length} openTeam={params.get("help") === "team"} />;
 }

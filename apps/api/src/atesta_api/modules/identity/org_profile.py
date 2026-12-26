@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import billing_profile
 from atesta_api.modules.identity.brand import current_brand
+from atesta_api.modules.identity.company_sign_in import shut_out
 from atesta_api.modules.identity.deps import Member, error, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
@@ -101,16 +102,32 @@ def organization_created_at(session: Session, organization_id: uuid.UUID) -> dat
 
 
 def recipients(
-    session: Session, organization_id: uuid.UUID, roles: frozenset[Role]
+    session: Session,
+    organization_id: uuid.UUID,
+    roles: frozenset[Role],
+    *,
+    even_shut_out: bool = False,
 ) -> list[Recipient]:
-    """Members with these roles and their email, in a stable order."""
+    """Members with these roles and their email, in a stable order. Who cannot enter for how they
+    sign in is told nothing (company-sign-in spec), unless `even_shut_out` asks for them too."""
     rows = session.execute(
-        select(User.id, User.email, Membership.role)
+        select(
+            User.id,
+            User.email,
+            User.cognito_sub,
+            Membership.role,
+            Organization.company_sign_in_since,
+        )
         .join(Membership, Membership.user_id == User.id)
+        .join(Organization, Organization.id == Membership.organization_id)
         .where(Membership.organization_id == organization_id, Membership.role.in_(list(roles)))
         .order_by(User.email)
     ).all()
-    return [Recipient(user_id=r.id, email=str(r.email), role=Role(r.role)) for r in rows]
+    return [
+        Recipient(user_id=r.id, email=str(r.email), role=Role(r.role))
+        for r in rows
+        if even_shut_out or not shut_out(r.company_sign_in_since, r.cognito_sub)
+    ]
 
 
 @router.put("/locale")

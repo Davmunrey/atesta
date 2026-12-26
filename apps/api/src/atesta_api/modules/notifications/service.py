@@ -124,7 +124,7 @@ def _audience(session: Session, notice: PendingNotice) -> list[Recipient]:
     owners = frozenset({Role.OWNER})
     if notice.kind is not ServiceNoticeKind.SUPPORT_ANSWERED:
         roles = owners | {Role.ADMIN} if notice.kind in _TO_ADMINS_TOO else owners
-        return recipients(session, notice.organization_id, roles)
+        return recipients(session, notice.organization_id, roles, even_shut_out=True)
     asked = session.scalar(
         select(SupportThread.opened_by)
         .join(SupportMessage, SupportMessage.thread_id == SupportThread.id)

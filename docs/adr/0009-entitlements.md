@@ -42,3 +42,15 @@ facturación"), relayed by the coordinator.
   entitlements service.
 - **Consequence:** no payment provider joins the subprocessor list, and no billing webhook or
   public billing endpoint exists.
+
+## Amendment 4 (proposed 2026-12-26, #845): a plan is the size of the staff
+Status: proposed. The owner decided the substance on 2026-12-25 ("Perfecto tira adelante").
+Accepting the amendment is the owner's call.
+
+- **Plans:** `under_20`, `from_20_to_49` and `from_50`, by how many people work in the
+  organization. They replace `starter`, `pro` and `business`.
+- **Contents:** each has every framework, also one added later, every feature and no limit of
+  connections. Amendment 2's default stays, with everything; no size is assumed for an
+  organization with no plan set.
+- **What stays:** `billing.api` is still the one place that decides access, and framework grants
+  are still data. A limit or an add-on would be configuration, as before.

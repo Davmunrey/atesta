@@ -178,15 +178,21 @@ def test_set_subscription_upserts_and_returns_the_previous_plan(seed: Session) -
     target = org(seed, "Plan")
     session = as_operator(seed)
     assert subscriptions_for(session, [target]) == {}  # no row: DEFAULT_PLAN applies
-    assert set_subscription(session, target, Plan.STARTER, frozenset(), "contract 1") is None
+    assert set_subscription(session, target, Plan.UNDER_20, frozenset(), "contract 1") is None
     addon = sorted(known_addons())[0]
-    previous = set_subscription(session, target, Plan.PRO, frozenset({addon}), "contract 2")
-    assert previous == Plan.STARTER
+    previous = set_subscription(
+        session, target, Plan.FROM_20_TO_49, frozenset({addon}), "contract 2"
+    )
+    assert previous == Plan.UNDER_20
     row = subscriptions_for(session, [target])[target]
-    assert (row.plan, row.addons, row.note) == (Plan.PRO, frozenset({addon}), "contract 2")
+    assert (row.plan, row.addons, row.note) == (
+        Plan.FROM_20_TO_49,
+        frozenset({addon}),
+        "contract 2",
+    )
     with pytest.raises(UnknownAddonError):
-        set_subscription(session, target, Plan.PRO, frozenset({"not_an_addon"}), "x")
-    assert DEFAULT_PLAN == Plan.BUSINESS
+        set_subscription(session, target, Plan.FROM_20_TO_49, frozenset({"not_an_addon"}), "x")
+    assert DEFAULT_PLAN == Plan.FROM_50
 
 
 def test_known_addons_are_features_and_framework_addons() -> None:

@@ -16,10 +16,10 @@ export function HealthBadge({ health }: { health: Health }) {
   return <Badge state={HEALTH[health]}>{useTranslations("organizations.health")(health)}</Badge>;
 }
 
-/** "Pro", or "Business (default)" when the organization has no plan set yet. */
+/** "20 to 49 people", or "No plan set": the default the API names says nothing about its size. */
 export function PlanName({ plan, isDefault }: { plan: string; isDefault: boolean }) {
   const t = useTranslations("organizations");
-  return <>{isDefault ? t("defaultPlan", { plan: t(`plans.${plan}`) }) : t(`plans.${plan}`)}</>;
+  return <>{t(`plans.${isDefault ? "default" : plan}`)}</>;
 }
 
 /** A feature add-on by its name; a framework add-on (a pack id) as the identifier it is. */

@@ -79,7 +79,8 @@ def test_an_organization_with_a_plan_has_no_trial_to_extend(
     ends_in(superuser, org, 1)
     with superuser.begin() as conn:
         conn.execute(
-            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'pro')"), {"o": org}
+            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'from_20_to_49')"),
+            {"o": org},
         )
     assert extend(client, org, subs["owner"]) == (409, "identity.trial_extension_closed")
 

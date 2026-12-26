@@ -58,9 +58,9 @@ def test_the_plan_editor_lists_plans_and_add_ons(
     client: TestClient, billing_staff: dict[str, str]
 ) -> None:
     body = client.get("/api/v1/plans", headers=billing_staff).json()
-    assert [p["plan"] for p in body["plans"]] == ["starter", "pro", "business"]
-    assert body["plans"][0]["connector_limit"] == 1 and body["plans"][2]["connector_limit"] is None
-    assert "trust_center" in body["addons"]
+    assert [p["plan"] for p in body["plans"]] == ["under_20", "from_20_to_49", "from_50"]
+    assert {p["connector_limit"] for p in body["plans"]} == {None}
+    assert body["addons"] == []  # every plan has every feature: nothing to add
 
 
 def test_the_plan_editor_lists_the_frameworks_plans_yaml_grants(
@@ -95,22 +95,31 @@ def test_setting_a_plan_upserts_and_writes_both_trails(
 ) -> None:
     o = seed.org(superuser, "Plan")
     url = f"/api/v1/organizations/{o.id}/subscription"
-    first = client.put(url, json={"plan": "starter", "reason": "Signed"}, headers=billing_staff)
-    assert first.json() == {"plan": "starter", "previous_plan": None, "addons": []}
+    first = client.put(url, json={"plan": "under_20", "reason": "Signed"}, headers=billing_staff)
+    assert first.json() == {"plan": "under_20", "previous_plan": None, "addons": []}
     second = client.put(
         url,
-        json={"plan": "pro", "addons": ["trust_center"], "note": "Annual", "reason": "Upsell"},
+        json={
+            "plan": "from_20_to_49",
+            "addons": ["trust_center"],
+            "note": "Annual",
+            "reason": "Upsell",
+        },
         headers=billing_staff,
     )
-    assert second.json() == {"plan": "pro", "previous_plan": "starter", "addons": ["trust_center"]}
+    assert second.json() == {
+        "plan": "from_20_to_49",
+        "previous_plan": "under_20",
+        "addons": ["trust_center"],
+    }
     with Session(superuser) as session:  # what the customer API reads on its next request
-        assert entitlements(session, o.id).plan is Plan.PRO
+        assert entitlements(session, o.id).plan is Plan.FROM_20_TO_49
     events = customer_events(superuser, o.id)
     assert [e.action for e in events] == ["operator.plan_changed"] * 2
     assert events[1].actor_user_id is None
     assert events[1].metadata == {
-        "plan": "pro",
-        "previous_plan": "starter",
+        "plan": "from_20_to_49",
+        "previous_plan": "under_20",
         "addons": "trust_center",
     }
     rows = operator_rows(superuser, "operator.plan_changed", o.id)
@@ -123,7 +132,7 @@ def test_setting_a_plan_upserts_and_writes_both_trails(
 
 @pytest.mark.parametrize(
     "body",
-    [{"plan": "enterprise"}, {"plan": "pro", "addons": ["unknown_addon"]}],
+    [{"plan": "enterprise"}, {"plan": "from_20_to_49", "addons": ["unknown_addon"]}],
     ids=["unknown plan", "unknown add-on"],
 )
 def test_an_unknown_plan_or_add_on_is_422(
@@ -145,7 +154,9 @@ def test_every_write_needs_a_reason_of_1_to_500_characters(
     client: TestClient, superuser: Engine, admin: dict[str, str], reason: str | None
 ) -> None:
     o = seed.org(superuser, "Reason")
-    body: dict[str, Any] = {"plan": "pro"} if reason is None else {"plan": "pro", "reason": reason}
+    body: dict[str, Any] = (
+        {"plan": "from_20_to_49"} if reason is None else {"plan": "from_20_to_49", "reason": reason}
+    )
     response = client.put(f"/api/v1/organizations/{o.id}/subscription", json=body, headers=admin)
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "request.invalid"
@@ -238,7 +249,10 @@ def test_a_write_to_an_unknown_organization_is_404(
     client: TestClient, billing_staff: dict[str, str]
 ) -> None:
     for url, body in (
-        (f"/api/v1/organizations/{uuid.uuid4()}/subscription", {"plan": "pro", "reason": "x"}),
+        (
+            f"/api/v1/organizations/{uuid.uuid4()}/subscription",
+            {"plan": "from_20_to_49", "reason": "x"},
+        ),
         (f"/api/v1/organizations/{uuid.uuid4()}/billing-profile", VALID),
     ):
         response = client.put(url, json=body, headers=billing_staff)
@@ -262,7 +276,7 @@ def test_both_trails_and_the_write_commit_together_or_not_at_all(
     failing = TestClient(client.app, base_url="https://testserver", raise_server_exceptions=False)
     response = failing.put(
         f"/api/v1/organizations/{o.id}/subscription",
-        json={"plan": "starter", "reason": "x"},
+        json={"plan": "under_20", "reason": "x"},
         headers=billing_staff,
     )
     assert response.status_code == 500

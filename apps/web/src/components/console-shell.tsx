@@ -14,7 +14,7 @@ import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
 import { Loading } from "@atesta/ui/page-frame";
-import { type Membership, orgAccessReviews, orgActivity, orgAssets, orgAuditQuestions, orgAudits, orgClientQuestionnaires, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRecords, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, orgTrust, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAssets, orgAuditQuestions, orgAudits, orgClientQuestionnaires, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPlan, orgPolicies, orgPrivacy, orgRecords, orgRehearsals, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, orgTrust, selectOrg, shutOut } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { TopbarBrand } from "./brand";
 import { useMe } from "./auth-gate";
@@ -22,6 +22,7 @@ import { Icon } from "@atesta/ui/icons";
 import { SiteFooter } from "./site-footer";
 import { PausedNotice } from "./leaving";
 import { NextInQueue, QueueList, useQueue } from "./queue";
+import { CompanyOnlyView } from "./company-only";
 import { FromQueueProvider, type Opened } from "./queue-place";
 import { SuspendedView } from "./suspended-view";
 import { addressOf, useQueuePlace } from "./use-queue-place";
@@ -167,7 +168,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const a = useTranslations("app");
   const q = useTranslations("queue");
   const c = useTranslations("console");
-  const { memberships, email } = useMe();
+  const { memberships, email, sign_in } = useMe();
   const pathname = usePathname();
   const params = useSearchParams();
   const org = selectOrg(memberships, params.get("org"));
@@ -176,7 +177,9 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.
   const suspended = inOrg && Boolean(org.suspended);
-  const navigable = inOrg && !suspended;
+  // An organization that asks for Microsoft or Google (company-sign-in spec) does the same with other accounts.
+  const refused = inOrg && shutOut(org, sign_in);
+  const navigable = inOrg && !suspended && !refused;
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
   const menuSettled = useMenuSettled(navigable ? org : null);
@@ -221,8 +224,8 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
       {worker ? <Link href={orgNotifications(worker.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
       <Link href="/app/account" className="account-link">{a("accountLink")}</Link>
     </AccountMenu></>}
-    notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>
-    {org && replaced ? <SuspendedView org={org} /> : <>
+    notices={org && inOrg && !refused ? <Notices org={org} /> : null} footer={<SiteFooter />}>
+    {org && refused ? <CompanyOnlyView org={org} /> : org && replaced ? <SuspendedView org={org} /> : <>
       {phase === "waiting" ? <div className="page-loading"><Loading /></div> : null}
       <PageShownProvider value={phase === "shown"}>
         <div className="page-content" data-phase={phase} inert={phase === "waiting"}>{children}</div>

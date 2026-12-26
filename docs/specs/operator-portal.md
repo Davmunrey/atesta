@@ -69,7 +69,7 @@ system").
    - **Search:** by name (case-insensitive substring) or by exact organization id.
    - **Filters:**
      - state (`active`, `suspended`, `closing`);
-     - plan (`starter`, `pro`, `business`, or "default", meaning no subscription row);
+     - plan (`under_20`, `from_20_to_49`, `from_50`, or "default", meaning no subscription row);
      - connection health "needs attention";
      - billing details missing.
    - **Sort:** by name, created date or last activity.
@@ -137,7 +137,7 @@ grant list; nothing else is readable.
 | State | `active`; `suspended` when `suspended_at` is set; `closing` when `closure_requested_at` is set (both can hold) | all |
 | Suspended since, reason | `organizations.suspended_at`, `suspension_reason` | all |
 | Closure: started, by whom, erase date | `closure_requested_at`, `closure_origin` (`owner` or `operator`), `closure_requested_at` + 30 days (`identity` closure grace) | all |
-| Plan | `subscriptions.plan`; "default (`business`)" when there is no row, from `billing.api.DEFAULT_PLAN` | all |
+| Plan | `subscriptions.plan`; "No plan set" when there is no row (#845); the API still names `billing.api.DEFAULT_PLAN` | all |
 | Add-ons | `subscriptions.addons` | all |
 | Plan note, set at | `subscriptions.note`, `subscriptions.updated_at` | all |
 | Billing legal name, completeness | `billing_profiles.legal_name`; complete when every required field is set | all |
@@ -324,7 +324,7 @@ Amended 2026-11-24 where the text above was ambiguous or did not fit the code:
     `record_operator`, both in the request's transaction with the same request id.
 - **Plan and billing details (#477):**
   - **`GET /plans`** (admin, billing) is added: the plan editor's plans, their connector limits
-    and features, and every known add-on. Since #495 it also returns the frameworks each plan and each
+    and features, and the add-ons that some plan lacks (#845; none today). Since #495 it also returns the frameworks each plan and each
     framework add-on grants (`frameworks`, `framework_addons`), with `levels` when the grant is
     limited, read from `catalog/plans.yaml` through `billing.api`.
   - **Plan note:** `PUT .../subscription` takes an optional `note` (at most 500 characters),
@@ -418,7 +418,8 @@ Amended 2026-11-25 where the text above was ambiguous or did not fit the code:
 - **Plan and billing details (#489):** `/organization/plan?id=` and `/organization/billing?id=`,
   reached from the detail's Plan and Billing panels, shown only to admin and billing. The plan
   editor previews the connector limit and the features and frameworks gained or lost (#495). A
-  framework that stays with fewer levels is listed as lost, with the levels that remain. The
+  framework that stays with fewer levels is listed as lost, with the levels that remain. With no plan
+  set it proposes none: staff choose the size (#845). The
   billing form is prefilled from the
   detail (no second read, so no second `billing_profile.viewed`), sends empty fields as null, and
   marks the field a 422 `operator.invalid_field` names. Both return to the detail when saved.

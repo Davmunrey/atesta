@@ -298,6 +298,8 @@
   "identity.api_token_scope",
   "identity.closure_by_operator",
   "identity.closure_name_mismatch",
+  "identity.company_sign_in_first",
+  "identity.company_sign_in_required",
   "identity.email_mismatch",
   "identity.email_unverified",
   "identity.forbidden",

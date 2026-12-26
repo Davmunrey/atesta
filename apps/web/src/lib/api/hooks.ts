@@ -251,6 +251,16 @@ export function useSetOrganizationLocale(orgId: string) {
   });
 }
 
+/** Lets in only who signs in with Microsoft or Google (company-sign-in spec); owner only. */
+export function useCompanyOnly(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (only: boolean) =>
+      unwrap(api.PUT("/api/v1/orgs/{org_id}/company-sign-in", { params: { path: { org_id: orgId } }, body: { company_sign_in_only: only } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
 /** An owner's pause (customer-experience spec): read-only for everybody until an owner ends it. */
 /** Seven more days of trial (customer-experience spec): the answer is the new trial. */
 export function useExtendTrial(orgId: string) {

@@ -24,7 +24,7 @@ export default function AppHome() {
     return <div className="panel-grid"><PageHeader title={t("invite.yours", { count: offers.length })} />{offers}
       <p><Link href="/app/new" className="underline">{t("invite.ownInstead")}</Link></p></div>;
   }
-  return <>{offers.length ? <div className="panel-grid mb-6">{offers}</div> : null}<Portfolio memberships={memberships}
-    actions={<>{brandable(memberships).length > 1 ? <Link href="/app/brand" className="dashboard-button action-link">{t("consultancyBrand.title")}</Link> : null}
+  return <>{offers.length ? <div className="panel-grid mb-6">{offers}</div> : null}<Portfolio memberships={memberships} signIn={me.sign_in}
+    actions={<>{brandable(memberships, me.sign_in).length > 1 ? <Link href="/app/brand" className="dashboard-button action-link">{t("consultancyBrand.title")}</Link> : null}
       <Link href="/app/new" className="dashboard-button action-link">{t("home.createAnother")}</Link></>} /></>;
 }

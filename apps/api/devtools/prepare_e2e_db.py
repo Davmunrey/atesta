@@ -46,7 +46,7 @@ def give_plan(admin_url: str, organization: str) -> None:
         conn.execute(
             text(
                 "INSERT INTO subscriptions (organization_id, plan, addons, note)"
-                " VALUES (:o, 'business', '{}', 'e2e')"
+                " VALUES (:o, 'from_50', '{}', 'e2e')"
             ),
             {"o": uuid.UUID(organization)},
         )
@@ -128,8 +128,9 @@ def seed_operator(admin_url: str) -> None:
         )
         conn.execute(
             text(
-                "INSERT INTO subscriptions (organization_id, plan, addons) SELECT id, 'pro',"
-                " '{}' FROM organizations WHERE name = 'Test organization 01'"
+                "INSERT INTO subscriptions (organization_id, plan, addons)"
+                " SELECT id, 'from_20_to_49', '{}' FROM organizations"
+                " WHERE name = 'Test organization 01'"
             )
         )
 

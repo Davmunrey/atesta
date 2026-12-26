@@ -242,7 +242,7 @@ export interface paths {
         /**
          * Plans
          * @description What the plan editor offers: plans with their limits, features and frameworks, and
-         *     every add-on, with the frameworks a framework add-on grants (issue 495).
+         *     the add-ons that some plan lacks, with the frameworks a framework add-on grants (issue 495).
          */
         get: operations["plans_api_v1_plans_get"];
         put?: never;
@@ -783,9 +783,10 @@ export interface components {
         Part: "app" | "sign_in" | "files" | "scans" | "email" | "api";
         /**
          * Plan
+         * @description By the size of the organization's staff, never by its people in Grulla.
          * @enum {string}
          */
-        Plan: "starter" | "pro" | "business";
+        Plan: "under_20" | "from_20_to_49" | "from_50";
         /** PlanInfo */
         PlanInfo: {
             /** Connector Limit */
@@ -1268,7 +1269,7 @@ export interface operations {
             query?: {
                 q?: string;
                 state?: components["schemas"]["State"] | null;
-                plan?: ("starter" | "pro" | "business" | "default") | null;
+                plan?: ("under_20" | "from_20_to_49" | "from_50" | "default") | null;
                 health?: "attention" | null;
                 billing?: "missing" | null;
                 sort?: "name" | "created" | "activity";

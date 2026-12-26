@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
-import { type Membership, orgHome } from "@/lib/org";
+import { type Membership, orgHome, shutOut } from "@/lib/org";
 import { type ReactNode, useEffect } from "react";
 import { Badge } from "@atesta/ui/badge";
 import { PageHeader, Panel } from "@atesta/ui/page-frame";
@@ -32,7 +32,7 @@ function byUrgency(a: Row, b: Row): number {
  * parts: figures fill in where each organization already is, and the order by urgency is applied
  * once, when all are read (issue 634). Counts only (ADR-005).
  */
-export function Portfolio({ memberships, actions }: { memberships: Membership[]; actions?: ReactNode }) {
+export function Portfolio({ memberships, signIn, actions }: { memberships: Membership[]; signIn?: string; actions?: ReactNode }) {
   const t = useTranslations("portfolio");
   const r = useTranslations("roles");
   const format = useFormatter();
@@ -47,6 +47,7 @@ export function Portfolio({ memberships, actions }: { memberships: Membership[];
   const read: Row[] = parts.flatMap((part) => part.rows.map((x) => ({ id: x.organization_id, name: x.organization_name, role: x.role, summary: x.summary })));
   const complete = parts.length > 0 && !hasNextPage;
   const loading = !complete && !isError;
+  const shut = new Set(memberships.filter((m) => shutOut(m, signIn)).map((m) => m.organization_id));
   // Until every answer arrives, the organizations the session already knows, each in its place.
   const known = new Map(read.map((x) => [x.id, x]));
   const rows: Row[] = !complete ? memberships.map((m) => known.get(m.organization_id) ?? { id: m.organization_id, name: m.organization_name, role: m.role, summary: null })
@@ -74,7 +75,7 @@ export function Portfolio({ memberships, actions }: { memberships: Membership[];
       <tbody>{rows.map(({ id, name, role, summary: x }) => <tr key={id}>
         <td data-label={t("organization")}><Link href={orgHome(id)} className="text-link underline">{name}</Link>
           <span className="block text-sm text-muted">{r(role)}{x ? <> · {t("frameworks", { count: x.frameworks_in_progress })}</> : null}</span></td>
-        {!x ? <td colSpan={4} data-label={t("assessed")} className="text-muted">{loading && !known.has(id) ? t("loading") : t("failed")}</td>
+        {!x ? <td colSpan={4} data-label={t("assessed")} className="text-muted">{loading && !known.has(id) ? t("loading") : shut.has(id) ? t("companySignIn") : t("failed")}</td>
           : <>
             <td data-label={t("assessed")} className="tabular-nums">{x.frameworks_in_progress === 0 ? t("notStartedCell") : t("ofTotal", { assessed: x.assessed, total: x.total })}</td>
             <td data-label={t("overdue")} data-none={x.overdue === 0 || undefined} className="tabular-nums">{x.overdue > 0 ? <Badge state="measureOverdue">{format.number(x.overdue)}</Badge> : format.number(0)}</td>

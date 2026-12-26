@@ -53,7 +53,9 @@ def seeded(superuser: Engine, probe: object) -> Iterator[None]:
                 {"o": org, "u": user},
             )
             conn.execute(
-                text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'pro')"),
+                text(
+                    "INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'from_20_to_49')"
+                ),
                 {"o": org},
             )
             conn.execute(
@@ -253,7 +255,7 @@ def test_the_role_sets_plans_billing_details_and_suspension(op: Connection, seed
     op.execute(
         text(
             "INSERT INTO subscriptions (organization_id, plan, addons, note)"
-            " VALUES (:o, 'starter', '{}', 'contract') ON CONFLICT (organization_id)"
+            " VALUES (:o, 'under_20', '{}', 'contract') ON CONFLICT (organization_id)"
             " DO UPDATE SET plan = excluded.plan, note = excluded.note, updated_at = now()"
         ),
         {"o": ORG_B},
@@ -283,7 +285,7 @@ def test_the_role_sets_plans_billing_details_and_suspension(op: Connection, seed
         ),
         {"o": ORG_B},
     ).one()
-    assert tuple(row) == ("starter", "L", "non_payment")
+    assert tuple(row) == ("under_20", "L", "non_payment")
 
 
 def test_an_operator_closure_has_the_operator_origin(op: Connection) -> None:
@@ -385,6 +387,7 @@ def test_the_app_role_only_reads_billing_profiles(superuser: Engine) -> None:
         ("trial_ends_at", False),
         ("trial_extended_at", True),
         ("paused_at", True),
+        ("company_sign_in_since", True),
         ("closure_origin", False),
     ],
 )

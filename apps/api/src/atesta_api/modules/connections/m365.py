@@ -54,6 +54,7 @@ REFUSALS = frozenset(
         "identity.forbidden",
         "identity.not_found",
         "identity.access_expired",
+        "identity.company_sign_in_required",
     }
 )
 

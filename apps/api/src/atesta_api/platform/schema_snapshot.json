@@ -2002,6 +2002,12 @@
   ],
   [
    "organizations",
+   "company_sign_in_since",
+   "atesta_app",
+   "UPDATE"
+  ],
+  [
+   "organizations",
    "locale",
    "atesta_app",
    "UPDATE"

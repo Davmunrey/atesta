@@ -109,7 +109,7 @@ def list_organizations(
     request_id: trail.RequestId,
     q: Annotated[str, Query(max_length=200)] = "",
     state: State | None = None,
-    plan: Literal["starter", "pro", "business", "default"] | None = None,
+    plan: Literal["under_20", "from_20_to_49", "from_50", "default"] | None = None,
     health: Literal["attention"] | None = None,
     billing: Literal["missing"] | None = None,
     sort: Literal["name", "created", "activity"] = "name",

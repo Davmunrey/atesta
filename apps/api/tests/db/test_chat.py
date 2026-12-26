@@ -831,6 +831,19 @@ def test_an_account_is_free_when_who_linked_it_has_left(chat: Chat) -> None:
     assert chat.link("mem", "luis").status_code == 201
 
 
+def test_who_is_left_out_by_how_they_sign_in_is_told_nothing_more(chat: Chat) -> None:
+    linked(chat, "adm", "luis")
+    review(chat)
+    with chat.superuser.begin() as conn:
+        conn.execute(
+            text("UPDATE organizations SET company_sign_in_since = now() WHERE id = :o"),
+            {"o": chat.org},
+        )
+    chat.due()
+    chat.work()
+    assert chat.said("DU0LUIS") == [] and len(chat.said()) == 1  # the channel is the organization's
+
+
 def test_a_channel_shared_by_two_workspaces_connects_in_both(chat: Chat) -> None:
     owner = uuid.UUID(uid(chat.client, chat.subs["owner"]))
     with chat.in_org() as session:

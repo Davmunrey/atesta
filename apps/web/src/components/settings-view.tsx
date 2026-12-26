@@ -10,6 +10,7 @@ import { useSetOrganizationLocale } from "@/lib/api/hooks";
 import { AiPanel } from "./ai-settings";
 import { BrandPanel } from "./brand";
 import { BillingDetails } from "./billing-details";
+import { CompanyOnlyPanel } from "./company-only";
 import { LeaveAtesta, TakeAway } from "./leaving";
 import { LanguageSelect, type OutgoingLanguage } from "./outgoing";
 
@@ -23,6 +24,8 @@ export function SettingsView({ org }: { org: Membership }) {
     {org.suspended ? null : <LanguagePanel org={org} />}
 
     {org.suspended ? null : <BrandPanel org={org} />}
+
+    {org.suspended ? null : <CompanyOnlyPanel org={org} />}
 
     {org.suspended ? null : <AiPanel org={org} />}
 

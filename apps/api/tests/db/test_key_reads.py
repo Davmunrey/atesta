@@ -301,11 +301,12 @@ def test_gaps_list_what_is_not_done(client: TestClient, superuser: Engine, agent
     assert mine[(agent_pack, "m.two")] == "not_assessed"
 
 
+@pytest.mark.usefixtures("small_plan_limited")
 def test_the_plan_still_decides(client: TestClient, superuser: Engine, agent_pack: str) -> None:
     org, subs = org_with(client, superuser)
     with superuser.begin() as conn:
         conn.execute(
-            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'starter')"),
+            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'under_20')"),
             {"o": org},
         )
     key = make_key(client, org, subs["owner"], ["compliance:read"])

@@ -36,6 +36,18 @@ it("a signed-out visitor reads who invites before signing in, and the token wait
   expect(window.location.hash).toBe("");
 });
 
+it("says that the organization asks for Microsoft or Google, before and after signing in (issue 846)", async () => {
+  stubApi({ ...OUT, [LINK]: [200, { ...OFFER, sent_to: "e***@example.com", company_sign_in_only: true }] });
+  renderWithProviders(<AcceptInvite />);
+  expect(await screen.findByText("Acme Demo asks you to sign in with Microsoft or Google.")).toBeTruthy();
+  cleanup();
+  stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [403, { detail: { code: "identity.company_sign_in_required" } }] });
+  renderWithProviders(<AcceptInvite />);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/only lets in who signs in with Microsoft or Google/);
+  expect(screen.getByRole("link", { name: "Sign out and choose another way" }).getAttribute("href")).toBe("/auth/logout");
+  expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN); // the company account still needs it
+});
+
 it("a signed-out visitor with a spent link is told, and one the server failed can still sign in", async () => {
   stubApi({ ...OUT, [LINK]: [410, { detail: { code: "identity.invitation_invalid" } }] });
   renderWithProviders(<AcceptInvite />);

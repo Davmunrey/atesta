@@ -1,8 +1,8 @@
 # Runbook: plans and trials
 
-- **When:** a customer signs a contract, changes plan or add-ons, or its trial ends.
+- **When:** a customer signs a contract, its staff moves to another size, or its trial ends.
 - **Specs:** `docs/specs/operator-portal.md`, `docs/specs/billing-entitlements.md`. ADR-009
-  amendments 2 and 3 (no payment gateway: customers are invoiced).
+  amendments 2 to 4 (no payment gateway: customers are invoiced; plans by size of staff).
 - **Who:** an operator portal admin or billing member. The owner's invoicing system issues the
   invoices; Grulla stores only the billing details used on them.
 
@@ -22,8 +22,9 @@ is in the portal, in the organization's detail.
    province or region, country (two letters, for example `ES`) and billing email. Copy them from
    the signed order form, never from an email alone. The internal reason names the contract or
    ticket. The customer sees in its Activity that the billing details changed (field names only).
-3. **Plan:** *Plan → Change the plan*. Choose the plan and the add-ons in the contract. *What changes*
-   shows the connection limit and the features gained or lost. The optional plan note is the
+3. **Plan:** *Plan → Change the plan*. Choose the size of the organization's staff that the contract
+   says: fewer than 20 people, 20 to 49, or 50 or more. It counts who works there, not who uses
+   Grulla. Every plan has every framework and feature. The optional plan note is the
    customer's own row: put nothing internal there. The internal reason names the contract.
 4. **Check:** the detail shows the plan with *Set on* (today) and no trial notice. The
    customer's Activity shows "The Grulla team" changed the plan.
@@ -33,7 +34,7 @@ Setting a plan ends the read-only state of an ended trial at once: no deploy, no
 
 ## Trials
 
-- **Following up:** filter *Plan: Default (no plan set)* to see organizations still on the
+- **Following up:** filter *Plan: No plan set* to see organizations still on the
   trial or past it, and *No billing details* for those missing billing details.
 - **A trial that ended:** the organization is read-only, and nothing is deleted. Contact the owner.
   If they sign, follow the section above. If they do not, leave it read-only, or start the
@@ -45,7 +46,7 @@ Setting a plan ends the read-only state of an ended trial at once: no deploy, no
   The portal shows the new end.
 - **More than that:** not possible in the portal. No role but the migration role writes
   `trial_ends_at` (spec, "Database layer"), and the portal cannot remove a plan once set. If the
-  owner of Grulla agrees to more time, set the plan the customer is testing, with the reason
+  owner of Grulla agrees to more time, set the plan of its size, with the reason
   "trial extension until <date>, <ticket>". If they do not sign by that date, suspend the
   organization with *Contract ended* (below) instead of leaving the plan on.
 

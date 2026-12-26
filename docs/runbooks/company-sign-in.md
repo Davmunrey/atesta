@@ -37,3 +37,16 @@ It reuses the "Grulla Sign-in" registration and its certificate
 4. Sign out, then load a page of the console: it asks to sign in.
 
 To turn a provider off, remove its settings and restart the API. Its open sessions end at once.
+
+Before that, look for organizations that let in only Microsoft or Google accounts. Their people
+cannot enter with an email and a password, so turning off the provider they use shuts them out:
+
+```sql
+SELECT id, company_sign_in_since FROM organizations WHERE company_sign_in_since IS NOT NULL;
+```
+
+Tell their owners first. An owner turns the requirement off in Settings while they can still sign
+in. Nothing turns it off by itself, and with their provider gone nobody can.
+
+If an organization is already shut, the way back is to restore the provider. Never clear the column
+because somebody asks: whoever writes from an old account is exactly who the owner left out.

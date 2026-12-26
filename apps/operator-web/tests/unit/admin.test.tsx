@@ -45,13 +45,13 @@ it("shows the API's refusal when the last admin would be lost", async () => {
 
 it("reads the operator trail with staff emails, sentences, reasons and metadata, and filters it", async () => {
   const row = { id: "e-1", occurred_at: "2026-11-25T10:00:00Z", staff_id: "s-1", staff_role: "admin", action: "operator.plan_changed",
-    organization_id: "0d41457a-06a2-4d42-98e4-6c5908271f34", target_id: null, reason: "Contrato firmado", request_id: "r", metadata: { plan: "pro", previous_plan: "business" } };
+    organization_id: "0d41457a-06a2-4d42-98e4-6c5908271f34", target_id: null, reason: "Contrato firmado", request_id: "r", metadata: { plan: "from_20_to_49", previous_plan: "from_50" } };
   const runner = { ...row, id: "e-2", staff_id: null, staff_role: null, action: "erasure.executed", reason: null, metadata: {} };
   const requests = stubApi({ "GET /api/v1/staff": [200, staff], "GET /api/v1/operator-events": [200, { rows: [row, runner], total: 2, page: 1, page_size: 50 }] });
   renderAs("admin", <OperationsLog />);
   const table = within(await screen.findByRole("region", { name: "Operations" }));
   const first = within(table.getByRole("row", { name: /Changed the plan/ }));
-  for (const text of ["admin@atesta.test", "Contrato firmado", "plan: pro · previous_plan: business"]) expect(first.getByText(text)).toBeTruthy();
+  for (const text of ["admin@atesta.test", "Contrato firmado", "plan: from_20_to_49 · previous_plan: from_50"]) expect(first.getByText(text)).toBeTruthy();
   expect(first.getByRole("link", { name: "0d41457a" }).getAttribute("href")).toBe("/organization?id=0d41457a-06a2-4d42-98e4-6c5908271f34");
   expect(within(table.getByRole("row", { name: /Ran the erasure/ })).getByText("Erasure runner")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Action"), { target: { value: "staff.disabled" } });
