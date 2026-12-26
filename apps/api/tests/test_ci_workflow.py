@@ -639,3 +639,29 @@ def test_a_test_that_changes_a_server_role_is_refused_beside_other_workers() -> 
     result = subprocess.run(run, cwd=root, env=env, capture_output=True, text=True)  # noqa: S603
     assert result.returncode == 1, result.stdout
     assert '-m "not cluster_roles"' in result.stdout and "1 error" in result.stdout
+
+
+def test_a_failed_browser_test_leaves_what_its_page_showed_in_the_log(tmp_path: Path) -> None:
+    """A failure seen once in CI can be explained only from what the run left behind (#652, #644)."""
+    kept = []
+    for name in ("ci.yml", "browsers.yml"):
+        for job, spec in yaml.safe_load((WORKFLOWS / name).read_text())["jobs"].items():
+            steps = spec["steps"]
+            if any("playwright test" in s.get("run", "") for s in steps):
+                shown = [s for s in steps if "error-context.md" in s.get("run", "")]
+                assert [s["if"] for s in shown] == ["failure()"], f"{name}: {job}"
+                kept.append(shown[0]["run"])
+    assert len(kept) == 4 and len(set(kept)) == 1
+    (tmp_path / "apps/web").mkdir(parents=True)
+    page = tmp_path / "apps/operator-web/test-results/a-test/error-context.md"
+
+    def log() -> str:
+        script = ["bash", "-eo", "pipefail", "-c", kept[0]]
+        return subprocess.run(  # noqa: S603
+            script, cwd=tmp_path, check=True, capture_output=True, text=True
+        ).stdout
+
+    assert log() == ""  # a job that failed before its browser tests
+    page.parent.mkdir(parents=True)
+    page.write_text('- heading "Create your organization"\n')
+    assert 'heading "Create your organization"' in log() and "a-test" in log()

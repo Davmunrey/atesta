@@ -19,9 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox]
+        browser: [webkit, firefox]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
@@ -58,15 +58,19 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
+          uv sync --all-packages --locked
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps "$BROWSER"
-          grep -rn "input_events" ~/.cache/ms-playwright/firefox-*/firefox/*.cfg ~/.cache/ms-playwright/firefox-*/firefox/defaults || echo "PROBE no such line"
-      - name: Probe
+          pnpm build
+      - name: Every console test
         env:
           BROWSER: ${{ matrix.browser }}
-        run: |
-          node probe.mjs
-          BUSY=0 N=60 node probe.mjs
+          E2E_ALL: "1"
+        run: pnpm exec playwright test --trace off --project="$BROWSER"
+      - name: Show in the log what the page held when a browser test failed
+        if: failure()
+        working-directory: .
+        run: find apps/*/ -path '*/test-results/*' -name error-context.md -not -path '*/node_modules/*' -print -exec cat {} \;
       - name: Keep what the page showed when a browser test failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
