@@ -565,6 +565,11 @@
       "asset_changed": "Someone changed this asset while you had it open, and nothing was saved. Check the new version and try again.",
       "asset_name_taken": "There is already an asset in use with that name.",
       "asset_inventory_empty": "There are no assets in use to review.",
+      "ai_system_changed": "Someone changed this system while you had it open, and nothing was saved. Check the new version and try again.",
+      "ai_system_ended": "This system is no longer used, so there is nothing to assess.",
+      "ai_system_name_taken": "There is already an AI system with that name.",
+      "ai_system_not_found": "We could not find that AI system.",
+      "ai_system_supplier_unknown": "The chosen supplier is no longer in your register. Reload the page.",
       "link_invalid": "Those two records cannot be linked.",
       "link_ended": "That record is no longer in use. Reload the page and choose another.",
       "link_circle": "That asset already depends on this one, directly or through others.",
@@ -1138,7 +1143,7 @@
       "template": "Preparation template",
       "partial": "Normative content under review",
       "complete": "Content prepared, publication pending",
-      "reference": "Identifiers of the standard with Grulla guides"
+      "reference": "References with Grulla guides"
     },
     "navigate": "Preparation contents",
     "requirementsCount": "{count, plural, one {# available requirement} other {# available requirements}}",
@@ -1160,6 +1165,8 @@
     "candidateChecks": "Candidate checks, no observation",
     "officialTextOwn": "Read the full official text",
     "ownGuide": "Grulla guide",
+    "ownGuideBeside": "Title and guide written by Grulla. The official text is below, in the words of its publisher.",
+    "license": "Licence of the text",
     "ownGuideNote": "Title and guide written by Grulla. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
@@ -1651,6 +1658,9 @@
       "asset_created": "Added an asset to the inventory",
       "asset_updated": "Changed an asset of the inventory",
       "asset_inventory_reviewed": "Recorded a review of the asset inventory",
+      "ai_system_created": "Recorded an AI system",
+      "ai_system_updated": "Changed an AI system",
+      "ai_system_assessed": "Assessed an AI system",
       "record_link_added": "Linked two records",
       "record_link_removed": "Took away the link between two records",
       "client_questionnaire_created": "Added a client's questionnaire",
@@ -1729,7 +1739,7 @@
       "dd": "Repealing provision"
     },
     "summaryReference": "{covered, plural, one {# part with Grulla guides} other {# parts with Grulla guides}} and {excluded, plural, one {# excluded with its reason} other {# excluded with their reasons}}.",
-    "helpReference": "Every part of the standard appears here: either with a Grulla guide for each reference, or with the reason it has none. The text of the standard is not stored.",
+    "helpReference": "Every part of the standard appears here: either with a Grulla guide for each reference, or with the reason it has none.",
     "coveredReference": "{count, plural, one {# reference with a guide} other {# references with a guide}}"
   },
   "transposition": {
@@ -1892,6 +1902,9 @@
         "privacy_register_unconfirmed": "Confirm the record of processing activities for the first time",
         "impact_assessment": "Finish the impact assessment of “{title}”",
         "impact_review": "Review the impact assessment of “{title}” by {date}",
+        "ai_system_assessment": "Assess the AI system “{title}”",
+        "ai_system_stopped": "The AI system “{title}” is still in use, and the decision was not to use it",
+        "ai_system_review": "Review the assessment of the AI system “{title}” by {date}",
         "incident_breach": "Document the data breach of the incident “{title}”",
         "objective": "Close or extend the objective “{title}”, due on {date}",
         "objective_check": "Record the value of the objective “{title}”, due on {date}",
@@ -1961,7 +1974,8 @@
       "risks": "Risks",
       "governance": "Governance",
       "privacy": "Privacy",
-      "clients": "Clients"
+      "clients": "Clients",
+      "aiSystems": "AI systems"
     },
     "audit": {
       "label": "Audit date",
@@ -2070,6 +2084,7 @@
     "governance": "Governance",
     "rehearsals": "Rehearsal",
     "assets": "Assets",
+    "aiSystems": "AI systems",
     "clientQuestionnaires": "Client questionnaires",
     "trust": "Trust page",
     "allRecords": "All records"
@@ -3869,6 +3884,15 @@
     "assets": {
       "unowned": "{count, plural, one {# asset without an owner} other {# assets without an owner}}",
       "calm": "Every asset in use has an owner."
+    },
+    "aiSystems": {
+      "stopped": "{count, plural, one {# AI system in use against the decision} other {# AI systems in use against the decision}}",
+      "unassessed": "{count, plural, one {# AI system in use without an assessment} other {# AI systems in use without an assessment}}",
+      "changed": "{count, plural, one {# AI system changed after its assessment} other {# AI systems changed after their assessment}}",
+      "late": "{count, plural, one {# assessment past its review date} other {# assessments past their review date}}",
+      "unowned": "{count, plural, one {# AI system with nobody in charge} other {# AI systems with nobody in charge}}",
+      "calmNone": "No AI system is in use.",
+      "calm": "Every AI system in use has its assessment."
     }
   },
   "expectedEvidence": {
@@ -6726,9 +6750,9 @@
     "intro": "Which laws behind your frameworks have changed, in which provisions, and which of your measures may be affected.",
     "loading": "Loading…",
     "pending": "Changes to review",
-    "pendingHelp": "Read the text in the BOE, Spain’s official gazette, and record what your organization has decided.",
+    "pendingHelp": "Read the official text, which each title links to, and record what your organization has decided.",
     "watched": "Laws Grulla watches",
-    "watchedHelp": "Grulla checks the BOE, Spain’s official gazette, and a person reviews each change before you are told. Changes from before Grulla started watching come from a copy of the BOE’s data and have not been compared with it yet. The date shows how far each law has been compared.",
+    "watchedHelp": "Grulla checks the BOE, Spain’s official gazette, for Spanish laws and the EU Publications Office for EU ones, and a person reviews each change before you are told. Changes to Spanish laws from before Grulla started watching come from a copy of the BOE’s data and have not been compared with it yet. The date shows how far each law has been compared.",
     "noActs": "None of your frameworks relies on a law that Grulla watches.",
     "act": "Law",
     "frameworks": "Frameworks",
@@ -6740,10 +6764,12 @@
     "inForce": "In force from {date}",
     "amends": "Amends:",
     "provisions": "Provisions that change",
+    "provisionCount": "{count, plural, one {# provision changes} other {# provisions change}}",
     "kinds": {
       "amended": "amended",
       "added": "added",
-      "repealed": "repealed"
+      "repealed": "repealed",
+      "corrected": "corrected"
     },
     "noneAffected": "It affects none of the measures in Grulla.",
     "affected": "{count, plural, one {# measure may be affected} other {# measures may be affected}} · {framework}",
@@ -6764,7 +6790,7 @@
     "actionIn": "Corrective action in {framework}",
     "panelHelp": "The laws behind your frameworks and what has changed in them.",
     "see": "See regulatory changes",
-    "unknownAffected": "Grulla cannot tell which measures it affects. Check it in the BOE.",
+    "unknownAffected": "Grulla cannot tell which measures it affects. Check it in the official text.",
     "elsewhereAffected": "It affects measures of a framework you do not follow or your plan does not include.",
     "provisionInForce": "from {date}",
     "limits": "Grulla reports the change: it does not interpret it, changes no assessment and does not replace legal advice."
@@ -6938,6 +6964,9 @@
       "privacy_register_review": "Review of the record of processing",
       "impact_assessment": "Impact assessment",
       "impact_review": "Impact assessment review",
+      "ai_system_assessment": "AI system to assess",
+      "ai_system_stopped": "AI system to stop using",
+      "ai_system_review": "AI system review",
       "incident_breach": "Data breach to document",
       "client_questionnaire": "Client's questionnaire"
     },
@@ -7605,6 +7634,118 @@
       "control": "The reason is kept in the history. It is proposed again only if the control passes and then fails.",
       "continuity_test": "The reason is kept in the history. This test is not proposed again; a later one that does not work is."
     }
+  },
+  "aiSystems": {
+    "title": "AI systems",
+    "loading": "Loading AI systems…",
+    "intro": "What your organization uses or supplies that works with artificial intelligence: what each system is for, who answers for it, who can stop it and what was decided about it. Grulla gives you the official texts; the decisions are yours.",
+    "create": "New AI system",
+    "createHelp": "A name and what it is for are enough to start. Count the tools your teams pay for and those they use for free.",
+    "add": "Add AI system",
+    "empty": "There are no AI systems yet.",
+    "emptyHelp": "Start with the ones your teams use every day: assistants, translation, CV screening, scoring.",
+    "list": "List of AI systems",
+    "system": "System",
+    "use": "Use",
+    "uses": {
+      "planned": "Planned",
+      "in_use": "In use",
+      "ended": "No longer used"
+    },
+    "since": "In use since {date}",
+    "ended": "Not used since {date}",
+    "unowned": "Nobody",
+    "fields": {
+      "name": "Name",
+      "purpose": "What it is for",
+      "supplier": "Supplier",
+      "supplierOptional": "Supplier (optional)",
+      "model": "Model",
+      "modelOptional": "Model (optional)",
+      "owner": "Who answers for it",
+      "ownerOptional": "Who answers for it (optional)",
+      "started": "In use since",
+      "startedOptional": "In use since (optional)",
+      "people": "People it affects",
+      "peopleOptional": "People it affects (optional)",
+      "oversight": "Who can stop it, and how",
+      "oversightOptional": "Who can stop it, and how (optional)",
+      "data": "Data it uses",
+      "dataOptional": "Data it uses (optional)",
+      "personal_data": "Personal data",
+      "roles": "Role of your organization",
+      "rolesOptional": "Role of your organization (optional)",
+      "ended": "Not used since",
+      "endedOptional": "Not used since (optional)"
+    },
+    "help": {
+      "purpose": "What it does and which decisions it takes part in.",
+      "owner": "The person or position that answers for it.",
+      "started": "Leave it empty while it is only planned.",
+      "people": "Employees, candidates, customers, the public.",
+      "oversight": "The person who checks what it does, and what they do when it is wrong.",
+      "data": "What goes in, and what the supplier may keep.",
+      "ended": "Leave it empty while it is used. It stays in the list."
+    },
+    "noSupplier": "None, or not in your suppliers",
+    "personal": {
+      "unknown": "Not known yet",
+      "yes": "It uses personal data",
+      "no": "It uses no personal data"
+    },
+    "profile": "Record",
+    "edit": "Change",
+    "save": "Save",
+    "cancel": "Cancel",
+    "choose": "Choose…",
+    "saved": "AI system saved.",
+    "official": "Official texts",
+    "officialHelp": "Copied from the regulation, with its latest amendment.",
+    "whatIsOne": "What counts as an AI system",
+    "whenItApplies": "When each part applies",
+    "assessment": "Assessment",
+    "assessmentHelp": "Mark the official categories that apply, write what it can cause to people, and decide. Grulla quotes the texts; it does not conclude for you.",
+    "states": {
+      "unassessed": "Not assessed",
+      "changed": "Changed since",
+      "proceed": "Go ahead",
+      "stop": "Do not use it"
+    },
+    "assess": "Assess",
+    "assessAgain": "Assess again",
+    "assessed": "Assessment recorded as evidence.",
+    "notAssessed": "Nobody has assessed it yet.",
+    "notAssessedAdmin": "Nobody has assessed it yet. An administrator does it.",
+    "changedSince": "The system has changed since this assessment. Assess it again.",
+    "stillInUse": "It is recorded as still in use. Record the date it stopped being used, or decide again.",
+    "earlier": "{count, plural, one {# earlier assessment} other {# earlier assessments}}",
+    "outcome": "Decision",
+    "outcomes": {
+      "proceed": "Go ahead",
+      "stop": "Do not use it"
+    },
+    "decidedOn": "Date of the decision",
+    "nextReview": "Next review",
+    "nextReviewOptional": "Review again on (optional)",
+    "categories": "Official categories",
+    "noCategories": "None applies",
+    "groups": {
+      "prohibited": "Prohibited practices",
+      "high_risk": "High-risk systems",
+      "transparency": "Duties to inform people"
+    },
+    "exception": "When one of these areas is not high-risk",
+    "noneApplies": "I have read them and none applies",
+    "effects": "What it can cause to people",
+    "effectsHelp": "Errors, unfair treatment, exposure of their data, loss of a right or a service.",
+    "impactContents": "What the official impact assessment contains, if you must do one",
+    "measures": "Measures",
+    "measuresOptional": "Measures (optional)",
+    "reasons": "Reasons",
+    "record": "Record the assessment",
+    "history": "Change history",
+    "recorded": "System recorded",
+    "changed": "Changed: {fields}"
   },
   "assets": {
     "title": "Assets",

@@ -13,10 +13,10 @@ async function expectSound(page: Page, where: string) {
 
 const LAW = "https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191";
 const pending = {
-  acts: [{ title: "Ley sintética de seguridad", url: LAW, frameworks: ["Framework"], checked_through: "2026-02-15" }],
+  acts: [{ title: "Ley sintética de seguridad", title_language: "es", url: LAW, frameworks: ["Framework"], checked_through: "2026-02-15" }],
   unwatched: ["Otro framework"],
   changes: [{
-    id: "11111111-1111-5111-8111-111111111111", act_title: "Ley sintética de seguridad", act_url: LAW, title: "Ley sintética que la modifica", url: LAW,
+    id: "11111111-1111-5111-8111-111111111111", act_title: "Ley sintética de seguridad", act_language: "es", act_url: LAW, title: "Ley sintética que la modifica", title_language: "es", url: LAW,
     published_on: "2026-02-10", in_force_on: "2026-03-01", provisions: [{ name: "Artículo 12", change: "amended", url: `${LAW}#a1-4`, in_force_on: null }],
     frameworks: [{ framework_key: "fw", framework_name: "Framework", requirements: [{ code: "r.1", title_es: "Measure uno", title_en: null, state: "implemented" }, { code: "r.2", title_es: "Measure dos", title_en: null, state: null }] }],
     affected: "listed", pending: true, reviews: [],

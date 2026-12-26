@@ -22,7 +22,13 @@ from atesta_api.modules.compliance import law_catalog
 from atesta_api.modules.compliance.corrective import ActionIn, open_corrective_action
 from atesta_api.modules.compliance.crosswalks import RelatedState, recorded_state
 from atesta_api.modules.compliance.goals import followed_frameworks
-from atesta_api.modules.compliance.law_catalog import BOE_ACT, LawChange, ProvisionChange
+from atesta_api.modules.compliance.law_catalog import (
+    LawChange,
+    ProvisionChange,
+    TitleLanguage,
+    official_page,
+    title_language,
+)
 from atesta_api.modules.compliance.models import CorrectiveAction, LawChangeReview, Requirement
 from atesta_api.modules.compliance.register import _assessments, _clean
 from atesta_api.modules.compliance.scoring import FrameworkInfo
@@ -100,8 +106,10 @@ class AffectedFramework(BaseModel):
 class LawChangeOut(BaseModel):
     id: uuid.UUID
     act_title: str
+    act_language: TitleLanguage  # of the official title and of the names of its provisions
     act_url: str
     title: str
+    title_language: TitleLanguage
     url: str
     published_on: date
     in_force_on: date | None
@@ -114,6 +122,7 @@ class LawChangeOut(BaseModel):
 
 class WatchedActOut(BaseModel):
     title: str
+    title_language: TitleLanguage
     url: str
     frameworks: list[str]
     checked_through: date
@@ -253,6 +262,7 @@ def _out(session: Session, org: uuid.UUID) -> LawChangesOut:
         acts=[
             WatchedActOut(
                 title=a.title,
+                title_language=title_language(a.id),
                 url=a.url,
                 frameworks=[frameworks[k].name for k in a.frameworks if k in frameworks],
                 checked_through=a.checked_through,
@@ -264,9 +274,11 @@ def _out(session: Session, org: uuid.UUID) -> LawChangesOut:
             LawChangeOut(
                 id=c.id,
                 act_title=acts[c.act].title,
+                act_language=title_language(c.act),
                 act_url=acts[c.act].url,
                 title=c.title,
-                url=f"{BOE_ACT}{c.amended_by}",
+                title_language=c.language,
+                url=official_page(c.amended_by),
                 published_on=c.published_on,
                 in_force_on=c.in_force_on,
                 provisions=[

@@ -16,6 +16,8 @@ export const STATE_SEVERITY = {
   supplierDocumentCurrent: "done", supplierDocumentEnding: "missing", supplierDocumentExpired: "overdue", supplierDocumentUpcoming: "pending", supplierDocumentWithdrawn: "pending",
   // The asset inventory (linked-records spec).
   assetUnowned: "missing", assetEnded: "pending",
+  // The register of AI systems (ai-systems spec): what the last assessment says, never a verdict of Grulla.
+  aiUnassessed: "missing", aiChanged: "missing", aiAssessed: "done", aiStopped: "overdue", aiEnded: "pending", aiUnowned: "missing",
   // Internal audits (internal-audits spec): the audit, and each finding by the kind a person gave it.
   auditPlanned: "pending", auditOverdue: "overdue", auditConcluded: "done", auditCancelled: "pending", auditUnanswered: "missing",
   auditToCheck: "missing", findingClosed: "done", auditStepDone: "done", auditStepLate: "overdue", auditNothingToShow: "missing",

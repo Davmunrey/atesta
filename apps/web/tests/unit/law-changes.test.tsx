@@ -11,13 +11,13 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const org = (role: "owner" | "member" | "auditor") => ({ organization_id: "primary", organization_name: "Synthetic Team", role, access_expires_on: null, closure_erase_after: null });
 const base = "/api/v1/orgs/primary/law-changes";
 const change = (over: Partial<LawChange> = {}): LawChange => ({
-  id: "c1", act_title: "Ley sintética", act_url: "https://www.boe.es/a", title: "Ley que modifica", url: "https://www.boe.es/b", published_on: "2026-02-10", in_force_on: "2026-03-01",
+  id: "c1", act_title: "Ley sintética", act_language: "es", act_url: "https://www.boe.es/a", title: "Ley que modifica", title_language: "es", url: "https://www.boe.es/b", published_on: "2026-02-10", in_force_on: "2026-03-01",
   provisions: [{ name: "Artículo 2", change: "amended", url: "https://www.boe.es/a#a2", in_force_on: null }, { name: "Artículo 3", change: "repealed", url: "https://www.boe.es/a#a3", in_force_on: "2027-01-01" }],
   frameworks: [{ framework_key: "fw", framework_name: "Framework", requirements: [{ code: "r.1", title_es: "Measure uno", title_en: null, state: "implemented" }, { code: "r.2", title_es: "Measure dos", title_en: null, state: null }] }],
   affected: "listed", pending: true, reviews: [], ...over,
 });
 const answer = (over: Partial<LawChanges> = {}): LawChanges => ({
-  acts: [{ title: "Ley sintética", url: "https://www.boe.es/a", frameworks: ["Framework"], checked_through: "2026-02-15" }], unwatched: ["ISO", "SOC 2"], changes: [change()], ...over,
+  acts: [{ title: "Ley sintética", title_language: "es", url: "https://www.boe.es/a", frameworks: ["Framework"], checked_through: "2026-02-15" }], unwatched: ["ISO", "SOC 2"], changes: [change()], ...over,
 });
 
 it("leads with what to review: the act, its provisions and the measures with their record", async () => {
@@ -35,6 +35,27 @@ it("leads with what to review: the act, its provisions and the measures with the
   expect(screen.queryByRole("button", { name: "Record the decision" })).toBeNull(); // a member only reads
   expect(screen.getByText("Grulla does not report changes to: ISO and SOC 2.")).toBeTruthy();
   expect(screen.getByText("15 Feb 2026")).toBeTruthy();
+});
+
+it("marks each official title with its own language, and names a corrected provision", async () => {
+  const eu = change({ act_title: "Synthetic Regulation", act_language: "en", title: "Corrección de errores", title_language: "es", in_force_on: null, provisions: [{ name: "Article 5(1)", change: "corrected", url: "https://eur-lex.europa.eu/a#art_5", in_force_on: null }] });
+  stubApi({ [`GET ${base}`]: [200, answer({ acts: [{ title: "Synthetic Regulation", title_language: "en", url: "https://eur-lex.europa.eu/a", frameworks: ["Framework"], checked_through: "2026-02-15" }], changes: [eu] })] });
+  renderWithProviders(<LawChangesView org={org("member")} />);
+  const item = await screen.findByRole("article");
+  expect(within(item).getByRole("link", { name: "Corrección de errores" }).getAttribute("lang")).toBe("es");
+  expect(within(item).getByText("Synthetic Regulation").getAttribute("lang")).toBe("en");
+  expect(within(item).getByRole("link", { name: "Article 5(1)" }).getAttribute("lang")).toBe("en");
+  expect(within(item).getByText("corrected")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Synthetic Regulation" }).getAttribute("lang")).toBe("en");
+});
+
+it("folds a long list of provisions", async () => {
+  const many = Array.from({ length: 9 }, (_, n) => ({ name: `Article ${n + 1}`, change: "amended" as const, url: `https://eur-lex.europa.eu/a#art_${n + 1}`, in_force_on: null }));
+  stubApi({ [`GET ${base}`]: [200, answer({ changes: [change({ provisions: many })] })] });
+  renderWithProviders(<LawChangesView org={org("member")} />);
+  const summary = await screen.findByText("9 provisions change");
+  expect(summary.closest("details")!.open).toBe(false);
+  expect(within(summary.closest("details")!).getAllByRole("link", { hidden: true })).toHaveLength(9);
 });
 
 it("asks for a note only when action is needed, and sends the decision", async () => {

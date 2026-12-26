@@ -1,6 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import { addDays } from "@/lib/today";
-import { orgAccessReview, orgActivityRecord, orgAudit, orgClientQuestionnaire, orgConnections, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { orgAccessReview, orgAiSystem, orgActivityRecord, orgAudit, orgClientQuestionnaire, orgConnections, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 
 /** The plan's arithmetic (work-plan spec): dates are ISO days, compared as text and placed as percentages. */
 export type PlanItem = components["schemas"]["PlanItem"];
@@ -115,7 +115,7 @@ export function markOf(i: PlanItem, span: Span): Mark | null {
 
 const PAGES = { policy: orgPolicy, access_review: orgAccessReview, training: orgTrainingCampaign, supplier: orgSupplier, internal_audit: orgAudit,
   continuity: orgContinuityService, risk_analysis: orgRiskAnalysis, incident: orgIncident,
-  meeting: orgMeeting, privacy_request: orgPrivacyRequest, processing_activity: orgActivityRecord, client_questionnaire: orgClientQuestionnaire };
+  meeting: orgMeeting, privacy_request: orgPrivacyRequest, processing_activity: orgActivityRecord, client_questionnaire: orgClientQuestionnaire, ai_system: orgAiSystem };
 /** A record's own page. */
 export const recordPage = (orgId: string, kind: keyof typeof PAGES, id: string): string => PAGES[kind](orgId, id);
 

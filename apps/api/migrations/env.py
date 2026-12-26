@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # lets versions import
 
 from atesta_api.modules.ai import models as ai_models  # noqa: E402, F401
 from atesta_api.modules.billing import models as billing_models  # noqa: E402, F401
+from atesta_api.modules.compliance import ai_system_models, privacy_models  # noqa: E402, F401
 from atesta_api.modules.compliance import models as compliance_models  # noqa: E402, F401
-from atesta_api.modules.compliance import privacy_models  # noqa: E402, F401
 from atesta_api.modules.connections import models as connections_models  # noqa: E402, F401
 from atesta_api.modules.evidence import models as evidence_models  # noqa: E402, F401
 from atesta_api.modules.identity import models as identity_models  # noqa: E402, F401

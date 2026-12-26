@@ -11,7 +11,7 @@ type Guidance = components["schemas"]["RequirementContext"];
 type Control = components["schemas"]["PreparationControl"];
 type Coverage = components["schemas"]["Coverage"];
 
-export function CatalogPreparation({ context, requirements, controls, coverage = null }: { context: Context; requirements: number; controls: number; coverage?: Coverage | null }) {
+export function CatalogPreparation({ context, requirements, controls, coverage = null, license }: { context: Context; requirements: number; controls: number; coverage?: Coverage | null; license?: string | null }) {
   const t = useTranslations("preparation");
   return <section className="catalog-preparation" aria-labelledby="preparation-title">
     <h2 id="preparation-title">{t(`states.${context.content_state}`)}</h2>
@@ -29,6 +29,7 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
       <details className="catalog-disclosure"><summary>{t("sources")}</summary>
         <p>{t("verified", { date: context.verified_on })}</p>
         <ul>{context.source_refs.map((value) => <li key={value}><CatalogReference value={value} /></li>)}</ul>
+        {license ? <><h3>{t("license")}</h3><p>{license}</p></> : null}
       </details>
       {coverage ? <SourceCoverage coverage={coverage} reference={context.content_state === "reference"} /> : null}
     </div>
@@ -36,7 +37,8 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
 }
 
 /** Official text of a requirement; English only when the act itself is official in English. A
- *  licensed standard has Grulla's own guide instead, always labelled as ours (reference-packs). */
+ *  licensed standard has Grulla's own guide instead, always labelled as ours (reference-packs), and
+ *  a text its publisher issues only in English stands beside that guide. */
 export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
   const t = useTranslations("preparation");
   const rules = guidance.selection_rules ?? [];
@@ -45,7 +47,8 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
   if (guide) return <div className="requirement-guidance">
     <h3>{t("ownGuide")}</h3>
     {guide.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}
-    <p className="text-sm text-muted">{t("ownGuideNote")}</p>
+    <p className="text-sm text-muted">{t(ownLanguage ? "ownGuideBeside" : "ownGuideNote")}</p>
+    {ownLanguage ? <details className="catalog-disclosure"><summary>{t("officialTextOwn")}</summary><OfficialText text={ownLanguage} lang="en" /></details> : null}
   </div>;
   // The table and the official paragraph say the same rules: the table is read first, headed by the
   // paragraph's own first line, and the whole paragraph opens with the rest of the official text.

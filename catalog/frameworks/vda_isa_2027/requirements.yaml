@@ -1,0 +1,2952 @@
+# Official text of the publisher in English, with titles and guides written by Grulla (SOURCES.md has the licence).
+requirements:
+- id: 1.1.1
+  title_es: Una política de seguridad aprobada
+  title_en: An approved security policy
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are information security policies available?
+
+
+      Objective
+
+      The organization needs at least one information security policy. A good policy reflects the importance
+      and significance of information security and is adapted to meet the needs of the organization. Additional
+      policies may be appropriate depending on the size and structure of the organization.
+
+
+      Requirements (must)
+
+      + The requirements for information security have been determined, documented and adapted to the
+      organization’s goals.
+
+      + A policy exists, and is approved by the organization’s management.
+
+      + The policy includes objectives and the significance of information security within the organization.
+
+      + The policies are made available to employees in a suitable form (e.g., intranet).
+
+      + Employees and external business partners are informed of any changes relevant to them.
+
+
+      Requirements (should)
+
+      + The information security requirements are based on the strategy of the organization. Legislation
+      and contracts are considered in the policy.
+
+      + The policy indicates consequences in case of non-conformance.
+
+      + Other relevant security policies are established.
+
+      + Periodic review and, if required, revision of the policies are established.'
+    guidance_es: 'Escribe qué quiere proteger la empresa y por qué, haz que la dirección lo apruebe y
+      publícalo donde todos lo vean. Avisa a empleados y socios cuando cambie algo que les afecta.
+
+
+      Evidencia: política firmada, lugar donde está publicada y avisos de cambios.'
+    guidance_en: 'Write down what the company wants to protect and why, have management approve it and
+      publish it where everyone can see it. Tell staff and partners when something that concerns them
+      changes.
+
+
+      Evidence: signed policy, where it is published and notices of changes.'
+    section: 1.1.1
+    source_sha256: a2331726a24ac2f691f474d1270e033aa05cb8ebbbca7e60a4cdac370c4f6ebf
+- id: 1.2.1
+  title_es: Un sistema de gestión con alcance y seguimiento
+  title_en: A management system with a scope and follow-up
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is information security managed within the organization?
+
+
+      Objective
+
+      Organizations create sustainable information security by including it as a part of their strategic
+      goals. The information security management system (ISMS) is a control mechanism used by the organization’s
+      management to ensure that information security is the result of sustainable management rather than
+      coincidence and individual effort.
+
+
+      Requirements (must)
+
+      + The scope of the ISMS (the organization managed by the ISMS) is defined.
+
+      + The organization''s requirements for the ISMS are determined.
+
+      + The organizational management has commissioned and approved the ISMS.
+
+      + The ISMS provides the organization’s management with suitable monitoring and control means (e.g.,
+      management review).
+
+      + Applicable controls have been determined (e.g., ISO 27001 Statement of Applicability, or completed
+      ISA catalogue).
+
+      + The effectiveness of the ISMS is regularly reviewed by the management.'
+    guidance_es: 'Delimita qué sedes y servicios cubre, decide qué controles aplican y reserva al menos
+      una reunión al año para que la dirección revise si funciona.
+
+
+      Evidencia: alcance, este catálogo contestado y acta de la revisión.'
+    guidance_en: 'Set which sites and services it covers, decide which controls apply and hold at least
+      one meeting a year where management reviews whether it works.
+
+
+      Evidence: scope, this catalogue answered and minutes of the review.'
+    section: 1.2.1
+    source_sha256: befa750d70af1d50d8165c2ff2f2aaa50cdd4217270ebc930d3982f8717306b9
+- id: 1.2.2
+  title_es: Quién responde de la seguridad
+  title_en: Who answers for security
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are information security responsibilities organized?
+
+
+      Objective
+
+      A successful ISMS requires clear responsibilities within the organization.
+
+
+      Requirements (must)
+
+      + Responsibilities for information security within the organization are defined, documented, and
+      assigned.
+
+      + The responsible employees are defined, qualified, and empowered for their task.
+
+      + The required resources are available.
+
+      + The contact persons are known within the organization and to relevant business partners.
+
+
+      Requirements (should)
+
+      + There is a definition and documentation of an adequate information security structure within the
+      organization.
+
+      + Security-relevant roles that are not part of the ISMS and are relevant for information security
+      are considered
+
+
+      Additional requirements for high protection needs
+
+      + An appropriate organizational separation of responsibilities should be established in order to
+      avoid conflict of interests (segregation of duties). (C, I, A)'
+    guidance_es: 'Nombra a la persona responsable, dale tiempo y formación, y separa a quien pide de quien
+      aprueba. Que dentro y fuera se sepa a quién llamar.
+
+
+      Evidencia: nombramiento, funciones y lista de contactos.'
+    guidance_en: 'Appoint the person in charge, give them time and training, and keep the one who asks
+      apart from the one who approves. Make sure people inside and outside know whom to call.
+
+
+      Evidence: appointment, duties and list of contacts.'
+    section: 1.2.2
+    source_sha256: 31c9d552c20fd7f30ca0c424eeb943e6889d625fdaaba571186bce955e0aa363
+- id: 1.2.3
+  title_es: La seguridad entra al empezar un proyecto
+  title_en: Security comes in when a project starts
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are information security requirements considered in projects?
+
+
+      Objective
+
+      For project implementation, it is important to consider the information security requirements. This
+      applies to projects within the organization regardless of their type. By appropriately establishing
+      the information security process in the project management procedures of the organization, any overlooking
+      of requirements is prevented.
+
+
+      Requirements (must)
+
+      + Projects are classified while taking into account the information security requirements.
+
+
+      Requirements (should)
+
+      + The procedure and criteria for the classification of projects are documented.
+
+      + During an early stage of the project, risk assessment is conducted based on the defined procedure
+      and repeated in case of changes to the project.
+
+      + For identified information security risks, measures are derived and considered in the project.
+
+
+      Additional requirements for high protection needs
+
+      + The measures thus derived are reviewed regularly during the project and reassessed in case of
+      changes to the assessment criteria. (C, I, A)'
+    guidance_es: 'Añade al arranque de cada proyecto una pregunta sobre la información que va a manejar
+      y clasifícalo según la respuesta.
+
+
+      Evidencia: plantilla de proyecto y proyectos clasificados.'
+    guidance_en: 'Add to the start of every project a question about the information it will handle, and
+      classify the project by the answer.
+
+
+      Evidence: project template and classified projects.'
+    section: 1.2.3
+    source_sha256: 52e4de07a8b2907b8ec5bbd6732d5c84caf2c8ebcd226e69c5db5bd9f331c9e0
+- id: 1.3.1
+  title_es: Inventario de información y de lo que la sostiene
+  title_en: Inventory of information and what holds it
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are information assets identified and recorded?\n\nObjective\nIt\
+      \ is important for each organization to understand what information is critical to their business’\
+      \ function (e.g., business secrets, critical business processes, know-how, patents). This information\
+      \ is referred to as “information assets.”\n\nTo protect this information sustainably, a proper inventory\
+      \ of both the information assets and the supporting assets (e.g., IT systems, services/IT services,\
+      \ employees) is essential.\n\nRequirements (must)\n+ Information assets and other assets where security\
+      \ is relevant to the organization are identified and recorded.\n+ The supporting assets processing\
+      \ the information assets are identified and recorded.\n\nRequirements (should)\n+ A catalogue of\
+      \ the relevant information assets exists. The following aspects are considered:\n  - The corresponding\
+      \ supporting assets are assigned to each relevant information asset,\n  - A person responsible for\
+      \ these information assets is assigned,\n  - The catalogue is subject to regular review."
+    guidance_es: 'Apunta la información valiosa, los equipos, los programas y los servicios que la tratan,
+      y pon un responsable a cada uno.
+
+
+      Evidencia: inventario con responsables y fecha de la última revisión.'
+    guidance_en: 'List the valuable information and the equipment, software and services that process
+      it, and give each one an owner.
+
+
+      Evidence: inventory with owners and date of the last review.'
+    section: 1.3.1
+    source_sha256: 8a8bf2733ec8a9f77bd56e8564a582983ee480b45a3b0122eb9fae1ecbfbdfe0
+- id: 1.3.2
+  title_es: Clasificar y tratar según la clase
+  title_en: Classify, and handle by class
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are information assets classified and managed in terms of their
+      protection needs?
+
+
+      Objective
+
+      The objective of classifying information assets is the consistent determination of their protection
+      needs. Once an organization determines the value of an information asset, and its protection needs,
+      the asset can be classified according to its confidentiality, integrity, and availability. This
+      enables the organization to implement adequate protective measures.
+
+
+      Requirements (must)
+
+      + A consistent scheme for the classification of information assets regarding the protection goal
+      of confidentiality is available.
+
+      + Evaluation of the identified information assets is carried out according to the defined criteria,
+      and assigned to the existing classification scheme.
+
+      + Specifications for the handling of supporting assets (e.g., identification, usage, transport,
+      storage, return, deletion/disposal) depending on the classification of information assets are in
+      place and implemented.
+
+
+      Requirements (should)
+
+      + The protection goals of integrity and availability are taken into consideration.'
+    guidance_es: 'Usa pocos niveles de confidencialidad, asigna uno a cada información del inventario
+      y explica cómo se etiqueta, guarda, envía y destruye en cada nivel.
+
+
+      Evidencia: criterios, inventario clasificado y reglas de manejo.'
+    guidance_en: 'Use few levels of confidentiality, give one to each item of the inventory and explain
+      how each level is labelled, stored, sent and destroyed.
+
+
+      Evidence: criteria, classified inventory and handling rules.'
+    section: 1.3.2
+    source_sha256: 847e5f4c872a13fbc2afd27c3017c210a155c741f6f0edf93fcf8b4364e2f5d1
+- id: 1.3.3
+  title_es: Servicios externos solo con visto bueno
+  title_en: External services only once approved
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is it ensured that only evaluated and approved external IT services\
+      \ are used for processing the organization’s information assets?\n\nObjective\nObtaining external\
+      \ IT services without proper consideration of information security places an organization at risk\
+      \ of cyber incidents. This is particularly common with IT services available online at little to\
+      \ no cost, as users may be able to obtain these services without following proper approval processes\
+      \ that consider information security.\n\nRequirements (must)\n+ External IT services are not used\
+      \ without explicit assessment and implementation of the information security requirements. The following\
+      \ aspects are considered:\n  - Availability of a risk assessment of the external IT services,\n\
+      \  - Legal, regulatory, and contractual requirements.\n+ The external IT services have been harmonized\
+      \ with the protection need of the processed information assets.\n\nRequirements (should)\n+ Requirements\
+      \ regarding the procurement, commissioning and release associated with the use of external IT services\
+      \ are determined and fulfilled.\n+ A procedure for release in consideration of the protection need\
+      \ is established.\n+ External IT services and their approval are documented.\n+ It is verified at\
+      \ regular intervals that only approved external IT services are used."
+    guidance_es: 'Antes de contratar una nube o una herramienta en línea, valora sus riesgos y comprueba
+      que protege lo que vas a poner en ella. Revisa también las que los equipos ya usan por su cuenta.
+
+
+      Evidencia: lista de servicios aprobados y su valoración.'
+    guidance_en: 'Before you take a cloud or an online tool, assess its risks and check that it protects
+      what you will put in it. Look also at those the teams already use on their own.
+
+
+      Evidence: list of approved services and their assessment.'
+    section: 1.3.3
+    source_sha256: cd99f235357e32af9489b5f77a676a93f693935b813774cf9fd03cf0563d1d9c
+- id: 1.3.4
+  title_es: Programas solo con visto bueno
+  title_en: Software only once approved
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is it ensured that only evaluated and approved software is used\
+      \ for processing the organization’s information assets?\n\nObjective\nSecurity issues in software\
+      \ place an organization’s information at risk. Therefore, organizations should oversee and appropriately\
+      \ manage the software their work force uses for information processing.\n\nRequirements (must)\n\
+      + Software is approved before installation or use. The following aspects are considered: \n   -\
+      \ Limited approval for specific use-cases or roles,\n   - Conformance to the information security\
+      \ requirements,\n   - Software use rights and licensing,\n   - Source/reputation of the software.\n\
+      + Software approval also applies to special purpose software such as maintenance tools.\n\nRequirements\
+      \ (should)\n+ The types of software such as firmware, operating systems, applications, libraries,\
+      \ device drivers to be managed are determined.\n+ Repositories of managed software exist.\n+ The\
+      \ software repositories are protected against unauthorized manipulation.\n+ Approval of software\
+      \ is regularly reviewed.\n+ Software versions and patch levels are known.\n\nAdditional requirements\
+      \ for very high protection needs\n+ Additional requirements for software use (e.g., need for control\
+      \ or monitoring of usage) are determined (if any) (C, I, A)"
+    guidance_es: 'Decide quién aprueba un programa antes de instalarlo, de dónde se descarga y con qué
+      licencia. Incluye las herramientas de mantenimiento.
+
+
+      Evidencia: lista de programas permitidos y aprobaciones.'
+    guidance_en: 'Decide who approves a program before it is installed, where it is downloaded from and
+      under which licence. Include maintenance tools.
+
+
+      Evidence: list of allowed software and approvals.'
+    section: 1.3.4
+    source_sha256: ce7af8f424a066e55c2636177f50793bcec68ac0ded5ed5ded3be2190bd84a15
+- id: 1.4.1
+  title_es: Riesgos valorados y con responsable
+  title_en: Risks assessed, each with an owner
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are information security risks managed?
+
+
+      Objective
+
+      Information security risk management aims at the timely detection, assessment and addressing of
+      risks in order to achieve the protection goals of information security. It thus enables the organization
+      to establish adequate measures for protecting its information assets under consideration of the
+      associated prospects and risks. It is recommended to keep the information security risk management
+      of an organization as simple as possible such as to enable its effective and efficient operation.
+
+
+      Requirements (must)
+
+      + Risk assessments are carried out both at regular intervals and in response to events.
+
+      + Information security risks are appropriately assessed (e.g., for probability of occurrence and
+      potential damage).
+
+      + Information security risks are documented.
+
+      + A responsible person (risk owner) is assigned to each information security risk. This person is
+      responsible for the assessment and handling of the information security risks.
+
+
+      Requirements (should)
+
+      + A procedure is in place defining how to identify, assess and address security risks within the
+      organization.
+
+      + Criteria for the assessment and handling of security risks exist.
+
+      + Measures for handling security risks and the persons responsible for these are specified and documented,
+      a plan of measures or an overview of their state of implementation is followed.
+
+      + In case of changes to the environment (e.g., organizational structure, location, changes to regulations),
+      reassessment is carried out in a timely manner.'
+    guidance_es: 'Repasa los riesgos cada año y cuando ocurra algo importante. Anota probabilidad, daño,
+      quién responde y qué se hará.
+
+
+      Evidencia: análisis con fecha y plan de tratamiento.'
+    guidance_en: 'Go over the risks every year and whenever something important happens. Note likelihood,
+      damage, who answers for each and what will be done.
+
+
+      Evidence: dated analysis and treatment plan.'
+    section: 1.4.1
+    source_sha256: c98389519d266f18d00eaa949627e0fde34fd9175522bd2831e88ac75e2ee5b0
+- id: 1.5.1
+  title_es: Comprobar que las normas se cumplen
+  title_en: Checking that the rules are followed
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is compliance with information security ensured in procedures and
+      processes?
+
+
+      Objective
+
+      It is not sufficient to only define information security requirements and prepare and publish policies.
+      It is important to regularly review their effectiveness.
+
+
+      Requirements (must)
+
+      + Observation of policies is verified throughout the organization.
+
+      + Information security policies and procedures are reviewed at regular intervals.
+
+      + Measures for correcting potential non-conformities (deviations) are initiated and pursued.
+
+      + Compliance with information security requirements (e.g., technical specifications) is verified
+      at regular intervals.
+
+      + The results of the conducted reviews are recorded and retained.
+
+
+      Requirements (should)
+
+      + A plan for content and framework conditions (time schedule, scope, controls) of the reviews to
+      be conducted is provided.'
+    guidance_es: 'Programa revisiones de cómo se trabaja de verdad, guarda el resultado y sigue cada corrección
+      hasta cerrarla.
+
+
+      Evidencia: calendario, resultados y correcciones cerradas.'
+    guidance_en: 'Schedule reviews of how people really work, keep the results and follow each correction
+      until it is closed.
+
+
+      Evidence: calendar, results and closed corrections.'
+    section: 1.5.1
+    source_sha256: 3dc823c04ea602553ee0a93ad664b862d5d2acc2d63f85b7d33d2c8904b169f7
+- id: 1.5.2
+  title_es: Una mirada independiente
+  title_en: An independent look
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the ISMS reviewed by an independent authority?
+
+
+      Objective
+
+      Assessing the effectiveness of the ISMS from merely an internal point of view is insufficient. It
+      is important that an independent and objective assessment is obtained at regular intervals and after
+      fundamental changes.
+
+
+      Requirements (must)
+
+      + Information security reviews are carried out by an independent and competent body at regular intervals
+      and after fundamental changes.
+
+      + Measures for correcting potential deviations are initiated and pursued.
+
+
+      Requirements (should)
+
+      + The results of conducted reviews are documented and reported to the management of the organization.'
+    guidance_es: 'Pide a alguien competente que no lleve la seguridad que la revise de forma periódica
+      y después de un cambio grande.
+
+
+      Evidencia: informe de la revisión e independencia de quien la hizo.'
+    guidance_en: 'Ask someone competent who does not run security to review it regularly and after a major
+      change.
+
+
+      Evidence: report of the review and independence of who made it.'
+    section: 1.5.2
+    source_sha256: 4bb080a19c0db903eb20ed0c3b0f6abce12a59d1a9b26c0614115accfad139fd
+- id: 1.6.1
+  title_es: Que todos sepan qué avisar y a quién
+  title_en: Everyone knows what to report and to whom
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are information security relevant events or observations reported?\n\
+      \nObjective\nPotential security events or observations are detected by anyone. It is vital that\
+      \ anyone can and knows when and how to report anything that one has observed and that has potential\
+      \ security implications (observations) or events so that the experts can decide if and how it needs\
+      \ to be handled.\n\nRequirements (must)\n+ A definition for a reportable security event or observation\
+      \ exists and is known by employees and relevant stakeholders. The following aspects are considered:\n\
+      \  - Events and observations related to personnel\n  - Events and observations related to physical\
+      \ security (e.g., intrusion, theft, unauthorized access to security zones, vulnerabilities in the\
+      \ security zones)\n  - Events and observations related to IT and cyber security (e.g., vulnerable\
+      \ IT-systems, detected successful or unsuccessful attacks)\n  - Events and observations related\
+      \ to suppliers and other business partners (e.g., any incidents that can have negative effect on\
+      \ the security of own organization)\n+ Adequate mechanisms based on perceived risks to report security\
+      \ events are defined, implemented, and known to all relevant potential reporters\n+ Adequate channels\
+      \ for communication with event reporters exist.\n\nRequirements (should)\n+ A common point of contact\
+      \ for event reporting exists.\n+ Different reporting channels according to perceived severity (i.e.,\
+      \ real time communication for significant events / emergencies in addition to asynchronous mechanisms\
+      \ such as tickets or email). are available\n+ Employees are obligated and trained to report relevant\
+      \ events.\n+ Security event reports can also be submitted by external parties. The following aspects\
+      \ are considered:\n  - Availability and communication of a security event report channel for external\
+      \ parties,\n  -  Timely processing of security event reports from external parties.\n+ Mechanism\
+      \ to, and information how to, report incidents is accessible by all relevant reporters.\n+ A feedback\
+      \ procedure to reporters is established.\n\nAdditional requirements for very high protection needs\n\
+      + Tests and exercises of event and observation reporting are conducted regularly. (C, I, A)"
+    guidance_es: 'Explica con ejemplos qué hay que comunicar, abre un canal fácil y deja claro que avisar
+      no tiene castigo. Incluye a proveedores y clientes.
+
+
+      Evidencia: instrucciones de aviso y registro de avisos.'
+    guidance_en: 'Explain with examples what must be reported, open an easy channel and make clear that
+      nobody is punished for reporting. Include suppliers and customers.
+
+
+      Evidence: reporting instructions and log of reports.'
+    section: 1.6.1
+    source_sha256: a8bff38b99044ca1c24be1af6ac61a3c9c1fe548cae080e21b8b80644755767a
+- id: 1.6.2
+  title_es: Responder a tiempo y aprender
+  title_en: Responding in time and learning
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are reported security events managed?\n\nObjective\nOnce security\
+      \ events are reported, it is vital that the handling of the events is managed. This means to ensure\
+      \ that the type and criticality of the reported event as well as the persons responsible are quickly\
+      \ identified to ensure that time-critical aspects can be handled in time. Once identification is\
+      \ done, ensuring that the responsible persons become aware and deal with the event within a reasonable\
+      \ time frame is necessary. Furthermore, if the event affects multiple different persons, or management\
+      \ also include coordinating communication is a important part of event management. Finally, if there\
+      \ are external (contractual or regulatory) reporting requirements, its important to ensure that\
+      \ these are also fulfilled in a professional way.\n\nRequirements (must)\n+ Reported events are\
+      \ processed without undue delay.\n+ An adequate reaction to reported security events is ensured.\n\
+      + Lessons learned are incorporated into continuous improvement.\n\nRequirements (should)\n+ During\
+      \ processing, reported events are categorized (e.g. by responsibility into personnel, physical and\
+      \ cyber), qualified (e.g., not security relevant, observation, suggested security improvement, security\
+      \ vulnerability, security incident) and prioritized (e.g., low, moderate, severe, critical).\n+\
+      \ Responsibilities for handling of events based on their category are defined and assigned. The\
+      \ following aspects are considered:\n  - Coordination of incidents and vulnerabilities across multiple\
+      \ categories,\n  - Qualification and resources,\n  - Communication methods based on type and priority\
+      \ (e.g., non-time-critical communication, time-critical communication, emergency communication),\n\
+      \  - Absence-management.\n+ A strategy for reporting potentially criminal aspects of security incidents\
+      \ to relevant authorities when necessary or appropriate. (C, I, A).\n\nAdditional requirements for\
+      \ high protection needs\n+ Maximum response times based on class, category and severity are defined.\
+      \ (C, I, A)\n+ Events not processed appropriately according to their priority are escalated. The\
+      \ following aspects are considered: (C, I, A)\n  - Conditions and thresholds (e.g., maximum reaction\
+      \ time before escalation),\n  - Mechanisms, processes, and contacts for escalation,\n  - Escalation\
+      \ paths up to the organization’s top management.\n+ Lawful, regulatory, and contractual reporting\
+      \ obligations, and respective contact information are known. (C, I, A)\n+ A communication strategy\
+      \ for security related events exists. The following aspects are considered: (C, I, A)\n  - To whom\
+      \ to communicate (e.g., shareholders, affected business partners and customers, other shareholders,\
+      \ general public),\n  - When to communicate,\n  - Responsibilities for communication,\n  - Authorization\
+      \ and approval of communication,\n  - Legal and regulatory restrictions of communication,\n  - What\
+      \ to communicate (e.g., prepared templates and building blocks for specific scenarios),\n  - How\
+      \ to communicate (e.g., communication channels).\n+ Procedures for response to supplier security\
+      \ incidents are established. The following aspects are considered: (C, I, A)\n  - Analysis of the\
+      \ impact on the own organization and invocation of appropriate internal mechanisms.\n  - The need\
+      \ for reporting according to own reporting procedures\n\nAdditional requirements for very high protection\
+      \ needs\n+ Handling of events in different categories and priorities is regularly tested. The following\
+      \ aspects are considered: (A)\n  - Exercise or simulation of rarely occurring categories and priorities,\n\
+      \  - Exercise or simulation include escalation mechanisms."
+    guidance_es: 'Clasifica cada aviso, asigna quién lo lleva, guarda lo que se hizo y termina con una
+      lección que cambie algo.
+
+
+      Evidencia: incidentes con tiempos, decisiones y mejoras.'
+    guidance_en: 'Classify every report, assign who handles it, keep what was done and end with a lesson
+      that changes something.
+
+
+      Evidence: incidents with times, decisions and improvements.'
+    section: 1.6.2
+    source_sha256: a2db1e030939e0af4fe408d621bfade656740e15b8c47448a46f9d12d80f4382
+- id: 1.6.3
+  title_es: Preparados para una crisis
+  title_en: Ready for a crisis
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is the organization prepared to handle crisis situations?\n\nObjective\n\
+      A crisis situation occurs if exceptional situations (e.g., natural disasters, physical attacks,\
+      \ pandemics, exceptional social situations, cyber-attacks causing major infrastructure failures)\
+      \ are severely disrupting key business operations. In such cases, the main priority of the organization\
+      \ is to handle the situation as effectively as possible and recover as quickly as possible.\n\n\
+      Requirements (must)\n+ An appropriate plan to react to and recover from crisis situations exists\
+      \ and the required resources are available.\n+ Responsibilities and authority for crisis management\
+      \ within the organization are defined, documented, and assigned.\n+ The responsible employees are\
+      \ defined and qualified for their task.\n\nRequirements (should)\n+ Methods to detect crisis situations\
+      \ are established. General indications for the existence or imminence of a crisis situation and\
+      \ specific predictable crisis are identified.\n+ A procedure to invoke and/or escalate crisis management\
+      \ is in place.\n+ Strategic goals and their priority in crisis situations are defined and known\
+      \ to relevant personnel. The following aspects are considered:\n  - Ethical priorities (e.g., protection\
+      \ of life and health),\n  - Core business processes (e.g., processes that ensure the survival of\
+      \ the organization),\n  - Appropriate information security.\n+ A crisis management team is defined\
+      \ and approved. The following aspects are considered:\n  - Management commitment,\n  - Composition\
+      \ (e.g., participation of all major functions of the organization including organization leadership\
+      \ (management board), business operations (production), HR, information security, corporate security,\
+      \ corporate emergency services, IT/cyber security, communication, finance),\n  - Structure and roles,\n\
+      \  - Competences of members,\n  - Expectation and authority,\n  - Decision making procedures.\n\
+      + Crisis policies and procedures are defined and approved. The following aspects are considered:\n\
+      \  - Exceptional authorities and decision-making processes can be assigned beyond the crisis management\
+      \ team,\n  - Primary and backup means of communication,\n  - Emergency operating procedures,\n \
+      \ - Crisis-specific organizational structures (e.g., reporting, information gathering, decision\
+      \ making),\n  - Crisis-specific functions, responsibilities, and authority (including reporting),\n\
+      \  - Crisis tools.\n+ Crisis planning is reviewed and updated regularly.\n\nAdditional requirements\
+      \ for high protection needs\n+ Relevant different potential crisis scenarios are identified. \n\
+      The following aspects are considered: \n  - Crisis situations with unavailability of key personnel\
+      \ (e.g. health crisis, kidnapping / accidents affecting organization leadership),\n  - Crisis situations\
+      \ with unavailable of key physical resources (e.g. fire or natural disasters at specific sites),\n\
+      \  - Crisis situations with outage of key infrastructure (e.g., outage of key communication channels,\
+      \ complete outage of IT infrastructure).\n+ Necessary resources and information to handle crisis\
+      \ (e.g., communication infrastructure, availability of necessary information such as contact information\
+      \ and relevant risks in different crisis situations) are identified. Appropriate measures to ensure\
+      \ availability of infrastructure or fallback planning and information considering different crisis\
+      \ scenarios are in place. (A)\n+ A communication strategy for crisis situations exists. The following\
+      \ aspects are considered: (A)\n  - To whom to communicate (e.g., shareholders, affected business\
+      \ partners and customers, other shareholders, general public),\n  - When to communicate,\n  - Responsibilities\
+      \ for communication,\n  - Authorization and approval of communication,\n  - Legal and regulatory\
+      \ restrictions of communication (e.g., stock corporation regulations),\n  - What to communicate\
+      \ (e.g., prepared templates for statements, contact information and building blocks for specific\
+      \ scenarios),\n  - Communication channels (e.g., Media channels, social media),\n  - Methods to\
+      \ monitor communication,\n  - Instructions and procedures for employees (in case of direct communication\
+      \ approaches such as direct contact of employees by business partners).\n+ The efficiency, feasibility,\
+      \ and appropriateness of the crisis planning is evaluated regularly. (A)\n+ Spot based testing of\
+      \ crisis planning is conducted ((e.g., simulation, table-top-exercises involving key personnel).(A)\n\
+      \nAdditional requirements for very high protection needs\n+ Crisis exercises and simulations involving\
+      \ all relevant persons, including decision makers are conducted regularly. (A)"
+    guidance_es: 'Define quién toma el mando, cómo se comunica el equipo si falla el correo y cómo se
+      vuelve a trabajar. Ensáyalo.
+
+
+      Evidencia: plan de crisis, responsables y ensayo.'
+    guidance_en: 'Set who takes command, how the team communicates if email is down and how work resumes.
+      Rehearse it.
+
+
+      Evidence: crisis plan, people in charge and rehearsal.'
+    section: 1.6.3
+    source_sha256: 1e3bffec33fe56bc8c8864444855cdab018a2d7ed332eaefc8a63ac42f342a8c
+- id: 2.1.1
+  title_es: Personas adecuadas en puestos delicados
+  title_en: The right people in sensitive jobs
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the qualification of employees for sensitive work fields ensured?
+
+
+      Objective
+
+      Competent, reliable and trustworthy employees are essential for information security within the
+      organization. Therefore, it is important to check the qualifications of potential employees (e.g.,
+      applicants) to an appropriate extent.
+
+
+      Requirements (must)
+
+      + Sensitive work fields and jobs are determined.
+
+      + The requirements for employees with respect to their job profiles are determined and fulfilled.
+
+      + The identity of potential employees is verified (e.g., checking identity documents).
+
+
+      Requirements (should)
+
+      + The personal suitability of potential employees is verified by means of simple methods (e.g.,
+      job interview).
+
+      + An extended suitability verification depending on the respective work field and job is conducted
+      (e.g., assessment centre, psychological analysis, checking of references, certificates and diploma,
+      checking of certificates of conduct, checking of professional and private background).'
+    guidance_es: 'Señala qué puestos manejan lo más delicado, qué se exige a quien los ocupe y comprueba
+      su identidad antes de contratar.
+
+
+      Evidencia: lista de puestos, requisitos y comprobaciones.'
+    guidance_en: 'Mark which jobs handle the most sensitive matters, what is asked of whoever holds them
+      and check identity before hiring.
+
+
+      Evidence: list of jobs, requirements and checks.'
+    section: 2.1.1
+    source_sha256: 054675b1daf8d89232ee1df5b0445b904226e6ced4ce11aba3bbd36094ec6157
+- id: 2.1.2
+  title_es: Confidencialidad y normas en el contrato
+  title_en: Confidentiality and rules in the contract
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is all staff contractually bound to comply with information security
+      policies?
+
+
+      Objective
+
+      Organizations are subject to legislation, regulations and internal policies. Already when hiring
+      staff, it must be ensured that employees commit to compliance with the policies and are aware of
+      the consequences of misconduct.
+
+
+      Requirements (must)
+
+      + A non-disclosure obligation is in effect.
+
+      + An obligation to comply with the information security policies is in effect.
+
+
+      Requirements (should)
+
+      + A non-disclosure obligation beyond the employment contract is in effect.
+
+      + Information security aspects are considered in the employment contracts of the staff.
+
+      + A procedure for handling violations of said obligations is described.'
+    guidance_es: 'Incluye en el contrato el deber de guardar secreto, también al irse, y el de seguir
+      las normas de seguridad.
+
+
+      Evidencia: contratos o anexos firmados.'
+    guidance_en: 'Put in the contract the duty of secrecy, also after leaving, and the duty to follow
+      the security rules.
+
+
+      Evidence: signed contracts or annexes.'
+    section: 2.1.2
+    source_sha256: f2613d2890de90e1e7672af17a72d30b0d06ed22b17416a159964979c1946f75
+- id: 2.1.3
+  title_es: Formación para toda la plantilla
+  title_en: Training for all staff
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is staff made aware of and trained with respect to the risks arising\
+      \ from the handling of information?\n\nObjective\nIf the requirements and risks of information security\
+      \ are not known to the employees, there is a risk of misconduct resulting in damage to the organization.\
+      \ Therefore, it is important that information security is internalized and practiced as a natural\
+      \ part of their work.\n\nRequirements (must)\n+ Employees are trained and made aware.\n\nRequirements\
+      \ (should)\n+ A concept for awareness and training of employees is prepared. The following aspects\
+      \ are considered:\n  - Information security policy,\n  - Reporting of information security events,\n\
+      \  - Reaction to occurrence of malware,\n  - Policies regarding user accounts and login information\
+      \ (e.g., password policy),\n  - Compliance issues of information security,\n  - Requirements and\
+      \ procedures regarding the use of non-disclosure agreements when sharing information requiring protection,\n\
+      \  - Use of external IT services.\n+ Target groups for training and awareness measures (i.e., people\
+      \ working in specific risk environments such as managers including organizational leaders, administrators,\
+      \ employees having access to customer networks, personnel in areas of manufacturing) are identified\
+      \ and considered in a training concept.\n+ The concept has been approved by the responsible management.\n\
+      + Training and awareness measures are carried out both at regular intervals and in response to events.\n\
+      + Participation in training and awareness measures is documented.\n+ Contact persons for information\
+      \ security are known to employees."
+    guidance_es: 'Forma al entrar y cada año, con ejemplos del trabajo real, y guarda quién la hizo.
+
+
+      Evidencia: plan, contenido y registro de asistencia.'
+    guidance_en: 'Train people when they join and every year, with examples from real work, and keep who
+      took it.
+
+
+      Evidence: plan, content and attendance record.'
+    section: 2.1.3
+    source_sha256: 568da89769113c1f386d759c29999ab5e2cdb1f0a776ee16418284c6a22e2181
+- id: 2.1.4
+  title_es: Trabajar fuera de la oficina
+  title_en: Working away from the office
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is mobile work regulated?\n\nObjective\nWorking outside the specifically\
+      \ defined security zones (mobile work) creates risks requiring corresponding protective measures.\n\
+      \nRequirements (must)\n+ The requirements for mobile work are determined and fulfilled. The following\
+      \ aspects are considered:\n  - Behavior in private surroundings (e.g., working in a dedicated office\
+      \ at home or in a coworking space),\n  - Behavior in public surroundings (e.g., during travels,\
+      \ shared office in a coworking space),\n  - Secure handling of and access to information (in both\
+      \ electronic and paper form) while considering the protection needs and the contractual requirements\
+      \ applying to private and public surroundings,\n  - Protection from theft in public surroundings.\n\
+      \  - Measures to ensure a secure access to organization’s IT-services.\n\nRequirements (should)\n\
+      + The following aspects are considered:\n  - Measures for travelling (e.g., viewing by authorities),\n\
+        - Measures for travelling to security-critical countries.\n+ Employee awareness.\n\nAdditional\
+      \ requirements for high protection needs\n+ Protective measures against overhearing and viewing\
+      \ are implemented. (C)"
+    guidance_es: 'Fija reglas para casa, viajes y espacios compartidos: qué se puede ver y hablar, cómo
+      se conecta uno y qué pasa si se pierde un equipo.
+
+
+      Evidencia: normas de trabajo móvil y aceptación.'
+    guidance_en: 'Set rules for home, travel and shared spaces: what may be seen and discussed, how to
+      connect and what happens if a device is lost.
+
+
+      Evidence: mobile work rules and acceptance.'
+    section: 2.1.4
+    source_sha256: 13b9f8547ce59f786f56d452eb1f8950ba70a2b916f7840658739b6bfdea01ef
+- id: 3.1.1
+  title_es: Zonas según lo que guardan
+  title_en: Zones by what they hold
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are security zones managed to protect information assets?\n\nObjective\n\
+      Security zones provide physical protection of information assets. The more sensitive the information\
+      \ assets to be processed are the more protective measures are required.\n\nRequirements (must)\n\
+      + A security zone concept including the associated protective measures based on the requirements\
+      \ for the handling of information assets is in place. The following aspects are considered:\n  -\
+      \ Physical conditions (e.g., premises / buildings / spaces) in the definition of security zones,\n\
+      \  - Delivery and shipping areas.\n+ The defined protective measures are implemented.\n+ The code\
+      \ of conduct for security zones is known to all persons involved.\n\nRequirements (should)\n+ Procedures\
+      \ for allocation and revocation of access rights are established.\n+ Visitor management policies\
+      \ (including registration and escorting of visitors) are defined.\n+ Policies for carrying along\
+      \ and using mobile IT devices and mobile data storage devices (e.g., registration before they are\
+      \ carried along, identification obligations) are defined and implemented.\n+ Network/infrastructure\
+      \ components (own or customer networks) are protected against unauthorized access.\n+ External properties\
+      \ used for storing and processing information assets are considered in the security zone concept\
+      \ (e.g. storage rooms, garages, workshops, test tracks, data processing centres).\n\nAdditional\
+      \ requirements for high protection needs\n+ Protective measures against simple overhearing and viewing\
+      \ are implemented. (C)"
+    guidance_es: 'Dibuja un plano con zonas, decide quién entra en cada una y cómo se protege, y explica
+      las reglas a quien trabaja o entrega allí.
+
+
+      Evidencia: plano de zonas, medidas y lista de accesos.'
+    guidance_en: 'Draw a plan with zones, decide who enters each one and how it is protected, and explain
+      the rules to those who work or deliver there.
+
+
+      Evidence: zone plan, measures and access list.'
+    section: 3.1.1
+    source_sha256: 8c1dbbce8078201275b5917433a6a042abd3f3fea614a204a36181edc0d0d4f8
+- id: 3.1.3
+  title_es: El equipo, desde que llega hasta que se destruye
+  title_en: Equipment, from arrival to destruction
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the handling of supporting assets managed?
+
+
+      Objective
+
+      During their lifecycle (e.g., usage, disposal), supporting assets are subject to risks such as loss,
+      theft or unauthorized viewing.
+
+
+      Requirements (must)
+
+      + The requirements for the handling of supporting assets (e.g., transport, storage, repair, loss,
+      return, disposal) are determined and fulfilled.
+
+
+      Additional requirements for high protection needs
+
+      + Disposal of supporting assets is conducted in accordance with one of the relevant standards (e.g.
+      ISO 21964, at least security level 4). (C)'
+    guidance_es: 'Escribe cómo se transporta, guarda, repara, devuelve y destruye cada tipo de equipo
+      o papel, y qué hacer si se pierde.
+
+
+      Evidencia: instrucciones y registro de entregas y bajas.'
+    guidance_en: 'Write down how each kind of equipment or paper is transported, stored, repaired, returned
+      and destroyed, and what to do if it is lost.
+
+
+      Evidence: instructions and log of handovers and disposals.'
+    section: 3.1.3
+    source_sha256: 5c3a56d03bd9ec0dc7a43908e86602dcca11bb4e943be55281be89b235702a5e
+- id: 3.1.4
+  title_es: Portátiles, móviles y memorias protegidos
+  title_en: Protected laptops, phones and drives
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the handling of mobile IT devices and mobile data storage devices
+      managed?
+
+
+      Objective
+
+      Mobile IT devices (e.g., notebooks, tablets, smartphones) and mobile data storage devices (e.g.,
+      SD cards, hard drives) are generally used not only on the premises of an organization, but also
+      in mobile applications. This presents an increased risk of loss, theft, etc.
+
+
+      Requirements (must)
+
+      + The requirements for mobile IT devices and mobile data storage devices are determined and fulfilled.
+      The following aspects are considered:
+
+        - Encryption,
+
+        - Access protection (e.g., PIN, password),
+
+        - Marking (also considering requirements for use in the presence of customers).
+
+
+      Requirements (should)
+
+      + Registration of the IT devices.
+
+
+      Additional requirements for high protection needs
+
+      + General encryption of mobile data storage devices or the information assets stored thereon. Where
+      this is technically not feasible, information is protected by similarly effective measures. (C,
+      I)'
+    guidance_es: 'Cifra los dispositivos, exige PIN o contraseña y limita las memorias externas. Controla
+      que sigan así.
+
+
+      Evidencia: configuración aplicada y lista de dispositivos.'
+    guidance_en: 'Encrypt devices, require a PIN or password and limit external drives. Check that they
+      stay that way.
+
+
+      Evidence: settings applied and list of devices.'
+    section: 3.1.4
+    source_sha256: d259af49f967d16fb3b22f08a901cdb05fbd3f516d5a0f39bcf4192e05f493d1
+- id: 4.1.1
+  title_es: Llaves, tarjetas y certificados bajo control
+  title_en: Keys, cards and certificates under control
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the use of identification means managed?
+
+
+      Objective
+
+      To check the authorization for both physical access and electronic access, means of identification
+      such as keys, visual IDs, or other physical access devices, as well as cryptographic tokens are
+      often used. These security features are only reliable if the use of such identification means is
+      handled adequately.
+
+
+      Requirements (must)
+
+      + The requirements for the handling of identification means over the entire lifecycle are determined
+      and fulfilled. The following aspects are considered:
+
+        - Creation, handover, return and destruction,
+
+        - Validity periods,
+
+        - Traceability,
+
+        - Handling of loss.
+
+
+      Requirements (should)
+
+      + Identification means can be produced under controlled conditions only.
+
+
+      Additional requirements for high protection needs
+
+      + A strategy of blocking or invalidation of identification means in case of loss is prepared and
+      implemented as far as possible. (C, I, A)'
+    guidance_es: 'Registra cada medio de identificación desde que se entrega hasta que se devuelve, con
+      caducidad, y anúlalo en cuanto se pierda.
+
+
+      Evidencia: registro de entregas, devoluciones y pérdidas.'
+    guidance_en: 'Record each means of identification from handover to return, with an expiry date, and
+      cancel it as soon as it is lost.
+
+
+      Evidence: log of handovers, returns and losses.'
+    section: 4.1.1
+    source_sha256: 6513ba2e873338927aacd8c6033c9b542bf0d1fa53df41c37f374ac434359c03
+- id: 4.1.2
+  title_es: Entrada segura a los sistemas
+  title_en: Secure sign-in to systems
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the user access to IT services and IT systems secured?
+
+
+      Objective
+
+      Only securely identified (authenticated) users are to gain access to IT systems. For this purpose,
+      the identity of a user is securely determined by suitable procedures.
+
+
+      Requirements (must)
+
+      + The procedures for user authentication are selected based on a risk assessment. Possible attack
+      scenarios are considered (e.g., direct accessibility via the internet).
+
+      + Authentication procedures are consistent with recognized security best practices.
+
+
+      Requirements (should)
+
+      + The user authentication procedures are defined and implemented based on the business-related and
+      security-relevant requirements.
+
+      + Users are authenticated at least by means of strong passwords according to proven and widely accepted
+      practices.
+
+      + Superior procedures are used for the authentication of privileged user accounts (e.g., privileged
+      access management, two-factor authentication).
+
+
+      Additional requirements for high protection needs
+
+      + Depending on the risk assessment, authentication procedure and access control have been enhanced
+      by supplementary measures (e.g., continuous access monitoring with respect to irregularities or
+      use of strong authentication, automatic logout, disabling in case of inactivity, or brute force
+      prevention). (C, I, A)
+
+
+      Additional requirements for very high protection needs
+
+      + Before gaining access to data of very high protection needs, users are authenticated by means
+      of strong authentication (e.g., two-factor authentication) (C, I)'
+    guidance_es: 'Elige el método según el riesgo: segundo factor para lo que se ve desde internet y para
+      quien administra. Cierra los métodos antiguos.
+
+
+      Evidencia: política de acceso y configuración del segundo factor.'
+    guidance_en: 'Choose the method by risk: a second factor for whatever is reachable from the internet
+      and for those who administer. Close the old methods.
+
+
+      Evidence: access policy and second factor settings.'
+    section: 4.1.2
+    source_sha256: de14333b71c67439d48c09d4e0742118cad1a470a2e5b2d2c1a6d8606d776fc7
+- id: 4.1.3
+  title_es: Cuentas personales y contraseñas bien cuidadas
+  title_en: Personal accounts and well-kept passwords
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are user accounts and login information securely managed and applied?\n\
+      \nObjective\nAccess to information and IT systems is provided via validated user accounts assigned\
+      \ to a person. It is important to protect login information and to ensure the traceability of transactions\
+      \ and accesses.\n\nRequirements (must)\n+ The creating, changing, and deleting of user accounts\
+      \ is conducted.\n+ Unique and personalized user accounts are used.\n+ The use of “shared accounts”\
+      \ is regulated (e.g., restricted to cases where traceability of actions is dispensable).\n+ User\
+      \ accounts are disabled immediately after the user has resigned from or left the organization (e.g.,\
+      \ upon termination of the employment contract).\n+ User accounts are regularly reviewed.\n+ The\
+      \ login information is provided to the user in a secure manner.\n+ A policy for the handling of\
+      \ login information is defined and implemented. The following aspects are considered:\n  - No disclosure\
+      \ of login information, not even to persons of authority, within the limits of applicable law,\n\
+      \  - No writing down or unencrypted storing of login information,\n  - Immediate changing of login\
+      \ information whenever potential compromising is suspected,\n  - No use of identical login information\
+      \ for business and non-business purposes,\n  - Changing of temporary or initial login information\
+      \ following the 1st login,    \n  - Requirements for the quality of authentication information (e.g.,\
+      \ length of password, types of characters to be used).\n\nRequirements (should)\n+ A basic user\
+      \ account with minimum access rights and functionalities is existent and used.\n+ Default accounts\
+      \ and passwords pre-configured by manufacturers are disabled (e.g., by blocking or changing of password).\n\
+      + User accounts are created or authorized by the responsible body.\n+ Creating user accounts is\
+      \ subject to an approval process (four-eyes principle).\n+ User accounts of service providers are\
+      \ disabled upon completion of their task.\n+ Deadlines for disabling and deleting user accounts\
+      \ are defined.\n+ The use of default passwords is technically prevented.\n+ Where strong authentication\
+      \ is applied, the use of the medium (e.g., ownership factor) is secure.\n+ User accounts are reviewed\
+      \ at regular intervals. This also includes user accounts in customers' IT systems.\n+ Interactive\
+      \ login for service accounts (technical accounts) is technically prevented."
+    guidance_es: 'Una cuenta por persona, baja el mismo día que se va, revisión periódica y reglas claras
+      para contraseñas. Las cuentas compartidas, solo con motivo escrito.
+
+
+      Evidencia: altas y bajas, revisión de cuentas y política de contraseñas.'
+    guidance_en: 'One account per person, closed the day they leave, a regular review and clear rules
+      for passwords. Shared accounts only with a written reason.
+
+
+      Evidence: joiners and leavers, account review and password policy.'
+    section: 4.1.3
+    source_sha256: 70fddf4e0e5c226f271349a7f4322d2e72b38c6fb5b0d54d55df29d045f938a3
+- id: 4.2.1
+  title_es: Permisos justos, aprobados y revisados
+  title_en: Just enough access, approved and reviewed
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are access rights assigned and managed?
+
+
+      Objective
+
+      The management of access rights ensures that only authorized users have access to information and
+      IT services. For this purpose, access rights are assigned to user accounts.
+
+
+      Requirements (must)
+
+      + The requirements for the management of access rights (authorization) are determined and fulfilled.
+      The following aspects are considered:
+
+        - Procedure for application, verification, and approval,
+
+        - Applying the minimum (“need-to-know”/"least privilege") principle,
+
+        - Access rights are revoked when no longer needed.
+
+      + The access rights granted for normal and privileged user accounts and technical accounts are reviewed
+      at regular intervals also within IT systems of customers.
+
+
+      Requirements (should)
+
+      + Strategies for authorizing access to information are prepared.
+
+      + Authorization roles are used.
+
+      + Rights are allocated on a need-to-use basis and according to the role and/or area of responsibility.
+
+      + Normal user accounts are not granted privileged access rights.
+
+      + The user’s access rights are updated after the user’s responsibilities have changed (e.g., to
+      another field of responsibility).
+
+
+      Additional requirements for high protection needs
+
+      + The access rights are approved by the responsible internal Information Officer. (C, I, A)
+
+
+      Additional requirements for very high protection needs
+
+      + Information is stored in encrypted form at content level (e.g., file level) to prevent unauthorized
+      persons from gaining access and information (privileged users). Where encryption is not feasible,
+      information shall be protected by similarly effective measures. (C)
+
+      + Existing access rights are regularly reviewed at shorter intervals (e.g., quarterly). (C)'
+    guidance_es: 'Da a cada persona lo que su trabajo necesita, con aprobación, y revisa los permisos
+      con regularidad, los de administración más a menudo.
+
+
+      Evidencia: solicitudes aprobadas y revisión de permisos.'
+    guidance_en: 'Give each person what their work needs, with approval, and review access regularly,
+      administrator access more often.
+
+
+      Evidence: approved requests and access review.'
+    section: 4.2.1
+    source_sha256: 05299b25f126eba7ea3cc0137150593ebbb869e4d0279b35c34b1e4979cba751
+- id: 5.1.1
+  title_es: Cifrado al día
+  title_en: Up-to-date encryption
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is the use of cryptographic procedures managed?\n\nObjective\nWhen\
+      \ using cryptographic  methods  it is important to consider risks in the field of availability (lost\
+      \ key material) as well as those risks that arise due to incorrectly applied  methods in the fields\
+      \ of integrity and confidentiality (poor algorithms/protocols or insufficient key strengths).\n\n\
+      Requirements (must)\n+ All cryptographic procedures used (e.g., encryption, signature, and hash\
+      \ algorithms, protocols) provide the security required by the respective application field according\
+      \ to the recognized industry standard to the extent legally feasible.\n\nRequirements (should)\n\
+      + A concept for the application of cryptography is defined and implemented. The following aspects\
+      \ are considered:\n  - Cryptographic  methods,\n  - Key strengths,\n  - Procedures for the complete\
+      \ lifecycle of cryptographic keys, including generation, storage, archiving, retrieval, distribution,\
+      \ deactivation, renewal, and deletion.\n\nAdditional requirements for high protection needs\n+ Key\
+      \ sovereignty requirements (particularly in case of external processing) are determined and fulfilled.\
+      \ (C, I)"
+    guidance_es: 'Haz una lista de dónde cifras o firmas, con qué algoritmo y quién guarda las claves,
+      y retira lo que ya no se considera seguro.
+
+
+      Evidencia: lista de usos de cifrado y gestión de claves.'
+    guidance_en: 'List where you encrypt or sign, with which algorithm and who keeps the keys, and retire
+      what is no longer considered safe.
+
+
+      Evidence: list of encryption uses and key management.'
+    section: 5.1.1
+    source_sha256: 0ab11e806cd8194c76d9537aa21646a96da60dd2dce10908e34b4d445d883af3
+- id: 5.1.2
+  title_es: Información protegida cuando viaja
+  title_en: Information protected on the move
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is information protected during transfer?\n\nObjective\nWhen being\
+      \ transferred via public or private networks, information can in some circumstances be read or manipulated\
+      \ by unauthorized third parties. Therefore, requirements regarding the protection needs of the information\
+      \ must be determined and implemented by taking suitable measures during such transfer.\n\nRequirements\
+      \ (must)\n+ The network services used to transfer information are identified and documented.\n+\
+      \ Policies and procedures in accordance with the classification requirements for the use of network\
+      \ services are defined and implemented.\n+ Measures for the protection of transferred contents against\
+      \ unauthorized access are implemented.\n\nRequirements (should)\n+ Measures for ensuring correct\
+      \ addressing and correct transfer of information are implemented.\n+ Electronic data exchange is\
+      \ conducted using content or transport encryption according to the respective classification.\n\
+      + Remote access connections to the organization’s network possess adequate security features. The\
+      \ following aspects are considered:   \n  - Encryption,\n  - Authentication strength,\n  - Granting\
+      \ and termination of access and capabilities,\n  - Using a secured connection (e.g. VPN).\n\nAdditional\
+      \ requirements for high protection needs\n+ Information is transported or transferred in encrypted\
+      \ form (at least transport-encryption) or protected by similarly effective measures. (C)\n\nAdditional\
+      \ requirements for very high protection needs\n+ Information is transported or transferred in content-encrypted\
+      \ form. (C)"
+    guidance_es: 'Decide por qué canales se envía cada clase de información, cifra las conexiones y los
+      envíos delicados y limita compartir con enlaces abiertos.
+
+
+      Evidencia: lista de canales, reglas y configuración.'
+    guidance_en: 'Decide which channels carry each class of information, encrypt connections and sensitive
+      messages, and limit sharing through open links.
+
+
+      Evidence: list of channels, rules and settings.'
+    section: 5.1.2
+    source_sha256: 6ac7ef1af35f96ca52c5b0d42ae016e82e3549eca53d7bd2612cc47f58eb3530
+- id: 5.2.1
+  title_es: Cambios pensados antes de hacerlos
+  title_en: Changes thought through before they are made
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are changes managed?
+
+
+      Objective
+
+      The objective is to ensure that information security aspects are considered in case of any changes
+      to the organization, business processes and IT systems (Change Management) in order to prevent these
+      changes from causing an uncontrolled reduction in the information security level.
+
+
+      Requirements (must)
+
+      + Information security requirements for changes to the organization, business processes, IT systems
+      are determined and fulfilled.
+
+
+      Requirements (should)
+
+      + A formal approval procedure is established.
+
+      + The potential impact on the information security of changes is assessed.
+
+      + Changes affecting the information security are subjected to planning and testing.
+
+      + Procedures for fallback in fault cases are considered.
+
+
+      Additional requirements for high protection needs
+
+      + Compliance with the information security requirements is verified during and after the changes
+      are applied. (C, I, A)'
+    guidance_es: 'Pide que cada cambio importante diga qué puede fallar, quién lo aprueba, cómo se prueba
+      y cómo se deshace.
+
+
+      Evidencia: registro de cambios con aprobación y prueba.'
+    guidance_en: 'Have every important change say what can go wrong, who approves it, how it is tested
+      and how it is undone.
+
+
+      Evidence: change log with approval and test.'
+    section: 5.2.1
+    source_sha256: 353dc179f7de45e9a7eea277a920ed7be05f5d7bb031a3675f7d6015a72c7b08
+- id: 5.2.2
+  title_es: Pruebas separadas del trabajo real
+  title_en: Testing kept apart from live work
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are development and testing environments separated from operational\
+      \ environments?\n\nObjective\nThe objective of separating the development, testing and operational\
+      \ environments is to ensure that the availability, confidentiality and integrity of productive data\
+      \ are maintained.\n\nRequirements (must)\n+ The IT systems have been subjected to risk assessment\
+      \ in order to determine the necessity of their separation into development, testing and operational\
+      \ systems.\n+ A segmentation is implemented based on the results of risk analysis.\n\nRequirements\
+      \ (should)\n+ The requirements for development and testing environments are determined and fulfilled.\
+      \ The following aspects are considered:\n  - Separation of development, testing and operational\
+      \ systems,\n  - No development and system tools on operational systems (except those required for\
+      \ operation),\n  - Use of different user profiles for development, testing, and operational systems."
+    guidance_es: 'Valora qué sistemas necesitan un entorno de pruebas propio y no lleves datos reales
+      a él sin protegerlos.
+
+
+      Evidencia: valoración y lista de entornos.'
+    guidance_en: 'Assess which systems need a test environment of their own and do not take real data
+      into it unprotected.
+
+
+      Evidence: assessment and list of environments.'
+    section: 5.2.2
+    source_sha256: 5f59b50f0e9f6c93fd06bc3c2d473f6c5c9d525b00f312ade36b3de9f89862f1
+- id: 5.2.3
+  title_es: Defensa contra programas maliciosos
+  title_en: Defence against malicious software
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are IT systems protected against malware?\n\nObjective\nThe objective\
+      \ is to both technically and organizationally ensure the protection of IT systems against malware.\n\
+      \nRequirements (must)\n+ Requirements for protection against malware are determined.\n+ Technical\
+      \ and organizational measures for protection against malware are defined and implemented.\n\nRequirements\
+      \ (should)\n+ Unnecessary network services are disabled.\n+ Access to network services is restricted\
+      \ to necessary access through suitable protective measures (see examples).\n+ Malware protection\
+      \ software is installed and updated automatically at regular intervals (e.g., virus scanner).\n\
+      + Received files and software are automatically inspected for malware prior to their execution (on-access\
+      \ scan).\n+ The entire data contents of all systems are regularly inspected for malware.\n+ Data\
+      \ transferred by central gateways (e.g., e-mail, internet, third-party networks) is automatically\
+      \ inspected by means of protection software. The following aspects are considered:\n  - Encrypted\
+      \ connections,\n  - Encrypted content.\n+ Measures to prevent protection software from being deactivated\
+      \ or altered by users are defined and implemented.\n+ For IT systems operated without the use of\
+      \ malware protection software, alternative measures (e.g., special resilience measures, few services,\
+      \ no active users, network isolation) are implemented."
+    guidance_es: 'Pon protección en equipos y correo, que se actualice sola y que alguien reciba sus alertas.
+
+
+      Evidencia: equipos protegidos y alertas atendidas.'
+    guidance_en: 'Put protection on devices and email, have it update itself and have someone receive
+      its alerts.
+
+
+      Evidence: protected devices and alerts handled.'
+    section: 5.2.3
+    source_sha256: 0643088fbcad8ee2b1fbe511c865737c7359b780f61323f15eb57874ca9734f8
+- id: 5.2.4
+  title_es: Registros que alguien mira
+  title_en: Logs that somebody reads
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are event logs recorded and analysed?\n\nObjective\nEvent logs support\
+      \ the traceability of events in case of a security incident. This requires that events necessary\
+      \ to determine the causes are recorded and stored. In addition, the logging and analysis of activities\
+      \ in accordance with applicable legislation (e.g., Data Protection or Works Constitution Act) is\
+      \ required to determine which user account has made changes to IT systems.\n\nRequirements (must)\n\
+      + Information security requirements regarding the handling of event logs are determined and fulfilled.\n\
+      + Security-relevant requirements regarding the logging of activities of system administrators and\
+      \ users are determined and fulfilled.\n+ The IT systems used are assessed regarding the necessity\
+      \ of logging.\n+ When using external IT services, information on the monitoring options is obtained\
+      \ and considered in the assessment.\n+ Event logs are checked regularly for policy violations and\
+      \ noticeable problems in compliance with the permissible legal and organizational provisions.\n\n\
+      Requirements (should)\n+ A procedure for the escalation of relevant events to the responsible body\
+      \ (e.g., security incident report, data protection, corporate security, IT security) is defined\
+      \ and established. \n+ Event logs (contents and meta data) are protected against alteration (e.g.,\
+      \ by a dedicated environment). \n+ Adequate monitoring and recording of any actions on the network\
+      \ that are relevant to information security are established.\n\nAdditional requirements for high\
+      \ protection needs\n+ Information security requirements relevant to the security during the handling\
+      \ of event logs, e.g., contractual requirements, are determined and implemented. (C, I, A)\n+ Events\
+      \ related to establishing and terminating remote access sessions (e.g., for remote maintenance)\
+      \ are logged. (C, I, A)\n\nAdditional requirements for very high protection needs\n+ Logging of\
+      \ any access to data of very high protection needs is performed as far as technically feasible and\
+      \ as permissible according to legal and organizational provisions. (C, I)"
+    guidance_es: 'Decide qué sistemas guardan registros y cuánto tiempo, incluye lo que hacen los administradores
+      y revísalos con un calendario. Pregunta a cada nube qué ofrece.
+
+
+      Evidencia: lista de registros, conservación y revisiones.'
+    guidance_en: 'Decide which systems keep logs and for how long, include what administrators do and
+      review them on a schedule. Ask each cloud what it offers.
+
+
+      Evidence: list of logs, retention and reviews.'
+    section: 5.2.4
+    source_sha256: 7a041b368ad30c2b06143e5200b7d09f435e6adb215f276121d8350f14029fdc
+- id: 5.2.5
+  title_es: Fallos conocidos, corregidos a tiempo
+  title_en: Known flaws, fixed in time
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are vulnerabilities identified and addressed?\n\nObjective\nVulnerabilities\
+      \ increase the risk of IT systems being unable to meet the requirements for confidentiality, availability\
+      \ and integrity. Exploitation of vulnerabilities is among the possible ways for attackers to gain\
+      \ access to the IT system or to threaten its operating stability.\n\nRequirements (must)\n+ Information\
+      \ on technical vulnerabilities for the IT systems in use is gathered (e.g., information from the\
+      \ manufacturer, system audits, CVE database) \nand evaluated (e.g., Common Vulnerability Scoring\
+      \ System CVSS).\n+ Potentially affected IT systems and software are identified and the risk caused\
+      \ by the vulnerability is assessed.\n+ Risks arising from vulnerabilities are treated.\n\nRequirements\
+      \ (should)\n+ An adequate patch management is defined and implemented (e.g., patch testing and installation).\
+      \ \n+ Risk minimizing measures are implemented, as necessary.\n+ Successful installation of patches\
+      \ is verified in an appropriate manner."
+    guidance_es: 'Recibe los avisos de tus fabricantes, mira a qué sistemas afectan y fija un plazo de
+      corrección según la gravedad.
+
+
+      Evidencia: avisos recibidos, plazos y correcciones.'
+    guidance_en: 'Receive the notices of your vendors, see which systems they affect and set a deadline
+      for the fix by severity.
+
+
+      Evidence: notices received, deadlines and fixes.'
+    section: 5.2.5
+    source_sha256: 37f56d307c5c103fbbcf0539250f1e3c4bb31b2b77f37f81e051f05533945524
+- id: 5.2.6
+  title_es: Revisiones técnicas con seguimiento
+  title_en: Technical checks with follow-up
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are IT systems and services technically checked (system and service\
+      \ audit)?\n\nObjective\nThe objective of technical checks is to detect any issues which can jeopardize\
+      \ the confidentiality, integrity or availability of IT systems and services.\n\nRequirements (must)\n\
+      + Requirements for auditing IT systems or services are determined.\n+ The scope of the system audit\
+      \ is specified in a timely manner.\n+ System or service audits are coordinated with the operator\
+      \ and users of the IT systems or services.\n+ The results of system or service audits are stored\
+      \ in a traceable manner and reported to the relevant management.\n+ Measures are derived from the\
+      \ results and are implemented in an appropriate timeframe.\n\nRequirements (should)\n+ System and\
+      \ service audits are planned taking into account any security risks they might cause (e.g., disturbances).\n\
+      + Regular system or service audits are performed. The following aspects are considered:\n  - Audits\
+      \ are carried out by qualified personnel,\n  - If applicable, suitable tools (e.g., vulnerability\
+      \ scanners) are used,\n  - Audits are performed from the internet and the internal network.\n+ Within\
+      \ a reasonable period following completion of the audit, a report is prepared.\n\nAdditional requirements\
+      \ for high protection needs\n+ For critical IT systems or services, additional system or service\
+      \ audit requirements have been identified and are fulfilled (e.g., service specific tests and tools\
+      \ and/or human penetration tests, risk-based time intervals). (A)\n\nAdditional requirements for\
+      \ very high protection needs\n+ IT systems and services are regularly scanned for vulnerabilities.\
+      \ Suitable protective measures must be implemented for systems and services that may not be scanned.\
+      \ (C, I, A)"
+    guidance_es: 'Programa pruebas de los sistemas, acuérdalas con quien los usa, entrega el informe a
+      la dirección y corrige con fecha.
+
+
+      Evidencia: alcance, informe y plan de corrección.'
+    guidance_en: 'Schedule tests of the systems, agree them with those who use them, hand the report to
+      management and fix with a date.
+
+
+      Evidence: scope, report and correction plan.'
+    section: 5.2.6
+    source_sha256: f1e99d7b9a7e8edcbc867223aade4c7e0b320e2aca122769d04ef02fe5ac13fc
+- id: 5.2.7
+  title_es: Red ordenada por zonas
+  title_en: A network arranged in zones
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is the network of the organization managed?\n\nObjective\nIT systems\
+      \ in a network are exposed to different risks or have different protection needs. In order to detect\
+      \ or prevent unintended data exchange or access between these IT systems, they are subdivided into\
+      \ suitable segments and access is controlled and monitored by means of security technologies.\n\n\
+      Requirements (must)\n+ Requirements for the management and control of networks are determined and\
+      \ fulfilled.\n+ Requirements regarding network segmentation are determined and fulfilled.\n\nRequirements\
+      \ (should)\n+ Procedures for the management and control of networks are defined.\n+ For a risk-based\
+      \ network segmentation the following aspects are considered:  \n  - Limitations for connecting IT\
+      \ systems to the network,  \n  - Use of security technologies,  \n  - Performance, trust, availability,\
+      \ security, and safety considerations  \n  - Limitation of impact in case of compromised IT systems, \
+      \ \n  - Detection of potential attacks and lateral movement of attackers,  \n  - Separation of networks\
+      \ with different operational purpose (e.g., test and development networks, office network, manufacturing\
+      \ networks),  \n  - The increased risk due to network services accessible via the internet,  \n\
+      \  - Technology-specific separation options when using external IT services,  \n  - Adequate separation\
+      \ between own networks and customer networks while considering customer requirements, \n  - Detection\
+      \ and prevention of data loss/leakage.\n\nAdditional requirements for high protection needs\n+ Extended\
+      \ requirements for the management and control of networks are determined and implemented.  (C, I,\
+      \ A)\nThe following aspects are considered:  \n  - Authentication of IT systems on the network, \
+      \ \n  - Access to the management interfaces of IT systems is restricted, \n  - Specific risks (e.g.,\
+      \ wireless and remote access)."
+    guidance_es: 'Dibuja la red, separa invitados, oficina, producción y administración, y controla lo
+      que pasa de una a otra.
+
+
+      Evidencia: esquema de red y reglas entre zonas.'
+    guidance_en: 'Draw the network, keep guests, office, production and administration apart, and control
+      what passes between them.
+
+
+      Evidence: network diagram and rules between zones.'
+    section: 5.2.7
+    source_sha256: 94206085ddaad64311dddc34a9a6e906a1d669b60dc0471322d296a9e4e9b5d5
+- id: 5.2.8
+  title_es: Servicios informáticos que aguantan un fallo
+  title_en: IT services that survive a failure
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is continuity planning for IT services in place?\n\nObjective\n\
+      Data and IT services can become unavailable through events such as hardware failures, software defects,\
+      \ operator errors or attacks. Backup and recovery enables organizations to recover from relevant\
+      \ situations and limit potential harm to the organization to a reasonable amount.\n\nRequirements\
+      \ (must)\n+ Critical IT services are identified, and business impact is considered.\n+ Requirements\
+      \ and responsibilities for continuity and recovery of those IT services are known to relevant stakeholders\
+      \ and fulfilled.\n\nRequirements (should)\n+ Critical IT systems are identified. The following aspects\
+      \ are considered:\n  - Classification of relevant systems to have the appropriate protection need,\n\
+      \  - Implementation of adequate and appropriate security measures.\n+ Continuity planning exists\
+      \ and is regularly reviewed and updated. The following aspects are considered: \n  - Alternative\
+      \ communication strategies, in case primary communication means are not available,\n  - Alternative\
+      \ storage strategies, in case primary storage means are not available,\n  - Alternative power supply\
+      \ and network connection.\n+ Continuity planning includes at least (distributed) denial of service\
+      \ attacks, successful ransomware attacks and other sabotage activities, system failure scenarios,\
+      \ and natural disaster scenarios affecting critical IT systems.\n\nAdditional requirements for high\
+      \ protection needs\n+ Continuity planning includes predefined time frames (Recovery Time Objective)\
+      \ for resumption of operation in line with requirements. (A)\n+ Appropriate SLAs with external service\
+      \ providers according to continuity planning are in place. (A)\n+ Continuity plans include coordination\
+      \ of contractually agreed communication with business partners. (A)\n+ Continuity planning is regularly\
+      \ tested including a full recovery and reconstitution of the system to a known state and compliance\
+      \ with defined target times. (A)\n+ A backup and recovery strategy for critical IT services and\
+      \ information is defined and implemented. (C, I, A)\n+ Backups of critical IT services and information\
+      \ are sufficiently protected against unauthorized modification or deletion by malicious software,\
+      \ (I, A)\n+ Backups of critical IT services and information are sufficiently protected against unauthorized\
+      \ access by malicious software or operators. (C, I)\n\nAdditional requirements for very high protection\
+      \ needs\n+ Continuity planning is coordinated with the continuity plans of relevant external service\
+      \ providers. (A)\n+ Continuance of essential mission and business functions with minimal or no loss\
+      \ of operational continuity is possible. The following aspects are considered:\n  - Alternate operation\
+      \ strategies and necessary separated standby systems to retain and/or resume operation to the extent\
+      \ possible if critical IT services become unavailable, (A)\n  - Alternate and backup storage sites\
+      \ (if they exist) must provide controls equivalent to that of the primary site, (C, I, A)\n+ Continuity\
+      \ planning is tested regularly. Test scenarios, results, and lessons learned are recorded. (I, A)"
+    guidance_es: 'Señala los servicios sin los que no puedes trabajar, cuánto puedes estar sin ellos y
+      quién los recupera.
+
+
+      Evidencia: servicios críticos, tiempos máximos y plan.'
+    guidance_en: 'Mark the services you cannot work without, how long you can do without them and who
+      recovers them.
+
+
+      Evidence: critical services, maximum times and plan.'
+    section: 5.2.8
+    source_sha256: af59946877d75f8f3fa7df17e6e6f867bc3ffe927309ae5143ebc8ca61a0f779
+- id: 5.2.9
+  title_es: Copias que se pueden recuperar
+  title_en: Backups that can be restored
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is the backup and recovery of data and IT services ensured?\n\n\
+      Objective\nData and IT services can become unavailable through events such as hardware failures,\
+      \ software defects, operator errors or attacks. Backup and recovery enables organizations to recover\
+      \ from relevant situations and limit potential harm to the organization to a reasonable amount.\n\
+      \nRequirements (must)\n+ Backup concepts exist for relevant IT systems. Appropriate protective measures\
+      \ to ensure confidentiality, integrity, and availability for data backups are considered.\n+ Recovery\
+      \ concepts exist for relevant IT services.\n\nRequirements (should)\n+ A backup and recovery concept\
+      \ exists for each relevant IT service. Dependencies between IT services and the sequence for recovery\
+      \ are considered.\n\nAdditional requirements for high protection needs\n+ Backup and recovery concepts\
+      \ are methodically reviewed at regular intervals. (A)\n+ General restore capability is considered\
+      \ and tested (e.g., sample testing, test systems). (I, A)\n+ Backup and recovery concepts exist.\
+      \ (A)\nThe following aspects are considered: \n  - Recovery Point Objective (RPO),\n  - Recovery\
+      \ Time Objective (RTO).\n  - Required resources for recovery (considering capacity and performance\
+      \ incl. personnel and hardware),\n  - Avoidance of overload scenarios during recovery,\n  - Appropriate\
+      \ spatial redundancy (e.g., separate room, separate fire  section, separate data center, separate\
+      \ site).\n\nAdditional requirements for very high protection needs\n+ (Additional) Backups are performed\
+      \ via offline procedures, immutable backups or by using an isolated IAM solution. (I, A)\n+ Restore\
+      \ procedures are technically tested in a methodical way at regular intervals. (I, A)\n+ Geographical\
+      \ redundancy is considered in data backup and recovery concepts. (A)"
+    guidance_es: 'Haz copias de lo importante, guarda una fuera del alcance de un ataque y prueba a recuperarla.
+
+
+      Evidencia: plan de copias y prueba de recuperación.'
+    guidance_en: 'Back up what matters, keep one copy out of the reach of an attack and try restoring
+      it.
+
+
+      Evidence: backup plan and restore test.'
+    section: 5.2.9
+    source_sha256: 78cd6c5a77d3e7ea14b91b59a9f5df94dab729fcbafdde28bd19ecee3b854e93
+- id: 5.3.1
+  title_es: Seguridad al comprar o desarrollar
+  title_en: Security when buying or developing
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is information security considered in new or further developed IT\
+      \ service?\n\nObjective\nInformation security is an integral part of the entire lifecycle of IT\
+      \ service. This particularly includes consideration of information security requirements in the\
+      \ development or acquisition of IT service.\n\nRequirements (must)\n+ The information security requirements\
+      \ associated with the design and development of IT service are determined and considered.\n+ The\
+      \ information security requirements associated with the acquisition or extension of IT service and\
+      \ IT components are determined and considered.\n+ Information security requirements associated with\
+      \ changes to developed IT services are considered.\n+ System approval tests are carried out under\
+      \ consideration of the information security requirements.\n\nRequirements (should)\n+ Requirement\
+      \ specifications are prepared. The following aspects are considered:\n  - The information security\
+      \ requirements,\n  - Vendor recommendations and best practices for secure configuration and implementation,\n\
+      \  - Best practices and security guidelines,\n  - Fail safe (designed to return to a safe condition\
+      \ in the event of a failure or malfunction).\n+ Requirement specifications are reviewed against\
+      \ the information security requirements.\n+ The IT service is reviewed for compliance with specifications\
+      \ prior to productive use.\n+ The use of production data for testing purposes is avoided as far\
+      \ as possible (if applicable, anonymization or pseudonymization). The following aspects are considered:\n\
+      \  - Requirements for the lifecycle of test data (e.g. deletion, maximum lifetime on the IT service),\n\
+      \  - Case-related specifications for the generation of test data are defined.\n+ Test systems are\
+      \ provided with protective measures comparable to those in the operational environment where productive\
+      \ data are used for testing purposes.\n\nAdditional requirements for very high protection needs\n\
+      + The security of purpose built software or significantly customized software is tested (e.g., penetration\
+      \ testing) during commissioning, in case of significant changes, or at regular intervals. (C, I,\
+      \ A)"
+    guidance_es: 'Escribe los requisitos de seguridad antes de elegir o programar, y no pongas nada en
+      marcha sin una prueba de aceptación.
+
+
+      Evidencia: requisitos y pruebas de aceptación.'
+    guidance_en: 'Write the security requirements before you choose or program, and put nothing into service
+      without an acceptance test.
+
+
+      Evidence: requirements and acceptance tests.'
+    section: 5.3.1
+    source_sha256: 14830512d3bdd4d8f73515d8c08736efd7b64dc94c4dbf49af2eb15baff6f4ba
+- id: 5.3.2
+  title_es: Exigencias a los servicios de red
+  title_en: What you ask of network services
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are requirements for network services defined?
+
+
+      Objective
+
+      Network services have different requirements for information security, quality of data transfer
+      or management. It is important to know the criteria and the scope of use of the different network
+      services.
+
+
+      Requirements (must)
+
+      + Requirements regarding the information security of network services are determined and fulfilled.
+
+
+      Requirements (should)
+
+      + A procedure for securing and using network services is defined and implemented.
+
+      + The requirements are agreed in the form of SLAs.
+
+      + Adequate redundancy solutions are implemented.
+
+
+      Additional requirements for high protection needs
+
+      + Procedures for monitoring the quality of network traffic (e.g., traffic flow analyses, availability
+      measurements) are defined and carried out. (A)'
+    guidance_es: 'Fija qué disponibilidad, cifrado y control de acceso necesitas de cada servicio de red,
+      tuyo o contratado.
+
+
+      Evidencia: requisitos y contratos de los servicios.'
+    guidance_en: 'Set what availability, encryption and access control you need from each network service,
+      your own or hired.
+
+
+      Evidence: requirements and service contracts.'
+    section: 5.3.2
+    source_sha256: eb4cd0a041efcaa22ba251569756e7b1d8556f4838c3cbdeecee13bedd7848de
+- id: 5.3.3
+  title_es: Salir de un servicio sin dejar datos
+  title_en: Leaving a service without leaving data
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the return and secure removal of information assets from external
+      IT services regulated?
+
+
+      Objective
+
+      In order to ensure control over the information assets as the information owner, it is necessary
+      that the information assets can be securely removed or are returned, if required, when terminating
+      the IT service.
+
+
+      Requirements (must)
+
+      + A procedure for the return and secure removal of information assets from each external IT service
+      is defined and implemented.
+
+
+      Requirements (should)
+
+      + A description of the termination process is given, adapted to any changes, and contractually regulated.'
+    guidance_es: 'Antes de contratar, pregunta cómo te devuelven y borran tus datos. Al salir, hazlo y
+      guarda la prueba.
+
+
+      Evidencia: procedimiento de salida y confirmación de borrado.'
+    guidance_en: 'Before you sign, ask how your data is returned and deleted. When you leave, do it and
+      keep the proof.
+
+
+      Evidence: exit procedure and confirmation of deletion.'
+    section: 5.3.3
+    source_sha256: bb1aaa9af2369a4e8c3aae9e7430b11600376963af2a20fc5a57bee8c876d460
+- id: 5.3.4
+  title_es: Tus datos aparte de los de otros clientes
+  title_en: Your data apart from that of other customers
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is information protected in shared external IT services?
+
+
+      Objective
+
+      A clear segregation between individual tenants must be maintained to ensure that their information
+      is fully protected within external IT services, preventing unauthorized access by other tenants.
+
+
+      Requirements (must)
+
+      + Effective segregation (e.g., segregation of customers) prevents access to own information by unauthorized
+      users of other organizations.
+
+
+      Requirements (should)
+
+      + The provider’s segregation concept is documented and adapted to any changes. The following aspects
+      are considered:
+
+        - Separation of data, functions, customer-specific software, operating system, storage system
+      and network,
+
+        - Risk assessment for the operation of external software within the shared environment.'
+    guidance_es: 'Pide a cada servicio compartido que explique cómo separa a sus clientes y guárdalo con
+      su contrato.
+
+
+      Evidencia: explicación o certificado del proveedor.'
+    guidance_en: 'Ask each shared service to explain how it separates its customers and keep the answer
+      with its contract.
+
+
+      Evidence: explanation or certificate from the supplier.'
+    section: 5.3.4
+    source_sha256: 004784bf85d5f4dc93673ad31e1ad1f6fd77ec421c0e384a626883c9b6f2265b
+- id: 6.1.1
+  title_es: Proveedores valorados y con compromisos
+  title_en: Suppliers assessed and committed
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is information security ensured among contractors and cooperation\
+      \ partners?\n\nObjective\nAn appropriate level of information security is also maintained while\
+      \ collaborating with partners and contractors.\n\nRequirements (must)\n+ Contractors and partners\
+      \ are subjected to a security risk assessment. \n+ An appropriate level of information security\
+      \ is ensured by contractual agreements with contractors and partners.\n+ Where applicable, contractual\
+      \ agreements with clients and customers are passed on to contractors and partners.\n\nRequirements\
+      \ (should)\n+ Contractors and partners are contractually obligated to pass on any requirements regarding\
+      \ an appropriate level of information security to their subcontractors.\n+ Service reports and documents\
+      \ by contractors and partners are reviewed.\n\nAdditional requirements for high protection needs\n\
+      + Evidence is provided that the information security level of the supplier is adequate for the protection\
+      \ needs of the information (e.g., checked questionnaire/self-assessment, attestation, certificate,\
+      \ supplier audit). (C, I, A)\n+ The supplier's level of compliance with the required evidence is\
+      \ documented, regularly and in case of changes (e.g., changes of requirements, change in supplier\
+      \ status, or supply chain structure) reviewed and monitored. (C, I, A)\n+ The supplier's compliance\
+      \ with contractual agreements is checked, documented, regularly and in case of changes (e.g., changes\
+      \ of requirements, change in supplier status, or supply chain structure) reviewed and monitored.\
+      \ (C, I, A)\n\nAdditional requirements for very high protection needs\n+ The adequate level of information\
+      \ security should be demonstrated by a third party audit (an adequate TISAX label or equivalent)\
+      \ or an adequate supplier audit covering agreed and applicable customer requirements. If an audit\
+      \ was not conducted, a risk-based decision must be made by the organization's management to continue\
+      \ doing business with the supplier. A record of this decision exists. (C, I, A)  \n+ Contractual\
+      \ obligations with customers regarding transparency of supply chain risks are fulfilled. (C, I,\
+      \ A)"
+    guidance_es: 'Valora a cada proveedor según lo que maneja, pon la seguridad en el contrato y trasládale
+      lo que te exigen tus clientes.
+
+
+      Evidencia: valoraciones, contratos y revisiones.'
+    guidance_en: 'Assess each supplier by what it handles, put security in the contract and pass on what
+      your customers ask of you.
+
+
+      Evidence: assessments, contracts and reviews.'
+    section: 6.1.1
+    source_sha256: 96d358440284c80936b38d49d38559b4e1a0d46c4e497890b6b0495b7688f229
+- id: 6.1.2
+  title_es: Confidencialidad firmada antes de compartir
+  title_en: Confidentiality signed before sharing
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is non-disclosure regarding the exchange of information contractually
+      agreed?
+
+
+      Objective
+
+      Non-disclosure agreements provide legal protection for an organization’s information particularly
+      where information is exchanged beyond the boundaries of the organization.
+
+
+      Requirements (must)
+
+      + The non-disclosure requirements are determined and fulfilled.
+
+      + Requirements and procedures for applying non-disclosure agreements are known to all persons passing
+      on information in need of protection.
+
+      + Valid non-disclosure agreements are concluded prior to forwarding sensitive information.
+
+      + The requirements and procedures for the use of non-disclosure agreements and the handling of information
+      requiring protection are reviewed at regular intervals.
+
+
+      Requirements (should)
+
+      + Non-disclosure agreement templates are available and checked for legal applicability.
+
+      + Non-disclosure agreements include the persons/organizations involved, the type of information
+      covered by the agreement, the subject of the agreement, the validity period of the agreement and
+      the responsibilities of the obliged party.
+
+      + Non-disclosure agreements include provisions for the handling of sensitive information beyond
+      the contractual relationship.
+
+      + Options of demonstrating compliance with specifications (e.g., review by an independent third-party
+      or audit rights) are defined.
+
+      + A process for monitoring the validity period of temporary non-disclosure agreements and initiating
+      their extension in due time is defined and implemented.'
+    guidance_es: 'Ten un modelo de acuerdo, explica cuándo se usa y no envíes nada delicado hasta que
+      esté firmado. Vigila su caducidad.
+
+
+      Evidencia: modelo, acuerdos firmados y sus fechas.'
+    guidance_en: 'Have a template agreement, explain when it is used and send nothing sensitive until
+      it is signed. Watch when it expires.
+
+
+      Evidence: template, signed agreements and their dates.'
+    section: 6.1.2
+    source_sha256: 89add329538dd7c807f9ccad2cf4179c103d28329db9a7367b2a32542833e488
+- id: 6.1.3
+  title_es: Qué hace el proveedor y qué haces tú
+  title_en: What the provider does and what you do
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are the responsibilities between external IT service providers and
+      the own organization defined?
+
+
+      Objective
+
+      It is important that a common understanding of the division of responsibilities exists, and that
+      all security requirements are implemented. Therefore, when using external IT service providers and
+      IT services, the responsibilities regarding the implementation of information security measures
+      are to be defined and verifiably documented.
+
+
+      Requirements (must)
+
+      + The IT services concerned are identified.
+
+      + The security requirements relevant to the IT service are determined.
+
+      + The organization responsible for implementing the requirement is defined and aware of its responsibility.
+
+      + Mechanisms for shared responsibilities are specified and implemented.
+
+      + The responsible organization fulfils its respective responsibilities.
+
+
+      Requirements (should)
+
+      + In case of IT services, configuration has been conceptualized, implemented, and documented based
+      on the necessary security requirements.
+
+      + The responsible staff is adequately trained.
+
+
+      Additional requirements for high protection needs
+
+      + A list exists indicating the IT services concerned and the respective responsible IT service providers.
+      (C, I, A)
+
+      + The applicability of the ISA controls has been evaluated and documented. (C, I, A)
+
+      + The service configuration is included in the regular security assessments. (C, I, A)
+
+      + Proof is provided that the IT service providers fulfil their responsibility. (C, I, A)
+
+      + Integration into local protective measures (such as secure authentication mechanisms) is established
+      and documented. (C, I, A)'
+    guidance_es: 'Para cada servicio informático contratado, reparte por escrito las tareas de seguridad
+      y comprueba que cada parte hace las suyas.
+
+
+      Evidencia: reparto de tareas por servicio.'
+    guidance_en: 'For each IT service you hire, divide the security tasks in writing and check that each
+      side does its own.
+
+
+      Evidence: division of tasks per service.'
+    section: 6.1.3
+    source_sha256: d8d9f05d13ee969e0d644a2155950fcc6df703e7936ae57208af28a1867756c6
+- id: 7.1.1
+  title_es: Leyes y contratos que te obligan
+  title_en: Laws and contracts that bind you
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is compliance with regulatory and contractual provisions ensured?
+
+
+      Objective
+
+      Non-compliance with legal, regulatory, or contractual provisions can create risks to the information
+      security of customers and organization itself. Therefore, it is essential to ensure that these provisions
+      are known and observed.
+
+
+      Requirements (must)
+
+      + Legal, regulatory, and contractual provisions of relevance to information security (see examples)
+      are determined at regular intervals.
+
+      + Policies regarding compliance with the provisions are defined, implemented, and communicated to
+      the responsible persons.
+
+
+      Requirements (should)
+
+      + The integrity of records in accordance with legal, regulatory, and contractual provisions and
+      business requirements is considered.'
+    guidance_es: 'Mantén una lista de leyes, contratos y licencias con requisitos de seguridad, con un
+      responsable y una revisión periódica.
+
+
+      Evidencia: lista de obligaciones y revisión.'
+    guidance_en: 'Keep a list of laws, contracts and licences with security requirements, with an owner
+      and a regular review.
+
+
+      Evidence: list of obligations and review.'
+    section: 7.1.1
+    source_sha256: ccdb4a626601c0a1ed6613ee29ee4ea7744adaee6207c55d77e956c1829d8d26
+- id: 7.1.2
+  title_es: Datos personales dentro del sistema de seguridad
+  title_en: Personal data inside the security system
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the protection of personal data considered when implementing
+      information security?
+
+
+      Objective
+
+      Privacy and protection of personal data are considered in the implementation of information security
+      as required by relevant national legislation and regulations, where applicable.
+
+
+      Requirements (must)
+
+      + Legal and contractual information security requirements regarding the procedures and processes
+      in the processing of personal data are determined.
+
+      + Regulations regarding the compliance with legal and contractual requirements for the protection
+      of personal data are defined and known to the involved persons.
+
+      + Processes and procedures for the protection of personally identifiable information are considered
+      in the information security management system.'
+    guidance_es: 'Reúne lo que la ley y los clientes piden sobre datos personales y mételo en los mismos
+      procesos que usas para la seguridad.
+
+
+      Evidencia: requisitos de protección de datos y su reflejo en los procesos.'
+    guidance_en: 'Gather what the law and customers ask about personal data and build it into the same
+      processes you use for security.
+
+
+      Evidence: data protection requirements and where the processes reflect them.'
+    section: 7.1.2
+    source_sha256: 793e50898e071e230f598284aeee61bbac78dc77d3625d3e9911d9ef64e5862d
+- id: 8.1.1
+  title_es: Reglas y responsables para prototipos
+  title_en: Rules and people in charge for prototypes
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are regulations for prototype protection defined within the organization
+      and responsibilities established?
+
+
+      Objective
+
+      Successful prototype protection requires regulations for implementation and clear responsibilities
+      within the organization.
+
+
+      Requirements (must)
+
+      + The organization has a released policy clearly defining the goals and specifications of prototype
+      protection.
+
+      + Periodic review and, if required, revision of the policy is established.
+
+      + Responsibilities for prototype protection in the organization are defined, documented, and assigned.
+
+      + The responsible employees are defined and qualified for their task.
+
+      + The necessary resources are available.
+
+      + The contact persons are known within the organization and relevant business partners.'
+    guidance_es: 'Si trabajas con vehículos o piezas aún secretos, escribe una política propia, aprueba
+      quién responde y repásala cada año.
+
+
+      Evidencia: política de prototipos y nombramientos.'
+    guidance_en: 'If you work with vehicles or parts that are still secret, write a policy of their own,
+      approve who is in charge and go over it every year.
+
+
+      Evidence: prototype policy and appointments.'
+    section: 8.1.1
+    source_sha256: 8ad33c91619ce99159f2533153ee440a8a18f42f3f391c51ae1240a159a91119
+- id: 8.1.2
+  title_es: Lo que pide cada encargo
+  title_en: What each order asks for
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are order-specific requirements and specifications for handling\
+      \ prototypes regulated?\n\nObjective\nIt is important that there is a common understanding of the\
+      \ division of responsibilities and that the implementation of all security requirements is ensured.\
+      \ Due to different client-specific requirements when dealing with prototypes, detailed coordination\
+      \ between the client and contractor is necessary in addition to the overarching implementation of\
+      \ measures to protect prototypes.\n\nRequirements (must)\n+ For each relevant order and associated\
+      \ prototypes, order-specific requirements are agreed with the customer and known to the relevant\
+      \ acting employees. The following aspects are considered:\n  - Security classification and associated\
+      \ security measures of the respective order,\n  - Specifications for camouflage, including specifications\
+      \ for changes to camouflage,\n  - Specifications and security concepts for the use of prototypes\
+      \ on test sites,\n  - Specifications for handling prototypes on public roads,\n  - Specifications\
+      \ and security concepts for events with prototypes,\n  - Specifications and security concepts for\
+      \ film/photo shoots with prototypes,\n  - Specifications for the transport of the prototypes (incl.\
+      \ logistics specifications),\n  - Requirements for the use of subcontractors,\n  - Specifications\
+      \ for handling prototype-relevant information on portable storage media."
+    guidance_es: 'Acuerda con el cliente la clase de secreto, el camuflaje, los transportes y las pruebas
+      de cada encargo, y cuéntaselo a quien lo ejecuta.
+
+
+      Evidencia: requisitos por encargo y su comunicación.'
+    guidance_en: 'Agree with the customer the class of secrecy, camouflage, transport and tests of each
+      order, and tell those who carry it out.
+
+
+      Evidence: requirements per order and how they were passed on.'
+    section: 8.1.2
+    source_sha256: 0a504708e33b99e7ef44232c9efa7444b7dd1827caff80d807dde5e72ad8a7ee
+- id: 8.1.3
+  title_es: Formación sobre prototipos
+  title_en: Training on prototypes
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent do employees and project members evidently participate in training\
+      \ and awareness measures regarding the handling of prototypes?\n\nObjective\nIn trainings/awareness\
+      \ seminars on the subject of prototype protection, employees must obtain the necessary knowledge\
+      \ and skills for a security-conscious handling of vehicles, components and parts classified as requiring\
+      \ protection.\n\nRequirements (must)\n+ Regular (at least annual) training of employees regarding\
+      \ the handling of prototypes.\n+ Training of employees and project participants in the handling\
+      \ of prototypes at the start of projects.\n+ Mandatory participation of all employees involved in\
+      \ the project in the training and awareness-raising measures.\n+ The completed measures are to be\
+      \ documented. \n+ The training concept for prototype protection is an integral part of the general\
+      \ training concept (see also control question 2.1.3 Information security)."
+    guidance_es: 'Forma al empezar cada proyecto y una vez al año a todos los que participan, y guarda
+      la asistencia.
+
+
+      Evidencia: contenido y registro de asistencia.'
+    guidance_en: 'Train everyone involved at the start of each project and once a year, and keep the attendance.
+
+
+      Evidence: content and attendance record.'
+    section: 8.1.3
+    source_sha256: 68045525f8cafcc9b7557e750a63a45b703ee24ee544c59c45f6afcb13600a51
+- id: 8.1.4
+  title_es: Personal apto para zonas de prototipos
+  title_en: Staff fit for prototype areas
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the qualification of employees for working in prototype areas
+      ensured?
+
+
+      Objective
+
+      Competent, reliable and trustworthy employees are key to protecting prototypes in the organization.
+      Therefore, it is important to check the suitability of potential employees (e.g. applicants) to
+      an appropriate extent.
+
+
+      Requirements (must)
+
+      + Sensitive work fields and jobs are determined.
+
+      + The requirements for employees with respect to their job profiles are determined and fulfilled.
+
+      + The identity of potential employees is verified (e.g. checking identity documents).
+
+
+      Requirements (should)
+
+      + The personal suitability of potential employees is verified by means of simple methods (e.g. job
+      interview).'
+    guidance_es: 'Define qué se pide a quien trabaja con prototipos y comprueba su identidad antes de
+      darle acceso.
+
+
+      Evidencia: requisitos del puesto y comprobaciones.'
+    guidance_en: 'Define what is asked of those who work with prototypes and check their identity before
+      giving them access.
+
+
+      Evidence: job requirements and checks.'
+    section: 8.1.4
+    source_sha256: 892125bbfb693f3e9dc256daf09fbeab33284b1f8b5ad4e53362e611b65716c7
+- id: 8.1.5
+  title_es: Secreto firmado por empresa y personas
+  title_en: Secrecy signed by company and people
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are non-disclosure agreements/obligations existent according to
+      the valid contractual law?
+
+
+      Objective
+
+      When transmitting information classified as requiring protection, it must be ensured that external
+      organizations are obliged to meet the information security requirements and that the related necessary
+      measures are implemented. The necessary legal basis for this obligation is provided by non-disclosure
+      agreements. Hence, it must be ensured that information classified as requiring protection is transmitted
+      only if such a non-disclosure agreement has been entered and is legally effective.
+
+
+      Requirements (must)
+
+      + Non-disclosure agreements between contractor and customer (company level), and with all employees
+      and project members exist.
+
+      + Country-specific legal provisions regarding data protection are to be observed.'
+    guidance_es: 'Firma el acuerdo con el cliente y también con cada empleado y miembro del proyecto.
+
+
+      Evidencia: acuerdos firmados.'
+    guidance_en: 'Sign the agreement with the customer and also with each employee and project member.
+
+
+      Evidence: signed agreements.'
+    section: 8.1.5
+    source_sha256: f3316c77ca2950e3024dc594ea18a7a610f2074ec14998a0ed94b2acc8ef12a0
+- id: 8.1.6
+  title_es: Subcontratar solo con permiso
+  title_en: Subcontracting only with permission
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are requirements for commissioning subcontractors known and fulfilled?
+
+
+      Objective
+
+      When involving subcontractors, the minimum requirements for prototype protection must be met.
+
+
+      Requirements (must)
+
+      + Approval by the original customer.
+
+      + Contractually valid non-disclosure agreements exist between contractor and  subcontractor (company
+      level) and with all employees and project members.
+
+      + Ensuring compliance with the security requirements of the actual customer (proof is obtained).'
+    guidance_es: 'Pide permiso al cliente antes de subcontratar, firma el secreto con el subcontratista
+      y comprueba que cumple lo mismo que tú.
+
+
+      Evidencia: autorización, acuerdos y comprobación.'
+    guidance_en: 'Ask the customer before you subcontract, sign secrecy with the subcontractor and check
+      that it meets the same demands as you.
+
+
+      Evidence: authorization, agreements and check.'
+    section: 8.1.6
+    source_sha256: 7b77c46fdcdf2316bf936fe889998361017c4211fa3538dcfa17c294f5e422c5
+- id: 8.1.7
+  title_es: Quién entra en las zonas protegidas
+  title_en: Who enters the protected areas
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is a process defined for granting access to security areas?
+
+
+      Objective
+
+      A process is defined for the protection against unauthorized access to security areas where vehicles,
+      components or parts classified as requiring protection are manufactured, processed, or stored.
+
+
+      Requirements (must)
+
+      + Responsibilities for access authorization are clearly specified and documented.
+
+      + A process for new assignments, changes and revocations of access rights is in place.
+
+      + Code of conduct in case of the loss/theft of access control means are defined and known to the
+      employees.
+
+      + There is a procedure in place for disabling lost/stolen access control mechanisms (i.e. disabling
+      electronic badges, changing physical locks, etc.) as soon as possible.'
+    guidance_es: 'Nombra a quien autoriza, registra altas, cambios y bajas de acceso y anula enseguida
+      una llave o tarjeta perdida.
+
+
+      Evidencia: registro de accesos y de pérdidas.'
+    guidance_en: 'Appoint who authorizes, record new, changed and withdrawn access and cancel a lost key
+      or card at once.
+
+
+      Evidence: log of access rights and of losses.'
+    section: 8.1.7
+    source_sha256: 8752dc6071347aca18ba7c097fdcf64d78df3e7cc1e7d8ea6362b8523234e345
+- id: 8.1.8
+  title_es: Visitas registradas y acompañadas
+  title_en: Visitors registered and escorted
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are regulations for visitor management (including registration and
+      escorting of visitors) in place?
+
+
+      Objective
+
+      Protection against unauthorized access to security areas where vehicles, components or parts classified
+      as requiring protection are manufactured, processed, or stored, including traceable documentation.
+
+
+      Requirements (must)
+
+      + Registration obligation for all visitors.
+
+      + Documented non-disclosure obligation prior to access.
+
+      + Publication of security and visitor regulations.
+
+      + Country-specific legal provisions regarding data protection are to be observed.'
+    guidance_es: 'Registra cada visita, haz firmar el secreto antes de entrar y publica las normas en
+      la entrada.
+
+
+      Evidencia: registro de visitas y compromisos firmados.'
+    guidance_en: 'Register each visit, have secrecy signed before entry and post the rules at the entrance.
+
+
+      Evidence: visitor log and signed undertakings.'
+    section: 8.1.8
+    source_sha256: a547cdda9fc0a8e7e129b63a0f350314528dfe33c9b12e1d00d49de0ff2d3c3b
+- id: 8.1.9
+  title_es: Móviles y cámaras en zonas protegidas
+  title_en: Phones and cameras in protected areas
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is a regulation for carrying along and using mobile video and photography
+      devices in(to) defined security areas established?
+
+
+      Objective
+
+      A regulation for the carrying and use of mobile image and sound recording devices in security areas
+      where vehicles, components or parts classified as reqiring protection are manufactured, processed
+      or stored is defined. The unauthorised creation or distribution of sound and image material  is
+      prevented.
+
+
+      Requirements (must)
+
+      + Rules for carrying (e.g. with / without sealing, etc.) are in place.
+
+      + Rules for use (e.g. making phone calls, taking photos, using QR codes, etc.) are in place.'
+    guidance_es: 'Decide si se pueden llevar, si se precintan y qué se puede hacer con ellos, y ponlo
+      a la vista.
+
+
+      Evidencia: normas y forma de precinto.'
+    guidance_en: 'Decide whether they may be carried, whether they are sealed and what may be done with
+      them, and post it.
+
+
+      Evidence: rules and sealing method.'
+    section: 8.1.9
+    source_sha256: aab52026e87020b284b4717e959b4ebb69fa50e555cdce5d51a78238cf5d49ae
+- id: 8.1.10
+  title_es: Fotos y vídeos solo con permiso
+  title_en: Photos and videos only with permission
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are regulations for image recording and handling of created image\
+      \ material existent?\n\nObjective\nRegulations for recording images of vehicles, components or parts\
+      \ classified as requiring protection must be defined in order to prevent unauthorized creation or\
+      \ transmission of such image material.\n\nRequirements (must)\n+ In areas where vehicles, components\
+      \ or parts classified as reqiring protection are located, there is a general ban on recording images.\n\
+      + Release by the original client for image recordings of vehicles, components or parts classified\
+      \ as in need of protection.\n+ Approval process for image recording. \n+ A clear documentation of\
+      \ the recordings carried out is available (info who, when, what, where, with what).\n+ Determination\
+      \ by the original client for the classification of image material is obtained in the case of image\
+      \ recordings of vehicles, components or parts classified as reqiring protection.\n+ Secure storage\
+      \ of image material.\n+ Secure deletion/disposal of image material no longer required.\n+ Secured\
+      \ transmission/shipping of image material to authorized recipients only."
+    guidance_es: 'Prohíbe grabar por defecto, pide permiso al cliente, apunta quién, qué y con qué, y
+      protege las imágenes.
+
+
+      Evidencia: autorizaciones y registro de grabaciones.'
+    guidance_en: 'Ban recording by default, ask the customer for permission, note who, what and with what,
+      and protect the images.
+
+
+      Evidence: authorizations and log of recordings.'
+    section: 8.1.10
+    source_sha256: 7b3706e2d9319d78716e0998aad753297dc5b3dea0b77b867b2542ddf357932b
+- id: 8.1.11
+  title_es: Qué hacer si algo pasa con un prototipo
+  title_en: What to do if something happens to a prototype
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are incident management requirements regulated?\n\nObjective\nIncidents\
+      \ that could interrupt or jeopardize the continuous protection of vehicles, components and parts\
+      \ classified as in need of protection can occur despite the security measures that have been implemented.\
+      \ In this case, competent, swift action is required to minimize the damage caused and implement\
+      \ appropriate measures in a timely manner.\n\nRequirements (must)\n+ For each order and associated\
+      \ prototypes, procedures for dealing with incidents are agreed with the client and known to the\
+      \ relevant employees. The following aspects are considered:\n  - Breach of secrecy,\n  - Burglary,\n\
+      \  - Theft,\n  - Breakdowns,\n  - Accidents,\n  - Fire,\n  - Irregularities in transport,\n  - Dealing\
+      \ with authorities and law enforcement officers,\n  - Damage to camouflage.\n+ Handling of incidents\
+      \ with prototypes is - where relevant - also regulated beyond the order period.\n+ General and client-specific\
+      \ reporting obligations and reporting channels are known (internal and client)."
+    guidance_es: 'Acuerda con el cliente a quién avisar y cómo actuar ante robo, accidente, avería o filtración,
+      y ten esa hoja a mano.
+
+
+      Evidencia: procedimiento por encargo e incidentes registrados.'
+    guidance_en: 'Agree with the customer whom to call and how to act on theft, accident, breakdown or
+      leak, and keep that sheet at hand.
+
+
+      Evidence: procedure per order and incidents recorded.'
+    section: 8.1.11
+    source_sha256: 868362ce7eb8dfa014a0c148ecb8de5c810ffd842b9b59469b7cb4626375ffae
+- id: 8.1.12
+  title_es: Saber dónde está cada pieza
+  title_en: Knowing where every part is
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is comprehensive documentation and traceability of vehicles and
+      components requiring special protection ensured throughout the entire processing procedure?
+
+
+      Objective
+
+      Continuous protection of vehicles, components and parts classified as in need of protection can
+      only be ensured if their location and the department currently responsible for processing them can
+      be traced at all times.
+
+
+      Requirements (must)
+
+      + There must be a process/concept for the documentation of vehicles, components and parts classified
+      as reqiring protection.
+
+      + All vehicles, components and parts classified as in need of protection must be documented and
+      changes must be traceable.
+
+      + Documentation needs to be updated regularly.'
+    guidance_es: 'Lleva un registro de vehículos y piezas protegidos, con cada movimiento y quién los
+      tuvo.
+
+
+      Evidencia: registro actualizado de piezas y movimientos.'
+    guidance_en: 'Keep a log of protected vehicles and parts, with each movement and who held them.
+
+
+      Evidence: up-to-date log of parts and movements.'
+    section: 8.1.12
+    source_sha256: 1e069c58433070c13d4d2b8922c2fc0c3f5d480fe6f703b7c784bcf32cb8098d
+- id: 8.1.13
+  title_es: El final de un prototipo
+  title_en: The end of a prototype
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is it ensured that vehicles, components, parts and relevant tools\
+      \ classified as in need of protection that are no longer needed are disposed of/ recycled/ returned\
+      \ in accordance with the client's specifications?\n\nObjective\nIt is important for every organization\
+      \ that vehicles, components and parts classified as in need of protection are disposed of, recycled\
+      \ or returned after the use phase according to a specified process. This is to prevent them from\
+      \ falling into unauthorized hands or being disposed of as \"standard waste\".\n\nRequirements (must)\n\
+      + There is a concept for dealing with classified vehicles, components and parts and relevant tools\
+      \ reqiring protectionafter the use phase.  The following aspects are considered:\n  - Specifications\
+      \ for disposal, recycling or return are obtained from the respective client,\n  - Instruction of\
+      \ affected employees about the requirements.\n\nRequirements (should)\n+ Proof of compliance with\
+      \ the specifications is available"
+    guidance_es: 'Pregunta al cliente si se destruye, recicla o devuelve, instruye a quien lo hace y guarda
+      la prueba.
+
+
+      Evidencia: instrucciones del cliente y prueba de destrucción o devolución.'
+    guidance_en: 'Ask the customer whether it is destroyed, recycled or returned, instruct those who do
+      it and keep the proof.
+
+
+      Evidence: customer instructions and proof of destruction or return.'
+    section: 8.1.13
+    source_sha256: 01c4127fa68dd9c3ddd7e8603cabb0a98967589e1f7f43998d1ef806c37061d8
+- id: 8.2.1
+  title_es: Plan de seguridad del edificio
+  title_en: Security plan for the building
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is a security concept available describing minimum requirements\
+      \ regarding the physical and environmental security for prototype protection?\n\nObjective\nThe\
+      \ necessary measures for prototype protection must be applied to and implemented on properties and\
+      \ facilities of suppliers, development partners and service providers. A security concept must be\
+      \ established by the respective operator. Implementation and observation of the physical and environmental\
+      \ security measures defined in the security concept must be ensured by the responsible operator.\n\
+      \nRequirements (must)\n+ A security concept is established.  The following aspects are considered:\n\
+      \  - Stability of outer skin,\n  - View and sight protection,\n  - Protection against unauthorized\
+      \ entry and access control,\n  - Intrusion monitoring,\n  - Documented visitor management,\n  -\
+      \ Client segregation.\n\nRequirements (should)\n+ Perimeter security."
+    guidance_es: 'Escribe cómo proteges muros, vistas, entradas, alarma, visitas y separación entre clientes
+      en cada sede con prototipos.
+
+
+      Evidencia: plan por sede.'
+    guidance_en: 'Write down how you protect walls, views, entrances, alarm, visitors and separation between
+      customers at each site with prototypes.
+
+
+      Evidence: plan per site.'
+    section: 8.2.1
+    source_sha256: 80dfc49987509df86282c6bb275c5d5b7673b585db9fd28b0eb2b16b36fb066e
+- id: 8.2.2
+  title_es: Un perímetro que frena
+  title_en: A perimeter that holds
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is perimeter security existent preventing unauthorized access to
+      protected property objects?
+
+
+      Objective
+
+      Unauthorized access to properties where vehicles, components or parts classified as requiring protection
+      are manufactured, processed, or stored shall be prevented.
+
+
+      Requirements (must)
+
+      + Unauthorised access to properties is not possible.
+
+      + The sum of the measures must be suitable to prevent unauthorised access to the protected objects
+      of the property.
+
+
+      Requirements (should)
+
+      + Appropriate measures are in place such as structural measures (e.g. fence systems, walls,  floor
+      count,…), technical measures (e.g. detection, alarm system, technical access systems,...), or natural
+      barriers (e.g. vegetation, ...).'
+    guidance_es: 'Comprueba que nadie llega a los edificios protegidos sin ser visto o detenido, con vallas,
+      puertas, personas o técnica.
+
+
+      Evidencia: descripción y fotos del perímetro.'
+    guidance_en: 'Check that nobody reaches the protected buildings without being seen or stopped, by
+      fences, gates, people or technology.
+
+
+      Evidence: description and photos of the perimeter.'
+    section: 8.2.2
+    source_sha256: c45524f8e5acd07c8a4a170fc311a3be158ba31795e96bf2468b5200cd95328e
+- id: 8.2.3
+  title_es: Puertas y ventanas que resisten
+  title_en: Doors and windows that resist
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the outer skin of the protected objects/ security areas constructed
+      such as to prevent removal or opening of outer-skin components using standard tools?
+
+
+      Objective
+
+      Unauthorized access to objects/ security areas where vehicles, components or parts classified as
+      requiring protection are manufactured, processed or stored shall be prevented.
+
+
+      Requirements (must)
+
+      + Unauthorized access to objects/ security areas is not possible.
+
+      + Easily accessible windows, doors, and other components are designed to prevent break-ins using
+      simple tools such as screwdrivers and pliers for a minimum period of three minutes.
+
+
+      Requirements (should)
+
+      + Solid construction (e.g. masonry, concrete, reinforced concrete, or prestressed concrete). If
+      the outer skin is not solid, risk mitigating measures must be in place and evidence of a risk-based
+      decision to maintain an insubstantial barrier must exist.'
+    guidance_es: 'Revisa con un especialista los puntos fáciles de forzar y refuerza los que no aguanten.
+
+
+      Evidencia: informe de revisión y mejoras.'
+    guidance_en: 'Go over the points that are easy to force with a specialist and strengthen those that
+      do not hold.
+
+
+      Evidence: review report and improvements.'
+    section: 8.2.3
+    source_sha256: 6fab4548cb691ebb5cc9e0b4544593e01135048aad198879abcd3983957b0ed6
+- id: 8.2.4
+  title_es: Que nadie vea desde fuera
+  title_en: Nobody looks in from outside
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is view and sight protection ensured in defined security areas?
+
+
+      Objective
+
+      It must be ensured that unauthorized viewing of vehicles, components or parts classified as requiring
+      protection is prevented.
+
+
+      Requirements (must)
+
+      + Unauthorized viewing of new developments needing high or very high protection is not possible.
+
+
+      Requirements (should)
+
+      + Sight protection through relevant glass surfaces is ensured.
+
+      + View into defined security areas through open doors/gates/windows is prevented.'
+    guidance_es: 'Tapa ventanas y patios, y comprueba la vista desde la calle, los edificios vecinos y
+      el aire.
+
+
+      Evidencia: medidas contra la vista y comprobación.'
+    guidance_en: 'Cover windows and yards, and check the view from the street, neighbouring buildings
+      and the air.
+
+
+      Evidence: measures against view and check.'
+    section: 8.2.4
+    source_sha256: 635d02aae683b019b6fbd701cc1b514ea00c4e16dc4ee983521f413a70145342
+- id: 8.2.5
+  title_es: Cerraduras o tarjetas con registro
+  title_en: Locks or cards with a record
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent is the protection against unauthorized entry regulated in the form
+      of access control?
+
+
+      Objective
+
+      It must be ensured that all points of access to security areas where vehicles, components or parts
+      classified as requiring protection are manufactured, processed, or stored are protected against
+      unauthorized entry by  appropriate and effective measures.
+
+
+      Requirements (must)
+
+      + At least one of the following three requirements must be met: Mechanical security locking units
+      with documented key assignment, or electronic access systems with documented authorization assignment,
+      or personal access control including documentation with access and exit times.'
+    guidance_es: 'Usa llaves asignadas, tarjetas o un vigilante, y que siempre quede escrito quién puede
+      entrar.
+
+
+      Evidencia: lista de llaves o de accesos.'
+    guidance_en: 'Use assigned keys, cards or a guard, and always keep in writing who may enter.
+
+
+      Evidence: list of keys or of access rights.'
+    section: 8.2.5
+    source_sha256: eee78bca2de9a7818159f4fa07c4ded3e4659112e8a01a50a70ecaef40cf77ed
+- id: 8.2.6
+  title_es: Alarma atendida o vigilancia permanente
+  title_en: An alarm that is answered, or guards round the clock
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent are the premises to be secured monitored for intrusion?
+
+
+      Objective
+
+      It must be ensured that premises where vehicles, components or parts classified as requiring protection
+      are manufactured, processed, or stored are monitored for intrusion.
+
+
+      Requirements (must)
+
+      + An intrusion detection system exists with alarm tracking to a qualified security service or control
+      center (e.g. according to DIN 77200, VdS 3138), or 24/7 guarding by a qualified security service.
+
+      + Alarm plans are available.
+
+      + Timely alarm processing is ensured.'
+    guidance_es: 'Conecta la alarma a un servicio que responda, escribe a quién llama y haz pruebas.
+
+
+      Evidencia: contrato, plan de alarma y pruebas.'
+    guidance_en: 'Connect the alarm to a service that responds, write down whom it calls and test it.
+
+
+      Evidence: contract, alarm plan and tests.'
+    section: 8.2.6
+    source_sha256: 8df3f43f149099aed2fdcf0beb327cbbd073432b9f4024129346afef72ca5c70
+- id: 8.2.7
+  title_es: Clientes separados dentro de la sede
+  title_en: Customers kept apart on site
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is on-site client segregation existent?\n\nObjective\nIn order to\
+      \ ensure protection of the client-specific know-how at all times, a clear segregation of clients\
+      \ must be ensured. This particularly involves protection against unauthorized viewing and access\
+      \ to areas where vehicles, components or parts classified as requiring protection are processed\
+      \ or stored.\n\nRequirements (must)\n+ There is a spatial separation through personnel, organizational\
+      \ or technical measures.  The following aspects are considered:\n  - Customers, and/or\n  - Projects,\n\
+      \  - Where segregation is not in effect, explicit approval by the customer is required."
+    guidance_es: 'Separa por salas, horarios o personas los proyectos de clientes distintos, y pide permiso
+      cuando no puedas.
+
+
+      Evidencia: plano de separación y permisos.'
+    guidance_en: 'Separate the projects of different customers by room, schedule or people, and ask permission
+      when you cannot.
+
+
+      Evidence: separation plan and permissions.'
+    section: 8.2.7
+    source_sha256: 49572fcecba0bfb99afc910a948a0fe95408f58f536bf231b146e7cb0bccecac
+- id: 9.1.1
+  title_es: Política de protección de datos
+  title_en: Data protection policy
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: 'To what extent do data protection policies exist?
+
+
+      Objective
+
+      The organization needs at least one policy on privacy. This reflects the importance and significance
+      of data protection and is adapted to the organization. Other policies may be appropriate depending
+      on the size and structure of your organization.
+
+
+      Requirements (must)
+
+      + A policy is created, regularly updated, and approved by the organization''s management.'
+    guidance_es: 'Escribe cómo trata la empresa los datos personales, haz que la dirección lo apruebe
+      y repásalo con regularidad.
+
+
+      Evidencia: política aprobada y fecha de revisión.'
+    guidance_en: 'Write down how the company handles personal data, have management approve it and go
+      over it regularly.
+
+
+      Evidence: approved policy and review date.'
+    section: 9.1.1
+    source_sha256: 8295334a7730df5439bcdd678c5701590bb397102ed7f3c23800cda1ebaa1152
+- id: 9.2.1
+  title_es: Quién se ocupa de los datos personales
+  title_en: Who looks after personal data
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are the responsibilities for data protection organized?\n\nObjective\n\
+      Successful data protection requires clear responsibilities in the organization.\n\nRequirements\
+      \ (must)\n+ A data protection officer is appointed, if required by Art. 37 GDPR\n - Determination\
+      \ of whether the appointment of a data protection officer is voluntary or mandatory\n - otherwise\
+      \ determination of a data protection function or comparable\n+ Publication of contact details (e.g.\
+      \ on the Internet)\n+ Integration into the organization's structure\n+ Exercise of the control obligations\
+      \ as defined in Art. 39 (1) (b) GDPR and corresponding documentation\n+ Documentation of the data\
+      \ protection status and report to organization's top management\n+ Equipped with sufficient capacities\
+      \ and resources   \n - Determination of whether the data protection function is full-time or part-time\n\
+      \ - adequate professional qualification\n - regular professional training\n - access to specialist\
+      \ literature\n - support of the data protection officer by data protection coordinators in the companies\
+      \ organizational units, depending on the company size (e.g. marketing, sales, personnel, logistics,\
+      \ development, etc.)"
+    guidance_es: 'Comprueba si debes nombrar un delegado de protección de datos. Si no, encarga el tema
+      a una persona con tiempo y formación, y publica cómo contactar.
+
+
+      Evidencia: análisis, nombramiento e informes a la dirección.'
+    guidance_en: 'Check whether you must appoint a data protection officer. If not, give the matter to
+      a person with time and training, and publish how to reach them.
+
+
+      Evidence: analysis, appointment and reports to management.'
+    section: 9.2.1
+    source_sha256: d03774aa6b8c2571745218c1b26c0053d3916f4cb43db1be2cf226e522e830a9
+- id: 9.3.1
+  title_es: Registro de lo que haces con datos personales
+  title_en: Record of what you do with personal data
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are processing activities identified and recorded?\n\nObjective\n\
+      The company fulfils its duty of accountability and transparency and thus creates an overview of\
+      \ the respective data processing.\n\nRequirements (must)\n+ If required by law, a register of processing\
+      \ activities as defined in Article 30 (1) and/or (2) GDPR (in the latter case only information relating\
+      \ to the order, expressly not other information/details on internal processing) exists and is up\
+      \ to date.\n  - Technical and organizational measures required for processing as required by the\
+      \ information security questionnaire are adequatly implemented for the processing activities\n \
+      \ - There is a process description / sequence description with defined responsibilities."
+    guidance_es: 'Mantén el registro de actividades, también las que haces por encargo de clientes, con
+      las medidas de cada una.
+
+
+      Evidencia: registro de actividades al día.'
+    guidance_en: 'Keep the record of processing activities, including those you carry out for customers,
+      with the measures of each.
+
+
+      Evidence: up-to-date record of activities.'
+    section: 9.3.1
+    source_sha256: b7c06f80865c14c9c32929f923622967a8c772d96caa80747c1c913bfefa2473
+- id: 9.4.1
+  title_es: Evaluar el impacto cuando el riesgo es alto
+  title_en: Assessing the impact when the risk is high
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is adequate handling of high-risk processing activities ensured\
+      \ (data protection impact assessment)?\n\nObjective\nThe handling of high-risk processing is secured\
+      \ in cooperation with the service provider with appropriate measures to identify and, if necessary,\
+      \ reduce risks to the rights and freedoms of the data subjects.\n\nRequirements (must)\n+ Processing\
+      \ activities that require a data protection impact assessment are known.\n+ Data protection impact\
+      \ assessments are carried out.\n  - Responsibilities/tasks and support possibilities in the context\
+      \ of data protection impact assessments are defined and known."
+    guidance_es: 'Decide con criterios escritos qué tratamientos necesitan evaluación, hazla antes de
+      empezar y apunta quién ayuda.
+
+
+      Evidencia: lista de tratamientos y evaluaciones.'
+    guidance_en: 'Decide by written criteria which processing needs an assessment, do it before you start
+      and note who helps.
+
+
+      Evidence: list of processing and assessments.'
+    section: 9.4.1
+    source_sha256: 011bf0b7b5c5891dbf141568da49fe679ba3e85b83b5900324929457a1c6eeae
+- id: 9.5.1
+  title_es: Datos que se envían a otros
+  title_en: Data sent to others
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent is the transfer of data managed?\n\nObjective\nThe company knows\
+      \ and secures data transmissions.\n\nRequirements (must)\n+ Appropriate processes and workflows\
+      \ for the transmission of data are implemented (e.g. valid contracts within the meaning of Art.\
+      \ 28 GDPR, suitable transfer instruments like standard contractual clauses, transfer impact assessments,\
+      \ adequacy decisions)\n  - Ensuring the consent or the right of objection of the person responsible\
+      \ for subcontracting"
+    guidance_es: 'Antes de enviar datos, comprueba que hay contrato de encargo o base para hacerlo y permiso
+      para usar otros proveedores.
+
+
+      Evidencia: contratos y mecanismos de transferencia.'
+    guidance_en: 'Before you send data, check that there is a processing contract or grounds to do so,
+      and permission to use other suppliers.
+
+
+      Evidence: contracts and transfer mechanisms.'
+    section: 9.5.1
+    source_sha256: 000bdd287cfa2754ca0451eee8ed47bc1139ce19ef1046595379163dce7a2711
+- id: 9.5.2
+  title_es: Tus subencargados cumplen lo mismo
+  title_en: Your subprocessors meet the same terms
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are contractual obligations passed through to and enforced at subcontractors\
+      \ and cooperation partners?\n\nObjective\nThe company is aware of and secures data transfers to\
+      \ subcontractors.\n\nRequirements (must)\n+ Applicable contractual obligations to clients are passed\
+      \ on to subcontractors and cooperation partners (sub processors).\n+ Compliance with contractual\
+      \ agreements is reviewed.\n  - Contact details of the contact persons of the subcontractor are available\
+      \ and up to date."
+    guidance_es: 'Traslada a cada subencargado lo que firmaste con tu cliente, comprueba que lo hace y
+      ten sus contactos al día.
+
+
+      Evidencia: contratos, comprobaciones y contactos.'
+    guidance_en: 'Pass on to each subprocessor what you signed with your customer, check that it does
+      it and keep its contacts current.
+
+
+      Evidence: contracts, checks and contacts.'
+    section: 9.5.2
+    source_sha256: 514814d74412c3a77fa6a7bcadb08786949fbc0a706aee88436e03f27739f252
+- id: 9.5.3
+  title_es: Datos fuera de la Unión Europea
+  title_en: Data outside the European Union
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are data transfers to third countries managed?\n\nObjective\nThe\
+      \ company is aware of and secures data transfers to third countries.\n\nRequirements (must)\n+ Transfers\
+      \ to third countries are known and systematically recorded.\n  - e.g. through corresponding documentation\
+      \ in the processing directory\n+ Sufficient guarantees (Chapter V GDPR, consideration of decisions\
+      \ of the ECJ on international data transfer, Transfer Impact Assessment in case of relevance, especially\
+      \ in the role of data exporter) are available for data transfers.\n+ In the case of data transfers\
+      \ to third countries, it is determined whether the consent of the person responsible is to be obtained\
+      \ for each transfer to third countries."
+    guidance_es: 'Haz una lista de los envíos a otros países, con la garantía que usas en cada uno y su
+      valoración.
+
+
+      Evidencia: lista de transferencias y garantías.'
+    guidance_en: 'List what goes to other countries, with the safeguard you use for each and its assessment.
+
+
+      Evidence: list of transfers and safeguards.'
+    section: 9.5.3
+    source_sha256: 466a49a0f89935d5e0854145bbcaaa2fc3befe98b3ee8d3415d53b02eb1f92e1
+- id: 9.6.1
+  title_es: Atender lo que piden las personas
+  title_en: Answering what people ask
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are data subject requests processed?\n\nObjective\nThe objective\
+      \ is to ensure the timely processing and fulfilment of data subject requests in order to secures\
+      \ the rights of data subjects guaranteed by law.\n\nRequirements (must)\n+ Requests from data subjects\
+      \ are processed in a timely manner.\n  - Procedures are in place to assist the controller in responding\
+      \ to data subject requests.\n  - Employees are trained to the effect that they must immediately\
+      \ contact the respective person responsible in the event of an incoming request from a data subject\
+      \ and coordinate the further procedure with this person."
+    guidance_es: 'Prepara cómo recibes una petición de acceso o borrado, quién responde y en qué plazo,
+      y avisa a tu cliente si trabajas para él.
+
+
+      Evidencia: procedimiento y registro de solicitudes.'
+    guidance_en: 'Prepare how you receive a request for access or deletion, who answers and by when, and
+      tell your customer if you work for one.
+
+
+      Evidence: procedure and log of requests.'
+    section: 9.6.1
+    source_sha256: e31f20bed0251fd7adda857e3ee7691b0afeea0dbdebd8c9c280e226b1f5f781
+- id: 9.6.2
+  title_es: Brechas de datos personales
+  title_en: Personal data breaches
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are data protection incidents processed?\n\nObjective\nThe objective\
+      \ of processing data protection incidents is to ensure that possible damage to the data subjects\
+      \ is limited and that a recurrence is prevented. In addition, the legally required documentation\
+      \ and, if necessary, timely reporting to the supervisory authority must be ensured.\n\nRequirements\
+      \ (must)\n+ Data protection incidents (e.g. unauthorized access to personal data) are processed\
+      \ in a timely manner.\n+ The requirements from 1.6 of the information security questionnaire also\
+      \ take into account data protection incidents or, alternatively, there is an emergency plan for\
+      \ dealing with data protection incidents.\n+ In addition, procedures are established and documented\
+      \ to ensure the following aspects:\n  - immediate notification to the respective responsible person,\
+      \ as far as his order is affected\n  - Documentation of the incident handling activities\n  - Training\
+      \ of employees on the defined measures/processes\n  - Support of the respective controller in the\
+      \ processing of data protection incidents"
+    guidance_es: 'Decide quién valora una brecha, a quién se avisa y en qué plazo, también al cliente
+      para el que trabajas, y anota todas.
+
+
+      Evidencia: procedimiento y registro de brechas.'
+    guidance_en: 'Decide who assesses a breach, who is told and by when, including the customer you work
+      for, and record all of them.
+
+
+      Evidence: procedure and breach log.'
+    section: 9.6.2
+    source_sha256: 8dfd4f5c12abe944d46b09592109d281fcf3256c1d3c8c04945c40c4a5c11fe9
+- id: 9.7.1
+  title_es: Personal comprometido con el secreto
+  title_en: Staff bound to secrecy
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are employees obliged to maintain confidentiality?\n\nObjective\n\
+      Organizations are subject to laws, regulations, and internal policies. For employment (hiring/implementation/termination),\
+      \ it is important that employees commit to compliance with the guidelines.\n\nRequirements (must)\n\
+      + Employees whose tasks include the processing of personal data are obliged to maintain confidentiality\
+      \ (even beyond the duration of the employment relationship) and to comply with applicable data protection\
+      \ laws.  \n  - The obligation is documented"
+    guidance_es: 'Haz firmar el deber de secreto sobre datos personales a quien los trata, y que dure
+      al irse.
+
+
+      Evidencia: compromisos firmados.'
+    guidance_en: 'Have those who process personal data sign the duty of secrecy, and make it last after
+      they leave.
+
+
+      Evidence: signed undertakings.'
+    section: 9.7.1
+    source_sha256: 16b6e294aaf2d627531cb0b59c2f3c10365abccfbcac9457e5bc65cbdfcaa8b3
+- id: 9.7.2
+  title_es: Formación en protección de datos
+  title_en: Training in data protection
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are employees trained in data protection?\n\nObjective\nIf the requirements\
+      \ and risks of data protection are not known to employees, there is a risk that employees will behave\
+      \ incorrectly and thus damage the organization. It is therefore important that data protection is\
+      \ internalized and lived as a natural part of their work.\n\nRequirements (must)\n+ Employees are\
+      \ trained and sensitized.\n  - Scope, frequency, and content of the training is determined according\
+      \ to the protection needs of the data\n  - Employees in critical areas (e.g. IT administrators)\
+      \ are instructed and trained specifically for their work (e.g. specific training courses or instructions,\
+      \ short videos, etc.)."
+    guidance_es: 'Forma a quien trata datos según su puesto, repítelo con regularidad y guarda la asistencia.
+
+
+      Evidencia: plan y registro de asistencia.'
+    guidance_en: 'Train those who process data according to their job, repeat it regularly and keep the
+      attendance.
+
+
+      Evidence: plan and attendance record.'
+    section: 9.7.2
+    source_sha256: 24617ebb7355a6f18a5bd79542d541fe4ff7d5621adf7577d25b1ae5bc8cf4f1
+- id: 9.8.1
+  title_es: Seguir las instrucciones del cliente
+  title_en: Following the customer's instructions
+  applies_to: []
+  source: https://portal.enx.com/isa2027-en.xlsx
+  attributes:
+    official_text_en: "To what extent are instructions of processing relationships handled?\n\nObjective\n\
+      The orderly and defined handling of instructions with regard to the processing of the controller\
+      \ is intended to ensure that the tasks of the processor are fulfilled, and that the processor fulfils\
+      \ the planned and contractually agreed obligations (in particular also to determine a possible exceeding\
+      \ of the contractually agreed framework).\n\nRequirements (must)\n+ The instructions by the controller\
+      \ regarding the processing of personal data are handled.\n+ Procedures and measures are in place\
+      \ to ensure that:\n - Received instructions are documented\n - Instructions can be implemented (e.g.\
+      \ procedures for correcting, deleting, ...)\n - Data is separated by client and specific order or\
+      \ project"
+    guidance_es: 'Cuando trates datos por encargo, guarda las instrucciones, avisa si una te parece ilegal
+      y separa los datos de cada cliente.
+
+
+      Evidencia: instrucciones recibidas y cómo se aplican.'
+    guidance_en: 'When you process data for a customer, keep the instructions, say so if one seems unlawful
+      to you and keep each customer''s data apart.
+
+
+      Evidence: instructions received and how they are applied.'
+    section: 9.8.1
+    source_sha256: 39c1b13209adc428188a4c7d5ee8918c14308c092fd1650c8e4054c22347d5e2

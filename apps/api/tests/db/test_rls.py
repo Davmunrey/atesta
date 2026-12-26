@@ -398,6 +398,13 @@ INSERT INTO asset_versions (id, organization_id, asset_id, name, asset_type, rec
   SELECT gen_random_uuid(), :o, id, 'n', 'HW', :u FROM a;
 INSERT INTO asset_reviews (id, organization_id, reviewer_name, reviewed_on, in_use, unowned,
   recorded_by) VALUES (gen_random_uuid(), :o, 'n', current_date, 1, 0, :u);
+WITH s AS (INSERT INTO ai_systems (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO ai_system_versions (id, organization_id, system_id, name, purpose, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'p', :u FROM s RETURNING id, system_id)
+INSERT INTO ai_system_assessments (id, organization_id, system_id, version_id, effects, outcome,
+  reasoning, decided_on, recorded_by)
+  SELECT gen_random_uuid(), :o, system_id, id, 'e', 'proceed', 'r', current_date, :u FROM v;
 INSERT INTO record_links (id, organization_id, from_kind, from_id, to_kind, to_id, recorded_by)
   VALUES (gen_random_uuid(), :o, 'continuity', gen_random_uuid(), 'supplier', gen_random_uuid(),
   :u);

@@ -113,6 +113,7 @@ class Citation(BaseModel):
     source: str
     section: str | None
     source_sha256: str | None
+    license_notes: str  # whose text it is and on what terms it may be shown
     catalog_version: str | None
     framework_version: str
     framework_status: str  # `draft`: nobody qualified has reviewed its mappings to controls
@@ -125,7 +126,7 @@ class MeasureDetail(BaseModel):
     title_en: str | None
     official_text_es: str | None
     official_text_en: str | None
-    # Grulla's own guide, for a standard whose text is licensed; never the text of the standard.
+    # Grulla's own guide, where there is no official text in Spanish; never the publisher's words.
     guidance_es: str | None
     guidance_en: str | None
     applicability_es: str | None
@@ -217,6 +218,7 @@ def read_measure(
             source=requirement.source,
             section=context.section if context else None,
             source_sha256=context.source_sha256 if context else None,
+            license_notes=framework.license_notes,
             catalog_version=framework.catalog_version,
             framework_version=framework.version,
             framework_status=framework.status,

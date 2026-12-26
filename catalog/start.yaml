@@ -56,6 +56,8 @@ questions:
   - {id: iso_cloud, label_es: ISO 27017 o ISO 27018 (nube), label_en: ISO 27017 or ISO 27018 (cloud)}
   - {id: iso42001, label_es: ISO 42001 (inteligencia artificial), label_en: ISO 42001 (artificial intelligence)}
   - {id: nist_csf, label_es: Marco de Ciberseguridad del NIST, label_en: NIST Cybersecurity Framework}
+  - {id: tisax, label_es: 'TISAX (automoción)', label_en: TISAX (car industry)}
+  - {id: cyber_essentials, label_es: Cyber Essentials (Reino Unido), label_en: Cyber Essentials (United Kingdom)}
   - {id: none, label_es: Ninguno, label_en: None, alone: true}
 rules:
 - question: public_sector
@@ -242,3 +244,19 @@ rules:
   source: https://doi.org/10.6028/NIST.CSWP.29
   locator_es: NIST CSWP 29, Marco de Ciberseguridad 2.0
   locator_en: NIST CSWP 29, Cybersecurity Framework 2.0
+- question: asked_for
+  option: tisax
+  framework: vda_isa_2027
+  reason_es: Te lo ha pedido un cliente. Es el catálogo que usan las evaluaciones TISAX pedidas desde el 1 de enero de 2027.
+  reason_en: A customer has asked you for it. It is the catalogue that TISAX assessments ordered from 1 January 2027 use.
+  source: https://portal.enx.com/en-US/TISAX/
+  locator_es: ENX, página oficial de TISAX y catálogo VDA ISA2027
+  locator_en: ENX, official TISAX page and VDA ISA2027 catalogue
+- question: asked_for
+  option: cyber_essentials
+  framework: uk_cyber_essentials
+  reason_es: Te lo ha pedido un cliente. Es un esquema voluntario del Reino Unido con cinco controles técnicos.
+  reason_en: A customer has asked you for it. It is a voluntary scheme of the United Kingdom with five technical controls.
+  source: https://www.ncsc.gov.uk/cyberessentials/overview
+  locator_es: NCSC, página oficial de Cyber Essentials
+  locator_en: NCSC, official Cyber Essentials page

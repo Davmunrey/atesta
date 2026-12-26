@@ -18,6 +18,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework
+from atesta_api.modules.compliance.ai_systems import ai_system_dues
 from atesta_api.modules.compliance.audit_steps import step_dues
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
@@ -423,6 +424,22 @@ def _privacy(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _ai_systems(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="ai_system_review",
+            title_es=a.title,
+            title_en=None,
+            due_on=a.due_on,
+            owner_user_id=None,
+            path=f"/app/ai-system?org={org}&id={a.id}",
+            record=("ai_system", a.id),
+        )
+        for a in ai_system_dues(session, org)
+        if a.due_on is not None
+    ]
+
+
 def _client_questionnaires(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         DueItem(
@@ -468,6 +485,7 @@ def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_continuity(session, org),
         *_governance(session, org),
         *_privacy(session, org),
+        *_ai_systems(session, org),
         *_evidence_renewals(session, org),
     ]
     owners = record_owners(session, org)

@@ -200,6 +200,7 @@ def framework_detail(
         version=framework.version,
         status=framework.status,
         source=framework.source,
+        license_notes=framework.license_notes,
         catalog_version=framework.catalog_version,
         catalog_matches_snapshot=matches,
         snapshot=summary,

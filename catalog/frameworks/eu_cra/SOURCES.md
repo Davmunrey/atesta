@@ -8,6 +8,10 @@ Status: draft. Prepared on 2026-12-25; qualified review is pending. This pack ca
 - **Captured** on 2026-12-25 from the EU Publications Office (`http://publications.europa.eu/resource/celex/32024R2847`, `Accept: application/xhtml+xml`):
   - Spanish SHA-256 `a5fc185c63c88c3be5697c94b36089e03ba7c6597e444dd9bb214ddba4b4c761`;
   - English SHA-256 `fe0cca4a0caec50e7cf5a91432b94a19b211f86be8584fdba56372bdcea571ed`.
+- **Amendment read:** Regulation (EU) 2025/327, Article 104, OJ L, 2025/327, 5.3.2025, CELEX `32025R0327`. It replaces Articles 13(4) and 31(3) and inserts Article 32(5a), and the pack carries that wording since draft 2.
+  - Captured on 2026-12-26 from the Publications Office: Spanish SHA-256 `5fdfe5ee29f2d07bc47e92fdfcaa93c597ab9050d0c70ab49b706d10e871e694`; English SHA-256 `bf331ac48264118fb0461f793123a2726da88195a11d4bccb2075fd6326909da`.
+  - Only the footnote mark `(*1)` after the Regulation's name was left out of Article 32(5a).
+  - It applies from 26 March 2027 (Article 105), before the Cyber Resilience Act does. No consolidated text of the Act exists yet.
 - **Corrigenda read:** none changes an imported unit.
   - `R(01)`, English: the title of the Regulation.
   - `R(02)`, OJ L, 2025/90555: recitals 8 and 52 and Article 64(10).

@@ -12,6 +12,8 @@ from pydantic import BaseModel
 from sqlalchemy import ColumnElement, exists, or_, select
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.ai_system_models import AiSystem
+from atesta_api.modules.compliance.ai_systems import AI_CONTROL
 from atesta_api.modules.compliance.assets import ASSET_CONTROL
 from atesta_api.modules.compliance.audits import AUDIT_CONTROL
 from atesta_api.modules.compliance.continuity import CONTINUITY_CONTROL
@@ -53,6 +55,7 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
 RecordKey = Literal[
     "access_reviews",
+    "ai_systems",
     "assets",
     "audits",
     "continuity",
@@ -69,6 +72,7 @@ Row = type[TenantMixin]
 # Each record: its common control, and the tables whose rows start one. A new record adds one line.
 RECORDS: dict[RecordKey, tuple[str, tuple[Row, ...]]] = {
     "access_reviews": (ACCESS_CONTROL, (AccessReview,)),
+    "ai_systems": (AI_CONTROL, (AiSystem,)),
     "assets": (ASSET_CONTROL, (Asset,)),
     "audits": (AUDIT_CONTROL, (InternalAudit,)),
     "continuity": (CONTINUITY_CONTROL, (ContinuityService,)),

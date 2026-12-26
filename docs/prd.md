@@ -127,6 +127,8 @@ have no requirement id; each has a spec and a row in
   [questions from the auditor on a measure](specs/auditor-questions.md).
 - **Records that know each other:** [a failure proposes its task, one asset inventory, and what stops if a
   supplier fails](specs/linked-records.md), as people linked them.
+- **AI systems:** [what each one is for, who can stop it and what an administrator decided](specs/ai-systems.md), beside the
+  official text of each category. Grulla classifies nothing.
 - **From joining to leaving:** [invitations by email, help from the team, a pause, the end of the trial and a
   certificate of erasure](specs/customer-experience.md).
 

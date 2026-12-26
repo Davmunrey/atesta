@@ -52,7 +52,7 @@ it("shows an auditor only what they may read, with the end of their access", asy
   window.history.replaceState(null, "", "/app/org?org=primary");
   renderShell("auditor");
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Audits", "Monthly report", "Auditor's questions"]);
+  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "AI systems", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Audits", "Monthly report", "Auditor's questions"]);
   expect(screen.getByRole("note").textContent).toBe("Auditor access, to read and ask questions, until 31 December 2026");
 });
 
@@ -90,7 +90,7 @@ it.each(["/app", "/app/new", "/app/members?org=unknown"])("shows no organization
   expect(screen.queryByLabelText("Organization")).toBeNull();
 });
 
-const use = (spare: string[]) => ["access_reviews", "assets", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
+const use = (spare: string[]) => ["access_reviews", "ai_systems", "assets", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
 function renderUse(answer: [number, unknown], url = "/app/frameworks?org=primary") {
   window.history.replaceState(null, "", url);
   stubApi({
@@ -103,7 +103,7 @@ function renderUse(answer: [number, unknown], url = "/app/frameworks?org=primary
 const inMenu = async () => within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link").map((l) => l.textContent);
 
 it("leaves to the page of records the ones nobody needs yet (#844)", async () => {
-  renderUse([200, use(["assets", "risks", "suppliers", "continuity", "incidents", "audits"])]);
+  renderUse([200, use(["ai_systems", "assets", "risks", "suppliers", "continuity", "incidents", "audits"])]);
   await waitFor(async () => expect(await inMenu()).toEqual(["All records", "Frameworks", "Policies", "Governance", "Privacy", "Training", "Access reviews", "Members", "Connections", "Trust page", "Integrations", "Settings"]));
   fireEvent.click(screen.getByRole("button", { name: "Audit" })); // a short place: nothing leaves it
   expect(await inMenu()).toContain("Audits");
@@ -117,10 +117,10 @@ it("keeps in the menu the record that is open, needed or not (#844)", async () =
 
 it("keeps every record that has been used, and all of them when the answer fails", async () => {
   renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
-  await waitFor(async () => expect(await inMenu()).toHaveLength(17));
+  await waitFor(async () => expect(await inMenu()).toHaveLength(18));
   cleanup();
   renderUse([503, {}]);
-  expect(await inMenu()).toHaveLength(17);
+  expect(await inMenu()).toHaveLength(18);
 });
 
 it("folds for an auditor the records nobody needs yet, and says how many", async () => {

@@ -58,6 +58,7 @@ Start with the question you have.
 
 - [account-deletion](specs/account-deletion.md)
 - [ai-drafts](specs/ai-drafts.md)
+- [ai-systems](specs/ai-systems.md)
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [assistant](specs/assistant.md)
@@ -228,6 +229,8 @@ Restore drills come with the first applied environment.
     [27701](../catalog/frameworks/iso27701_2025/SOURCES.md),
     [42001](../catalog/frameworks/iso42001_2023/SOURCES.md) and
     [SOC 2](../catalog/frameworks/soc2/SOURCES.md): identifiers only
+  - [Cyber Essentials](../catalog/frameworks/uk_cyber_essentials/SOURCES.md) and
+    [VDA ISA 2027](../catalog/frameworks/vda_isa_2027/SOURCES.md): official text in English
   - [Risk method](../catalog/risk_methods/SOURCES.md)
 
   Each pack's `coverage.yaml` lists every unit of its source.

@@ -11,7 +11,7 @@ import { RecordBadge, type RecordState, RecordSummary, useRecordSentence } from 
 /** In the order of the menu, whatever their state: a register is always in the same place. */
 const SHELVES: { group: "compliance" | "risks" | "people" | "audit"; keys: RecordKey[] }[] = [
   { group: "compliance", keys: ["policies", "governance", "privacy"] },
-  { group: "risks", keys: ["risks", "assets", "suppliers", "continuity", "incidents"] },
+  { group: "risks", keys: ["risks", "assets", "ai_systems", "suppliers", "continuity", "incidents"] },
   { group: "people", keys: ["training", "access_reviews"] },
   { group: "audit", keys: ["audits"] },
 ];

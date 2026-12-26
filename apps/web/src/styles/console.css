@@ -262,7 +262,7 @@
 @media (max-width: 40rem) { .record-facts:not(.dossier-facts) > div { grid-template-columns: minmax(0, 1fr); } }
 .criteria-choices { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
 .criteria-choices .checkbox-row { flex-wrap: nowrap; align-items: flex-start; }
-.criteria-choices .checkbox-row input { flex: none; margin-top: 0.1875rem; }
+.criteria-choices .checkbox-row input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; } /* as tall as the first line of its label */
 .criteria-choices .criteria { padding-inline-start: 1.625rem; }
 .criteria .criteria-text { max-width: 72ch; }
 .rule-list { display: grid; gap: 0.25rem; margin-top: 1rem; }
@@ -499,6 +499,7 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 /* Names break between words: the shared first-cell `anywhere` wrap would otherwise let the
    state notes squeeze this column to a few letters. */
 .connections-table td:first-child { min-width: 11rem; }
+@media (min-width: 48rem) { .law-table :is(th, td):first-child { width: 62%; max-width: none; } } /* official titles run long */
 .permission-detail { display: grid; gap: 0.5rem; padding-bottom: 1rem; }
 .permission-list { columns: 16rem auto; column-gap: 2rem; margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 0.8125rem; }
 /* Google onboarding steps (issue 425): ordered, because the order is the instruction. Each

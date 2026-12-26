@@ -26,7 +26,8 @@ and the test behind each row. Read it before describing the product. In short:
   the LOPDGDD, DORA with seven of its technical standards, the Cyber Resilience Act, the EU AI Act and
   NIST CSF 2.0 hold official text and candidate mappings; few mappings are reviewed. ISO/IEC 27001,
   27017, 27018, 27701 and 42001, and SOC 2, hold identifiers
-  with Grulla's own guides and unreviewed mappings, never the licensed text. No pack is released.
+  with Grulla's own guides and unreviewed mappings, never the licensed text. Cyber Essentials and VDA ISA 2027
+  (TISAX) have their official English text beside those guides. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a
   customer's tools and AI agents record evidence and propose assessments; a person confirms a
   proposal. Webhooks tell other systems what changed, and Slack and Teams carry notices and simple tasks

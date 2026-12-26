@@ -50,7 +50,7 @@ export function RuleSelect({ label, name, rules, value, required, empty, onChang
 }
 
 /** What these pages are and are not: official texts, Grulla's own explanation, no legal review yet. */
-export function LegalNotice({ rules }: { rules: PrivacyRules | undefined }) {
+export function LegalNotice({ rules }: { rules: Pick<PrivacyRules, "reviewed_by" | "sources"> | undefined }) {
   const t = useTranslations("privacy");
   if (!rules) return null;
   return <div className="legal-notice" role="note">

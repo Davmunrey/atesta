@@ -579,11 +579,12 @@ requirements:
       4. Al introducir en el mercado un producto con elementos digitales, el fabricante incluirá la evaluación
       de riesgos de ciberseguridad a que se refiere el apartado 3 del presente artículo en la documentación
       técnica exigida en virtud del artículo 31 y el anexo VII. En el caso de los productos con elementos
-      digitales a que se refieren el artículo 12 a los que también se apliquen otros actos jurídicos de
-      la Unión, la evaluación de los riesgos de ciberseguridad podrá formar parte de la evaluación de
-      riesgos exigida por dichos actos jurídicos de la Unión. Cuando determinados requisitos esenciales
-      de ciberseguridad no sean aplicables al producto con elementos digitales, el fabricante incluirá
-      una justificación clara a tal efecto en la documentación técnica citada.
+      digitales a que se refieren el artículo 12 y el artículo 32, apartado 5 bis, a los que también se
+      apliquen otros actos jurídicos de la Unión, la evaluación de los riesgos de ciberseguridad podrá
+      formar parte de la evaluación de riesgos exigida por dichos actos jurídicos de la Unión. Cuando
+      determinados requisitos esenciales de ciberseguridad no sean aplicables al producto con elementos
+      digitales, el fabricante incluirá una justificación clara a tal efecto en la documentación técnica
+      citada.
 
 
       5. A efectos del cumplimiento de lo dispuesto en el apartado 1, los fabricantes ejercerán la diligencia
@@ -836,10 +837,10 @@ requirements:
       4. When placing a product with digital elements on the market, the manufacturer shall include the
       cybersecurity risk assessment referred to in paragraph 3 of this Article in the technical documentation
       required pursuant to Article 31 and Annex VII. For products with digital elements as referred to
-      in Article 12, which are also subject to other Union legal acts, the cybersecurity risk assessment
-      may be part of the risk assessment required by those Union legal acts. Where certain essential cybersecurity
-      requirements are not applicable to the product with digital elements, the manufacturer shall include
-      a clear justification to that effect in that technical documentation.
+      in Article 12 and Article 32(5a), which are also subject to other Union legal acts, the cybersecurity
+      risk assessment may be part of the risk assessment required by those Union legal acts. Where certain
+      essential cybersecurity requirements are not applicable to the product with digital elements, the
+      manufacturer shall include a clear justification to that effect in that technical documentation.
 
 
       5. For the purpose of complying with paragraph 1, manufacturers shall exercise due diligence when
@@ -1047,7 +1048,7 @@ requirements:
       submit a report on the results of the dependency assessment to the Cooperation Group established
       pursuant to Article 14 of Directive (EU) 2022/2555.'
     section: Artículo 13
-    source_sha256: 70d4217813621ad38a7e9abf507ad92df0c2aec34b78ce8811b7889e34ed794c
+    source_sha256: 10b9400ad5094b1a31a2c9f33867b2927d02e4479ef9c7946fcbc4791d72d788
 - id: c2.art14
   title_es: Obligaciones de información de los fabricantes
   title_en: Reporting obligations of manufacturers
@@ -2045,10 +2046,11 @@ requirements:
       de soporte.
 
 
-      3. En el caso de los productos con elementos digitales a que se refiere el artículo 12 a los que
-      también se apliquen otros actos jurídicos de la Unión que prevean documentación técnica, se elaborará
-      una única documentación técnica que contenga la información a que hace referencia el anexo VII del
-      presente Reglamento y la información requerida por esos otros actos jurídicos de la Unión.
+      3. En el caso de los productos con elementos digitales a que se refieren el artículo 12 y el artículo
+      32, apartado 5 bis, a los que también se apliquen otros actos jurídicos de la Unión que prevean
+      documentación técnica, se elaborará una única documentación técnica que contenga la información
+      a que hace referencia el anexo VII del presente Reglamento y la información obligatoria según esos
+      otros actos jurídicos de la Unión.
 
 
       4. La documentación técnica y la correspondencia relacionada con cualquiera de los procedimientos
@@ -2073,10 +2075,10 @@ requirements:
       period.
 
 
-      3. For products with digital elements as referred to in Article 12, which are also subject to other
-      Union legal acts which provide for technical documentation, a single set of technical documentation
-      shall be drawn up containing the information referred to in Annex VII and the information required
-      by those Union legal acts.
+      3. For products with digital elements as referred to in Article 12 and Article 32(5a), which are
+      also subject to other Union legal acts which provide for technical documentation, a single set of
+      technical documentation shall be drawn up containing the information referred to in Annex VII and
+      the information required by those Union legal acts.
 
 
       4. The technical documentation and correspondence relating to any conformity assessment procedure
@@ -2090,7 +2092,7 @@ requirements:
       process of this Regulation. To that end, the Commission shall strive to ensure that the administrative
       burden on microenterprises and small and medium-sized enterprises is proportionate.'
     section: Artículo 31
-    source_sha256: 042566bba0a3cd6e1b1c51f497316b1dc8df41f2ebf2b3efc64e61935471aab7
+    source_sha256: 3dbf9eb8782230b43fd7628c16549a10083f932acff30124c12d369c0a0fafc8
 - id: c3.art32
   title_es: Procedimientos de evaluación de la conformidad de los productos con elementos digitales
   title_en: Conformity assessment procedures for products with digital elements
@@ -2182,6 +2184,12 @@ requirements:
       en el mercado de esos productos.
 
 
+      5 bis. Los fabricantes de productos con elementos digitales considerados sistemas HCE con arreglo
+      al Reglamento (UE) 2025/327 del Parlamento Europeo y del Consejo demostrarán la conformidad con
+      los requisitos esenciales establecidos en el anexo I del presente Reglamento mediante el procedimiento
+      de evaluación de la conformidad pertinente previsto en el capítulo III del Reglamento (UE) 2025/327.
+
+
       6. Se tendrán en cuenta los intereses y necesidades específicos de las microempresas y las pequeñas
       y medianas empresas, incluidas las empresas emergentes, a la hora de fijar las tarifas que se aplican
       a los procedimientos de evaluación de la conformidad y se reducirán dichas tarifas de forma proporcionada
@@ -2261,11 +2269,17 @@ requirements:
       31 is made available to the public at the time of the placing on the market of those products.
 
 
+      5a. Manufacturers of products with digital elements that are classified as EHR systems under Regulation
+      (EU) 2025/327 of the European Parliament and of the Council shall demonstrate conformity with the
+      essential requirements set out in Annex I to this Regulation using the relevant conformity assessment
+      procedure provided for in Chapter III of Regulation (EU) 2025/327.
+
+
       6. The specific interests and needs of microenterprises and small and medium-sized enterprises,
       including start-ups, shall be taken into account when setting the fees for conformity assessment
       procedures and those fees shall be reduced proportionately to their specific interests and needs.'
     section: Artículo 32
-    source_sha256: f3620fe62ea53764ee79879a09b8326553f8669c2c7f5e8335b9deb40cc3bbf3
+    source_sha256: ead895e3a6db6373637f1a1f32188021de64482c846f9ca1d4be6407d526f2c7
 - id: anx2.1
   title_es: Información e instrucciones para el usuario
   title_en: Information and instructions to the user

@@ -108,6 +108,38 @@ def test_a_change_shows_its_provisions_and_only_this_organizations_record(
     assert {r["state"] for r in theirs["requirements"]} == {None}
 
 
+def test_an_eu_act_links_to_eur_lex_and_names_its_language(
+    client: TestClient, superuser: Engine, watched: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    org, subs = org_with(client, superuser)
+    page = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32020R0001"
+    act = {
+        "id": "32020R0001",
+        "title": "Synthetic Regulation",
+        "url": page,
+        "frameworks": [watched],
+        "checked_through": "2020-03-01",
+    }
+    corrects = _change(
+        watched,
+        12,
+        act="32020R0001",
+        amended_by="32020R0001R(02)",
+        title="Corrección de errores",
+        title_language="es",
+        provisions=[{"name": "Article 5(1)", "change": "corrected", "block": "art_5"}],
+    )
+    watch = LawWatch.model_validate({"acts": [act], "changes": [corrects]})
+    monkeypatch.setattr(law_catalog, "law_watch", lambda: watch)
+    found = read(client, org, subs["owner"])
+    assert found["acts"][0]["title_language"] == "en"
+    (change,) = found["changes"]
+    assert (change["act_language"], change["title_language"]) == ("en", "es")
+    assert change["url"].endswith("uri=CELEX:32020R0001R%2802%29")
+    (provision,) = change["provisions"]
+    assert (provision["change"], provision["url"]) == ("corrected", f"{page}#art_5")
+
+
 def test_who_joins_between_the_record_and_its_release_is_told(
     client: TestClient, superuser: Engine, watched: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:

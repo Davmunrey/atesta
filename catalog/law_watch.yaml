@@ -1,14 +1,19 @@
 # Acts Grulla watches and the amendments it has recorded (law-watch spec, #602).
 #
-# Facts only, copied from the BOE; no summary or interpretation of an amendment goes here.
+# Facts only, copied from the official source; no summary or interpretation of an amendment goes here.
 # `uv run python -m apps.api.devtools.law_watch` prints a draft for each new amendment. A person
-# checks it against the BOE before it enters this file, then moves `checked_through` forward.
+# checks it against the official source before it enters this file, then moves `checked_through`
+# forward.
 #
-# checked_through: the last date on which the act was compared with the BOE itself. ENS and LOPDGDD
-# dates come from their packs' SOURCES.md. The other two have not been compared since their last
+# EU acts are named by their CELEX number and compared with the EU Publications Office. Their
+# provisions were read in the Official Journal. `settled` lists the corrigenda of the Spanish or the
+# English text that each pack already carried when the watch of EU acts started (#873).
+#
+# checked_through: the last date on which the act was compared with its source. ENS and LOPDGDD
+# dates come from their packs' SOURCES.md. The other two Spanish acts have not been compared since their last
 # known amendment.
 #
-# The changes marked `history` were read on 2026-12-24 from the act's own reference list in
+# The Spanish changes marked `history` were read on 2026-12-24 from the act's own reference list in
 # github.com/legalize-dev/legalize-es, a copy of BOE data, and are pending a check at the BOE.
 # `in_force_on` is given only where the copy dates the resulting text. Constitutional Court ruling
 # 76/2019 (BOE-A-2019-9548), which annuls part of final provision 3 of the LOPDGDD, is not an
@@ -37,6 +42,83 @@ acts:
   url: https://www.boe.es/buscar/act.php?id=BOE-A-2021-1192
   frameworks: [nis2]
   checked_through: 2021-01-28
+- id: 32016R0679
+  title: Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679
+  frameworks: [gdpr_art32]
+  checked_through: 2026-12-26
+  settled: ["32016R0679R(02)", "32016R0679R(03)"]
+- id: 32022L2555
+  title: Directive (EU) 2022/2555 of the European Parliament and of the Council of 14 December 2022 on measures for a high common level of cybersecurity across the Union, amending Regulation (EU) No 910/2014 and Directive (EU) 2018/1972, and repealing Directive (EU) 2016/1148 (NIS 2 Directive)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022L2555
+  frameworks: [nis2]
+  checked_through: 2026-12-26
+  settled: ["32022L2555R(04)"]
+- id: 32024R2690
+  title: Commission Implementing Regulation (EU) 2024/2690 of 17 October 2024 laying down rules for the application of Directive (EU) 2022/2555 as regards technical and methodological requirements of cybersecurity risk-management measures and further specification of the cases in which an incident is considered to be significant with regard to DNS service providers, TLD name registries, cloud computing service providers, data centre service providers, content delivery network providers, managed service providers, managed security service providers, providers of online market places, of online search engines and of social networking services platforms, and trust service providers
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R2690
+  frameworks: [nis2_ir_2024_2690]
+  checked_through: 2026-12-26
+- id: 32022R2554
+  title: Regulation (EU) 2022/2554 of the European Parliament and of the Council of 14 December 2022 on digital operational resilience for the financial sector and amending Regulations (EC) No 1060/2009, (EU) No 648/2012, (EU) No 600/2014, (EU) No 909/2014 and (EU) 2016/1011
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554
+  frameworks: [dora]
+  checked_through: 2026-12-26
+- id: 32024R1772
+  title: Commission Delegated Regulation (EU) 2024/1772 of 13 March 2024 supplementing Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to regulatory technical standards specifying the criteria for the classification of ICT-related incidents and cyber threats, setting out materiality thresholds and specifying the details of reports of major incidents
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1772
+  frameworks: [dora]
+  checked_through: 2026-12-26
+- id: 32024R1773
+  title: Commission Delegated Regulation (EU) 2024/1773 of 13 March 2024 supplementing Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to regulatory technical standards specifying the detailed content of the policy regarding contractual arrangements on the use of ICT services supporting critical or important functions provided by ICT third-party service providers
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1773
+  frameworks: [dora_rts_2024_1773]
+  checked_through: 2026-12-26
+- id: 32024R1774
+  title: Commission Delegated Regulation (EU) 2024/1774 of 13 March 2024 supplementing Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to regulatory technical standards specifying ICT risk management tools, methods, processes, and policies and the simplified ICT risk management framework
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1774
+  frameworks: [dora_rts_2024_1774]
+  checked_through: 2026-12-26
+  settled: ["32024R1774R(02)"]
+- id: 32024R2956
+  title: Commission Implementing Regulation (EU) 2024/2956 of 29 November 2024 laying down implementing technical standards for the application of Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to standard templates for the register of information
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R2956
+  frameworks: [dora_its_2024_2956]
+  checked_through: 2026-12-26
+  settled: ["32024R2956R(01)"]
+- id: 32025R0301
+  title: Commission Delegated Regulation (EU) 2025/301 of 23 October 2024 supplementing Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to regulatory technical standards specifying the content and time limits for the initial notification of, and intermediate and final report on, major ICT-related incidents, and the content of the voluntary notification for significant cyber threats
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R0301
+  frameworks: [dora_rts_2025_301]
+  checked_through: 2026-12-26
+- id: 32025R0302
+  title: Commission Implementing Regulation (EU) 2025/302 of 23 October 2024 laying down implementing technical standards for the application of Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to the standard forms, templates, and procedures for financial entities to report a major ICT-related incident and to notify a significant cyber threat
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R0302
+  frameworks: [dora_its_2025_302]
+  checked_through: 2026-12-26
+- id: 32025R0532
+  title: Commission Delegated Regulation (EU) 2025/532 of 24 March 2025 supplementing Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to regulatory technical standards specifying the elements that a financial entity has to determine and assess when subcontracting ICT services supporting critical or important functions
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R0532
+  frameworks: [dora_rts_2025_532]
+  checked_through: 2026-12-26
+- id: 32025R1190
+  title: Commission Delegated Regulation (EU) 2025/1190 of 13 February 2025 supplementing Regulation (EU) 2022/2554 of the European Parliament and of the Council with regard to regulatory technical standards specifying the criteria used for identifying financial entities required to perform threat-led penetration testing, the requirements and standards governing the use of internal testers, the requirements in relation to the scope, testing methodology and approach for each phase of the testing, results, closure and remediation stages and the type of supervisory and other relevant cooperation needed for the implementation of TLPT and for the facilitation of mutual recognition
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R1190
+  frameworks: [dora_rts_2025_1190]
+  checked_through: 2026-12-26
+  settled: ["32025R1190R(02)"]
+- id: 32024R2847
+  title: Regulation (EU) 2024/2847 of the European Parliament and of the Council of 23 October 2024 on horizontal cybersecurity requirements for products with digital elements and amending Regulations (EU) No 168/2013 and (EU) 2019/1020 and Directive (EU) 2020/1828 (Cyber Resilience Act)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R2847
+  frameworks: [eu_cra]
+  checked_through: 2026-12-26
+  settled: ["32024R2847R(01)", "32024R2847R(02)", "32024R2847R(04)"]
+- id: 32024R1689
+  title: Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Regulations (EC) No 300/2008, (EU) No 167/2013, (EU) No 168/2013, (EU) 2018/858, (EU) 2018/1139 and (EU) 2019/2144 and Directives 2014/90/EU, (EU) 2016/797 and (EU) 2020/1828 (Artificial Intelligence Act)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727
+  frameworks: [eu_ai_act]
+  checked_through: 2026-12-26
+  settled: ["32024R1689R(01)", "32024R1689R(04)"]
 changes:
 - act: BOE-A-2018-16673
   amended_by: BOE-A-2025-26698
@@ -123,4 +205,72 @@ changes:
   - {name: Artículo 11, change: amended}
   requirements: null
   recorded_on: 2026-12-24
+  history: true
+- act: 32024R1689
+  amended_by: 32026R1744
+  title: Regulation (EU) 2026/1744 of the European Parliament and of the Council of 8 July 2026 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 as regards the simplification of the implementation of harmonised rules on artificial intelligence (Digital Omnibus on AI)
+  published_on: 2026-07-24
+  in_force_on: 2026-07-27
+  provisions:
+  - {name: Article 1, change: amended, block: art_1}
+  - {name: Article 2, change: amended, block: art_2}
+  - {name: Article 3, change: amended, block: art_3}
+  - {name: Article 4, change: amended, block: art_4}
+  - {name: Article 4a, change: added, block: art_4a}
+  - {name: Article 5, change: amended, block: art_5}
+  - {name: Article 6, change: amended, block: art_6}
+  - {name: Article 10, change: amended, block: art_10}
+  - {name: Article 11, change: amended, block: art_11}
+  - {name: Article 17, change: amended, block: art_17}
+  - {name: Article 25, change: amended, block: art_25}
+  - {name: Article 27, change: amended, block: art_27}
+  - {name: Article 28, change: amended, block: art_28}
+  - {name: Article 29, change: amended, block: art_29}
+  - {name: Article 30, change: amended, block: art_30}
+  - {name: Article 40, change: amended, block: art_40}
+  - {name: Article 42, change: amended, block: art_42}
+  - {name: Article 43, change: amended, block: art_43}
+  - {name: Article 50, change: amended, block: art_50}
+  - {name: Article 56, change: amended, block: art_56}
+  - {name: Article 57, change: amended, block: art_57}
+  - {name: Article 58, change: amended, block: art_58}
+  - {name: Article 60, change: amended, block: art_60}
+  - {name: Article 60a, change: added, block: art_60a}
+  - {name: Article 63, change: amended, block: art_63}
+  - {name: Article 64, change: amended, block: art_64}
+  - {name: Article 69, change: amended, block: art_69}
+  - {name: Article 70, change: amended, block: art_70}
+  - {name: Article 72, change: amended, block: art_72}
+  - {name: Article 75, change: amended, block: art_75}
+  - {name: Article 75a, change: added, block: art_75a}
+  - {name: Article 75b, change: added, block: art_75b}
+  - {name: Article 75c, change: added, block: art_75c}
+  - {name: Article 75d, change: added, block: art_75d}
+  - {name: Article 76, change: amended, block: art_76}
+  - {name: Article 77, change: amended, block: art_77}
+  - {name: Article 95, change: amended, block: art_95}
+  - {name: Article 96, change: amended, block: art_96}
+  - {name: Article 97, change: amended, block: art_97}
+  - {name: Article 99, change: amended, block: art_99}
+  - {name: Article 111, change: amended, block: art_111}
+  - {name: Article 113, change: amended, block: art_113}
+  - {name: Annex I, change: amended, block: anx_I}
+  - {name: Annex VIII, change: amended, block: anx_VIII}
+  - {name: Annex XIV, change: added, block: anx_XIV}
+  requirements:
+    eu_ai_act: [c1.art4, c1.art4a, c2.art5, c3s1.art6, c3s2.art10, c3s2.art11, c3s3.art17, c3s3.art25, c3s3.art27, c3s5.art43, c4.art50, c9s1.art72]
+  recorded_on: 2026-12-26
+  history: true
+- act: 32024R2847
+  amended_by: 32025R0327
+  title: Regulation (EU) 2025/327 of the European Parliament and of the Council of 11 February 2025 on the European Health Data Space and amending Directive 2011/24/EU and Regulation (EU) 2024/2847
+  published_on: 2025-03-05
+  in_force_on: 2025-03-25
+  provisions:
+  - {name: Article 13(4), change: amended, block: art_13, in_force_on: 2027-03-26}
+  - {name: Article 31(3), change: amended, block: art_31, in_force_on: 2027-03-26}
+  - {name: Article 32(5a), change: added, block: art_32, in_force_on: 2027-03-26}
+  requirements:
+    eu_cra: [c2.art13, c3.art31, c3.art32]
+  recorded_on: 2026-12-26
   history: true

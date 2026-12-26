@@ -17,7 +17,7 @@ function useDay() {
 }
 
 /** Regulatory watch (law-watch spec): which laws behind your frameworks changed, where, and what
- *  you decided. It reports facts from the BOE; it never interprets them or changes an assessment. */
+ *  you decided. It reports facts from the official gazettes; it never interprets them or changes an assessment. */
 export function LawChangesView({ org }: { org: Membership }) {
   const t = useTranslations("lawChanges");
   const query = useLawChanges(org.organization_id);
@@ -60,10 +60,10 @@ function Acts({ acts }: { acts: LawChanges["acts"] }) {
   const t = useTranslations("lawChanges");
   const day = useDay();
   const format = useFormatter();
-  return <div className="table-region" role="group" aria-label={t("watched")} tabIndex={0}><table className="w-full text-left">
+  return <div className="table-region" role="group" aria-label={t("watched")} tabIndex={0}><table className="law-table w-full text-left">
     <thead><tr><th scope="col">{t("act")}</th><th scope="col">{t("frameworks")}</th><th scope="col">{t("checked")}</th></tr></thead>
     <tbody>{acts.map((a) => <tr key={a.url}>
-      <td data-label={t("act")}><a href={a.url} lang="es" className="text-link underline" target="_blank" rel="noopener noreferrer">{a.title}</a></td>
+      <td data-label={t("act")}><a href={a.url} lang={a.title_language} className="text-link underline" target="_blank" rel="noopener noreferrer">{a.title}</a></td>
       <td data-label={t("frameworks")}>{format.list(a.frameworks, { type: "conjunction" })}</td>
       <td data-label={t("checked")} className="whitespace-nowrap">{day(a.checked_through)}</td>
     </tr>)}</tbody>
@@ -80,16 +80,27 @@ function Change({ change: c, org }: { change: LawChange; org: Membership }) {
   const t = useTranslations("lawChanges");
   const day = useDay();
   return <article className="law-change">
-    <h3><a href={c.url} lang="es" className="text-link underline" target="_blank" rel="noopener noreferrer">{c.title}</a></h3>
+    <h3><a href={c.url} lang={c.title_language} className="text-link underline" target="_blank" rel="noopener noreferrer">{c.title}</a></h3>
     <p className="text-sm text-muted">{t("published", { date: day(c.published_on) })}{c.in_force_on ? ` · ${t("inForce", { date: day(c.in_force_on) })}` : null}</p>
-    <p className="text-sm">{t("amends")} <span lang="es">{c.act_title}</span></p>
-    <ul className="law-provisions" aria-label={t("provisions")}>{c.provisions.map((p) => <li key={p.name}>
-      <a href={p.url} lang="es" className="text-link underline" target="_blank" rel="noopener noreferrer">{p.name}</a> <span className="text-muted">{t(`kinds.${p.change}`)}{p.in_force_on ? `, ${t("provisionInForce", { date: day(p.in_force_on) })}` : null}</span>
-    </li>)}</ul>
+    <p className="text-sm">{t("amends")} <span lang={c.act_language}>{c.act_title}</span></p>
+    <Provisions change={c} />
     <Affected change={c} orgId={org.organization_id} />
     {c.reviews.length > 0 ? <Reviews change={c} orgId={org.organization_id} /> : null}
     {c.pending && canReviewControls(org.role) ? <Review change={c} orgId={org.organization_id} /> : null}
   </article>;
+}
+
+/** A reform can touch forty articles: more than a few are folded, so the measures stay in view. */
+const SHOWN = 8;
+
+function Provisions({ change: c }: { change: LawChange }) {
+  const t = useTranslations("lawChanges");
+  const day = useDay();
+  const list = <ul className="law-provisions" aria-label={t("provisions")}>{c.provisions.map((p) => <li key={p.name}>
+    <a href={p.url} lang={c.act_language} className="text-link underline" target="_blank" rel="noopener noreferrer">{p.name}</a> <span className="text-muted">{t(`kinds.${p.change}`)}{p.in_force_on ? `, ${t("provisionInForce", { date: day(p.in_force_on) })}` : null}</span>
+  </li>)}</ul>;
+  if (c.provisions.length <= SHOWN) return list;
+  return <details className="row-section"><summary>{t("provisionCount", { count: c.provisions.length })}</summary>{list}</details>;
 }
 
 /** "None" is said only when a person checked it. A listed measure can also have been retired since. */

@@ -1,6 +1,6 @@
 # Spec: regulatory watch
 
-- Issue: #602. Builds on `notifications.md`, `requirement-register.md` and `billing-entitlements.md`.
+- Issues: #602 (Spanish acts) and #873 (EU acts). Builds on `notifications.md`, `requirement-register.md` and `billing-entitlements.md`.
 - Status: built (2026-12-24: every criterion has a test; the two candidates below wait for the live API)
 
 ## Problem
@@ -18,6 +18,10 @@ says nothing.
   (<https://www.boe.es/datosabiertos/documentos/APIconsolidada.pdf>, read on 2026-12-24). Its
   index gives the date of the latest version of every block of an act, and each block names the
   act behind each version.
+- **EU acts:** the EU Publications Office query endpoint
+  (<https://publications.europa.eu/webapi/rdf/sparql>, read on 2026-12-26). For each act it lists the acts
+  that amend or repeal it and its corrigenda with their languages. It does not name the provisions: a person
+  reads them in the Official Journal.
 - **Second check:** <https://github.com/legalize-dev/legalize-es>, a third-party copy of the same
   data in Markdown. It is not a source for a customer notice: its upkeep depends on others.
 - Consolidated texts are informative. Every record links to the BOE, where the official
@@ -25,13 +29,14 @@ says nothing.
 
 ## How a change reaches a customer
 
-1. A weekly run asks the BOE for blocks amended after each act's `checked_through` date.
+1. A weekly run asks the BOE for blocks amended after each act's `checked_through` date, and the Publications
+   Office for whatever touches an EU act and the file does not have.
 2. If there are any, the run fails and prints a draft record. Nobody is told anything yet.
-3. A person checks the draft against the BOE, and it enters `catalog/law_watch.yaml` by pull request.
+3. A person checks the draft against the official source, and it enters `catalog/law_watch.yaml` by pull request.
 4. With the next release, each organization that follows an affected framework sees it, and its
    owners and admins get an email.
 
-The running service never calls the BOE. That keeps its outbound traffic closed, and no customer
+The running service never calls either source. That keeps its outbound traffic closed, and no customer
 reads a change that nobody has looked at.
 
 ## Acceptance criteria
@@ -39,9 +44,12 @@ reads a change that nobody has looked at.
 **Catalog: `catalog/law_watch.yaml`**
 - [x] `acts`: identifier, official title, link, the frameworks it belongs to and
   `checked_through`, the last publication date compared with the official source.
+- [x] An EU act is named by its CELEX number. `settled` lists the corrigenda of its Spanish or English text that the
+  pack already carried when the watch started. They are read and never shown.
+- [x] Every EU act that a pack quotes is watched: a test compares both.
 - [x] `changes`: the act, the amending act with its official title, the publication date, the date
-  it enters into force when known, the provisions with the kind of change (amended, added or
-  repealed), the requirements of each framework that cite those provisions, and `recorded_on`.
+  it enters into force when known, the provisions with the kind of change (amended, added,
+  repealed or corrected), the requirements of each framework that cite those provisions, and `recorded_on`.
 - [x] `history: true` marks a change recorded when the watch started. It is shown and never
   notified. Until a person has checked it at the BOE, its requirements stay unknown (`null`).
 - [x] The file is refused if it names an unknown framework, requirement or act, or repeats a change.
@@ -56,6 +64,8 @@ reads a change that nobody has looked at.
 - [x] When no requirement cites the block, the draft says it is unknown (`null`), never that none
   is affected (`{}`): a pack can quote the EU act instead of the Spanish one.
 - [x] An answer it cannot read is an error, never "nothing changed".
+- [x] For EU acts there is no date window: an amendment, a repeal, or a corrigendum of the Spanish or English text is new
+  when the file does not have it. An answer that lacks a watched act, or something the file has, is an error.
 - [x] A weekly workflow runs it with read-only permissions. It is not a required check.
 
 **API**
@@ -88,12 +98,13 @@ reads a change that nobody has looked at.
   waiting and links to it. It has the pending changes first, the review form, the earlier
   changes and what is watched, with the date of the last check.
 - [x] It says that the notice informs and does not replace legal advice.
-- [x] Spanish and English. Official titles stay in Spanish, marked `lang="es"`.
+- [x] Official titles keep their language, marked with `lang`: Spanish from the BOE, English for EU acts, and Spanish for a
+  corrigendum with no English text.
 
 ## Out of scope
 
 - A second email when a provision is added to a change the organization has already reviewed.
-- Amendments of EU acts, case law and guides. The page says which frameworks are not watched.
+- Case law and guides, and drafts of an act before the Official Journal publishes it. The page says which frameworks are not watched.
 - New acts that amend nothing Atesta watches, such as a future transposition of NIS2. The
   transposition record covers that one (`nis2-transposition.md`).
 - Updating a pack's official text: a separate, reviewed catalog change.
@@ -111,6 +122,10 @@ reads a change that nobody has looked at.
 |---|---|
 | The API answers in the shape its documentation shows | First run of the workflow: boe.es is blocked in the development container |
 | A block's identifier is the anchor of the consolidated page | Seen in the LOPDGDD pack, captured from the API on 2026-11-23; confirm on the first ENS change |
+
+- The two amendments of EU acts published before the watch started are `history` with their provisions and requirements,
+  because both were read in the Official Journal: Regulation (EU) 2026/1744 on the AI Act, whose articles were also
+  compared between both texts, and Regulation (EU) 2025/327 on the Cyber Resilience Act.
 
 ## Test plan
 

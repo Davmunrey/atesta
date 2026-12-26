@@ -1,0 +1,712 @@
+# Official text of the publisher in English, with titles and guides written by Grulla (SOURCES.md has the licence).
+requirements:
+- id: '1.1'
+  title_es: Un cortafuegos en cada equipo
+  title_en: A firewall for every device
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: You must protect every device in scope with a correctly configured firewall (or
+      network device with firewall functionality).
+    guidance_es: 'Comprueba que cada ordenador, servidor y conexión tiene un cortafuegos activo. El que
+      trae el sistema operativo suele bastar.
+
+
+      Evidencia: lista de equipos con el cortafuegos activo.'
+    guidance_en: 'Check that every computer, server and connection has an active firewall. The one that
+      comes with the operating system is usually enough.
+
+
+      Evidence: list of devices with the firewall on.'
+    section: Firewalls
+    source_sha256: 14ecb71465b9dabfbc21f0a853d8aabb319221489a9b4dc619df547c794f446b
+- id: '1.2'
+  title_es: Sin contraseñas de fábrica en los cortafuegos
+  title_en: No factory passwords on firewalls
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'For all firewalls (or network devices with firewall functionality), your organisation
+      must:
+
+
+      • change default administrative passwords to a strong and unique password (see password-based authentication)
+      – or disable remote administrative access entirely'
+    guidance_es: 'Cambia la contraseña de administración de routers y cortafuegos el día que se instalan,
+      o cierra la administración a distancia.
+
+
+      Evidencia: configuración o registro del cambio.'
+    guidance_en: 'Change the administration password of routers and firewalls the day they are installed,
+      or turn off remote administration.
+
+
+      Evidence: settings or record of the change.'
+    section: Firewalls
+    source_sha256: f54f1bdfc1f4862d4731bc99a3af18dff401c49be000ecfc3902c4f349d76aae
+- id: '1.3'
+  title_es: La administración, cerrada a internet
+  title_en: Administration closed to the internet
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: "For all firewalls (or network devices with firewall functionality), your organisation\
+      \ must:\n\n• prevent access to the administrative interface (used to manage firewall configuration)\
+      \ from the internet, unless there is a clear and documented business need, and the interface is\
+      \ protected by one of the following controls:\n  o multi-factor authentication (see MFA details\
+      \ below)\n  o an IP allow list that limits access to a small range of trusted addresses combined\
+      \ with a properly managed password authentication approach"
+    guidance_es: 'Comprueba desde fuera que no se llega al panel de administración. Si hace falta, escribe
+      por qué y protégelo con segundo factor o una lista de direcciones.
+
+
+      Evidencia: comprobación externa y motivo escrito.'
+    guidance_en: 'Check from outside that the administration panel cannot be reached. If it must be, write
+      down why and protect it with a second factor or a list of addresses.
+
+
+      Evidence: external check and written reason.'
+    section: Firewalls
+    source_sha256: eb880e0408a06bf6cea616fee8e68391020ce214a08e9729b432fcd6ee8afb96
+- id: '1.4'
+  title_es: Entradas no solicitadas, bloqueadas
+  title_en: Unrequested connections blocked
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'For all firewalls (or network devices with firewall functionality), your organisation
+      must:
+
+
+      • block unauthenticated inbound connections by default'
+    guidance_es: 'Deja la regla general en bloquear y abre solo lo que un servicio necesita.
+
+
+      Evidencia: reglas del cortafuegos.'
+    guidance_en: 'Keep the general rule on block and open only what a service needs.
+
+
+      Evidence: firewall rules.'
+    section: Firewalls
+    source_sha256: e4f49e929c518dd902457f2439882513aba04695bc901c58b5e619fdc68d12f8
+- id: '1.5'
+  title_es: Cada apertura, aprobada y con motivo
+  title_en: Every opening approved, with a reason
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'For all firewalls (or network devices with firewall functionality), your organisation
+      must:
+
+
+      • ensure inbound firewall rules are approved and documented by an authorised person, and include
+      the business need in the documentation'
+    guidance_es: 'Apunta quién aprobó cada regla de entrada y para qué sirve.
+
+
+      Evidencia: registro de reglas con aprobación.'
+    guidance_en: 'Note who approved each inbound rule and what it is for.
+
+
+      Evidence: log of rules with approval.'
+    section: Firewalls
+    source_sha256: d4b40f0b410277b90e97642ca746dc2b30c98eaa2b9af7c61ed584fee87caa89
+- id: '1.6'
+  title_es: Fuera las reglas que ya no sirven
+  title_en: Old rules removed
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'For all firewalls (or network devices with firewall functionality), your organisation
+      must:
+
+
+      • remove or disable unnecessary firewall rules, when they are no longer needed'
+    guidance_es: 'Repasa las reglas con regularidad y borra las de servicios que ya no existen.
+
+
+      Evidencia: revisión de reglas con fecha.'
+    guidance_en: 'Go over the rules regularly and delete those of services that no longer exist.
+
+
+      Evidence: dated review of rules.'
+    section: Firewalls
+    source_sha256: a37dc48c1795c5496d0e649b2473dd42b5dd3fcddc7875f84e978726bf7b7e4d
+- id: '1.7'
+  title_es: Protección también en redes ajenas
+  title_en: Protection on other people's networks too
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: Make sure you use a software firewall on devices which are used on untrusted networks,
+      such as public wifi hotspots.
+    guidance_es: 'Activa el cortafuegos del propio equipo en portátiles y móviles que se conectan en hoteles,
+      cafeterías o casas.
+
+
+      Evidencia: configuración aplicada a los portátiles.'
+    guidance_en: 'Turn on the device''s own firewall on laptops that connect from hotels, cafés or homes.
+
+
+      Evidence: settings applied to laptops.'
+    section: Firewalls
+    source_sha256: b42648ee0d396bd12b60e8a634857db446fd04379431340b1b9cbe7e8e4488ea
+- id: '2.1'
+  title_es: Sin cuentas que sobran
+  title_en: No unneeded accounts
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Your organisation must proactively manage your computers and network devices. You
+      must regularly:
+
+
+      • remove and disable unnecessary user accounts (such as guest accounts and administrative accounts
+      that won’t be used)'
+    guidance_es: 'Quita las cuentas de invitado y las que vienen de serie en cada equipo y servicio.
+
+
+      Evidencia: revisión de cuentas por equipo o servicio.'
+    guidance_en: 'Remove guest accounts and those that come built in on each device and service.
+
+
+      Evidence: account review per device or service.'
+    section: Secure Configuration
+    source_sha256: a2abfc7d5e258a084aa0d0e4e76b6048ca6687706c1ef08b1d7dfa3b670a691d
+- id: '2.2'
+  title_es: Sin contraseñas de serie ni fáciles
+  title_en: No default or guessable passwords
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Your organisation must proactively manage your computers and network devices. You
+      must regularly:
+
+
+      • change any default or guessable account passwords (see password-based authentication)'
+    guidance_es: 'Cámbialas antes de poner en marcha un equipo o servicio nuevo.
+
+
+      Evidencia: lista de comprobación de puesta en marcha.'
+    guidance_en: 'Change them before you put a new device or service to work.
+
+
+      Evidence: set-up checklist.'
+    section: Secure Configuration
+    source_sha256: 87b5034fafc829bd892e9152a2cb751870e4941a68af70603307e25023eb8d53
+- id: '2.3'
+  title_es: Solo los programas que se usan
+  title_en: Only the software you use
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Your organisation must proactively manage your computers and network devices. You
+      must regularly:
+
+
+      • remove or disable unnecessary software (including applications, system utilities and network services)'
+    guidance_es: 'Desinstala programas y servicios que nadie necesita, también los que trae el equipo.
+
+
+      Evidencia: configuración base y programas instalados.'
+    guidance_en: 'Uninstall programs and services nobody needs, including those that come with the device.
+
+
+      Evidence: baseline and installed software.'
+    section: Secure Configuration
+    source_sha256: d79d794a318e10c0c5d645095ffc24121ce20739deed40850e35a964691a1ede
+- id: '2.4'
+  title_es: Nada se ejecuta solo
+  title_en: Nothing runs by itself
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Your organisation must proactively manage your computers and network devices. You
+      must regularly:
+
+
+      • disable any auto-run feature which allows file execution without user authorisation (such as when
+      they are downloaded)'
+    guidance_es: 'Desactiva la reproducción automática de memorias y descargas.
+
+
+      Evidencia: configuración aplicada.'
+    guidance_en: 'Turn off automatic running of drives and downloads.
+
+
+      Evidence: settings applied.'
+    section: Secure Configuration
+    source_sha256: 5160ad10e29e4400631054cefaccdb0a9b3f61517bec6157aa30850f20cfda35
+- id: '2.5'
+  title_es: Identificarse antes de ver nada
+  title_en: Sign in before you see anything
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Your organisation must proactively manage your computers and network devices. You
+      must regularly:
+
+
+      • ensure users are authenticated before allowing them access to organisational data or services'
+    guidance_es: 'Comprueba que ningún dato o servicio de la empresa se abre sin iniciar sesión, enlaces
+      compartidos incluidos.
+
+
+      Evidencia: prueba de acceso sin sesión.'
+    guidance_en: 'Check that no company data or service opens without signing in, shared links included.
+
+
+      Evidence: test of access without a session.'
+    section: Secure Configuration
+    source_sha256: e7d772e24fe5cd451757c04f04b72321831b3e7ae12222bfdae6b6d16cb19b1d
+- id: '2.6'
+  title_es: Bloqueo de pantalla con intentos limitados
+  title_en: Screen lock with limited attempts
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Your organisation must proactively manage your computers and network devices. You
+      must regularly:
+
+
+      • ensure appropriate device locking controls (see ‘device unlocking’, below) for users that are
+      physically present
+
+
+      If a device requires a user’s physical presence to access a device’s services (such as logging on
+      to a laptop or unlocking a mobile phone), a credential such as a biometric, password or PIN must
+      be in place before a user can gain access to the services.
+
+
+      You must protect your chosen authentication method (which can be biometric authentication, password
+      or PIN) against brute-force attacks. When it''s possible to configure, you should apply one of the
+      following:
+
+      • ‘throttling'' the rate of attempts, so that the length of time the user must wait between attempts
+      increases with each unsuccessful attempt. You should allow no more than 10 guesses in 5 minutes
+
+      • locking devices after no more than 10 unsuccessful attempts
+
+
+      When the vendor doesn''t allow you to configure the above, use the vendor’s default setting.
+
+
+      Technical controls must be used to manage the quality of credentials. If credentials are just to
+      unlock a device, use a minimum password or PIN length of at least 6 characters. When the device
+      unlocking credentials are also used for authentication, you must apply the full password requirements
+      to the credentials described in User Access Controls.'
+    guidance_es: 'Exige PIN, contraseña o huella en cada equipo, y que se bloquee o frene tras varios
+      fallos.
+
+
+      Evidencia: configuración de bloqueo.'
+    guidance_en: 'Require a PIN, password or fingerprint on every device, and have it lock or slow down
+      after several failures.
+
+
+      Evidence: lock settings.'
+    section: Secure Configuration
+    source_sha256: b7e4deed81b5d3c24f860a2f1cc1431abde05165654b7236c6add36285a4d002
+- id: '3.1'
+  title_es: Programas con licencia y soporte
+  title_en: Licensed and supported software
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'All software on in-scope devices must:
+
+
+      • be licensed and supported'
+    guidance_es: 'Apunta hasta cuándo recibe soporte cada sistema y programa que usas.
+
+
+      Evidencia: inventario con fechas de fin de soporte.'
+    guidance_en: 'Note until when each system and program you use is supported.
+
+
+      Evidence: inventory with end-of-support dates.'
+    section: Security Update Management
+    source_sha256: de15e724acd6a66152ff4facc638dc2d6ed86286e76338b378c1459e1ee2fbb6
+- id: '3.2'
+  title_es: Lo que ya no tiene soporte, fuera
+  title_en: Unsupported software taken out
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'All software on in-scope devices must:
+
+
+      • be removed from devices when it becomes unsupported, or removed from scope by using a defined
+      sub-set that prevents all traffic to or from the internet'
+    guidance_es: 'Retira lo que ya no recibe correcciones o aíslalo de internet mientras lo sustituyes.
+
+
+      Evidencia: retiradas o esquema de aislamiento.'
+    guidance_en: 'Take out what no longer receives fixes, or cut it off from the internet while you replace
+      it.
+
+
+      Evidence: removals or isolation diagram.'
+    section: Security Update Management
+    source_sha256: cb29e5f153e04579b07a9a68e41ffccad6979c094a93950089b5213f44f015e5
+- id: '3.3'
+  title_es: Actualizaciones automáticas
+  title_en: Automatic updates
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'All software on in-scope devices must:
+
+
+      • have automatic updates enabled where possible'
+    guidance_es: 'Actívalas en sistemas, navegadores y programas, y revisa los equipos que no las reciben.
+
+
+      Evidencia: configuración y equipos atrasados.'
+    guidance_en: 'Turn them on for systems, browsers and programs, and look at the devices that do not
+      get them.
+
+
+      Evidence: settings and late devices.'
+    section: Security Update Management
+    source_sha256: b4c2ba1d968c21744c7b380308863be1245314a4329181a691afcf70dbfbe22a
+- id: '3.4'
+  title_es: Los fallos graves, en 14 días
+  title_en: Serious flaws within 14 days
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: "All software on in-scope devices must:\n\n• be updated, including vulnerability\
+      \ fixes, within 14 days* of release, where:\n  o the update fixes vulnerabilities described by the\
+      \ vendor as ‘critical’ or ‘high risk’\n  o the update addresses vulnerabilities with a CVSS v3 base\
+      \ score of 7 or above\n  o there are no details of the level of vulnerabilities that the update\
+      \ fixes provided by the vendor\n\nInformation: If the vendor uses different terms to describe the\
+      \ severity of vulnerabilities, see the precise definition in the Common Vulnerability Scoring System\
+      \ (CVSS). For the purposes of the Cyber Essentials scheme, ‘critical’ or ‘high risk’ vulnerabilities\
+      \ are those with a CVSS v3 base score of 7 or above, or are identified by the vendor as 'critical\
+      \ or high risk'.\n\nCaution: Some vendors release security updates for multiple issues with differing\
+      \ severity levels as a single update. If such an update covers any ‘critical’ or ‘high risk’ issues\
+      \ then it must be installed within 14 days."
+    guidance_es: 'Mide cuántos días pasan desde que sale una corrección hasta que está en todos los equipos,
+      y persigue los que tardan.
+
+
+      Evidencia: informe de actualizaciones con fechas.'
+    guidance_en: 'Measure how many days pass between the release of a fix and its arrival on every device,
+      and chase the slow ones.
+
+
+      Evidence: update report with dates.'
+    section: Security Update Management
+    source_sha256: 8db34c067da8c7f8c3ae228ecf9144019bd05462c6d88acf5d21561d1bfe9412
+- id: '4.1'
+  title_es: Altas de cuentas con aprobación
+  title_en: New accounts need approval
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'This means your organisation must:
+
+
+      • have in place a process to create and approve user accounts'
+    guidance_es: 'Decide quién aprueba una cuenta nueva, también para proveedores, y guarda la petición.
+
+
+      Evidencia: solicitudes aprobadas.'
+    guidance_en: 'Decide who approves a new account, also for suppliers, and keep the request.
+
+
+      Evidence: approved requests.'
+    section: User Access Control
+    source_sha256: 316668db8d7d0b2943a5a23ca7f0f7c78af6bc13eb0ef20532f855afabcc6686
+- id: '4.2'
+  title_es: Una cuenta por persona
+  title_en: One account per person
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'This means your organisation must:
+
+
+      • authenticate users with unique credentials before granting access to applications or devices'
+    guidance_es: 'Evita usuarios compartidos: cada persona entra con el suyo.
+
+
+      Evidencia: lista de cuentas y su titular.'
+    guidance_en: 'Avoid shared users: each person signs in with their own.
+
+
+      Evidence: list of accounts and their holders.'
+    section: User Access Control
+    source_sha256: b90445d7f157b8c22c0e5221febc94f8f69d9cdfbe2d919a61f45933cc1665d2
+- id: '4.3'
+  title_es: Bajas en cuanto alguien se va
+  title_en: Accounts closed as soon as someone leaves
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'This means your organisation must:
+
+
+      • remove or disable user accounts when they’re no longer required (for example, when a user leaves
+      the organisation or after a defined period of account inactivity)'
+    guidance_es: 'Cierra las cuentas el día de la salida y revisa las que nadie usa.
+
+
+      Evidencia: bajas con fecha y revisión de inactividad.'
+    guidance_en: 'Close accounts the day someone leaves and review those nobody uses.
+
+
+      Evidence: dated closures and inactivity review.'
+    section: User Access Control
+    source_sha256: bc468c78e75c73cdb74d839a8ce437fbcc3a6460ff89dd3aeef82df2b966e479
+- id: '4.4'
+  title_es: Segundo factor, siempre en la nube
+  title_en: A second factor, always in the cloud
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'This means your organisation must:
+
+
+      • implement MFA, where available – authentication to cloud services must always use MFA
+
+
+      The password element of the multi-factor authentication approach must have a password length of
+      at least 8 characters, with no maximum length restrictions.
+
+
+      There are four types of additional factor to consider:
+
+      • a managed/enterprise device
+
+      • an app on a trusted device
+
+      • a physically separate token
+
+      • a known or trusted account'
+    guidance_es: 'Actívalo para todas las personas en todos los servicios en la nube, y empieza por quien
+      administra.
+
+
+      Evidencia: configuración y personas sin segundo factor.'
+    guidance_en: 'Turn it on for everyone in every cloud service, starting with administrators.
+
+
+      Evidence: settings and people without a second factor.'
+    section: User Access Control
+    source_sha256: 4ffa5508a587a42653992ef0c619df269bdf24ebf9b47b22a28734b6d0afa58f
+- id: '4.5'
+  title_es: Administrar con una cuenta aparte
+  title_en: A separate account to administer
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'This means your organisation must:
+
+
+      • use separate accounts to perform administrative activities only (no emailing, web browsing or
+      other standard user activities that may expose administrative privileges to avoidable risks)'
+    guidance_es: 'Quien administra tiene otra cuenta para el correo y la navegación, y la de administración
+      no se usa para nada más.
+
+
+      Evidencia: lista de cuentas de administración.'
+    guidance_en: 'Whoever administers has another account for email and browsing, and the administration
+      account is used for nothing else.
+
+
+      Evidence: list of administration accounts.'
+    section: User Access Control
+    source_sha256: fcae853b6909ab2a7fc5a9b4ed0fe69ea91802e899afa2ec4d53fd32f324c2c8
+- id: '4.6'
+  title_es: Permisos especiales, solo mientras hagan falta
+  title_en: Special access only while it is needed
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'This means your organisation must:
+
+
+      • remove or disable special access privileges when no longer required (when a member of staff changes
+      role, for example)'
+    guidance_es: 'Revisa los permisos cuando alguien cambia de puesto y quita los que ya no use.
+
+
+      Evidencia: revisión de permisos especiales.'
+    guidance_en: 'Review access when someone changes job and remove what they no longer use.
+
+
+      Evidence: review of special access.'
+    section: User Access Control
+    source_sha256: a64123b14834a72c5e179670711434b91d4c4b07edbabf59db0888482291d328
+- id: '4.7'
+  title_es: Freno a quien prueba contraseñas
+  title_en: A brake on password guessing
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: "Where authentication is carried out using a password, you should put in place the\
+      \ following protective measures:\n\n• Passwords are protected against brute-force password guessing\
+      \ by implementing at least one of:\n  o multi-factor authentication (see above)\n  o ‘throttling'\
+      \ the rate of attempts, so that the length of time the user must wait between attempts increases\
+      \ with each unsuccessful attempt. You should allow no more than 10 guesses in 5 minutes\n  o locking\
+      \ devices after no more than 10 unsuccessful attempts"
+    guidance_es: 'Limita los intentos fallidos o exige un segundo factor en cada servicio con contraseña.
+
+
+      Evidencia: configuración de bloqueo por servicio.'
+    guidance_en: 'Limit failed attempts or require a second factor on every service with a password.
+
+
+      Evidence: lockout settings per service.'
+    section: User Access Control
+    source_sha256: 79cc7d9337cbad762ba8410cbf70c8eaa2b0c8ab47203dc66acbfe4673b9dfe3
+- id: '4.8'
+  title_es: Contraseñas largas, exigidas por el sistema
+  title_en: Long passwords, enforced by the system
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: "Where authentication is carried out using a password, you should put in place the\
+      \ following protective measures:\n\n• Use technical controls to manage the quality of passwords.\
+      \ This will include one of the following:\n  o Using multi-factor authentication (see above)\n \
+      \ o A minimum password length of at least 12 characters, with no maximum length restrictions\n \
+      \ o A minimum password length of at least 8 characters, with no maximum length restrictions and\
+      \ use automatic blocking of common passwords using a deny list"
+    guidance_es: 'Configura la longitud mínima en cada servicio y bloquea las contraseñas más comunes.
+
+
+      Evidencia: política aplicada en los servicios.'
+    guidance_en: 'Set the minimum length in each service and block the most common passwords.
+
+
+      Evidence: policy applied in the services.'
+    section: User Access Control
+    source_sha256: 1e66795dd645770f7bbd053f671c8ab08f71b020af4d2a99bf02daa897371896
+- id: '4.9'
+  title_es: Ayuda para elegir buenas contraseñas
+  title_en: Help to choose good passwords
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: "Where authentication is carried out using a password, you should put in place the\
+      \ following protective measures:\n\n• Support users to choose unique passwords for their work accounts\
+      \ by:\n  o educating people about avoiding common passwords, such as a pet's name, common keyboard\
+      \ patterns or passwords they have used elsewhere. This could include teaching people to use the\
+      \ password generator feature built into some password managers\n  o encouraging people to choose\
+      \ longer passwords by promoting the use of multiple words (a minimum of three) to create a password\
+      \ (such as the NCSC’s guidance on using three random words)\n  o providing usable secure storage\
+      \ for passwords (for example a password manager or secure locked cabinet) with clear information\
+      \ about how and when it can be used\n  o not enforcing regular password expiry\n  o not enforcing\
+      \ password complexity requirements"
+    guidance_es: 'Da un gestor de contraseñas y enseña a usar varias palabras. No obligues a cambiarlas
+      cada pocos meses.
+
+
+      Evidencia: gestor disponible y formación.'
+    guidance_en: 'Provide a password manager and teach people to use several words. Do not force a change
+      every few months.
+
+
+      Evidence: manager available and training.'
+    section: User Access Control
+    source_sha256: 8a98d9d7b7d033c98e9850f4e55bedde75d339dcbf8addf457f4f367aaa163f0
+- id: '4.10'
+  title_es: Qué hacer si se filtra una contraseña
+  title_en: What to do if a password leaks
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: You should also make sure there is an established process in place to change passwords
+      promptly if you know or suspect a password or account has been compromised.
+    guidance_es: 'Escribe a quién se avisa y cómo se cambia en el momento, y pruébalo una vez.
+
+
+      Evidencia: procedimiento y casos atendidos.'
+    guidance_en: 'Write down whom to tell and how it is changed at once, and try it once.
+
+
+      Evidence: procedure and cases handled.'
+    section: User Access Control
+    source_sha256: a3c228abe0f4ad2bcbcb2c70b04dc2e2ae86470ba39dea529292098f6f10338a
+- id: '5.1'
+  title_es: Protección contra malware en cada equipo
+  title_en: Malware protection on every device
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'You must make sure that a malware protection mechanism is active on all devices
+      in scope. For each device, you must use at least one of the options listed below. In most modern
+      products these options are built into the software supplied. Alternatively, you can purchase products
+      from a third-party provider. In all cases the software must be active, kept up to date in accordance
+      with the vendor’s instructions, and configured to work as detailed below:'
+    guidance_es: 'Elige para cada equipo un antivirus o una lista de aplicaciones permitidas, y comprueba
+      que está activo.
+
+
+      Evidencia: lista de equipos y su protección.'
+    guidance_en: 'Choose for each device an antivirus or a list of allowed applications, and check that
+      it is active.
+
+
+      Evidence: list of devices and their protection.'
+    section: Malware protection
+    source_sha256: b4635de198923b161a291c7d6644726f18d910550ef42e1f6f7cf6292be96f5e
+- id: '5.2'
+  title_es: Un antivirus bien configurado
+  title_en: A well-configured antivirus
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Anti-malware software (option for in scope devices running Windows or MacOS including
+      servers, desktop computers, laptops)
+
+
+      If you use anti-malware software to protect your device it must be configured to:
+
+      • be updated in line with vendor recommendations
+
+      • prevent malware from running
+
+      • prevent the execution of malicious code
+
+      • prevent connections to malicious websites over the internet'
+    guidance_es: 'Si usas antivirus, que se actualice solo, bloquee lo malicioso y avise de webs peligrosas.
+
+
+      Evidencia: configuración del antivirus.'
+    guidance_en: 'If you use an antivirus, have it update itself, block what is malicious and stop dangerous
+      websites.
+
+
+      Evidence: antivirus settings.'
+    section: Malware protection
+    source_sha256: 315b744ceff399cbb730450ea9367b7a6ea9c9fd5f86d615e240f97aa38f0c6f
+- id: '5.3'
+  title_es: Solo aplicaciones aprobadas
+  title_en: Approved applications only
+  applies_to: []
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  attributes:
+    official_text_en: 'Application allow listing (option for all in scope devices)
+
+
+      Only approved applications, restricted by code signing, are allowed to execute on devices. You must:
+
+      • actively approve such applications before deploying them to devices
+
+      • maintain a current list of approved applications, users must not be able to install any application
+      that is unsigned or has an invalid signature'
+    guidance_es: 'Si eliges la lista de aplicaciones, aprueba cada una antes de instalarla y no dejes
+      instalar nada sin firma.
+
+
+      Evidencia: lista de aplicaciones aprobadas.'
+    guidance_en: 'If you choose the list of applications, approve each one before it is installed and
+      allow nothing unsigned.
+
+
+      Evidence: list of approved applications.'
+    section: Malware protection
+    source_sha256: 02f28c76e96e6a9fc12bbe487f154347cde5079eb94430f012e0c1ba2285f696

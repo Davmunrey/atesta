@@ -335,6 +335,18 @@
     "title": "Revisión del inventario de activos",
     "reviewed": "{reviewer} revisó el inventario de activos el {date}. Activos en uso: {in_use}; sin responsable: {unowned}. Registrado por {who}."
   },
+  "ai_systems": {
+    "title": "Sistema de IA evaluado: {name}",
+    "assessed": "Evaluación del sistema de IA «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {who}.",
+    "categories": "Categorías oficiales que se aplican, según registró una persona: {categories}.",
+    "no_categories": "La persona registró que no se aplica ninguna de las categorías oficiales.",
+    "reasons": "Motivos: {text}",
+    "next_review": "Próxima revisión: {date}.",
+    "outcome": {
+      "proceed": "seguir adelante",
+      "stop": "no utilizarlo"
+    }
+  },
   "client_answers": {
     "yes": "Sí",
     "partly": "En parte",

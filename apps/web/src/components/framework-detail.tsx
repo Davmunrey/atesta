@@ -100,8 +100,8 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         </div> : null}
         {query.data.catalog_context ? register
           ? <details className="catalog-about"><summary>{t("aboutContent")}</summary>
-            <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
-          : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
+            <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} license={query.data.license_notes} /></details>
+          : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} license={query.data.license_notes} /> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
         {register ? null : requirements}
         {register && query.data.preparation_controls?.length
