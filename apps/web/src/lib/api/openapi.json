@@ -2113,6 +2113,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "framework_version": {
             "title": "Framework Version",
             "type": "string"
@@ -2165,6 +2169,7 @@
           "framework_key",
           "framework_name",
           "framework_version",
+          "framework_status",
           "catalog_version",
           "scope",
           "generated_at",
@@ -4923,6 +4928,10 @@
             ],
             "title": "Catalog Version"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "framework_version": {
             "title": "Framework Version",
             "type": "string"
@@ -4959,7 +4968,8 @@
           "section",
           "source_sha256",
           "catalog_version",
-          "framework_version"
+          "framework_version",
+          "framework_status"
         ],
         "title": "Citation",
         "type": "object"
@@ -8737,6 +8747,20 @@
         "title": "DecisionOut",
         "type": "object"
       },
+      "DeletionIn": {
+        "properties": {
+          "confirm_email": {
+            "maxLength": 320,
+            "title": "Confirm Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_email"
+        ],
+        "title": "DeletionIn",
+        "type": "object"
+      },
       "DeliveryOut": {
         "properties": {
           "attempts": {
@@ -9155,6 +9179,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "framework_version": {
             "title": "Framework Version",
             "type": "string"
@@ -9208,6 +9236,7 @@
           "framework_key",
           "framework_name",
           "framework_version",
+          "framework_status",
           "catalog_version",
           "generated_at",
           "signer",
@@ -11557,11 +11586,16 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
-          "key",
-          "name"
+          "name",
+          "status",
+          "key"
         ],
         "title": "FrameworkChoice",
         "type": "object"
@@ -11760,11 +11794,16 @@
             },
             "title": "Reasons",
             "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
           "framework_key",
           "name",
+          "status",
           "measures",
           "reasons"
         ],
@@ -11847,6 +11886,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
           "to_confirm": {
             "title": "To Confirm",
             "type": "integer"
@@ -11863,6 +11906,7 @@
         "required": [
           "key",
           "name",
+          "status",
           "total",
           "assessed",
           "implemented",
@@ -11965,6 +12009,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
           "to_confirm": {
             "title": "To Confirm",
             "type": "integer"
@@ -11981,6 +12029,7 @@
         "required": [
           "key",
           "name",
+          "status",
           "total",
           "assessed",
           "implemented",
@@ -12070,6 +12119,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "state": {
             "$ref": "#/components/schemas/GapState"
           },
@@ -12092,6 +12145,7 @@
         "required": [
           "framework_key",
           "framework_name",
+          "framework_status",
           "code",
           "title_es",
           "title_en",
@@ -14912,6 +14966,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "maturity": {
             "anyOf": [
               {
@@ -14940,6 +14998,7 @@
         "required": [
           "framework_key",
           "framework_name",
+          "framework_status",
           "scale",
           "category",
           "undecided",
@@ -18026,6 +18085,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
           "to_confirm": {
             "title": "To Confirm",
             "type": "integer"
@@ -18046,6 +18109,7 @@
         "required": [
           "key",
           "name",
+          "status",
           "total",
           "assessed",
           "implemented",
@@ -18371,6 +18435,28 @@
           "entity_country"
         ],
         "title": "Package",
+        "type": "object"
+      },
+      "PageFaultIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "pattern": "^[A-Za-z]{1,60}$",
+            "title": "Kind",
+            "type": "string"
+          },
+          "route": {
+            "maxLength": 100,
+            "pattern": "^/app(/[a-z]+(-[a-z]+)*){0,3}$",
+            "title": "Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "route"
+        ],
+        "title": "PageFaultIn",
         "type": "object"
       },
       "PageReference": {
@@ -20656,6 +20742,24 @@
         "title": "PublicEvidenceRequest",
         "type": "object"
       },
+      "PublicFramework": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "PublicFramework",
+        "type": "object"
+      },
       "PublicPolicy": {
         "properties": {
           "approved_on": {
@@ -20731,7 +20835,7 @@
           },
           "frameworks": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/PublicFramework"
             },
             "title": "Frameworks",
             "type": "array"
@@ -31355,6 +31459,45 @@
         ]
       }
     },
+    "/api/v1/me/deletion": {
+      "post": {
+        "operationId": "delete_account_api_v1_me_deletion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Account",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/me/invitations": {
       "get": {
         "description": "The open invitations sent to the person's verified email. Each is read in a transaction of\nits own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out.",
@@ -41631,7 +41774,7 @@
     },
     "/api/v1/orgs/{org_id}/members/{user_id}": {
       "delete": {
-        "description": "Their open work is left without an owner; `/departure` hands it over first. An auditor\nmay leave too: ending their own access is the one other thing they write (issue 715).",
+        "description": "Their open work is left without an owner; `/departure` hands it over first. An auditor\nmay leave too: ending their own access is the one other thing they write (issue 715).\nNothing keeps a person in: not an expired access, nor a suspended organization.",
         "operationId": "remove_member_api_v1_orgs__org_id__members__user_id__delete",
         "parameters": [
           {
@@ -50544,6 +50687,45 @@
         "summary": "Test Webhook",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/page-faults": {
+      "post": {
+        "operationId": "report_page_fault_api_v1_page_faults_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageFaultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Page Fault",
+        "tags": [
+          "identity"
         ]
       }
     },

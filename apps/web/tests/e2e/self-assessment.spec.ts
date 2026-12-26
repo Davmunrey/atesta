@@ -200,7 +200,7 @@ test("an admin reads the organization's real activity, accessibly", async ({ pag
 test("the dashboard cockpit says where we stand, what needs attention and who does what, accessibly", async ({ page }) => {
   const org = await createOrganization(page);
   const readiness = [{
-    key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+    key: "synthetic_alpha", name: "Synthetic Alpha", status: "released", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
     not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3,
     open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
   }];
@@ -296,7 +296,7 @@ test("a person works through the pending measures and assigns the rest, accessib
 
 test("an admin sets the audit date, reads where most is left, and stops following a framework (home-goals spec)", async ({ page }) => {
   await createOrganization(page);
-  const alpha = { key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+  const alpha = { key: "synthetic_alpha", name: "Synthetic Alpha", status: "released", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
     not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
     followed: true, audit_on: null as string | null, groups: [{ prefix: "R", title_es: "Requisitos sintéticos", title_en: null, total: 10, assessed: 6, open: 6 }] };
   const other = { ...alpha, key: overview.frameworks[1]!.key, name: overview.frameworks[1]!.name, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, groups: [] };
@@ -310,7 +310,8 @@ test("an admin sets the audit date, reads where most is left, and stops followin
   });
   await page.reload();
   await page.getByRole("button", { name: "Set the audit date" }).click();
-  await page.getByLabel("Audit date", { exact: true }).fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
+  // Near midnight in Spain the UTC day is one less: 21 and 22 days ask for the same pace.
+  await page.getByLabel("Audit date", { exact: true }).fill(new Date(Date.now() + 22 * 86_400_000).toISOString().slice(0, 10));
   await page.getByRole("button", { name: "Save date" }).click();
   await expect(page.getByText("6 measures still open: at 2 a week you will finish on time.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Where most of the work is left" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);

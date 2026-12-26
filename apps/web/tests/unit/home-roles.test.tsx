@@ -17,7 +17,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; }
 
 const base = "/api/v1/orgs/primary";
 const alpha: Readiness = {
-  key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+  key: "synthetic_alpha", name: "Synthetic Alpha", status: "released", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
   not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
   last_assessed_at: null, followed: true, audit_on: null, groups: [], unevidenced: 2,
 };

@@ -18,7 +18,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.l
 const base = "/api/v1/orgs/primary";
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const alpha = (over: Partial<Readiness> = {}): Readiness => ({
-  key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+  key: "synthetic_alpha", name: "Synthetic Alpha", status: "released", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
   not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
   last_assessed_at: null, ...over,
 });
@@ -104,7 +104,7 @@ const steps = (policies: unknown[], members: number, reviews: number, toks: numb
 });
 const policy = { id: "p", title: "P", location_url: "https://x.test", review_months: 12, created_at: "2026-11-01T00:00:00Z",
   latest: { version: "1", approver_name: "C", approved_on: "2026-11-01", sha256: null, recorded_at: "2026-11-01T00:00:00Z" }, next_review_on: "2027-11-01" };
-const ens = alpha({ key: "ens", name: "ENS", total: 73, assessed: 12, review_on: "2026-11-20" });
+const ens = alpha({ key: "ens", name: "ENS", status: "released", total: 73, assessed: 12, review_on: "2026-11-20" });
 
 it("folds getting started to one line from five steps, and hides it once all the required ones are done", async () => {
   steps([policy], 1, 1, 1);
@@ -173,8 +173,8 @@ it("closes at once when every notice has been sent", async () => {
 it("gives a new organization one start, on the framework the checklist leads with", async () => {
   // NIS2's implementing act has the most requirements; ENS has the selection axes, so it leads.
   const untouched = { assessed: 0, implemented: 0, partial: 0, not_implemented: 0, scope_defined: false, overdue: 0, unowned_open: 0 };
-  const big = alpha({ ...untouched, key: "big", name: "Big Act", total: 162, has_axes: false });
-  const lead = alpha({ ...untouched, key: "ens", name: "ENS", total: 73 });
+  const big = alpha({ ...untouched, key: "big", name: "Big Act", status: "released", total: 162, has_axes: false });
+  const lead = alpha({ ...untouched, key: "ens", name: "ENS", status: "released", total: 73 });
   const framework = (r: Readiness) => ({ key: r.key, name: r.name, version: "1", status: "released" as const, requirements: r.total, snapshot: null });
   const home = (role: "owner" | "member") => {
     stubApi({

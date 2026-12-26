@@ -84,8 +84,8 @@ def test_every_digest_pinned_image_is_kept_current() -> None:
     compose = next(u for u in config["updates"] if u["package-ecosystem"] == "docker-compose")
     dockerfiles = {
         "/" + str(p.parent.relative_to(root))
-        for p in root.glob("**/Dockerfile")
-        if "node_modules" not in p.parts and ".venv" not in p.parts
+        for p in root.glob("**/Dockerfile*")  # Dependabot reads Dockerfile.<name> in a folder too
+        if p.suffix != ".dockerignore" and "node_modules" not in p.parts and ".venv" not in p.parts
     }
     assert dockerfiles and dockerfiles <= set(docker["directories"])
     assert compose["directory"] == "/" and (root / "compose.yaml").exists()

@@ -25,6 +25,8 @@ from atesta_api.modules.evidence.malware import (
     SCAN_RESULTS,
     RecordedScan,
     ScanEvent,
+    UploadedFile,
+    file_to_scan,
     has_file_scan,
     parse_scan_result,
     record_file_scan,
@@ -45,6 +47,7 @@ from atesta_api.modules.evidence.store import (
     ObjectRefusedError,
     S3EvidenceStore,
     StoreUnavailableError,
+    erasure_stores,
     store_from_env,
 )
 
@@ -500,7 +503,10 @@ __all__ = [
     "ScanStatus",
     "S3EvidenceStore",
     "StoreUnavailableError",
+    "UploadedFile",
     "carries_credential",
+    "erasure_stores",
+    "file_to_scan",
     "has_file_scan",
     "parse_scan_result",
     "record_attestation",

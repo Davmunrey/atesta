@@ -60,6 +60,8 @@ class User(Base):
     display_name: Mapped[str | None] = mapped_column(Text)
     # Microsoft and Google sessions that started before this are over (sign-out).
     sessions_ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The erasure command deletes the account from then on (account-deletion spec).
+    deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = _now(onupdate=True)
 
@@ -247,6 +249,8 @@ class OperatorStaff(Base):
 
 # Beside the tables in a receipt's row_counts: stored versions, never table names (issue 690).
 FILE_COUNTS = ("files_erased", "files_left")
+ACCOUNTS_MARKED = "accounts_marked"  # people left with no organization; `ops.erase` deletes them
+NOT_ROWS = (*FILE_COUNTS, ACCOUNTS_MARKED)
 
 
 class ErasureReceipt(Base):

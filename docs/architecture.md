@@ -78,8 +78,8 @@ flowchart LR
 
 Evidence attaches to common controls, and frameworks map their requirements to those controls
 (ADR-011). So one scan and one document serve every framework, and a new framework is a folder in
-`catalog/frameworks/`, not code. Packs are loaded into the database by the migration role; the
-application can only read them.
+`catalog/frameworks/`, not code. Packs are loaded into the database by the migration role, with
+`atesta_api.ops.catalog`; the application can only read them.
 
 A status comes from a deterministic check or from a person (ADR-005). A control marked `manual`
 never passes because of a scan.
@@ -118,7 +118,15 @@ context set, a query returns nothing. The database roles divide the risk:
 
 The API and the operator service refuse to start under the wrong role.
 
-## In AWS, once applied
+## Production, once applied
+
+Production is two servers on OVHcloud, in France, Germany or Poland (ADR-022): one with the web, the
+API, the operator portal and PostgreSQL, the other with the worker, the scans and the antivirus.
+Sign-in, email and alarms stay in AWS. The design is in
+[specs/eu-hosting.md](specs/eu-hosting.md) and the steps in
+[runbooks/deploy-ovh.md](runbooks/deploy-ovh.md).
+
+## In AWS, for a customer that needs data in Spain
 
 ```mermaid
 flowchart TB

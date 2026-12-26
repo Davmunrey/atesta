@@ -11,7 +11,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const r = (over: Partial<Readiness> = {}): Readiness => ({
-  key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 0, implemented: 0, partial: 0, not_implemented: 0,
+  key: "synthetic_alpha", name: "Synthetic Alpha", status: "released", total: 10, assessed: 0, implemented: 0, partial: 0, not_implemented: 0,
   not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {},
   last_assessed_at: null, ...over,
 });

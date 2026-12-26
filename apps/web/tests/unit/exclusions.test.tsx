@@ -68,7 +68,7 @@ it("shows them to a contributor without the button (#621)", async () => {
 });
 
 it("after the last assessment, the next step is confirming what does not apply (#621)", () => {
-  const r: Readiness = { key: "k", name: "K", total: 73, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 21, has_axes: true, scope_defined: true,
+  const r: Readiness = { key: "k", name: "K", status: "released", total: 73, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 21, has_axes: true, scope_defined: true,
     review_on: null, overdue: 0, unowned_open: 52, open_by_owner: {}, last_assessed_at: null };
   expect(nextStep(r)).toEqual({ kind: "assess", count: 52 });
   expect(nextStep({ ...r, assessed: 52 })).toEqual({ kind: "confirm", count: 21 });

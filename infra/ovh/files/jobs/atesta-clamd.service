@@ -1,0 +1,35 @@
+# Debian's clamd under a unit of ours: theirs only listens on the socket systemd hands it, open to every
+# user of the server.
+[Unit]
+Description=The antivirus of the files customers upload (eu-hosting spec)
+After=systemd-tmpfiles-setup.service
+# Until the first signatures arrive it does not start; it keeps trying.
+StartLimitIntervalSec=0
+
+[Service]
+# The worker asks for the date of the signatures. From 1.5 on that command is off unless a setting that
+# 1.4 (Debian 13) refuses to read turns it on, and Debian may move from one to the other by itself.
+ExecStartPre=+/bin/sh -c 'sed -i /^EnableVersionCommand/d /etc/clamav/clamd.conf; dpkg --compare-versions "$(dpkg -s clamav-daemon | sed -n "s/^Version: //p")" lt 1.5 || echo "EnableVersionCommand yes" >>/etc/clamav/clamd.conf'
+ExecStart=/usr/sbin/clamd --foreground=true
+ExecReload=/bin/kill -USR2 $MAINPID
+User=clamav
+Group=clamav
+SupplementaryGroups=atesta-antivirus
+Restart=always
+RestartSec=60
+TimeoutStartSec=10min
+MemoryMax=3G
+# It reads what strangers wrote: no network, no privileges, and only its own folders to write.
+NoNewPrivileges=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ReadWritePaths=/run/atesta-antivirus
+CapabilityBoundingSet=
+InaccessiblePaths=/etc/atesta
+
+[Install]
+WantedBy=multi-user.target

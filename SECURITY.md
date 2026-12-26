@@ -144,9 +144,9 @@ for a control.
 
 ## Data handling
 
-- **Residency:** every data store and all compute in AWS eu-south-2 (Spain), once applied. ADR-007 lists the
-  exceptions: Cognito email through SES in eu-west-3 (Paris), and CloudFront, whose edge locations carry
-  requests in transit and are not all in the EU (amendments 1 and 2).
+- **Residency (designed, nothing is deployed yet):** every data store and all compute on OVHcloud in
+  France, Germany or Poland (ADR-022). Sign-in and email stay in AWS, in eu-south-2 (Spain) and
+  eu-west-3 (Paris). No customer data is processed outside the EU.
 - **What is stored:** user identity (Cognito), organizations and members, connector consent
   metadata, scan results with resource metadata stripped, evidence statements and files, what each
   organization records in its registers, its conversations with the Grulla team, billing details,

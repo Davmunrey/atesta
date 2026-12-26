@@ -30,7 +30,7 @@ export function PublicFooter() {
         <div><h2>{t("nav.frameworks")}</h2><ul>{FRAMEWORKS.map((f) => <li key={f.key}><a href={f.href}>{t(`nav.names.${f.key}`)}</a></li>)}<li><a href="/ens-check">{t("nav.diagnosis")}</a></li></ul></div>
         <div><h2>{t("footer.resources")}</h2><ul>{DOCS.map((d) => <li key={d.key}><a href={d.href}>{t(`nav.items.${d.key}.title`)}</a></li>)}<li><a href="/status">{service("title")}</a></li><li><a href="/contact">{t("footer.contact")}</a></li></ul></div>
         <div><h2>{t("footer.legal")}</h2><ul>
-          <li><a href="/legal-notice">{legal("notice")}</a></li><li><a href="/privacy">{legal("privacy")}</a></li><li><a href="/cookies">{cookies("title")}</a></li></ul></div>
+          <li><a href="/legal-notice">{legal("notice")}</a></li><li><a href="/privacy">{legal("privacy")}</a></li><li><a href="/terms">{legal("terms")}</a></li><li><a href="/cookies">{cookies("title")}</a></li></ul></div>
       </nav>
     </div>
   </footer>;

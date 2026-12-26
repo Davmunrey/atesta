@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { useUnsubscribe } from "@/lib/api/notifications";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LinkProblem } from "./public-header";
+import { UNSUBSCRIBE_KEY } from "@/lib/storage-keys";
 
-const KEY = "atesta_unsubscribe:v1";
 
 function tabStorage(): Storage | null {
   try {
@@ -23,14 +23,14 @@ export function captureUnsubscribeToken(): string | null {
   if (token) {
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     try {
-      tabStorage()?.setItem(KEY, token);
+      tabStorage()?.setItem(UNSUBSCRIBE_KEY, token);
     } catch {
       // Storage disabled: the token still works for this page view.
     }
     return token;
   }
   try {
-    return tabStorage()?.getItem(KEY) ?? null;
+    return tabStorage()?.getItem(UNSUBSCRIBE_KEY) ?? null;
   } catch {
     return null;
   }

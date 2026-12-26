@@ -13,7 +13,7 @@ from atesta_core.dates import local_day
 from atesta_core.frameworks import Mapping as CoreMapping
 from atesta_core.frameworks import framework_results, group_scores
 from atesta_core.scoring import ControlResult, Status, score
-from sqlalchemy import ColumnElement, and_, or_, select, text
+from sqlalchemy import ColumnElement, and_, func, or_, select, text, true
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session, aliased
 
@@ -34,7 +34,9 @@ _DRAFT_ENVS = frozenset({"local", "dev", "test"})
 
 
 def include_drafts() -> bool:
-    """Dev may score draft packs (rule 10). Fails closed: the flag needs an explicit dev ATESTA_ENV.
+    """Dev may score draft packs (rule 10); everywhere else a draft is shown and never scored.
+
+    Fails closed: the flag needs an explicit dev ATESTA_ENV.
 
     Called first at startup and again before scoring, for processes that skip the API lifespan.
     """
@@ -48,21 +50,52 @@ def include_drafts() -> bool:
     return True
 
 
-def _scoreable() -> ColumnElement[bool]:
-    """Visibility gate: drafts need explicit development access."""
-    active = Framework.retired_at.is_(None)
-    return active if include_drafts() else and_(active, Framework.status == "released")
+def _listed() -> ColumnElement[bool]:
+    """What a customer sees and works with. A draft too, always named as not validated (owner,
+    2026-12-25): it is `_assessable` that keeps it without a score."""
+    return Framework.retired_at.is_(None)
 
 
 def _assessable() -> ColumnElement[bool]:
-    """Preparation content stays readable without letting scans create assessments."""
+    """Only a released framework is scored: a scan assesses nothing in a draft."""
     return and_(
-        _scoreable(),
+        _listed(),
+        true() if include_drafts() else Framework.status == "released",
         or_(
             ~Framework.attributes.has_key("assessment_enabled"),
             Framework.attributes.contains({"assessment_enabled": True}),
         ),
     )
+
+
+def control_shown() -> ColumnElement[bool]:
+    """The control is reached from a framework that a customer sees. One that no framework
+    uses any more is not a customer's concern."""
+    mapped = (
+        select(MappingRow.control_key)
+        .join(Framework, Framework.key == MappingRow.framework_key)
+        .join(
+            Requirement,
+            and_(
+                Requirement.framework_key == MappingRow.framework_key,
+                Requirement.code == MappingRow.requirement_code,
+            ),
+        )
+        .where(
+            MappingRow.control_key == Control.key,
+            MappingRow.retired_at.is_(None),
+            Requirement.retired_at.is_(None),
+            _listed(),
+        )
+        .correlate(Control)
+    )
+    listed = func.jsonb_build_object("preparation_controls", func.jsonb_build_array(Control.key))
+    prepared = (
+        select(Framework.key)
+        .where(_listed(), Framework.attributes.contains(listed))
+        .correlate(Control)
+    )
+    return or_(mapped.exists(), prepared.exists())
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,7 +108,7 @@ class FrameworkInfo:
 
 
 def active_frameworks(session: Session) -> list[FrameworkInfo]:
-    """Frameworks a customer may see, select or be scored on.
+    """Frameworks a customer sees and works with, drafts included: `status` says which ones.
 
     Read several times in one request, so without the attributes, which hold whole texts."""
     columns = (
@@ -85,7 +118,7 @@ def active_frameworks(session: Session) -> list[FrameworkInfo]:
         Framework.status,
         Framework.catalog_version,
     )
-    rows = session.execute(select(*columns).where(_scoreable()).order_by(Framework.key))
+    rows = session.execute(select(*columns).where(_listed()).order_by(Framework.key))
     return [FrameworkInfo(*row) for row in rows]
 
 
@@ -196,7 +229,7 @@ def scoreable_framework_keys(session: Session) -> list[str]:
 
 
 def active_control_checks(session: Session) -> dict[str, list[tuple[str, str]]]:
-    """Automated controls and their checks (engine, check_id), active catalog rows only."""
+    """Automated controls that a customer may see, and their checks (engine, check_id)."""
     rows = session.execute(
         select(ControlCheck.control_key, ControlCheck.engine, ControlCheck.check_id)
         .join(Control, Control.key == ControlCheck.control_key)
@@ -209,6 +242,7 @@ def active_control_checks(session: Session) -> dict[str, list[tuple[str, str]]]:
             Control.retired_at.is_(None),
             Control.manual.is_(False),
             Check.retired_at.is_(None),
+            control_shown(),
         )
         .order_by(ControlCheck.control_key, ControlCheck.engine, ControlCheck.check_id)
     )

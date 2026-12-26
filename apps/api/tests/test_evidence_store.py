@@ -3,7 +3,9 @@
 import base64
 import hashlib
 import io
+import json
 import uuid
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,7 @@ from atesta_api.modules.evidence.api import (
     ObjectRefusedError,
     S3EvidenceStore,
     StoreUnavailableError,
+    erasure_stores,
     store_from_env,
 )
 from botocore.response import StreamingBody
@@ -258,7 +261,106 @@ def test_the_s3_store_needs_its_bucket() -> None:
     assert isinstance(store, S3EvidenceStore)
 
 
+def test_the_bucket_is_scanned_by_the_cloud_unless_our_own_antivirus_is_named() -> None:
+    env = {
+        "ATESTA_EVIDENCE_STORE": "s3",
+        "ATESTA_EVIDENCE_BUCKET": BUCKET,
+        "AWS_DEFAULT_REGION": "eu-south-2",
+    }
+    cloud = store_from_env(env)
+    ours = store_from_env({**env, "ATESTA_EVIDENCE_SCANNER": "clamd"})
+    assert cloud is not None and cloud.scanned and not cloud.scan_queued
+    assert ours is not None and ours.scanned and ours.scan_queued
+    with pytest.raises(ValueError, match="ATESTA_EVIDENCE_SCANNER"):
+        store_from_env({**env, "ATESTA_EVIDENCE_SCANNER": "none"})
+
+
+def test_the_newest_version_comes_with_its_id(s3: Any) -> None:
+    with Stubber(s3) as stub:
+        answer = {"Body": io.BytesIO(DATA), "VersionId": "v7"}
+        stub.add_response("get_object", answer, {"Bucket": BUCKET, "Key": KEY})
+        assert S3EvidenceStore(BUCKET, s3).read_latest(KEY, 1000) == (DATA, "v7")
+
+
 @pytest.mark.parametrize("value", ["S3", "disk", "", "none"])
 def test_an_unknown_store_stops_the_start(value: str) -> None:
     with pytest.raises(ValueError, match="ATESTA_EVIDENCE_STORE"):
         store_from_env({"ATESTA_EVIDENCE_STORE": value})
+
+
+HOSTED = {
+    "ATESTA_EVIDENCE_STORE": "s3",
+    "ATESTA_EVIDENCE_BUCKET": BUCKET,
+    "ATESTA_S3_ENDPOINT": "https://s3.one.example",
+    "ATESTA_S3_REGION": "one",
+    "ATESTA_S3_ACCESS_KEY_ID": "id",
+    "ATESTA_S3_SECRET_ACCESS_KEY": "secret",
+}
+COPY = {
+    "ATESTA_EVIDENCE_COPY_BUCKET": "copy",
+    "ATESTA_EVIDENCE_COPY_ENDPOINT": "https://s3.two.example",
+    "ATESTA_EVIDENCE_COPY_REGION": "two",
+}
+
+
+def test_an_erasure_reaches_the_copy_in_another_region_or_does_not_start(
+    tmp_path: Path, dev: None
+) -> None:
+    """eu-hosting spec: the provider never repeats a final delete in the copy."""
+    here, there = erasure_stores(HOSTED | COPY)
+    assert isinstance(here, S3EvidenceStore) and isinstance(there, S3EvidenceStore)
+    assert here._client.meta.endpoint_url == HOSTED["ATESTA_S3_ENDPOINT"]
+    assert there._client.meta.endpoint_url == COPY["ATESTA_EVIDENCE_COPY_ENDPOINT"]
+    assert (here._bucket, there._bucket) == (BUCKET, "copy")
+    with pytest.raises(ValueError, match="ATESTA_EVIDENCE_COPY_BUCKET"):
+        erasure_stores(HOSTED)
+    with pytest.raises(ValueError, match="the store itself"):  # after a failover to the copy
+        erasure_stores(HOSTED | COPY | {"ATESTA_EVIDENCE_COPY_BUCKET": BUCKET})
+    assert erasure_stores({}) == []
+    local = {"ATESTA_EVIDENCE_STORE": "local", "ATESTA_EVIDENCE_STORE_DIR": str(tmp_path / "e")}
+    assert len(erasure_stores(local)) == 1
+
+
+@pytest.mark.parametrize(
+    ("copied", "status", "missing"),
+    [(["a", "a", "b"], "complete", 0), (["a", "b"], "missing", 1), (None, "failed", None)],
+)
+def test_the_copy_is_checked_by_version_and_without_naming_a_file(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    s3: Any,
+    copied: list[str] | None,
+    status: str,
+    missing: int | None,
+) -> None:
+    from atesta_api.ops import evidence_copy
+
+    now = datetime.now(UTC)
+
+    def page(keys: list[str], age: timedelta) -> dict[str, Any]:
+        return {"Versions": [{"Key": k, "LastModified": now - age} for k in keys]}
+
+    old, young = page(["a", "a", "b"], timedelta(days=2)), page(["c"], timedelta(hours=1))
+    other = boto3.client(
+        "s3",
+        region_name="x",
+        aws_access_key_id="t",
+        aws_secret_access_key="t",  # noqa: S106
+    )
+    with Stubber(s3) as here, Stubber(other) as there:
+        here.add_response("list_object_versions", {"Versions": old["Versions"] + young["Versions"]})
+        if copied is None:
+            there.add_client_error("list_object_versions", service_error_code="AccessDenied")
+        else:
+            there.add_response("list_object_versions", page(copied, timedelta(days=2)))
+        if status == "missing":  # looked at again: an erasure may have deleted it meanwhile
+            here.add_response("list_object_versions", old)
+        stores = [S3EvidenceStore(BUCKET, s3), S3EvidenceStore("copy", other)]
+        monkeypatch.setattr(evidence_copy, "erasure_stores", lambda env: stores)
+        with pytest.raises(SystemExit) as exited:
+            evidence_copy.main()
+    assert exited.value.code == (status != "complete")
+    result = json.loads(capsys.readouterr().out)
+    assert (result["event"], result["status"]) == ("evidence_copy.checked", status)
+    assert result.get("missing") == missing
+    assert set(result) <= {"event", "status", "files", "missing", "error"}

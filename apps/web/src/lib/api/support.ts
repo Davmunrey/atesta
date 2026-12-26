@@ -5,6 +5,7 @@ import type { components } from "@/lib/api/schema";
 import { FOR_FRAME } from "@/lib/late-answers";
 import { api } from "./client";
 import { useMutation } from "./use-mutation";
+import { SUPPORT_READ_KEY } from "@/lib/storage-keys";
 
 export type SupportThread = components["schemas"]["SupportThreadOut"];
 type NewMessage = components["schemas"]["SupportMessageIn"];
@@ -38,7 +39,7 @@ export function useSupportTurn(orgId: string, threadId: string) {
 }
 
 // The answer this browser has shown in each conversation, so the mark on the button goes once it is read.
-const READ = (orgId: string) => `atesta_support_read:${orgId}`;
+const READ = (orgId: string) => SUPPORT_READ_KEY + orgId;
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 function stored(orgId: string): string {

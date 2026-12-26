@@ -145,6 +145,12 @@ def test_the_maturity_csv_is_written_for_its_reader(
     assert ["m.cat", "Medida sintética", "Yes", "Yes", "L2", "50", "62.5"] in rows
     assert "Maturity level" in report.text
     assert events(superuser, org, "framework.maturity_exported") == 1
+    assert "has not validated" not in report.text
+    with superuser.begin() as conn:
+        draft = text("UPDATE frameworks SET status = 'draft' WHERE key = :k")
+        conn.execute(draft, {"k": reporting})
+    draft_file = client.get(url + "/maturity.csv", headers=auth(owner))
+    assert "# Grulla has not validated this framework yet" in draft_file.text
 
 
 # --- incident file ---------------------------------------------------------------------------

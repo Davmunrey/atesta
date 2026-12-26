@@ -261,6 +261,7 @@ def test_a_measure_carries_its_official_text_and_citation(
         "source_sha256": hashlib.sha256(OFFICIAL.encode()).hexdigest(),
         "catalog_version": "v2",
         "framework_version": "current",
+        "framework_status": "released",
     }
     assert measure["expected_evidence"][0]["ref"]["guide"] == "CCN-STIC 808"
     assert len(measure["controls"]) == 1 and measure["controls"][0].startswith("ctl.agent_")

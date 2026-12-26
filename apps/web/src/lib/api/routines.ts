@@ -2,7 +2,7 @@ import { type QueryMeta, type UseMutationResult, useQuery, useQueryClient } from
 import { useRef } from "react";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
-import { unwrap } from "@atesta/ui/api-error";
+import { unwrap, unwrapRead } from "@atesta/ui/api-error";
 import { useMutation } from "./use-mutation";
 
 export type AccessReviewSummary = components["schemas"]["AccessReviewSummary"];
@@ -167,7 +167,7 @@ export type TrainingLink = components["schemas"]["PublicCampaign"];
 export function useTrainingLink(token: string | null) {
   return useQuery({
     queryKey: ["training-link", token], retry: false, enabled: token !== null,
-    queryFn: () => unwrap(api.POST("/api/v1/training/link", { body: { token: token ?? "" } })),
+    queryFn: () => unwrapRead(api.POST("/api/v1/training/link", { body: { token: token ?? "" } })),
   });
 }
 

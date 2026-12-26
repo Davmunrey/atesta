@@ -70,5 +70,5 @@ it("draws the page index as a compact list, never as underlined utility links", 
 it("gives a supplier the logo and the legal links, and nothing to buy", () => {
   renderWithProviders(<GuestLayout><p>Preguntas</p></GuestLayout>);
   expect(screen.queryByText("Request access")).toBeNull();
-  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#content", "/", "/legal-notice", "/privacy", "/cookies"]);
+  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#content", "/", "/legal-notice", "/privacy", "/terms", "/cookies"]);
 });

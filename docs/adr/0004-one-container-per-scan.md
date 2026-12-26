@@ -1,6 +1,7 @@
 # ADR-004: One ephemeral Fargate task per scan
 
-- Status: accepted (2026-11-12)
+- Status: accepted (2026-11-12). In production the container is started by the launcher of ADR-022
+  (2026-12-25), not by Fargate.
 
 ## Decision
 Each scan runs in its own container with short-lived tenant credentials and a task role scoped

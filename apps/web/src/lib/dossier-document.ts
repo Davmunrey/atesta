@@ -203,7 +203,7 @@ export function useDossierDocument() {
       name: `${t("title")} ${d.framework_name} ${orgName}`, stamp: localDay(d.generated_at, zone), lang,
       title: `${t("title")} · ${d.framework_name}`,
       subtitle: `${orgName} · ${f("generated", { date: text.day(d.generated_at, "long") })}`,
-      notice: t("notCertification"), notes: [t("summaryHelp")],
+      notice: [d.framework_status === "draft" ? t("notValidated") : null, t("notCertification")].filter(Boolean).join(" "), notes: [t("summaryHelp")],
       blocks: [
         { kind: "heading", level: 1, text: t("summary") },
         { kind: "text", text: t("summaryHelp") },

@@ -36,6 +36,7 @@ from atesta_api.modules.identity.api import Member, without_connection
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.i18n import message, spanish
+from atesta_api.platform.limits import REFUSED
 from atesta_api.platform.spreadsheet import (
     ERRORS,
     MAX_BYTES,
@@ -656,7 +657,9 @@ async def read_upload(request: Request) -> tuple[str, bytes, str]:
     async with without_connection(request):
         try:
             form = await request.form(max_files=1, max_fields=1)
-        except StarletteHTTPException:
+        except StarletteHTTPException as refused:
+            if refused.status_code in REFUSED:
+                raise
             raise _error(422, "import.file_missing") from None
     try:
         upload = form.get("file")

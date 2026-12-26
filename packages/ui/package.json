@@ -23,6 +23,7 @@
     "./overlay": "./src/overlay.tsx",
     "./page-frame": "./src/page-frame.tsx",
     "./severity": "./src/severity.ts",
+    "./storage-keys": "./src/storage-keys.ts",
     "./styles/*": "./src/styles/*",
     "./csp": "./scripts/csp.ts",
     "./check-licenses": "./scripts/check-licenses.ts",

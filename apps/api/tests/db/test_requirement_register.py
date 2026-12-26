@@ -7,9 +7,11 @@ import json
 import uuid
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
+from atesta_api.modules.identity.activity import chart_days
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -435,7 +437,7 @@ def test_activity_is_for_admins_and_carries_no_metadata(
     url = f"/api/v1/orgs/{org}/activity"
     assert client.get(url, headers=auth(subs["ana"])).status_code == 403
     activity = client.get(url, headers=auth(subs["owner"])).json()
-    assert activity["days"] == 30 and len(activity["daily"]) == 31
+    assert activity["days"] == 30 and len(activity["daily"]) in (30, 31, 32)  # clock changes
     assert sum(d["count"] for d in activity["daily"]) >= 3  # org created, scope, assessment
     actions = {e["action"] for e in activity["events"]}
     assert {"org.created", "framework.scope_recorded", "requirement.assessed"} <= actions
@@ -446,7 +448,10 @@ def test_activity_is_for_admins_and_carries_no_metadata(
     assert any(e["actor_email"] for e in activity["events"])
     assert "Texto privado" not in str(activity)
     ninety = client.get(url + "?days=90", headers=auth(subs["owner"]))
-    assert ninety.status_code == 200 and len(ninety.json()["daily"]) == 91  # a real query string
+    assert ninety.status_code == 200, ninety.text  # a real query string
+    now = datetime.now(UTC)  # 91 days, or one fewer for an hour a day after a clock change
+    expected = chart_days(now - timedelta(days=90), now)
+    assert [d["day"] for d in ninety.json()["daily"]] == [day.isoformat() for day in expected]
     assert client.get(url + "?days=30", headers=auth(subs["owner"])).status_code == 200
     assert client.get(url + "?days=7", headers=auth(subs["owner"])).status_code == 422
 

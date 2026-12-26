@@ -37,6 +37,7 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 class FrameworkReadiness(BaseModel):
     key: str
     name: str
+    status: str  # `draft`: not validated, and never scored
     total: int
     assessed: int
     implemented: int
@@ -319,6 +320,7 @@ def _counts(
     return FrameworkReadiness(
         key=shape.key,
         name=shape.name,
+        status=shape.status,
         total=len(shape.codes),
         assessed=len(assessed),
         implemented=states["implemented"],

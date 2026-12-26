@@ -65,3 +65,22 @@ it("asks an employee to confirm a training course in the organization's language
   await waitFor(() => expect(within(page).getByRole("status").textContent).not.toBe(""));
   expect(page.textContent).not.toContain(MARK);
 });
+
+it("tells an employee about a lost connection in the organization's language (#775)", async () => {
+  window.history.replaceState(null, "", "/training#token=t");
+  stubApi({ "POST /api/v1/training/link": [200, { lang: "es", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31" }] });
+  const working = globalThis.fetch;
+  vi.stubGlobal("fetch", (request: Request) => request.url.endsWith("/acknowledge") ? Promise.reject(new TypeError("Failed to fetch")) : working(request));
+  const online = vi.spyOn(navigator, "onLine", "get");
+  renderWithProviders(<TrainingConfirm />);
+  const page = (await screen.findByRole("heading", { name: /Phishing 2026/ })).closest<HTMLElement>("[lang]")!;
+  fireEvent.change(within(page).getAllByRole("textbox")[0]!, { target: { value: "Ana Pérez" } });
+  fireEvent.change(within(page).getAllByRole("textbox")[1]!, { target: { value: "ana@example.com" } });
+  for (const box of within(page).queryAllByRole("checkbox")) fireEvent.click(box);
+  for (const [connected, text] of [[true, /puede que esto se haya guardado/], [false, /No se ha podido conectar con Grulla/]] as const) {
+    online.mockReturnValue(connected);
+    fireEvent.submit(page.querySelector("form")!);
+    await waitFor(() => expect(within(page).getByRole("alert").textContent).toMatch(text));
+  }
+  expect(page.textContent).not.toContain(MARK);
+});

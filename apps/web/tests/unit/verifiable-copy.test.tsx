@@ -108,7 +108,7 @@ function watched<T>(value: T, path: string, absent: Set<string>): T {
 }
 
 // Fields the page learnt to read after format 1 was fixed: optional there, and listed in the API's `SHOWN`.
-const LATER: string[] = [];
+const LATER = ["dossier.framework_status"];
 
 it.each(["complete", "applicability"] as const)("draws the %s copy without reading a field that it does not hold", (contents) => {
   const copy = decode(fixture[contents].payload);

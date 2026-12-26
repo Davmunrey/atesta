@@ -72,7 +72,8 @@ found each gap listed below.
 - A phone, a live chat, a bot that answers as a person, and files attached to a message.
 - Calls or forms to keep a customer who leaves, and bringing back an erased organization.
 - A status page on another provider. If the whole service is down, `/estado` is down too; the page says who to write to.
-- Leaving an organization that is suspended or whose trial ended: nothing can be written there.
+- Handing over one's work in an organization that is suspended or whose trial ended: nothing can be written there. A
+  person can still leave it (`account-deletion.md`, #778).
 
 ## Design notes
 

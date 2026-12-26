@@ -1,0 +1,137 @@
+# The public web of production on OVHcloud (eu-hosting spec): what infra/modules/web does with
+# CloudFront. The console and the operator portal are two hosts with nothing shared: each has its own
+# files, its own policy and its own service. infra/tests/test_ovh_web.py runs it and compares it with
+# that module.
+{
+	admin off
+	# No line keeps the query, which carries tokens and searches, nor the headers, which carry a
+	# session (rule 2). This is for what is not an access line, such as a service that does not answer.
+	log default {
+		output stderr
+		format filter {
+			request>uri regexp "\?.*" ""
+			request>headers delete
+		}
+	}
+	servers {
+		protocols h1 h2
+		# The API gives a body its own time, five minutes at most (platform/limits.py). This ends the
+		# connection of one that goes on after that.
+		timeouts {
+			read_header 10s
+			read_body 6m
+		}
+	}
+}
+
+# On every answer, an error page too. Arguments: the policy, and a name for this use of the matcher.
+(headers) {
+	header {
+		>Content-Security-Policy "{args[0]}"
+		>Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		>X-Content-Type-Options nosniff
+		>X-Frame-Options DENY
+		>Referrer-Policy same-origin
+		-Server
+		-Via
+	}
+	# Addresses that carry a token: no other site learns where the visitor came from.
+	@tokens-{args[1]} path /invite* /training* /unsubscribe* /supplier-questionnaire* /evidence*
+	header @tokens-{args[1]} >Referrer-Policy no-referrer
+}
+
+# Arguments: folder, service, then the policy its build wrote (the Dockerfile puts it in the file).
+(site) {
+	import headers "{args[2]}" answers
+	# The access line, with the same rule.
+	log {
+		output stdout
+		format filter {
+			request>uri regexp "\?.*" ""
+			request>headers delete
+			resp_headers delete
+		}
+	}
+
+	# How much one address may ask of the services, over a sliding ten seconds: behind one address
+	# there can be a whole office. What is over it never reaches a service. Slack and Teams send
+	# every customer's answers from a few addresses. The module keeps 24 bytes of memory per event
+	# for each address, so a low number is what lets it stand many addresses.
+	rate_limit {
+		zone {args[0]}-service {
+			match {
+				path /api/* /auth/*
+				not path /api/v1/chat/*
+			}
+			key {remote_host}
+			events 100
+			window 10s
+		}
+		zone {args[0]}-chat {
+			match {
+				path /api/v1/chat/*
+			}
+			key {remote_host}
+			events 1000
+			window 10s
+		}
+	}
+
+	@service path /api/* /auth/*
+	handle @service {
+		# The API refuses what is too large for each route; this only bounds what reaches it.
+		request_body {
+			max_size 27MB
+		}
+		reverse_proxy {args[1]} {
+			# The API ends an idle connection after 150 seconds (apps/Dockerfile), so this side ends
+			# it first: a request never meets one that has just closed.
+			transport http {
+				keepalive 120s
+				dial_timeout 5s
+			}
+		}
+	}
+	# From the volume where every version leaves its own: a console opened before a deployment still
+	# finds its files (apps/Dockerfile.web).
+	handle /_next/static/* {
+		root * /kept/{args[0]}
+		@changes not method GET HEAD
+		error @changes 405
+		header >Cache-Control "public, max-age=31536000, immutable"
+		encode zstd gzip
+		file_server
+	}
+	handle {
+		root * /srv/{args[0]}
+		@changes not method GET HEAD
+		error @changes 405
+		header >Cache-Control no-cache
+		encode zstd gzip
+		# Clean addresses, as in infra/modules/web/rewrite.js: /app is app.html, / is index.html.
+		try_files {path}.html {path}index.html {path}
+		file_server {
+			disable_canonical_uris
+		}
+	}
+	handle_errors {
+		import headers "{args[2]}" errors
+		root * /srv/{args[0]}
+		header >Cache-Control no-cache
+		@missing expression {err.status_code} == 404
+		rewrite @missing /404.html
+		file_server @missing
+		# In the API's own words, which the console explains.
+		@many expression {err.status_code} == 429
+		header @many Content-Type application/json
+		respond @many `{"detail":{"code":"request.too_many"}}` 429
+	}
+}
+
+{$ATESTA_WEB_HOST} {
+	import site web api:8000 "WEB_POLICY"
+}
+
+{$ATESTA_ADMIN_HOST} {
+	import site operator-web operator:8001 "OPERATOR_POLICY"
+}

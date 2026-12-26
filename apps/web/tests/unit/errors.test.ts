@@ -22,7 +22,7 @@ describe("every API error code has a message", () => {
   const messages = en;
     const leaves = (node: object, prefix = ""): string[] => Object.entries(node).flatMap(([key, value]) =>
       typeof value === "string" ? [`${prefix}${key}`] : leaves(value as object, `${prefix}${key}.`));
-    expect(leaves(messages.errors).sort()).toEqual([...codes, "unknown"].sort());
+    expect(leaves(messages.errors).sort()).toEqual([...codes, "network", "unconfirmed", "unknown"].sort());
   });
 });
 

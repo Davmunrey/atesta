@@ -87,6 +87,17 @@ it("a wrong account keeps the token so another sign-in can use it", async () => 
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
 });
 
+it("too many requests keep the token: the same button works a few seconds later", async () => {
+  stubApi({
+    "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],
+    "POST /api/v1/invitations/accept": [429, { detail: { code: "request.too_many" } }],
+  });
+  renderWithProviders(<AcceptInvite />);
+  fireEvent.click(await screen.findByRole("button", { name: "Accept invitation" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Wait a few seconds/);
+  expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
+});
+
 it("a dead invitation is forgotten", async () => {
   stubApi({
     "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],
@@ -139,4 +150,22 @@ it("forgets an invitation that is spent before accepting (#622)", async () => {
   renderWithProviders(<AcceptInvite />);
   await screen.findByRole("alert");
   await vi.waitFor(() => expect(sessionStorage.getItem(INVITE_KEY)).toBeNull());
+});
+
+it("a cut or a failure of the server while accepting keeps the invitation (#775)", async () => {
+  for (const answer of ["cut", 500] as const) {
+    sessionStorage.clear();
+    window.history.replaceState(null, "", `/invite#token=${TOKEN}`);
+    const accept = "POST /api/v1/invitations/accept";
+    stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER], [accept]: [500, { detail: { code: "server.error" } }] });
+    if (answer === "cut") {
+      const working = globalThis.fetch;
+      vi.stubGlobal("fetch", (request: Request) => request.url.endsWith("/accept") ? Promise.reject(new TypeError("Failed to fetch")) : working(request));
+    }
+    renderWithProviders(<AcceptInvite />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept invitation" }));
+    await screen.findByRole("alert");
+    expect(sessionStorage.getItem(INVITE_KEY), String(answer)).toBe(TOKEN);
+    cleanup();
+  }
 });

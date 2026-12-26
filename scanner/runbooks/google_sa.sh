@@ -7,9 +7,11 @@
 #   google_sa.sh disable --project P --org ORG_ID --store DIR
 #
 # create: the org's scan and verifier service accounts, one key each, stored in the local
-#   credential store DIR as local:google-<org> and local:google-verifier-<org>, then
+#   credential store DIR as google-<org> and google-verifier-<org>, then
 #   atesta-register-google records both on the connection. Prints the client ids and the exact
 #   scope strings the customer authorizes.
+#   --refs file records them as files of the scan server, for production on OVHcloud
+#   (docs/runbooks/deploy-ovh.md); without it they are `local:`, which production refuses.
 # rotate: a new key per account replaces the stored one, then every older key is deleted (D9).
 # disable: the disconnect step: every key deleted, both accounts disabled, stored keys removed.
 #
@@ -34,14 +36,14 @@ VERIFIER_VAR="ATESTA_GOOGLE_VERIFIER_CREDENTIALS_CONTENT"
 die() { printf 'google_sa.sh: %s\n' "$1" >&2; exit 1; }
 usage() {
   printf 'usage: google_sa.sh create|rotate|disable --project P --org ORG_ID --store DIR' >&2
-  printf ' [--connection CONNECTION_ID]\n' >&2
+  printf ' [--connection CONNECTION_ID] [--refs local|file]\n' >&2
   exit 2
 }
 
 [ "$#" -ge 1 ] || usage
 command="$1"; shift
 case "$command" in create|rotate|disable) ;; *) usage ;; esac
-project="" org="" store="" connection=""
+project="" org="" store="" connection="" refs="local"
 while [ "$#" -gt 0 ]; do
   [ "$#" -ge 2 ] || usage
   case "$1" in
@@ -49,12 +51,14 @@ while [ "$#" -gt 0 ]; do
     --org) org="$2" ;;
     --store) store="$2" ;;
     --connection) connection="$2" ;;
+    --refs) refs="$2" ;;
     *) usage ;;
   esac
   shift 2
 done
 [[ "$org" =~ $UUID_RE ]] || die "--org must be the organization's UUID"
 [[ "$project" =~ $PROJECT_RE ]] || die "--project must be a GCP project id"
+case "$refs" in local|file) ;; *) die "--refs must be local or file" ;; esac
 if [ "$command" = create ]; then
   [[ "$connection" =~ $UUID_RE ]] || die "create needs --connection, the connection's UUID"
 fi
@@ -202,7 +206,7 @@ case "$command" in
     $REGISTER --organization-id "$org" --connection-id "$connection" \
       --client-id "$scan_client" --verifier-client-id "$verify_client" \
       --unique-id "$scan_unique" --verifier-unique-id "$verify_unique" \
-      --credential-ref "local:google-$org" --verifier-credential-ref "local:google-verifier-$org"
+      --credential-ref "$refs:google-$org" --verifier-credential-ref "$refs:google-verifier-$org"
     printf '\nSend the customer these two domain-wide delegation entries (Admin console,\n'
     printf 'Security, Access and data control, API controls, Manage Domain Wide Delegation):\n\n'
     printf 'Client ID %s\nScopes %s\n\n' "$scan_client" "$(scopes scan_scopes)"

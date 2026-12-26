@@ -3,8 +3,9 @@
 import csv
 import io
 
+import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from .conftest import auth
 from .test_members import org_with
@@ -57,3 +58,15 @@ def test_the_export_in_spanish_is_for_an_auditor_who_reads_it(
 
 def test_an_unknown_language_is_refused(client: TestClient, superuser: Engine, pack: str) -> None:
     assert _export(client, superuser, pack, "?lang=fr")[0] == 422
+
+
+@pytest.mark.parametrize(
+    ("lang", "said"), [("en", "# Grulla has not validated"), ("es", "# Grulla aún no ha validado")]
+)
+def test_the_export_of_a_draft_says_that_it_is_not_validated(
+    client: TestClient, superuser: Engine, pack: str, lang: str, said: str
+) -> None:
+    assert said not in _export(client, superuser, pack, f"?lang={lang}")[1]
+    with superuser.begin() as conn:
+        conn.execute(text("UPDATE frameworks SET status = 'draft' WHERE key = :k"), {"k": pack})
+    assert said in _export(client, superuser, pack, f"?lang={lang}")[1]

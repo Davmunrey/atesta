@@ -7,18 +7,20 @@ and is never echoed in an error: it carries a file name (rule 2).
 import base64
 import shutil
 import uuid
+from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
-import boto3  # type: ignore[import-untyped]  # boto3 ships no type stubs
-from botocore.exceptions import (  # type: ignore[import-untyped]  # nor does botocore
+from botocore.exceptions import (  # type: ignore[import-untyped]  # botocore ships no stubs
     BotoCoreError,
     ClientError,
 )
 
 from atesta_api.platform.devenv import require_dev
+from atesta_api.platform.object_storage import s3_client
 
 _CHUNK = 1024 * 1024
 
@@ -47,6 +49,8 @@ class FilesErased:
 class EvidenceStore(Protocol):
     # True when a malware scanner reports on every new object (evidence-malware-scanning spec).
     scanned: bool
+    # True when that scanner is ours and an upload has to queue its scan (eu-hosting spec).
+    scan_queued: bool
 
     def write(self, key: str, body: BinaryIO, *, sha256: str, media_type: str, size: int) -> None:
         """Store the whole body under the key. A repeated key is a new version."""
@@ -54,6 +58,9 @@ class EvidenceStore(Protocol):
     def read(self, key: str, max_bytes: int, version: str | None = None) -> bytes:
         """At most max_bytes of the object (of that version, when given), so a swapped-in huge
         object cannot fill memory."""
+
+    def read_latest(self, key: str, max_bytes: int) -> tuple[bytes, str | None]:
+        """The newest version's bytes, at most max_bytes, and which version they are."""
 
     def erase(self, organization_id: uuid.UUID, *, execute: bool) -> FilesErased:
         """Delete every stored version of an erased organization, scan outputs included, lifting
@@ -67,6 +74,7 @@ class LocalEvidenceStore:
     one version per key: a given version is ignored."""
 
     scanned = False
+    scan_queued = False
 
     def __init__(self, root: Path) -> None:
         require_dev("LocalEvidenceStore")
@@ -95,6 +103,9 @@ class LocalEvidenceStore:
         except FileNotFoundError:
             raise ObjectMissingError from None
 
+    def read_latest(self, key: str, max_bytes: int) -> tuple[bytes, str | None]:
+        return self.read(key, max_bytes), None
+
     def erase(self, organization_id: uuid.UUID, *, execute: bool) -> FilesErased:
         folder = self._path(str(organization_id))
         found = sum(1 for p in folder.rglob("*") if p.is_file() or p.is_symlink())
@@ -110,14 +121,16 @@ class S3EvidenceStore:
 
     The SHA-256 goes with the write, so S3 refuses bytes that changed on the way; Object Lock
     also requires a checksum on every upload. Encryption and retention are the bucket's defaults.
-    GuardDuty Malware Protection scans every new object version in the bucket.
+    Every file is scanned: in AWS by GuardDuty Malware Protection, which watches the bucket; with
+    `scan_queued`, by our own antivirus, from a job the upload queues (eu-hosting spec).
     """
 
     scanned = True
 
-    def __init__(self, bucket: str, client: Any) -> None:
+    def __init__(self, bucket: str, client: Any, *, scan_queued: bool = False) -> None:
         self._bucket = bucket
         self._client = client
+        self.scan_queued = scan_queued
 
     def write(self, key: str, body: BinaryIO, *, sha256: str, media_type: str, size: int) -> None:
         try:
@@ -133,11 +146,14 @@ class S3EvidenceStore:
             raise StoreUnavailableError(type(error).__name__) from None
 
     def read(self, key: str, max_bytes: int, version: str | None = None) -> bytes:
-        where = {"Bucket": self._bucket, "Key": key}
-        if version is not None:
-            where["VersionId"] = version
+        return self._get(key, max_bytes, {} if version is None else {"VersionId": version})[0]
+
+    def read_latest(self, key: str, max_bytes: int) -> tuple[bytes, str | None]:
+        return self._get(key, max_bytes, {})
+
+    def _get(self, key: str, max_bytes: int, which: dict[str, str]) -> tuple[bytes, str | None]:
         try:
-            response = self._client.get_object(**where)
+            response = self._client.get_object(Bucket=self._bucket, Key=key, **which)
             data: bytes = response["Body"].read(max_bytes)
         except ClientError as error:
             reason = error.response.get("Error", {}).get("Code")
@@ -148,7 +164,20 @@ class S3EvidenceStore:
             raise StoreUnavailableError(type(error).__name__) from None
         except BotoCoreError as error:
             raise StoreUnavailableError(type(error).__name__) from None
-        return data
+        return data, response.get("VersionId")
+
+    def versions(self, before: datetime | None = None) -> Counter[str]:
+        """How many versions older than `before` each key has in the whole bucket."""
+        found: Counter[str] = Counter()
+        for page in self._client.get_paginator("list_object_versions").paginate(
+            Bucket=self._bucket
+        ):
+            found.update(
+                v["Key"]
+                for v in page.get("Versions", [])
+                if before is None or v["LastModified"] < before
+            )
+        return found
 
     def _versions(self, organization_id: uuid.UUID) -> Iterator[list[dict[str, str]]]:
         """Pages of every version and delete marker under the prefix, a page at most 1,000."""
@@ -179,6 +208,27 @@ class S3EvidenceStore:
         return FilesErased(erased, left)
 
 
+def erasure_stores(env: Mapping[str, str]) -> list[EvidenceStore]:
+    """Every place an erased organization's files are in: the store, and its copy in another region
+    (eu-hosting spec). Outside AWS the copy must be named, or its files would stay unnoticed."""
+    store = store_from_env(env)
+    if store is None:
+        return []
+    copy = env.get("ATESTA_EVIDENCE_COPY_BUCKET")
+    if copy is None:
+        if isinstance(store, S3EvidenceStore) and "ATESTA_S3_ENDPOINT" in env:
+            raise ValueError("ATESTA_EVIDENCE_COPY_BUCKET is not set: the copies would be left")
+        return [store]
+    if copy == env["ATESTA_EVIDENCE_BUCKET"]:
+        raise ValueError("ATESTA_EVIDENCE_COPY_BUCKET is the store itself")
+    there = {
+        **env,
+        "ATESTA_S3_ENDPOINT": env["ATESTA_EVIDENCE_COPY_ENDPOINT"],
+        "ATESTA_S3_REGION": env["ATESTA_EVIDENCE_COPY_REGION"],
+    }
+    return [store, S3EvidenceStore(copy, s3_client(there))]
+
+
 def store_from_env(env: Mapping[str, str]) -> EvidenceStore | None:
     """The store named by ATESTA_EVIDENCE_STORE; None (uploads disabled) when it is unset."""
     kind = env.get("ATESTA_EVIDENCE_STORE")
@@ -188,7 +238,8 @@ def store_from_env(env: Mapping[str, str]) -> EvidenceStore | None:
         return LocalEvidenceStore(Path(env["ATESTA_EVIDENCE_STORE_DIR"]))
     if kind == "s3":
         bucket = env["ATESTA_EVIDENCE_BUCKET"]
-        return S3EvidenceStore(
-            bucket, boto3.client("s3", region_name=env.get("AWS_DEFAULT_REGION"))
-        )
+        scanner = env.get("ATESTA_EVIDENCE_SCANNER", "guardduty")
+        if scanner not in ("guardduty", "clamd"):
+            raise ValueError("ATESTA_EVIDENCE_SCANNER must be 'guardduty' or 'clamd'")
+        return S3EvidenceStore(bucket, s3_client(env), scan_queued=scanner == "clamd")
     raise ValueError("ATESTA_EVIDENCE_STORE must be 'local' or 's3'")

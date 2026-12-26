@@ -53,7 +53,12 @@ def _of(*names: str, **nested: Fields) -> dict[Any, Any]:
 
 
 _IDENTITY = _of(
-    "framework_key", "framework_name", "framework_version", "catalog_version", "generated_at"
+    "framework_key",
+    "framework_name",
+    "framework_version",
+    "framework_status",
+    "catalog_version",
+    "generated_at",
 )
 _COUNTS = _of(
     "total",

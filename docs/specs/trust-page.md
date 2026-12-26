@@ -17,7 +17,8 @@ picks what appears, and Grulla takes away what its records stop supporting.
 **Preparing (owners and admins)**
 - [x] Nothing is public until an admin publishes. The editor shows the page as others will see it.
 - [x] The admin writes a short text (up to 2,000 characters) and a contact email, and picks:
-  - **frameworks** among those the organization follows and its plan includes;
+  - **frameworks** among those the organization follows and its plan includes; one that is not validated yet
+    says so to the admin and to the reader (control-model-schema spec);
   - **certificates**, up to 20: title, issuer, date it expires, and an optional HTTPS link;
   - **policies**: only approved ones, by title and approval date, never their text;
   - **controls**: only those the records support today.

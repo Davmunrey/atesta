@@ -14,7 +14,7 @@ const report = (done: Partial<typeof zero>, before: Partial<typeof zero> = {}) =
   month: "2026-11", joined_month: "2024-03", not_started: [], starts: "2026-10-31T23:00:00Z", ends: "2026-11-30T23:00:00Z", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", status_is_current: true, done: { ...zero, ...done },
   history: EARLIER.map((month) => ({ month, done: { ...zero, ...(month === "2026-10" ? before : {}) } })),
-  frameworks: [{ key: "ens", name: "ENS", total: 73, assessed: 60, implemented: 50, partial: 6, not_implemented: 6, not_applicable: 4, to_confirm: 0,
+  frameworks: [{ key: "ens", name: "ENS", status: "released", total: 73, assessed: 60, implemented: 50, partial: 6, not_implemented: 6, not_applicable: 4, to_confirm: 0,
     has_axes: true, scope_defined: true, review_on: "2026-11-20", overdue: 2, unowned_open: 0, open_by_owner: {}, last_assessed_at: null, months: at([0, 0, 5, 9, 26, 24]) }],
   actions: null, register_risks: null, risks: [], objectives: [],
   work_overdue: 0,
@@ -174,4 +174,14 @@ it("downloads what the page shows (#635)", async () => {
   expect(text).toContain("# Framework status: This is today's status; the change is against the end of the month before.");
   expect(text).toContain("Framework status,ENS,Measures that apply,73\r\n");
   expect(text).toContain("Framework status,ENS,Last review,2026-11-20\r\n");
+  expect(text).not.toContain("has not validated");
+});
+
+it("says which frameworks are not validated, on the page and in the files", async () => {
+  const month = report({});
+  stubApi({ "GET /api/v1/orgs/primary/report": [200, { ...month, frameworks: month.frameworks.map((f) => ({ ...f, status: "draft" })) }] });
+  renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />);
+  const said = "Grulla has not validated ENS yet: a qualified person still has to review how its requirements relate to the controls.";
+  expect(await screen.findByText(said)).toBeTruthy();
+  for (const kind of ["md", "csv"] as const) expect((await downloaded(kind)).text).toContain(said);
 });

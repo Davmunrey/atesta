@@ -81,6 +81,7 @@ function Body({ report, org, short }: { report: Report; org: Membership; short: 
     <section className="dossier-section" aria-labelledby="report-status">
       <h2 id="report-status">{t("status")}</h2>
       <p className="text-sm text-muted">{t(report.status_is_current ? "statusNow" : "statusEnd")}</p>
+      {text.notValidated(report) ? <p className="text-sm text-muted">{text.notValidated(report)}</p> : null}
       {report.frameworks.length === 0 ? <p className="text-muted">{text.noStatus(report)}</p>
         : <div className="table-region" role="group" aria-label={g("tableOf", { name: t("status") })} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("framework")}</th><th scope="col">{t("assessed")}</th><th scope="col">{t("implemented")}</th><th scope="col">{t("overdue")}</th><th scope="col">{t("review")}</th></tr></thead>

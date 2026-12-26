@@ -41,7 +41,7 @@ test("rendered cookie lifetimes match actual sign-in and sign-out", async ({ pag
   const inventory = await page.locator("dl > div").evaluateAll((rows) => Object.fromEntries(rows.map((row) => [
     row.querySelector("dt")!.textContent!.trim(), Number(row.querySelector("time")!.getAttribute("datetime")!.slice(2, -1)),
   ])));
-  expect(Object.keys(inventory).sort()).toEqual(["atesta_at", "atesta_auth", "atesta_out", "atesta_rt"]);
+  expect(Object.keys(inventory).sort()).toEqual(["atesta_at", "atesta_auth", "atesta_m365", "atesta_out", "atesta_rt"]);
   await page.goto("/app");
   await page.waitForURL(/localhost:9000/);
   await expectLifetime(context, "atesta_auth", inventory.atesta_auth!, true);

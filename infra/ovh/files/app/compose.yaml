@@ -1,0 +1,79 @@
+# What runs on `app` besides PostgreSQL, which is the server's own service (eu-hosting spec).
+# Images come from /etc/atesta/images.env, pinned by digest; secrets from one file per process,
+# readable by root only. deploy.sh runs this; infra/tests/test_ovh_servers.py checks it.
+name: atesta
+
+x-locked: &locked
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: always
+  logging: { driver: journald, options: { tag: "{{.Name}}" } }
+
+x-database: &database
+  # The server's own address and certificate. Its authority replaces the only one the image trusts, so
+  # `verify-full` stays the only mode (platform/db.py).
+  extra_hosts: ["db.atesta.internal:10.20.0.10"]
+  volumes:
+    - type: bind
+      source: /etc/atesta/db-ca.pem
+      target: /opt/venv/lib/python3.13/site-packages/atesta_api/platform/certs/rds-eu-south-2-bundle.pem
+      read_only: true
+      bind: { create_host_path: false }
+
+services:
+  web:
+    <<: *locked
+    image: ${ATESTA_WEB_IMAGE:?}
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["80:80", "443:443"]
+    environment:
+      ATESTA_WEB_HOST: ${ATESTA_WEB_HOST:?}
+      ATESTA_ADMIN_HOST: ${ATESTA_ADMIN_HOST:?}
+    volumes: ["certificates:/data", "caddy:/config", "kept:/kept"]
+    mem_limit: 512m
+    networks: [public]
+
+  api:
+    <<: [*locked, *database]
+    image: ${ATESTA_API_IMAGE:?}
+    env_file: [/etc/atesta/shared.env, /etc/atesta/database-app.env, /etc/atesta/api.env]
+    mem_limit: 1g
+    networks: [public]
+
+  operator:
+    <<: [*locked, *database]
+    image: ${ATESTA_OPERATOR_IMAGE:?}
+    env_file: [/etc/atesta/database-operator.env, /etc/atesta/operator.env]
+    mem_limit: 512m
+    networks: [public]
+
+  # One-off commands: `docker compose run --rm migrate`.
+  migrate:
+    <<: [*locked, *database]
+    profiles: [once]
+    restart: "no"
+    image: ${ATESTA_API_IMAGE:?}
+    command: [alembic, -c, apps/api/alembic.ini, upgrade, head]
+    env_file: [/etc/atesta/database-owner.env]
+    networks: [public]
+
+  # After every migration: the frameworks of this image. It never releases one.
+  catalog:
+    <<: [*locked, *database]
+    profiles: [once]
+    restart: "no"
+    image: ${ATESTA_API_IMAGE:?}
+    command: [python, -m, atesta_api.ops.catalog, --load]
+    env_file: [/etc/atesta/database-owner.env]
+    networks: [public]
+
+networks:
+  public:
+    ipam: { config: [{ subnet: 172.30.0.0/24 }] }
+
+volumes:
+  certificates:
+  caddy:
+  kept:

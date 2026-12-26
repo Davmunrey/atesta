@@ -12,7 +12,7 @@ const render = () => renderWithProviders(<FrameworkDetailView orgId="primary" fr
 it("explains template boundaries and offers preparation without fabricating coverage", async () => {
   stubApi({ [path]: [200, preparationFramework] }); render();
   expect(await screen.findByRole("heading", { name: "Preparation template" })).toBeTruthy();
-  expect(screen.getByText(/Automatic scoring is disabled while the content is under review/)).toBeTruthy();
+  expect(screen.getByText(/^Not validated yet: /)).toBeTruthy(); // said once on the page
   expect(screen.getByRole("link", { name: "0 available requirements" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "1 preparation guide" }).getAttribute("href")).toBe("#preparation-controls-heading");
   expect(screen.getByText("Reviewed requirements and mappings are missing.")).toBeTruthy();
@@ -148,4 +148,24 @@ it("shows nothing about transposition for a framework without a record", async (
   stubApi({ [path]: [200, framework] }); render();
   await screen.findByRole("heading", { level: 1, name: "Synthetic Alpha" });
   expect(screen.queryByText("National transposition")).toBeNull();
+});
+
+it("says that a draft is not validated, and nothing of a released one", async () => {
+  stubApi({ [path]: [200, framework] }); render();
+  expect(await screen.findByText(/^Not validated yet: .* there is no score\.$/)).toBeTruthy();
+  cleanup();
+  stubApi({ [path]: [200, { ...framework, status: "released" }] }); render();
+  await screen.findByRole("heading", { name: "Synthetic Alpha" });
+  expect(screen.queryByText(/^Not validated yet/)).toBeNull();
+});
+
+it("says it on the page of one measure too, and nothing about it in the sources of a released one", async () => {
+  const code = framework.requirements[0]!.code;
+  const one = () => renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" measure={code} />);
+  stubApi({ [path]: [200, framework] }); one();
+  expect(await screen.findByText(/^Not validated yet: /)).toBeTruthy();
+  cleanup();
+  stubApi({ [path]: [200, { ...preparationFramework, status: "released" }] }); render();
+  await screen.findByRole("heading", { name: "Preparation template" });
+  expect(screen.queryByText(/not validated yet/i)).toBeNull();
 });

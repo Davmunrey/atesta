@@ -201,6 +201,21 @@ def test_create_makes_both_accounts_stores_each_key_and_registers_them(
     assert "PRIVATE KEY" not in done.stdout + done.stderr
 
 
+def test_production_registers_the_names_of_files_on_the_scan_server(
+    tmp_path: Path, shm: Path, store: Path
+) -> None:
+    done = run(tmp_path, shm, store, "create", "--connection", CONNECTION, "--refs", "file")
+    assert done.returncode == 0, done.stderr
+    [register] = calls(tmp_path, "register")
+    assert register[-3:] == [
+        f"file:google-{ORG}",
+        "--verifier-credential-ref",
+        f"file:google-verifier-{ORG}",
+    ]
+    other = run(tmp_path, shm, store, "create", "--connection", CONNECTION, "--refs", "s3")
+    assert other.returncode != 0 and "--refs" in other.stderr
+
+
 def test_create_never_runs_twice_for_an_org(tmp_path: Path, shm: Path, store: Path) -> None:
     assert create(tmp_path, shm, store).returncode == 0
     again = create(tmp_path, shm, store)

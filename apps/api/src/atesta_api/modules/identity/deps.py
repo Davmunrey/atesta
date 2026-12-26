@@ -1,10 +1,12 @@
 """Request authentication and membership checks (identity-auth spec, Request flow)."""
 
+import base64
+import json
 import uuid
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response
@@ -43,6 +45,7 @@ from atesta_api.modules.identity.context import (
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.modules.identity.standing import enforce
 from atesta_api.platform.db import DbSession, read_only_transaction
+from atesta_api.platform.limits import sender_address
 from atesta_api.platform.tenancy import Organization
 
 _bearer = HTTPBearer(auto_error=False)
@@ -101,11 +104,35 @@ def upsert_user(session: Session, info: UserInfo) -> uuid.UUID:
 _WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
+def _refuse_deleted(requested_at: datetime | None) -> None:
+    """The person deleted their account; the erasure command has not reached it yet."""
+    if requested_at is not None:
+        raise error(403, "identity.account_deleted")
+
+
 def _browser_session(request: Request) -> BrowserSession:
     try:
         return open_session(request, request.app.state.session_crypto)
     except InvalidTokenError:
         raise SessionEndedError from None
+
+
+def request_sender(request: Request) -> str:
+    """Whose request this is, for a limit that is counted before anyone is authenticated. The
+    session cookie is sealed by us, so what it says of the person is true even once it has expired;
+    a new sign-in is still the same person. An API key counts by its address: nobody has checked it
+    yet, and each invented one would open a count of its own."""
+    try:
+        browser = _browser_session(request)
+        if browser.subject is not None:
+            return browser.subject
+        claims = browser.token.split(".")[1]
+        return str(json.loads(base64.urlsafe_b64decode(claims + "=" * (-len(claims) % 4)))["sub"])
+    except (SessionEndedError, ValueError, KeyError, IndexError, TypeError):
+        return sender_address(request)
+
+
+CLOCKS_APART = timedelta(minutes=5)  # at most, between this process and the database
 
 
 def _company_caller(request: Request, session: Session, subject: str, started: float) -> Caller:
@@ -115,12 +142,18 @@ def _company_caller(request: Request, session: Session, subject: str, started: f
         raise SessionEndedError
     enter_user_context(session, subject)
     row = session.execute(
-        select(User.id, User.sessions_ended_at).where(User.cognito_sub == subject)
+        select(User.id, User.created_at, User.sessions_ended_at, User.deletion_requested_at).where(
+            User.cognito_sub == subject
+        )
     ).one_or_none()
     if row is None:
         raise SessionEndedError
     if row.sessions_ended_at is not None and started <= row.sessions_ended_at.timestamp():
         raise SessionEndedError
+    # A session of an account that was deleted: whoever signs up again keeps the same subject.
+    if started < (row.created_at - CLOCKS_APART).timestamp():
+        raise SessionEndedError
+    _refuse_deleted(row.deletion_requested_at)
     enter_user_context(session, subject, row.id)
     return Caller(row.id, subject, "", profile_refreshed=True)
 
@@ -179,10 +212,15 @@ def authenticate(
     except ProviderUnavailableError:
         raise error(503, "auth.provider_unavailable") from None
     enter_user_context(session, sub)
-    user_id = session.execute(select(User.id).where(User.cognito_sub == sub)).scalar()
-    refreshed = user_id is None
-    if user_id is None:
+    row = session.execute(
+        select(User.id, User.deletion_requested_at).where(User.cognito_sub == sub)
+    ).one_or_none()
+    refreshed = row is None
+    if row is None:
         user_id = refresh_profile(session, provider, sub, token)
+    else:
+        _refuse_deleted(row.deletion_requested_at)
+        user_id = row.id
     enter_user_context(session, sub, user_id)
     return Caller(user_id, sub, token, profile_refreshed=refreshed)
 
@@ -266,6 +304,29 @@ def require_member_in_dialogue(
     owner = member.role == Role.OWNER
     enforce(session, org_id, method=request.method, path=request.url.path, owner=owner)
     return member
+
+
+def require_member_to_remove(
+    org_id: uuid.UUID,
+    user_id: uuid.UUID,
+    request: Request,
+    caller: CurrentCaller,
+    session: DbSession,
+) -> Member:
+    """`require_member_in_dialogue` for the removal of another person. One's own membership can
+    always end: with the access expired, and with the organization suspended, paused or after its
+    trial (account-deletion spec), or its account could never be deleted."""
+    if user_id != caller.user_id:
+        return require_member_in_dialogue(org_id, request, caller, session)
+    role = session.scalar(
+        select(Membership.role).where(
+            Membership.organization_id == org_id, Membership.user_id == user_id
+        )
+    )
+    if role is None:
+        raise error(404, "identity.not_found")
+    enter_org_context(session, org_id, ContextReason.MEMBERSHIP)
+    return Member(user_id=user_id, organization_id=org_id, role=Role(role))
 
 
 def _enter_as_member(

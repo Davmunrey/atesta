@@ -31,6 +31,7 @@ class FrameworkShape:
     name: str
     codes: frozenset[str]  # active requirements; never empty
     has_axes: bool
+    status: str  # `draft` until its content is validated
     groups: tuple[GroupShape, ...]  # the pack's own, in the source's order
     selection: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)  # by code
     profiles: Mapping[str, Mapping[str, str]] = field(default_factory=dict)  # levels, by key
@@ -92,6 +93,7 @@ def framework_shapes(session: Session, frameworks: Iterable[FrameworkInfo]) -> l
             f.name,
             frozenset(selection[f.key]),
             bool(axis_levels(selection[f.key].values())),
+            f.status,
             groups.get(f.key, ()),
             selection[f.key],
             profiles.get(f.key, {}),

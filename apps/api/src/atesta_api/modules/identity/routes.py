@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
 
 from atesta_api.modules.identity.access import end_date
+from atesta_api.modules.identity.accounts import router as accounts_router
 from atesta_api.modules.identity.activity import router as activity_router
 from atesta_api.modules.identity.api_tokens import router as api_tokens_router
 from atesta_api.modules.identity.brand import router as brand_router
@@ -27,6 +28,7 @@ from atesta_api.modules.identity.invitations import router as invitations_router
 from atesta_api.modules.identity.members import router as members_router
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.modules.identity.org_profile import router as org_profile_router
+from atesta_api.modules.identity.page_faults import router as page_faults_router
 from atesta_api.modules.identity.trial import router as trial_router
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
@@ -36,6 +38,7 @@ from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
 DAILY_NOTICE_TASK = "atesta:notify_daily"  # notifications.api.DAILY_TASK; a test keeps them equal
+router.include_router(accounts_router)
 router.include_router(members_router)
 router.include_router(activity_router)
 router.include_router(closure_router)
@@ -45,6 +48,7 @@ router.include_router(api_tokens_router)
 router.include_router(org_profile_router)
 router.include_router(trial_router)
 router.include_router(brand_router)
+router.include_router(page_faults_router)
 
 
 class MembershipOut(BaseModel):

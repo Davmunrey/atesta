@@ -9,6 +9,12 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from starlette.types import ASGIApp
 
+from atesta_api.modules.identity.accounts import (
+    AccountEnd,
+    accounts_to_delete,
+    finish_account_deletion,
+    sign_in_accounts_from_env,
+)
 from atesta_api.modules.identity.activity import (
     can_contribute,
     contributors,
@@ -85,6 +91,7 @@ from atesta_api.modules.identity.deps import (
     chat_reads,
     member_read,
     own_organizations,
+    request_sender,
     require_member,
     require_member_in_dialogue,
     require_role,
@@ -237,6 +244,10 @@ def install_identity(app: FastAPI) -> None:
 
 
 __all__ = [
+    "AccountEnd",
+    "accounts_to_delete",
+    "finish_account_deletion",
+    "sign_in_accounts_from_env",
     "Trial",
     "trial",
     "CLOSURE_TASK",
@@ -324,6 +335,7 @@ __all__ = [
     "enter_user_context",
     "expire_key_usage",
     "grant_digest",
+    "request_sender",
     "require_member",
     "require_member_in_dialogue",
     "require_role",

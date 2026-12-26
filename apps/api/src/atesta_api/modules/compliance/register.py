@@ -340,6 +340,7 @@ class ApplicabilityStatement(BaseModel):
     framework_key: str
     framework_name: str
     framework_version: str
+    framework_status: str  # `draft`: not validated
     catalog_version: str | None
     scope: dict[str, Any] | None
     generated_at: datetime
@@ -1060,6 +1061,7 @@ def applicability_statement(
         framework_key=framework.key,
         framework_name=framework.name,
         framework_version=framework.version,
+        framework_status=framework.status,
         catalog_version=framework.catalog_version,
         scope=scope.axis_values if scope else None,
         generated_at=datetime.now().astimezone(),
@@ -1091,6 +1093,8 @@ def applicability_csv(
     buffer.write("\ufeff")  # UTF-8 byte order mark: Excel then reads accents correctly
     writer = csv.writer(buffer)
     writer.writerow(["# " + words(lang, "statement.not_a_certification")])
+    if statement.framework_status == "draft":
+        writer.writerow(["# " + words(lang, "statement.not_validated")])
     writer.writerow(
         ["# " + say("framework"), statement.framework_name, statement.framework_version]
     )

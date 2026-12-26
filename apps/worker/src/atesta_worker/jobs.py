@@ -15,6 +15,7 @@ from atesta_api.modules.compliance.api import (
     weekly_compliance,
 )
 from atesta_api.modules.connections.api import inactive_connection_count
+from atesta_api.modules.evidence.api import StoreUnavailableError
 from atesta_api.modules.identity.api import expire_key_usage
 from atesta_api.modules.notifications.api import (
     ChatNotice,
@@ -83,7 +84,7 @@ from procrastinate import Blueprint, JobContext, RetryStrategy
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from atesta_worker import file_scans
+from atesta_worker import antivirus, file_scans
 from atesta_worker.context import org_session, outbox_session
 from atesta_worker.scans import scan_config
 
@@ -388,6 +389,19 @@ def poll_file_scans(timestamp: int) -> None:
         file_scan_events.info(json.dumps({"event": "file_scans.polled", **counts}, sort_keys=True))
 
 
+def scan_file(organization_id: str, evidence_id: str) -> None:
+    """Scan one uploaded file with our own antivirus (eu-hosting spec). It keeps no transaction open
+    while the antivirus reads. An outage raises, and the file stays pending until a retry works."""
+    status = antivirus.scan(organization_id, evidence_id)
+    if status is not None:  # never the key or what was found: names are the customer's (rule 2)
+        event = {
+            "event": "file_scans.scanned",
+            "status": status,
+            "organization_id": organization_id,
+        }
+        file_scan_events.info(json.dumps(event, sort_keys=True))
+
+
 def send_service_notices(timestamp: int) -> None:
     """Drain the service notice outbox (ADR-012 amendment 12): each notice in its organization's
     own transaction, so one failure leaves the others sent and itself pending for the next run.
@@ -451,6 +465,17 @@ def make_blueprint() -> Blueprint:
     # Every minute; an unfinished message stays in SQS, so the job itself is never retried.
     poll = blueprint.task(name="poll_file_scans", queue="files")
     blueprint.periodic(cron="* * * * *")(poll(poll_file_scans))
+    # Until it works: a file without a result cannot be downloaded. Each wait is a minute longer.
+    until_scanned = RetryStrategy(
+        wait=60,
+        linear_wait=60,
+        retry_exceptions={
+            antivirus.AntivirusUnavailableError,
+            StoreUnavailableError,
+            OperationalError,
+        },
+    )
+    blueprint.task(name="scan_file", queue="files", retry=until_scanned)(scan_file)
     # Every minute; an unsent notice stays in the outbox, so the job itself is never retried.
     # One run waits at a time, so they do not pile up while mail is down.
     notices = blueprint.task(

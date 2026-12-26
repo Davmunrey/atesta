@@ -15,7 +15,7 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 | --- | --- | --- |
 | Tenant root | `organizations` | One row per customer |
 | Tenant | Everything an organization records | `organization_id` is required, with row-level security |
-| Global identity | `users` | One person can belong to several organizations; seen by themselves and their co-members |
+| Global identity | `users` | One person can belong to several organizations; seen by themselves and their co-members. `deletion_requested_at` marks an account for the erasure command |
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` | Same for everyone; the application only reads |
 | Outbox | `service_notices` | Has `organization_id` but **no row-level security**: the operator service adds a row and the worker reads all of them. Ids and a kind only, never content (ADR-012 amendment 12) |
 | Service status | `service_incidents`, `service_incident_updates` | About Grulla, never about a customer: the public status page. The customer application only reads; the operator service adds rows and nobody changes them |

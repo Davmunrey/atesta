@@ -94,7 +94,9 @@ def test_overview_is_readable_by_every_member_without_inventing_results(
     frameworks = {f["key"]: f for f in data["frameworks"]}
     assert overview_catalog["active"] in frameworks
     assert frameworks[overview_catalog["active"]]["snapshot"] is None
-    assert not {overview_catalog["draft"], overview_catalog["retired"]} & frameworks.keys()
+    draft = frameworks[overview_catalog["draft"]]  # shown, named as a draft, without a score
+    assert (draft["status"], draft["snapshot"]) == ("draft", None)
+    assert overview_catalog["retired"] not in frameworks
 
 
 def test_overview_requires_membership_and_does_not_enumerate_orgs(
@@ -131,7 +133,6 @@ def test_latest_snapshot_preserves_recorded_versions_and_ignores_narrow_scopes(
     add_snapshot(
         superuser, org, key, scope=str(uuid.uuid4()), score=100, at=datetime(2026, 3, 1, tzinfo=UTC)
     )
-    add_snapshot(superuser, org, overview_catalog["draft"])
     add_snapshot(superuser, org, overview_catalog["retired"])
     data = client.get(f"/api/v1/orgs/{org}/overview", headers=auth(subs["owner"])).json()
     frameworks = {f["key"]: f for f in data["frameworks"]}
@@ -142,7 +143,7 @@ def test_latest_snapshot_preserves_recorded_versions_and_ignores_narrow_scopes(
     assert (snapshot["framework_version"], snapshot["catalog_version"]) == ("recorded", "v1")
     assert snapshot["scan_id"] == scan
     assert frameworks[overview_catalog["unassessed"]]["snapshot"] is None
-    assert not {overview_catalog["draft"], overview_catalog["retired"]} & frameworks.keys()
+    assert overview_catalog["retired"] not in frameworks
 
 
 def test_recent_scans_are_bounded_and_all_dashboard_data_is_tenant_scoped(
@@ -210,7 +211,7 @@ def test_snapshot_ties_are_deterministic_and_zero_is_not_missing(
     assert snapshot["score"] == 0
 
 
-def test_draft_gate_and_development_label_follow_runtime_configuration(
+def test_a_draft_is_shown_everywhere_and_the_development_label_only_there(
     client: TestClient,
     superuser: Engine,
     overview_catalog: dict[str, str],
@@ -229,7 +230,8 @@ def test_draft_gate_and_development_label_follow_runtime_configuration(
     monkeypatch.setenv("ATESTA_ENV", "production")
     data = client.get(url, headers=auth(subs["owner"])).json()
     assert data["development"] is False
-    assert overview_catalog["draft"] not in {f["key"] for f in data["frameworks"]}
+    shown = {f["key"]: f["status"] for f in data["frameworks"]}
+    assert shown[overview_catalog["draft"]] == "draft" and overview_catalog["retired"] not in shown
 
 
 def test_each_framework_reports_its_active_requirement_count(

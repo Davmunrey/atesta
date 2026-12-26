@@ -135,6 +135,14 @@ def test_a_credential_the_task_cannot_read_is_unavailable_and_never_echoed(probl
     assert not any(value in str(error.value) for value in ("s3cr3t", "scan-key", "other-key"))
 
 
+def test_the_job_accepts_the_name_of_a_file_on_the_scan_server_but_no_path() -> None:
+    data = {**JOB, "credential_ref": f"file:google-{ORG}"}
+    assert load_job(json.dumps(data).encode()).credential_ref == f"file:google-{ORG}"
+    for path in ("file:/etc/passwd", "file:../m365-scanner", "file:google.json"):
+        with pytest.raises(JobError):
+            load_job(json.dumps({**data, "credential_ref": path}).encode())
+
+
 def test_the_job_names_its_credential_refs_as_refs_only() -> None:
     job = load_job(json.dumps(JOB).encode())
     assert job.credential_ref == f"aws-sm:{ARN}" and job.verifier_credential_ref is None

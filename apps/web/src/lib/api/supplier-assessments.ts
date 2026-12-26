@@ -3,7 +3,7 @@ import { useMutation } from "./use-mutation";
 import type { components } from "@/lib/api/schema";
 import type { ActionChange } from "./corrective-actions";
 import { api } from "./client";
-import { unwrap } from "@atesta/ui/api-error";
+import { unwrap, unwrapRead } from "@atesta/ui/api-error";
 
 type Schemas = components["schemas"];
 export type Questionnaire = Schemas["QuestionnaireOut"];
@@ -94,7 +94,7 @@ export function useCancelAssessment(orgId: string, assessmentId: string) {
 export function useRiskPreview(orgId: string, assessmentId: string, corrections: Pick<Correction, "question" | "value">[], enabled: boolean) {
   return useQuery({
     queryKey: ["supplier-assessments", orgId, assessmentId, "risk", corrections], retry: false, enabled, placeholderData: keepPreviousData,
-    queryFn: () => unwrap(api.POST(`${ORG}/supplier-assessments/{assessment_id}/risk`, { ...assessment(orgId, assessmentId), body: { corrections } })),
+    queryFn: () => unwrapRead(api.POST(`${ORG}/supplier-assessments/{assessment_id}/risk`, { ...assessment(orgId, assessmentId), body: { corrections } })),
   });
 }
 
@@ -126,7 +126,7 @@ export function useChangeFollowup(orgId: string, supplierId: string, followupId:
 export function useAssessmentLink(token: string | null) {
   return useQuery({
     queryKey: ["assessment-link", token], retry: false, enabled: token !== null, staleTime: Infinity, refetchOnWindowFocus: false,
-    queryFn: () => unwrap(api.POST("/api/v1/supplier-assessment/link", { body: { token: token ?? "" } })),
+    queryFn: () => unwrapRead(api.POST("/api/v1/supplier-assessment/link", { body: { token: token ?? "" } })),
   });
 }
 

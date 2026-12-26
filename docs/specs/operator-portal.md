@@ -651,7 +651,7 @@ The console replaces every organization page with one full-page state, inside th
 | `errors.identity.closure_by_operator` | El cierre lo inició Atesta. Para cancelarlo, escribe a {email}. | Atesta started this closure. To cancel it, write to {email}. |
 | `activity.actor.atesta` | Equipo de Atesta | Atesta team |
 | `settings.billing.title` | Datos de facturación | Billing details |
-| `settings.billing.empty` | Atesta aún no ha registrado tus datos de facturación. | Atesta has not recorded your billing details yet. |
+| `settings.billing.empty` | Grulla aún no ha registrado tus datos de facturación. | Atesta has not recorded your billing details yet. |
 
 - **Activity labels:** each `operator.*` action gets a sentence under `activity.actions.<action>`
   in both languages (DESIGN.md, "Activity").
@@ -752,7 +752,7 @@ the service itself:
 
 **Suspension**
 - [ ] **What suspend does:** sets `suspended_at` and `suspension_reason`, and writes both
-  trails. Members then get 403 `identity.organization_suspended` on every route but the
+  trails. Members then get 403 `identity.organization_suspended` on every route but leaving (#778) and the
   allowlist, through the web, API keys and MCP alike.
 - [ ] **Owners while suspended:** an owner of a suspended organization can export, request or
   cancel an owner closure, and read billing details.

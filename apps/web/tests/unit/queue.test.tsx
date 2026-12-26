@@ -31,7 +31,7 @@ const due = { item_id: null, due_at: null, clock: null, due_on: null, overdue: f
 const late = { ...due, kind: "access_review_overdue", id: "a1", title: "Accounts", due_on: "2026-12-01", overdue: true };
 const soon = { ...due, kind: "supplier_review", id: "s1", title: "Hosting", due_on: "2026-12-28" };
 const undated = { ...due, kind: "policy_unapproved", id: "p1", title: "Backups" };
-const readiness = { key: "alpha", name: "Alpha", followed: true, has_axes: false, scope_defined: true, total: 10, assessed: 4, implemented: 4, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0, overdue: 0, unowned_open: 0, unevidenced: 0, review_on: null };
+const readiness = { key: "alpha", name: "Alpha", status: "released", followed: true, has_axes: false, scope_defined: true, total: 10, assessed: 4, implemented: 4, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0, overdue: 0, unowned_open: 0, unevidenced: 0, review_on: null };
 
 let requests: Request[];
 function show(url: string, { role = "owner", routines = [200, [undated, soon, late]], page = <h1>Page</h1>, ...more }: { role?: string; routines?: [number, unknown] | [number, unknown][]; page?: React.ReactNode; [route: string]: unknown } = {}) {

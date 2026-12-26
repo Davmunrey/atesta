@@ -64,7 +64,7 @@ function DownloadDossier({ d, org }: { d: Dossier; org: Membership }) {
 }
 
 /** The part of a dossier that a verifiable copy of the statement of applicability holds. */
-export type DossierExtract = Pick<Dossier, "framework_key" | "framework_name" | "framework_version" | "catalog_version" | "generated_at" | "applicability"> & { summary: Pick<Dossier["summary"], "counts"> };
+export type DossierExtract = Pick<Dossier, "framework_key" | "framework_name" | "framework_version" | "framework_status" | "catalog_version" | "generated_at" | "applicability"> & { summary: Pick<Dossier["summary"], "counts"> };
 const isWhole = (d: Dossier | DossierExtract): d is Dossier => "requirements" in d;
 
 /** The document itself, for its page and for whoever checks a copy of it without an account
@@ -112,6 +112,7 @@ function Cover({ d, organization, prepared }: { d: Dossier | DossierExtract; org
     </dl>
     {prepared}
     {isWhole(d) ? null : <p className="notice">{t("extract")}</p>}
+    {d.framework_status === "draft" ? <p className="notice">{t("notValidated")}</p> : null}
     <p className="notice">{t("notCertification")}</p>
   </section>;
 }

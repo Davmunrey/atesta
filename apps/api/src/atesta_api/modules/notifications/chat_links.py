@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import Connection, func, select, update
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import recipients
@@ -261,3 +261,20 @@ def remove(
         person.removed_at = now
     session.flush()
     return people
+
+
+def forget_person(conn: Connection, user_id: uuid.UUID) -> None:
+    """The Slack or Teams account of a person whose Atesta account is deleted, in every
+    organization (account-deletion spec). As atesta_owner. The row stays for what was sent there."""
+    conn.execute(
+        update(ChatDestination)
+        .where(ChatDestination.user_id == user_id, ChatDestination.external_user_id != "")
+        .values(
+            external_user_id="",
+            external_address=None,
+            conversation_id=None,
+            label="",
+            credential=None,
+            removed_at=func.coalesce(ChatDestination.removed_at, func.now()),
+        )
+    )

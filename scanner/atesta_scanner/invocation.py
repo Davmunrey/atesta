@@ -6,6 +6,7 @@ environment (task role, AWS settings) never reaches Prowler, and the credential 
 here, never on argv or disk.
 """
 
+import os
 import re
 from collections.abc import Iterable, Mapping
 
@@ -79,6 +80,8 @@ def child_env(
     if empty:
         raise ValueError(f"credential variables are empty: {', '.join(empty)}")
     env = {**_BASE_ENV, **credential}
+    if proxy := os.environ.get("HTTPS_PROXY"):  # not a secret, and the container's only way out
+        env["HTTPS_PROXY"] = proxy
     variable = _TENANT_VARIABLE.get(provider)
     if variable is not None:
         if not _GUID.fullmatch(tenant):

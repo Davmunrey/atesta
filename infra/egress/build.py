@@ -6,6 +6,9 @@ It writes `envoy.yaml`, the proxy's configuration, and `dns.json`, the names the
 through (modules/network/dns.tf). infra/tests/test_egress.py fails when either is out of date, so
 a new definition cannot ship without its hosts, and a host no definition names cannot stay.
 
+`consented.yaml` is the same proxy with the hosts of Microsoft 365 and Google Workspace only. An
+installation where no other product can be connected runs that one (infra/ovh/files/jobs).
+
 A host written in full gets a virtual host and a fixed cluster of its own. A family (`*` stands for
 one label: the customer's own subdomain, an AWS region, a bucket) cannot be listed, so it gets a
 route that matches the whole CONNECT authority, and Envoy resolves that name and no other.
@@ -192,6 +195,7 @@ def envoy(hosts: list[str]) -> str:
 def main() -> None:
     hosts = allowed()
     (HERE / "envoy.yaml").write_text(envoy(hosts))
+    (HERE / "consented.yaml").write_text(envoy(sorted(CONSENTED)))
     (HERE / "dns.json").write_text(json.dumps(dns_names(hosts), indent=2) + "\n")
 
 

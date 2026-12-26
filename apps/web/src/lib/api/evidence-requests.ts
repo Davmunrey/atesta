@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "./use-mutation";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
-import { expectOk, unwrap } from "@atesta/ui/api-error";
+import { expectOk, unwrap, unwrapRead } from "@atesta/ui/api-error";
 import { evidenceAdded } from "./evidence-hooks";
 
 type Schemas = components["schemas"];
@@ -57,7 +57,7 @@ export function useDecideEvidence(orgId: string, request: EvidenceRequest) {
 export function useEvidenceLink(token: string | null) {
   return useQuery({
     queryKey: ["evidence-link", token], retry: false, enabled: token !== null, staleTime: Infinity, refetchOnWindowFocus: false,
-    queryFn: () => unwrap(api.POST("/api/v1/evidence-request/link", { body: { token: token ?? "" } })),
+    queryFn: () => unwrapRead(api.POST("/api/v1/evidence-request/link", { body: { token: token ?? "" } })),
   });
 }
 

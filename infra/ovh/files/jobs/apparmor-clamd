@@ -1,0 +1,3 @@
+# Added to Debian's own profile of clamd: our socket and its temporary files.
+/run/atesta-antivirus/ r,
+/run/atesta-antivirus/** krw,

@@ -56,7 +56,7 @@ packages/
   core/       Pure domain logic: scoring, applicability, dates, risk, file formats
   ui/         Shared web UI (@atesta/ui): tokens, fonts, shared components, CSP build step
 catalog/      Common controls and framework packs (YAML): ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001, SOC 2
-infra/        OpenTofu (AWS eu-south-2)
+infra/        OpenTofu (OVHcloud in the EU; AWS eu-south-2)
 docs/         Start at docs/README.md: requirements, architecture, data model, tests
 docs/adr/     Architecture decision records
 docs/specs/   One spec per feature, written before code

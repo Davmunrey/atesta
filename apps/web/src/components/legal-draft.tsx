@@ -25,7 +25,7 @@ function Clause({ id, title, body, fields = [], extra }: { id: string; title: st
  * marked as a draft, identity only from legal-entity.ts. check-legal blocks a
  * release until the owner completes the identity and a lawyer reviews the text.
  */
-export function LegalDraft({ page, clauses }: { page: "notice" | "privacy"; clauses: { id: string; fields?: Field[]; extra?: ReactNode }[] }) {
+export function LegalDraft({ page, clauses }: { page: "notice" | "privacy" | "terms"; clauses: { id: string; fields?: Field[]; extra?: ReactNode }[] }) {
   const t = useTranslations("legal");
   return <main id="content" tabIndex={-1} className="policy-page">
     <div className="policy-heading">

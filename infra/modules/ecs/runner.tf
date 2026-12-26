@@ -79,6 +79,14 @@ data "aws_iam_policy_document" "erasure" {
     actions   = ["secretsmanager:DeleteSecret"]
     resources = [local.connector_secrets]
   }
+  # The accounts people delete, and those an erasure leaves with no organization (issue 778).
+  # AdminDeleteUser is a Write action on the userpool resource type (Service Authorization
+  # Reference, Amazon Cognito User Pools). The customers' pool only, never the staff's.
+  statement {
+    sid       = "DeleteCustomerAccounts"
+    actions   = ["cognito-idp:AdminDeleteUser"]
+    resources = ["arn:aws:cognito-idp:${local.region}:${local.account}:userpool/${var.environment["ATESTA_COGNITO_USER_POOL_ID"]}"]
+  }
   # The certificate each owner gets once the erasure is complete (issue 719), as the notices
   # address and nothing else, like the worker (main.tf).
   dynamic "statement" {

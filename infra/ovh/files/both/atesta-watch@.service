@@ -1,0 +1,15 @@
+[Unit]
+Description=Look at this server and tell a person what changed (watch.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/atesta/watch.py %i
+# The topic, the region and a key that may only publish there: deploy-ovh.md.
+EnvironmentFile=/etc/atesta/watch.env
+StateDirectory=atesta-watch
+TimeoutStartSec=4min
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes

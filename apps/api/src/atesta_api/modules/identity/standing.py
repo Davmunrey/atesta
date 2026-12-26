@@ -3,9 +3,9 @@ answer 1).
 
 `enforce` is the one enforcement point, like ADR-009's entitlements gate: `require_member` and the
 API-key check call it after entering the organization's context, so no route can forget it.
-- **Suspended:** every route answers 403 `identity.organization_suspended`, except what owners
-  keep (GDPR art. 20): both exports, their own closure, the billing details, and writing to
-  Atesta.
+- **Suspended:** every route answers 403 `identity.organization_suspended`, except leaving, which
+  anyone may always do (`deps.require_member_to_remove`), and what owners keep (GDPR
+  art. 20): both exports, their own closure, the billing details, and writing to Atesta.
 - **Paused by its owner (#719):** read-only, as after the trial: every other write answers 403
   `identity.organization_paused`. An owner can also end the pause, whatever else holds.
 - **Trial ended without a plan:** the organization is read-only. Every write answers 403

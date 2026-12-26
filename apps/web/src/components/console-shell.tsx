@@ -200,6 +200,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
     end={<><AccountMenu email={email} signOutHref={LOGOUT_URL} onSignOut={signOutDrafts}>
       {worker ? <Link href={orgNotifications(worker.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
+      <Link href="/app/account" className="account-link">{a("accountLink")}</Link>
     </AccountMenu></>}
     notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>
     {org && replaced ? <SuspendedView org={org} /> : <>

@@ -29,6 +29,7 @@ from atesta_api.modules.identity.closure import GRACE
 from atesta_api.modules.identity.for_operator import OperatorError
 from atesta_api.modules.identity.models import (
     FILE_COUNTS,
+    NOT_ROWS,
     ErasureReceipt,
     ErasureRequest,
     OperatorStaff,
@@ -229,6 +230,6 @@ def erasure_receipts(session: Session, page: int, size: int) -> tuple[list[Recei
 def _receipt(
     receipt: uuid.UUID, org: uuid.UUID, closure: datetime, erased: datetime, counts: dict[str, int]
 ) -> ReceiptRow:
-    rows = sum(int(n) for name, n in counts.items() if name not in FILE_COUNTS)
+    rows = sum(int(n) for name, n in counts.items() if name not in NOT_ROWS)
     files = [counts.get(name) for name in FILE_COUNTS]
     return ReceiptRow(receipt, org, closure, erased, rows, *files)

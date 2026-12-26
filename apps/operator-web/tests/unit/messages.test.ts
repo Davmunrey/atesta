@@ -27,7 +27,7 @@ describe("portal messages", () => {
   });
 
   it("give every operator API error code a text, and nothing else under errors", () => {
-    expect(leaves(MESSAGES.errors).map(([k]) => k).sort()).toEqual([...codes, "unknown"].sort());
+    expect(leaves(MESSAGES.errors).map(([k]) => k).sort()).toEqual([...codes, "network", "unconfirmed", "unknown"].sort());
     for (const code of codes) expect(messageKey(code, MESSAGES)).toBe(`errors.${code}`);
   });
 

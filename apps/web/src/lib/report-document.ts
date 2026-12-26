@@ -38,6 +38,11 @@ export function useReportText() {
     month, change,
     /** Said in place of the table while no framework is in progress. */
     noStatus: (r: Report) => r.not_started.length > 0 ? t("notStarted", { list: names(r) }) : t("noFrameworks"),
+    /** The frameworks whose content is not validated, or nothing to say. */
+    notValidated: (r: Report) => {
+      const drafts = r.frameworks.filter((f) => f.status === "draft").map((f) => f.name);
+      return drafts.length > 0 ? t("notValidated", { count: drafts.length, list: format.list(drafts, { type: "conjunction" }) }) : null;
+    },
     /** When nothing got worse; the month it joined has none before to compare with. */
     worseNothing: (r: Report) => t(r.month <= r.joined_month ? "worseFirst" : "worseNothing"),
     /** What a director reads first: where we stand, what got worse, what needs a decision. */
@@ -118,6 +123,7 @@ export function useReportDocument() {
     ];
     const done = text.done(report);
     const statusHelp = t(report.status_is_current ? "statusNow" : "statusEnd");
+    const notValidated = text.notValidated(report);
     const status: Table = { name: t("status"), columns: [t("framework"), t("assessed"), t("implemented"), t("overdue"), t("review")],
       rows: report.frameworks.map((x) => [x.name, text.assessed(x), [`${latest(x).implemented} (${text.change(x)})`, text.unevidenced(x)].filter(Boolean).join("\n"), x.overdue, text.review(x)]) };
     const trend = short ? [] : text.trend(report);
@@ -143,10 +149,10 @@ export function useReportDocument() {
     return {
       name: `${t("title")} ${orgName}`, stamp: report.month, lang: "en", title,
       subtitle: `${orgName} · ${f("generated", { date: format.dateTime(new Date(report.generated_at), { dateStyle: "long" }) })}`,
-      notice: t("notCertification"), notes: [`${t("status")}: ${statusHelp}`],
+      notice: t("notCertification"), notes: [`${t("status")}: ${statusHelp}`, ...(notValidated ? [notValidated] : [])],
       blocks: [
         heading(t("opening")), { kind: "facts", items: essentials },
-        heading(t("status")), paragraph(statusHelp), report.frameworks.length > 0 ? { kind: "table", table: status } : paragraph(text.noStatus(report)),
+        heading(t("status")), paragraph(statusHelp), ...(notValidated ? [paragraph(notValidated)] : []), report.frameworks.length > 0 ? { kind: "table", table: status } : paragraph(text.noStatus(report)),
         heading(t("done", { month })), ...(text.nothingDone(report) ? [paragraph(t("nothingDone"))] : []),
         ...when(done, [{ kind: "facts", items: done.map(([label, n, before]) => [label, `${format.number(n)} (${t("before", { value: before })})`]) }]),
         ...when(facts, [heading(t("short")), { kind: "facts", items: facts }]),

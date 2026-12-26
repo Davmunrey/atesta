@@ -23,12 +23,13 @@ from sqlalchemy import (
     select,
     table,
     text,
+    update,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.exc import IntegrityError
 
 from atesta_api.modules.identity.certificates import keep_certificate
 from atesta_api.modules.identity.closure import GRACE
+from atesta_api.modules.identity.models import ACCOUNTS_MARKED, User
 from atesta_api.platform.audit import OperatorAuditEvent
 from atesta_api.platform.tables import TENANT, TENANT_ROOT
 
@@ -92,18 +93,13 @@ def erase_organization(
         ).scalar_one()
         if execute and counts[name]:
             conn.execute(delete(target).where(owned))
-    erased_users = 0
-    for user_id in user_ids:
-        if not execute:
-            erased_users += 1
-            continue
-        try:
-            with conn.begin_nested():
-                conn.execute(text("DELETE FROM users WHERE id = :u"), {"u": user_id})
-            erased_users += 1
-        except IntegrityError:
-            pass  # still referenced elsewhere: kept, and absent from the count
-    counts["users"] = erased_users
+    if execute and user_ids:  # `ops.erase` deletes these accounts next (account-deletion spec)
+        conn.execute(
+            update(User)
+            .where(User.id.in_(user_ids), User.deletion_requested_at.is_(None))
+            .values(deletion_requested_at=func.now())
+        )
+    counts[ACCOUNTS_MARKED] = len(user_ids)  # not rows of this erasure: none is deleted yet
     if execute:
         conn.execute(
             text(
@@ -196,9 +192,11 @@ def settle_erasure_files(
     *,
     erased: int,
     left: int | None,
+    copies: int = 0,
     now: datetime | None = None,
 ) -> bool:
-    """Add a run's files to the receipt; `left` is None when the store did not say. When it
+    """Add a run's files to the receipt; `copies` were erased in another region, and are not files
+    more. `left` is None when the store did not say. When it
     found nothing, CONFIRM_AFTER the rows were erased, mark the request executed and write
     `erasure.executed` to the operator trail (no staff: the runner), in the caller's transaction.
     True once executed."""
@@ -213,7 +211,7 @@ def settle_erasure_files(
         ),
         {"e": erased, "l": left, "r": row.receipt_id},
     )
-    found_nothing = erased == 0 and left == 0
+    found_nothing = erased == copies == left == 0
     if not found_nothing or (now or datetime.now(UTC)) < erased_at + CONFIRM_AFTER:
         return False
     conn.execute(

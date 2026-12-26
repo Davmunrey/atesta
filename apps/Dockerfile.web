@@ -1,0 +1,30 @@
+# The public web server with both web apps in it: one image, one digest, one step to go back.
+#   pnpm --dir apps/web build && pnpm --dir apps/operator-web build
+#   docker build -f apps/Dockerfile.web -t atesta-web .
+# Caddy is Apache-2.0 (rule 4). It gets and renews its own certificates, kept in /data.
+# The limit on requests per address is a module that is not in Caddy's own image (Apache-2.0). Go
+# checks its version against the public checksum database.
+FROM caddy:2.11.9-builder@sha256:409a9e515de42fb07fda78ac23b0c37f75d6a039858c399cad3de5c1c97eeeeb AS server
+RUN xcaddy build v2.11.9 --with github.com/mholt/caddy-ratelimit@v0.1.0
+FROM caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+COPY --from=server /usr/bin/caddy /usr/bin/caddy
+COPY apps/web/out /srv/web
+COPY apps/operator-web/out /srv/operator-web
+COPY apps/web/csp-policy.json /tmp/WEB_POLICY
+COPY apps/operator-web/csp-policy.json /tmp/OPERATOR_POLICY
+COPY infra/ovh/web/Caddyfile /etc/caddy/Caddyfile
+# Each policy takes its place in the settings. A build without one stops here, never at a visitor.
+RUN set -eu; \
+    for name in WEB_POLICY OPERATOR_POLICY; do \
+      policy="$(sed -n 's/^ *"policy": "\(default-src [^"\\&|]*\)".*$/\1/p' "/tmp/$name")"; \
+      test -n "$policy"; \
+      sed -i "s|\"$name\"|\"$policy\"|" /etc/caddy/Caddyfile; \
+      ! grep -q "\"$name\"" /etc/caddy/Caddyfile; \
+      rm "/tmp/$name"; \
+    done; \
+    ATESTA_WEB_HOST=app.example.com ATESTA_ADMIN_HOST=admin.example.com \
+      caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+# A console open during a deployment asks for files of the version it came from. Their names carry
+# their content, so every version adds its own to a volume (about 6 MB) and none is replaced.
+VOLUME /kept
+CMD ["sh", "-ec", "for app in web operator-web; do mkdir -p /kept/$app/_next/static; cp -r /srv/$app/_next/static/. /kept/$app/_next/static/; done; exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]

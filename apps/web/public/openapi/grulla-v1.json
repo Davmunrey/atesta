@@ -350,6 +350,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "framework_version": {
             "title": "Framework Version",
             "type": "string"
@@ -402,6 +406,7 @@
           "framework_key",
           "framework_name",
           "framework_version",
+          "framework_status",
           "catalog_version",
           "scope",
           "generated_at",
@@ -650,6 +655,10 @@
             ],
             "title": "Catalog Version"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "framework_version": {
             "title": "Framework Version",
             "type": "string"
@@ -686,7 +695,8 @@
           "section",
           "source_sha256",
           "catalog_version",
-          "framework_version"
+          "framework_version",
+          "framework_status"
         ],
         "title": "Citation",
         "type": "object"
@@ -1628,6 +1638,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
           "to_confirm": {
             "title": "To Confirm",
             "type": "integer"
@@ -1644,6 +1658,7 @@
         "required": [
           "key",
           "name",
+          "status",
           "total",
           "assessed",
           "implemented",
@@ -1746,6 +1761,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
           "to_confirm": {
             "title": "To Confirm",
             "type": "integer"
@@ -1762,6 +1781,7 @@
         "required": [
           "key",
           "name",
+          "status",
           "total",
           "assessed",
           "implemented",
@@ -1807,6 +1827,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "state": {
             "$ref": "#/components/schemas/GapState"
           },
@@ -1829,6 +1853,7 @@
         "required": [
           "framework_key",
           "framework_name",
+          "framework_status",
           "code",
           "title_es",
           "title_en",
@@ -2315,6 +2340,10 @@
             "title": "Framework Name",
             "type": "string"
           },
+          "framework_status": {
+            "title": "Framework Status",
+            "type": "string"
+          },
           "maturity": {
             "anyOf": [
               {
@@ -2343,6 +2372,7 @@
         "required": [
           "framework_key",
           "framework_name",
+          "framework_status",
           "scale",
           "category",
           "undecided",

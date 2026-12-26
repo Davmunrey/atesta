@@ -13,7 +13,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; w
 const base = "/api/v1/orgs/primary";
 const [alpha, beta] = overview.frameworks.filter((f) => f.requirements > 0);
 const ready = (over: Partial<Readiness> = {}): Readiness => ({
-  key: alpha!.key, name: alpha!.name, total: 3, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0, has_axes: true,
+  key: alpha!.key, name: alpha!.name, status: "released", total: 3, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0, has_axes: true,
   scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: null, followed: true, audit_on: null, groups: [], unevidenced: 0, ...over });
 const option = (id: string, alone = false) => ({ id, label_es: `Opción ${id}`, label_en: `Option ${id}`, alone });
 const question = (id: string, several: boolean, answer: string[] = []) => ({ id, several, answer, title_es: `¿Pregunta ${id}?`, title_en: `Question ${id}?`,
@@ -21,7 +21,7 @@ const question = (id: string, several: boolean, answer: string[] = []) => ({ id,
 const fresh: Start = { pending: true, following: [], reviewed: false, questions: [question("one", false), question("two", true)], proposals: [], to_find_out: [] };
 const reason = { question: "one", option: "a", reason_es: "Nombra tu actividad.", reason_en: "It names your activity.", source: "https://example.test/law", locator_es: "Norma, artículo 1", locator_en: "Act, Article 1" };
 const answered: Start = { ...fresh, questions: [question("one", false, ["a"]), question("two", true, ["unknown"])], to_find_out: ["two"],
-  proposals: [{ framework_key: alpha!.key, name: alpha!.name, measures: 3, reasons: [reason] }] };
+  proposals: [{ framework_key: alpha!.key, name: alpha!.name, status: "released", measures: 3, reasons: [reason] }] };
 
 function home(start: Start, { role = "owner" as Role, readiness = [ready()], routes = {} } = {}) {
   const requests = stubApi({ [`GET ${base}/overview`]: [200, overview], [`GET ${base}/readiness`]: [200, readiness], [`GET ${base}/start`]: [200, start],
@@ -71,6 +71,15 @@ it("says why it proposes each framework, with the official source, and what is l
   expect(link.closest("li")!.textContent).toContain("You said: “Option a”. It names your activity.");
   expect(screen.getByText(/It does not say whether a law applies to you/)).toBeTruthy();
   expect(screen.getByText("Still to find out:").parentElement!.textContent).toContain("Question two?");
+});
+
+it("says beside each proposed framework that it is not validated, only while it is not", async () => {
+  home({ ...answered, proposals: [{ ...answered.proposals[0]!, status: "draft" }] });
+  const row = async () => (await screen.findByRole("checkbox", { name: new RegExp(`^${alpha!.name}`) })).closest("label")!.textContent;
+  expect(await row()).toContain("Not validated");
+  cleanup();
+  home(answered);
+  expect(await row()).not.toContain("Not validated");
 });
 
 it("follows what the person ticks, with the date for the framework they name, and gives way to the home", async () => {

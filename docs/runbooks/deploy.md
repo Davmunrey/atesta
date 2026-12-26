@@ -290,6 +290,21 @@ task also gives `atesta_operator` its login, so write `atesta/<env>/db/operator-
    `LOGIN set for atesta_app, atesta_operator, atesta_owner`.
 4. Run the deploy workflow, then the checks in 6b.
 
+**Load the framework catalog after every deploy that changes `catalog/`, and after the first one**
+(#799). It is the migration task with another command, so only the migration role runs it. The values
+come from the `deploy` output:
+
+```bash
+aws ecs run-task --cluster <deploy.cluster> --launch-type FARGATE \
+  --task-definition <deploy.migrate_family> \
+  --network-configuration "awsvpcConfiguration={subnets=[<deploy.private_subnets>],securityGroups=[<deploy.app_security_group>],assignPublicIp=DISABLED}" \
+  --overrides '{"containerOverrides":[{"name":"migrate","command":["python","-m","atesta_api.ops.catalog","--load"]}]}'
+```
+
+Its log has one line per framework: added, changed, retired or unchanged. It never releases a
+framework, and it exits 2 and changes nothing if a released one would change. A `draft` is loaded but
+no customer sees it.
+
 **Migrations run before the services change:**
 - If a migration fails, the old version keeps running.
 - If new tasks fail their health checks, ECS's circuit breaker rolls the service back to the
@@ -334,7 +349,7 @@ request and the deploy workflow. To go back, set `ALERT` and deploy again.
 |---|---|
 | New tasks unhealthy | Nothing: the circuit breaker rolls back. Check the service events in the ECS console |
 | A bad release that is healthy | Revert the commit on `main`, then run the deploy |
-| A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, restore the database to a point in time (RDS keeps 14 days in dev and 35 in prod) into a new instance, then switch the URL secrets |
+| A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, follow [restore](restore.md): RDS keeps 14 days in dev and 35 in prod |
 | The web app only | Revert and deploy. The site bucket is versioned, so an older object can also be restored by hand |
 
 ## 9. Cost estimate (monthly, USD, on-demand)

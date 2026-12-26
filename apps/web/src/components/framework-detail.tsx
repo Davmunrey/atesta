@@ -59,6 +59,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
       <PageHeader crumbs={[...crumbs, { label: query.data.name, href: all }, { label: single.code }]} title={<span lang={spanishOnly(single) ? "es" : undefined}>{titleOf(single) ?? t("measureTitle", { code: single.code })}</span>}
         description={<span className="measure-facts"><span className="requirement-code">{single.code}</span>{registerQuery.isPending ? null : <MeasureState requirement={single} item={item} recorded={Boolean(query.data.snapshot)} />}</span>}
         actions={<Link href={all} className="dashboard-button">{t("allMeasures", { count: query.data.requirements.length })}</Link>} />
+      {query.data.status === "draft" ? <p className="text-sm text-muted">{t("notValidated")}</p> : null}
       {spanishOnly(single) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
       {registerQuery.isPending ? <Loading label={t("loading")} /> : <section aria-label={single.code} className="requirement-register"><h2 className="sr-only">{t("measureTitle", { code: single.code })}</h2><div><RequirementRow requirement={single} initiallyOpen page item={item} crosswalks={crosswalks} recorded={Boolean(query.data.snapshot)}
         review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }}
@@ -75,6 +76,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         <PageHeader crumbs={[...crumbs, { label: query.data.name }]} title={query.data.name} help={t("intro")}
           actions={query.data.snapshot ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{dashboard(query.isFetching ? "refreshing" : "refresh")}</button> : null} />
         {query.data.development ? <p className="framework-environment">{t("development")}</p> : null}
+        {query.data.status === "draft" ? <p className="text-sm text-muted">{t("notValidated")}</p> : null}
         {query.data.requirements.some((r) => !r.title_en && r.title_es) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
         {query.data.snapshot ? <div className="framework-record">
           <p><strong>{t("recordedScore")}</strong> {query.data.snapshot.score === null ? dashboard("unscored") : percent(locale, query.data.snapshot.score)}</p>

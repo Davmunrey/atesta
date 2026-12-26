@@ -8,7 +8,8 @@
     "label": "Site information",
     "readiness": "Audit readiness. It does not certify compliance.",
     "notice": "Legal notice",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "cookies": {
     "title": "Cookies and storage",
@@ -28,7 +29,8 @@
       "auth": "Protects the sign-in process. It is created when sign-in starts and removed when it completes successfully.",
       "access": "Identifies your session when you access your organization. It is created at sign-in and updated when access is renewed.",
       "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in.",
-      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
+      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out.",
+      "m365": "Protects the connection to Microsoft 365 while an administrator grants it on Microsoft's page. It is created when they start and removed when they come back."
     },
     "storage": {
       "title": "Invitations, links and drafts",
@@ -36,7 +38,15 @@
       "supplier": "If you answer a questionnaire as a supplier, the link’s code, your answers, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answers, and everything is removed when you close the tab.",
       "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished.",
       "measure": "What you type when you assess a measure and have not saved yet is kept in the tab under the name <key>drafts</key>, so that leaving the page does not lose it. It is removed when you save it, cancel, sign out or close the tab.",
-      "evidence": "If you answer a request for evidence, the link’s code, your answer, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answer, and everything goes when you close the tab."
+      "evidence": "If you answer a request for evidence, the link’s code, your answer, your name and your email are kept in the tab’s storage under the names <key>code</key> and <draft>draft</draft>, so that reloading the page does not lose them. The draft is erased when you send the answer, and everything goes when you close the tab.",
+      "mail": "A link in an email to confirm a training (<training>training</training>) or to stop a kind of email (<unsubscribe>unsubscribe</unsubscribe>) keeps its code in the tab in the same way, until you close it.",
+      "browser": "The app also keeps these small choices in the browser. They hold no personal data and stay until you delete the site's data. A name that ends in a colon is followed by the organization's identifier.",
+      "keep": {
+        "menu": "whether the menu is folded.",
+        "start": "that you left the first questions for later.",
+        "steps": "that you hid the first steps.",
+        "support": "which answers from the Grulla team you have already read."
+      }
     },
     "signin": {
       "title": "Sign-in page",
@@ -551,6 +561,8 @@
       "trust_page_needs_plan": "The page can be published once your organization has a plan."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
+    "network": "Grulla could not be reached, so nothing was saved or loaded. Check your connection and try again.",
+    "unconfirmed": "The connection was lost before Grulla answered, so this may or may not have been saved. Reload the page and check before you try again.",
     "auth": {
       "bad_nonce": "Sign-in could not be completed. Sign in again.",
       "bad_origin": "A request that did not come from Grulla was blocked. Reload the page.",
@@ -581,6 +593,9 @@
       "credentials_unavailable": "We could not store or delete the key. Nothing was changed; try again later."
     },
     "identity": {
+      "account_deleted": "This account is being deleted, which takes up to 6 hours. After that you can sign up again with the same email.",
+      "account_email_mismatch": "The email does not match. Type it exactly as shown.",
+      "account_in_use": "You still belong to an organization. Leave it first.",
       "already_member": "This person is already a member of the organization.",
       "email_mismatch": "This invitation is for a different email. Sign in with the invited email.",
       "email_unverified": "Verify your email before continuing.",
@@ -613,7 +628,9 @@
       "invalid": "Check your input: one of the fields is not valid.",
       "method_not_allowed": "This action is not available. Reload the page.",
       "not_found": "We could not find that page or resource.",
-      "too_large": "That is more than we can receive at once. Send less text or a smaller file."
+      "too_large": "That is more than we can receive at once. Send less text or a smaller file.",
+      "too_many": "Too many requests at once. Wait a few seconds and try again.",
+      "too_slow": "It took too long to arrive. Check your connection and try again."
     },
     "server": {
       "error": "Something went wrong on our side. Try again, and contact support if it keeps happening."
@@ -716,12 +733,29 @@
   "app": {
     "skipContent": "Skip to content",
     "loading": "Loading…",
+    "offline": "There is no connection. This loads as soon as it is back.",
     "retry": "Try again",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
     "account": "Account",
     "signedInLabel": "Signed in as",
-    "notificationsLink": "Email notifications"
+    "notificationsLink": "Email notifications",
+    "accountLink": "Your account"
+  },
+  "account": {
+    "title": "Your account",
+    "whoTitle": "How you sign in",
+    "signIn": "{email}, {method, select, microsoft {with Microsoft} google {with Google} other {with email and password}}.",
+    "name": "The others see you as {name}.",
+    "noName": "The others see your email, because you have not added a name.",
+    "deleteTitle": "Delete your account",
+    "deleteWhat": "Your email, your name and your way in are deleted within 6 hours. It cannot be undone.",
+    "leaveFirst": "{count, plural, one {You belong to one organization. Leave it first; if you are its only owner, make someone else an owner or close it.} other {You belong to # organizations. Leave them first; where you are the only owner, make someone else an owner or close it.}}",
+    "deleteAction": "Delete account",
+    "deleteHelp": "You will be signed out now, and nobody can get back into this account, not even you. You can sign up again later with the same email: it will be a new, empty account.",
+    "deleteKept": "What you recorded in an organization belongs to it and stays there. To have it erased, write to that organization.",
+    "confirmLabel": "To confirm, type {email}",
+    "cancel": "Cancel"
   },
   "home": {
     "title": "Your organizations",
@@ -848,6 +882,14 @@
     "title": "Your name",
     "save": "Save"
   },
+  "broken": {
+    "title": "This page stopped working",
+    "console": "What you had saved is safe. Try again; if it happens again, reload the page. Grulla records which page it was, not what was on it.",
+    "body": "Try again. If it happens again, reload the page.",
+    "retry": "Try again",
+    "organizations": "Your organizations",
+    "home": "Back to the home page"
+  },
   "notFound": {
     "title": "This page does not exist.",
     "home": "Back to the home page",
@@ -955,7 +997,8 @@
       "not_applicable": "Retain the scope justification and revisit it when the organization or framework changes."
     },
     "technicalDetails": "Catalog technical details",
-    "aboutContent": "About this content: draft under review, sources and scope",
+    "notValidated": "Not validated yet: a qualified person still has to review how these requirements relate to the controls. Work with them; there is no score.",
+    "aboutContent": "About this content: sources and scope",
     "officialSpanish": "Measure titles and official texts are the official Spanish text, as published. Grulla does not translate them.",
     "openGroups": "Open all groups",
     "closeGroups": "Close all groups",
@@ -975,7 +1018,7 @@
     "search": "Search frameworks",
     "matches": "{count, plural, one {# visible framework} other {# visible frameworks}}",
     "version": "Version {version}",
-    "draft": "Draft",
+    "draft": "Not validated",
     "notAssessed": "Not assessed",
     "unscored": "No score",
     "passed": "Passed",
@@ -1034,7 +1077,7 @@
     "templates": "{count, plural, one {# framework in preparation, no requirements yet} other {# frameworks in preparation, no requirements yet}}",
     "supporting": "Work and activity",
     "frameworkCount": "{count, plural, one {# framework} other {# frameworks}}",
-    "allDraft": "The content of all these frameworks is a draft under review."
+    "allDraft": "None of these frameworks is validated yet: a qualified person still has to review how their requirements relate to the controls. Work with them; they have no score."
   },
   "preparation": {
     "states": {
@@ -1043,7 +1086,6 @@
       "complete": "Content prepared, publication pending",
       "reference": "Identifiers of the standard with Grulla guides"
     },
-    "disabled": "Automatic scoring is disabled while the content is under review. Your self-assessment is still recorded and can be exported.",
     "navigate": "Preparation contents",
     "requirementsCount": "{count, plural, one {# available requirement} other {# available requirements}}",
     "controlsCount": "{count, plural, one {# preparation guide} other {# preparation guides}}",
@@ -2827,6 +2869,7 @@
     "version": "Framework version",
     "catalog": "Catalog version",
     "generated": "Generated",
+    "notValidated": "Grulla has not validated this framework yet: a qualified person still has to review how its requirements relate to the controls. It has no score.",
     "notCertification": "This dossier gathers what the organization recorded in Grulla. It is not a certification or a conformity assessment; the decision is the auditor's.",
     "signature": "Management signature",
     "signer": {
@@ -3043,6 +3086,7 @@
     "kicker": "Monthly report for management",
     "done": "Done in {month}",
     "nothingDone": "No activity was recorded this month.",
+    "notValidated": "Grulla has not validated {list} yet: a qualified person still has to review how {count, plural, one {its} other {their}} requirements relate to the controls.",
     "lines": {
       "measures_assessed": "Measures assessed",
       "assessments_reviewed": "Security officer reviews",
@@ -3279,6 +3323,58 @@
       "prices": {
         "title": "Prices",
         "body": "The site shows no prices. If it did, this section would say whether they include taxes and delivery costs."
+      }
+    },
+    "terms": {
+      "title": "Terms of service",
+      "intro": "What a customer and Grulla agree to when an organization uses the app.",
+      "parties": {
+        "title": "Who agrees",
+        "body": "The organization that creates an account, through the person who creates it, and the company behind Grulla. [PENDING] How that person confirms they may act for the organization."
+      },
+      "service": {
+        "title": "What Grulla does",
+        "body": "It helps an organization prepare for audits: it keeps its assessments, evidence and records, says what is missing, and builds the dossier for the auditor. It does not certify, it is not legal advice, and no score proves compliance. The organization decides what it records and answers for it."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "Each person signs in with their own account and does not share it. Owners and administrators decide who enters the organization and with which role. A person with no organization can delete their account in Your account."
+      },
+      "use": {
+        "title": "Acceptable use",
+        "body": "Do not upload malware, try to reach another organization's data, or overload the service. Grulla can suspend an organization, and its owners then read the reason and can still export everything. [PENDING] Notice given before a suspension."
+      },
+      "access": {
+        "title": "Access to the customer's systems",
+        "body": "Connections to other services only read. The customer grants that access and can remove it at any time in its own console. In a chat, Grulla only posts its own messages and receives what a person sends to it."
+      },
+      "data": {
+        "title": "The customer's data",
+        "body": "What an organization records belongs to it, and Grulla processes it on its behalf. [PENDING] The data processing agreement of article 28 of the GDPR, which goes with these terms."
+      },
+      "trial": {
+        "title": "Trial and payment",
+        "body": "The trial gives full access for 14 days, and an owner can add 7 more, once. Without a plan the organization then becomes read-only: nothing is deleted. [PENDING] Plans, payment, taxes and renewal."
+      },
+      "availability": {
+        "title": "Availability and support",
+        "body": "The status page shows how each part is working. Messages sent from Help are answered within one working day, Monday to Friday, in Spain's hours. [PENDING] Whether an availability level is promised, and what follows if it is not met."
+      },
+      "liability": {
+        "title": "Liability",
+        "body": "[PENDING] Limits of liability of each party."
+      },
+      "ending": {
+        "title": "Leaving",
+        "body": "An owner can download everything, pause the organization or close it. A closed organization keeps working for 30 days, during which its owner can cancel, and its data and files are then erased. Each owner gets a certificate. [PENDING] When and how Grulla can end the agreement."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "[PENDING] How a change is announced and from when it applies."
+      },
+      "law": {
+        "title": "Applicable law",
+        "body": "[PENDING] Applicable law and courts."
       }
     },
     "privacy": {
@@ -6392,8 +6488,8 @@
           "a": "You mark it “Not applicable” and write the justification, which is required. It appears in the statement of applicability."
         },
         "q3": {
-          "q": "Why does it say that a framework is a draft?",
-          "a": "Because a specialist has not yet reviewed how its requirements relate to the controls. Use it to work and confirm it with your adviser."
+          "q": "Why does it say that a framework is not validated?",
+          "a": "Because a specialist has not yet reviewed how its requirements relate to the controls. Work with it and confirm it with your adviser. It has no score until then."
         }
       },
       "evidence": {
@@ -6539,6 +6635,10 @@
     "privacy": {
       "title": "Privacy policy · Grulla",
       "description": "Which personal data Grulla processes, what for and what rights you have."
+    },
+    "terms": {
+      "title": "Terms of service · Grulla",
+      "description": "What an organization and Grulla agree to when it uses the app: accounts, data, trial and leaving."
     },
     "cookies": {
       "title": "Cookies and storage · Grulla",
@@ -7210,7 +7310,8 @@
     "email": "Contact email",
     "frameworks": {
       "title": "Frameworks",
-      "help": "They are shown as frameworks you work with, not as certifications.",
+      "help": "They are shown as frameworks you work with, not as certifications. The page says which ones Grulla has not validated yet.",
+      "draft": "not validated yet",
       "empty": "You do not follow any framework yet."
     },
     "policies": {
@@ -7249,6 +7350,7 @@
     "contact": "Security contact:",
     "frameworks": "Frameworks it works with",
     "frameworksHelp": "It uses them to manage its security. It does not mean it is certified.",
+    "notValidated": "Grulla has not validated its content for this framework yet",
     "certificates": "Certificates",
     "certificatesHelp": "Stated by the organization. Confirm them with the issuer.",
     "certificate": "{issuer} · valid until {date}",

@@ -1,5 +1,5 @@
 import { type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
-import { expectOk, unwrap } from "@atesta/ui/api-error";
+import { expectOk, unwrap, unwrapRead } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
 import type { Role } from "@/lib/permissions";
 import { api } from "./client";
@@ -159,7 +159,7 @@ export function useRevokeInvitation(orgId: string) {
 export function useInvitationPreview(token: string | null | undefined, enabled: boolean) {
   return useQuery({
     queryKey: ["invitation-preview"], enabled: enabled && Boolean(token), retry: false, gcTime: 0,
-    queryFn: () => unwrap(api.POST("/api/v1/invitations/preview", { body: { token: token! } })),
+    queryFn: () => unwrapRead(api.POST("/api/v1/invitations/preview", { body: { token: token! } })),
   });
 }
 
@@ -175,7 +175,7 @@ export function useAcceptInvitation() {
 export function useInvitationLink(token: string | null | undefined, enabled: boolean) {
   return useQuery({
     queryKey: ["invitation-link"], enabled: enabled && Boolean(token), retry: false, gcTime: 0,
-    queryFn: () => unwrap(api.POST("/api/v1/invitations/link", { body: { token: token! } })),
+    queryFn: () => unwrapRead(api.POST("/api/v1/invitations/link", { body: { token: token! } })),
   });
 }
 
@@ -221,6 +221,13 @@ export function useBillingProfile(orgId: string) {
   return useQuery({
     queryKey: ["billing-profile", orgId], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/billing-profile", { params: { path: { org_id: orgId } } })),
+  });
+}
+
+/** Deletes the person's own account (account-deletion spec). From then on the API refuses it. */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: (confirmEmail: string) => expectOk(api.POST("/api/v1/me/deletion", { body: { confirm_email: confirmEmail } })),
   });
 }
 

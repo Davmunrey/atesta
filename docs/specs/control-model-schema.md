@@ -34,9 +34,14 @@ isolated per tenant.
       checked, #210; the database keeps the name, git keeps the date), with `CHECK (reviewed_by IS NULL OR
       btrim(reviewed_by) <> '')`. The catalog sync job refuses to mark a framework `reviewed` or
       `released` while any of its mappings has `reviewed_by` NULL (catalog spec).
-- [ ] `frameworks.status` has runtime meaning: `compliance.api` lists, selects and scores only
-      frameworks with `status = 'released'` and `retired_at IS NULL`. Snapshots that reference a
-      retired framework still resolve it. Dev may set `ATESTA_CATALOG_INCLUDE_DRAFTS=true`. The
+- [ ] `frameworks.status` has runtime meaning. `compliance.api` lists and selects every framework with
+      `retired_at IS NULL`, and scores only those that are also `released`. **A draft is worked with
+      and never scored** (the owner, 2026-12-25): wherever it is listed, on its page and in its
+      dossier, on screen, in the files and in verifiable copies, it says that it is not validated.
+      So do the guided start, a measure's page, the monthly report and the CSV files; the public API
+      gives the status, and the weekly email leaves a draft out instead of waiting for its results.
+      Snapshots that reference a retired framework still resolve it. Dev may score drafts with
+      `ATESTA_CATALOG_INCLUDE_DRAFTS=true`. The
       check fails closed: the flag is honoured only with `ATESTA_ENV` set to `local`, `dev` or
       `test`; with any other value, or none, the API refuses to start (first step of the
       lifespan) and scoring raises. The worker entrypoint makes the same call when it is added.
@@ -63,7 +68,7 @@ isolated per tenant.
 
 ## Out of scope
 
-- YAML loader, validation, catalog sync job, Prowler check-id validation (catalog spec). The constraints above are the backstop.
+- YAML validation and Prowler check-id validation (catalog spec). The constraints above are the backstop.
 - Source and license of English requirement titles where no official English text allows
   commercial use (catalog spec; `title_en` stays nullable).
 - Per-org framework selection and categorization (MF-04, FR-06, categorization spec). Until it
@@ -119,8 +124,26 @@ checks --< control_checks >-- controls --< mappings >-- requirements >-- framewo
   idempotent upsert by key, and keys read the same in YAML, DB, logs and evidence manifests.
   Released keys are immutable; a rename is retire plus add plus an explicit data migration.
 - Catalog version = the release whose YAML the sync job loaded, stamped on every `frameworks` row
-  in the load transaction. Re-running an older release's load (rollback) leaves a truthful stamp.
+  in the load transaction. The stamp is the fingerprint of the pack's content. Re-running an older release's load (rollback) leaves a truthful stamp.
   API and worker log a warning when it differs from their build constant.
+- The load is `python -m atesta_api.ops.catalog --load` (#799), run by the migration role after the
+  migrations of each version; without `--load` it validates and says what would change.
+  - Every pack is validated before the database is reached, and one transaction holds the load.
+  - A new framework takes its file's status, which today can only be `draft`. For one that is
+    already there the load leaves the status alone, so it neither releases a framework nor takes a
+    release back. Releasing is the owner's decision (AGENTS.md).
+  - A load that would change a released framework is refused whole: its own rows, its requirements,
+    its mappings, or a control it uses. A new version of it is a new framework with its own key. A
+    new version of the scanner only moves the stamps, so it is not a change.
+    Neither is a field that is new in the code and empty in the file.
+  - The owner retires a released framework by setting its `retired_at` as `atesta_owner`. From then
+    on the load leaves its rows as they are, whether or not its folder stays, so old snapshots and
+    dossiers still read what was in force.
+  - A control that no active framework uses is not compared between scans and raises no alert:
+    customers reach a control only through a framework they see. A draft counts, because they do.
+  - A load that would retire a requirement somebody has assessed is refused whole, in a draft too:
+    customers work with drafts, and what is retired leaves the register, the counts and the dossier.
+  - A catalog with no packs is refused, because it would retire everything.
 
 ### Tenant tables
 
@@ -176,7 +199,8 @@ group scores. The compliance module maps active rows to core dataclasses; no sco
 | Evidence CHECKs: file without sha256, media type or size rejected (attestation included); sha256 without file rejected; scan output or document without file rejected; scan evidence without `source_id` rejected; upload or attestation without `created_by` rejected; malformed sha256 rejected; attestation without file accepted | Integrity (NFR-05, ADR-005) |
 | Storage key under org B's prefix, with `.` or `..` or an empty segment, rejected in org A; key under A's prefix accepted | Evidence objects bound to their tenant |
 | Blank `source` or `rationale` rejected; bad kind, engine or status rejected; score outside 0-100 rejected | MF-06, integrity |
-| A `draft` framework present in the DB is not listed and yields no snapshot; a released but retired one neither; `compliance.api.active_frameworks` and scoring share one gate; with the flag and `ATESTA_ENV=test` a draft is scored; with the flag and `ATESTA_ENV` unset, `prod` or `production`, `include_drafts()` raises and the API does not start | Rule 10 at runtime |
+| A `draft` framework is listed with its status and yields no snapshot; a released but retired one neither is listed nor scored; with the flag and `ATESTA_ENV=test` a draft is scored; with the flag and `ATESTA_ENV` unset, `prod` or `production`, `include_drafts()` raises and the API does not start; a dossier of a draft says that it is not validated | Rule 10 at runtime |
+| Catalog load: an empty database gets every pack as a draft; the same load again changes nothing; a new version of a draft updates, adds and retires; a released framework is never changed; an invalid pack never reaches the database; `atesta_app` cannot run it (`tests/db/test_catalog_load.py`) | Production catalog (#799) |
 | Requirement R-1 with an active mapping to a passing control and a retired mapping to a control with no result scores `pass`; retired requirement R-2 is absent from results | Retired rows never change scores |
 | Snapshot job run twice for one scan leaves one row; a correction supersedes it and trend reads only the correction; a retried correction returns the same row; a correction of another framework's, scan's or scope's snapshot (NULL scope included) is rejected | Idempotent, append-only, linear corrections |
 | Snapshot `catalog_version` equals the DB stamp even when the process build constant differs | Auditor traceability |

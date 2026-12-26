@@ -35,7 +35,7 @@ from atesta_api.modules.identity.api import (
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.documents import MAX_BYTES, Finding, read_document
-from atesta_api.platform.limits import reads_up_to
+from atesta_api.platform.limits import REFUSED, reads_up_to
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/document-readings", tags=["compliance"])
 
@@ -147,7 +147,9 @@ async def _upload(request: Request) -> tuple[str, bytes, Kind | None]:
     async with without_connection(request):
         try:
             form = await request.form(max_files=1, max_fields=1)
-        except StarletteHTTPException:
+        except StarletteHTTPException as refused:
+            if refused.status_code in REFUSED:
+                raise
             raise _error(422, "documents.missing") from None
     try:
         upload, kind = form.get("file"), form.get("kind") or None

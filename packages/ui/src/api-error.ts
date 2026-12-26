@@ -13,6 +13,30 @@ export class ApiError extends Error {
   }
 }
 
+/** The request never got an answer: no network, or nobody at the other end. */
+export class NetworkError extends Error {
+  /** `unconfirmed`: a save that left the browser and got no answer, so it may have been stored. */
+  constructor(readonly unconfirmed = false) {
+    super();
+  }
+}
+
+/** The `fetch` of every API client. Looked up per call, not captured at import. */
+export async function send(request: Request): Promise<Response> {
+  const offline = globalThis.navigator?.onLine === false; // then nothing leaves the browser
+  try {
+    return await globalThis.fetch(request);
+  } catch (error) {
+    if (request.signal.aborted) throw error; // the page gave up on it, nothing failed
+    throw new NetworkError(request.method !== "GET" && !offline);
+  }
+}
+
+/** For saves. Offline, one fails and says so. TanStack's default holds it in silence until the network is back,
+ *  and then sends a save that the person may have given up on (launch-readiness spec, issue 775). Reads keep that
+ *  default: a page already open stays as it is during a cut, with what is half typed in it. */
+export const OFFLINE_FAILS = { networkMode: "always" } as const;
+
 // The last error a person saw, for the message they may write about it: a code, never what they were doing.
 const RECENT = 10 * 60_000;
 let shown: { code: string; at: number } | null = null;
@@ -40,6 +64,16 @@ export function errorField(body: unknown): string | null {
   const detail = typeof body === "object" && body !== null ? (body as { detail?: unknown }).detail : null;
   const field = typeof detail === "object" && detail !== null ? (detail as { field?: unknown }).field : null;
   return typeof field === "string" ? field : null;
+}
+
+/** For a read sent as a POST, which keeps a token out of the address: a cut loses nothing, so the
+ *  error does not talk of saving. */
+export async function unwrapRead<T>(call: Promise<Result<T>>): Promise<T> {
+  try {
+    return await unwrap(call);
+  } catch (error) {
+    throw error instanceof NetworkError ? new NetworkError() : error;
+  }
 }
 
 type Result<T> = { data?: T; error?: unknown; response: Response };

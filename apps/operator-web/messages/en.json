@@ -32,6 +32,12 @@
       "title": "No access to the portal",
       "body": "Your team account has no access or is disabled. Ask an admin to check it."
     },
+    "broken": {
+      "title": "This portal page failed",
+      "body": "Nothing you saved is lost. Retry; if it fails again, reload it and tell the team which page it was.",
+      "retry": "Retry",
+      "back": "Go to Organizations"
+    },
     "notFound": {
       "title": "We could not find this page",
       "back": "Back to Organizations"
@@ -380,6 +386,7 @@
   },
   "app": {
     "loading": "Loading…",
+    "offline": "No connection. This appears once you are back online.",
     "retry": "Try again",
     "account": "Account",
     "signedInLabel": "Signed in as",
@@ -387,6 +394,8 @@
   },
   "errors": {
     "unknown": "Something went wrong. Try again, and tell the team channel if it keeps happening.",
+    "network": "The portal is out of reach, so nothing was saved or loaded. Check your connection and retry.",
+    "unconfirmed": "The connection dropped before the portal answered. The change may have gone through: reload and look before repeating it.",
     "auth": {
       "bad_nonce": "Sign-in could not be completed. Sign in again.",
       "bad_origin": "A request that did not come from the portal was blocked. Reload the page.",
@@ -399,7 +408,9 @@
       "invalid": "Check your input: one of the fields is not valid.",
       "method_not_allowed": "This action is not available. Reload the page.",
       "not_found": "We could not find that page or resource.",
-      "too_large": "That is more than we can receive at once. Send less text or a smaller file."
+      "too_large": "That is more than we can receive at once. Send less text or a smaller file.",
+      "too_many": "Too many requests at once. Wait a few seconds and try again.",
+      "too_slow": "It took too long to arrive. Check your connection and try again."
     },
     "server": {
       "error": "Something went wrong on our side. Try again, and tell the team channel if it keeps happening."

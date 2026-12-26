@@ -33,6 +33,7 @@ the other goes on. On SIGTERM the process finishes the jobs it is running.
 | `rescore_reviews` | scans | 3, transient database errors only | Corrects the latest snapshots after a human review |
 | `snapshot_scores` | scans | 3, transient database errors only | One score snapshot per scoreable framework, at REPEATABLE READ; deferred by ingest in its own transaction |
 | `poll_file_scans` | files | n/a (every minute) | Drains GuardDuty's malware scan results from `ATESTA_FILE_SCAN_QUEUE_URL` and records each in its organization's context; on malware, queues `notify_event` for owners and admins. Unset: does nothing (evidence-malware-scanning spec) |
+| `scan_file` | files | On any fault, until the file is scanned | Where our own antivirus runs (eu-hosting spec): scans one uploaded file and records the result; the file stays closed meanwhile |
 | `notify_event`, `notify_clock`, `notify_assigned` | notifications | 3, transient database errors only | Notices about an event, an incident deadline or a new assignment |
 | `email_invitation` | notifications | 6, about an hour, while mail or the database is down | Emails one invitation |
 | `email_closure` | notifications | 6, about an hour, while mail or the database is down | Tells the owners that a closure started or was cancelled |

@@ -471,7 +471,10 @@ def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> Compl
     soon = today + timedelta(days=SOON_DAYS)
     return ComplianceWeek(
         frameworks=[
-            (f.name, snapshots[f.key].score if f.key in snapshots else None) for f in frameworks
+            (f.name, snapshots[f.key].score if f.key in snapshots else None)
+            for f in frameworks
+            # A draft has no score to wait for.
+            if f.status == "released" or f.key in snapshots
         ],
         due_soon=sum(1 for i in items if today <= i.due_on <= soon),
         overdue=sum(1 for i in items if i.due_on < today),

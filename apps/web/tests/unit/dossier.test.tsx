@@ -8,10 +8,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const auditor = { organization_id: "primary", organization_name: "Synthetic Team", role: "auditor" as const, access_expires_on: "2027-01-01", closure_erase_after: null };
 const url = "/api/v1/orgs/primary/frameworks/ens/dossier";
 const dossier = {
-  framework_key: "ens", framework_name: "ENS · RD 311/2022", framework_version: "draft6", catalog_version: "abc123", generated_at: "2026-11-23T12:00:00Z",
+  framework_key: "ens", framework_name: "ENS · RD 311/2022", framework_version: "draft6", framework_status: "released", catalog_version: "abc123", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", signer: { name: null, role: null, date: null, signature: null },
   summary: {
-    counts: { key: "ens", name: "ENS", total: 73, assessed: 10, implemented: 6, partial: 2, not_implemented: 1, not_applicable: 1, to_confirm: 0, has_axes: true, scope_defined: true,
+    counts: { key: "ens", name: "ENS", status: "released", total: 73, assessed: 10, implemented: 6, partial: 2, not_implemented: 1, not_applicable: 1, to_confirm: 0, has_axes: true, scope_defined: true,
       review_on: null, overdue: 2, unowned_open: 0, open_by_owner: {}, last_assessed_at: null },
     review: { reviewer_name: "Ana Pérez", reviewer_role: "Security lead", reviewed_on: "2026-11-20", conclusions: "Avance correcto.", corrective_actions: "", recorded_by: "u1", recorded_at: "2026-11-20T10:00:00Z" },
     corrective_actions: [{ id: "a1", title: "Activar MFA", detail: "", requirement_code: "R1", created_at: "2026-11-20T10:00:00Z", status: "done", owner_user_id: null, due_on: "2026-12-01",
@@ -248,4 +248,20 @@ it("keeps one closed row per measure, names first the implemented ones without e
   fireEvent.click(within(evidence).getByRole("button", { name: "Open all" }));
   expect(open()).toEqual([true, true, true]);
   expect((await downloaded("md")).text).toContain("1 implemented measure without evidence: op.acc.7");
+});
+
+it("says that a framework is not validated, on the page and in its files, in both languages", async () => {
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, framework_status: "draft" }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  expect(await screen.findByText(/^Grulla has not validated this framework yet/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Language of the document"), { target: { value: "es" } });
+  expect(screen.getByText(/^Grulla aún no ha validado este marco/)).toBeTruthy();
+  expect((await downloaded("md")).text).toContain("Grulla aún no ha validado este marco");
+});
+
+it("says nothing about validation when the framework is released", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  await screen.findByText(/It is not a certification/);
+  expect(screen.queryByText(/has not validated/)).toBeNull();
 });

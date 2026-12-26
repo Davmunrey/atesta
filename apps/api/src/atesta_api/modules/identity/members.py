@@ -15,7 +15,7 @@ from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_me
 from atesta_api.modules.identity.deps import (
     Member,
     error,
-    require_member_in_dialogue,
+    require_member_to_remove,
     require_role,
 )
 from atesta_api.modules.identity.models import Membership, Role, User
@@ -175,10 +175,11 @@ def detach_member(session: Session, member: Member, user_id: uuid.UUID) -> None:
 @router.delete("/{user_id}", status_code=204)
 def remove_member(
     user_id: uuid.UUID,
-    member: Annotated[Member, Depends(require_member_in_dialogue)],
+    member: Annotated[Member, Depends(require_member_to_remove)],
     session: DbSession,
 ) -> Response:
     """Their open work is left without an owner; `/departure` hands it over first. An auditor
-    may leave too: ending their own access is the one other thing they write (issue 715)."""
+    may leave too: ending their own access is the one other thing they write (issue 715).
+    Nothing keeps a person in: not an expired access, nor a suspended organization."""
     detach_member(session, member, user_id)
     return Response(status_code=204)

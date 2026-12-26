@@ -26,7 +26,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from atesta_api.modules.compliance.api import control_is_visible
 from atesta_api.modules.evidence.api import storage_key_for
-from atesta_api.modules.evidence.malware import NOT_SCANNED, PENDING, mark_not_scanned
+from atesta_api.modules.evidence.malware import (
+    NOT_SCANNED,
+    PENDING,
+    mark_not_scanned,
+    queue_file_scan,
+)
 from atesta_api.modules.evidence.models import Evidence, EvidenceControl, EvidenceFileScan
 from atesta_api.modules.evidence.schemas import EvidenceOut, FileOut, FileUploads, ScanStatus
 from atesta_api.modules.evidence.store import (
@@ -37,7 +42,7 @@ from atesta_api.modules.evidence.store import (
 from atesta_api.modules.identity.api import Member, require_member, without_connection
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.limits import reads_up_to
+from atesta_api.platform.limits import REFUSED, reads_up_to
 
 MAX_FILE_BYTES = 25 * 1024 * 1024
 FORM_OVERHEAD_BYTES = 64 * 1024  # boundaries, part headers, title and submission id
@@ -228,6 +233,8 @@ def _record_upload(
         raise _error(503, "evidence.storage_unavailable") from None
     if not store.scanned:
         mark_not_scanned(session, row)
+    elif store.scan_queued:
+        queue_file_scan(session, row)
     session.add(
         EvidenceControl(organization_id=org, evidence_id=evidence_id, control_key=control_key)
     )
@@ -295,7 +302,9 @@ async def upload_file(
     async with without_connection(request):
         try:
             form = await request.form(max_files=1, max_fields=2)
-        except StarletteHTTPException:
+        except StarletteHTTPException as refused:
+            if refused.status_code in REFUSED:
+                raise
             raise _invalid("body") from None
     try:
         title = form.get("title")

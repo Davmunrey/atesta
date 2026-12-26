@@ -1498,7 +1498,12 @@ def test_the_erasure_task_deletes_evidence_versions_and_nothing_else_does() -> N
     assert RUNNER["aws_iam_role.erasure"]["name"] == "${var.name}-erasure"  # the bucket policy's
     assert RUNNER["aws_iam_role_policy.erasure"]["role"] == "${aws_iam_role.erasure.id}"
     statements = {s["sid"]: s for s in RUNNER_POLICIES["erasure"]["statement"]}
-    assert set(statements) == {"ListVersions", "EraseVersions", "EraseConnectorKeys"}
+    assert set(statements) == {
+        "ListVersions",
+        "EraseVersions",
+        "EraseConnectorKeys",
+        "DeleteCustomerAccounts",
+    }
     keys = statements["EraseConnectorKeys"]  # a closed customer's, deleted and never read (743)
     assert keys["actions"] == ["secretsmanager:DeleteSecret"]
     assert keys["resources"] == ["${local.connector_secrets}"]
@@ -1522,6 +1527,23 @@ def test_the_erasure_task_deletes_evidence_versions_and_nothing_else_does() -> N
             allowed = [a for a in statement["actions"] if a in ("s3:*", "*")]
             allowed += [a for a in statement["actions"] if a.startswith(("s3:Delete", "s3:Bypass"))]
             assert not allowed, name
+
+
+def test_only_the_erasure_task_deletes_sign_in_accounts_and_only_the_customers() -> None:
+    documents = {
+        **ECS_POLICIES,
+        **OPERATOR_POLICIES,
+        **{f"runner-{name}": body for name, body in RUNNER_POLICIES.items()},
+    }
+    holders = {
+        name: statement["resources"]
+        for name, document in documents.items()
+        for statement in document["statement"]
+        if any("AdminDeleteUser" in a or a == "cognito-idp:*" for a in statement["actions"])
+    }
+    pool = 'userpool/${var.environment["ATESTA_COGNITO_USER_POOL_ID"]}'
+    assert list(holders) == ["runner-erasure"]
+    assert [r.split(":")[-1] for r in holders["runner-erasure"]] == [pool]
 
 
 def test_eventbridge_scheduler_starts_only_the_runner_on_this_cluster() -> None:

@@ -14,7 +14,7 @@ from atesta_api.modules.notifications.api import (
 from atesta_api.platform.db import make_engine
 from atesta_api.platform.guard import assert_safe_runtime_role
 
-from atesta_worker import context, file_scans, lanes
+from atesta_worker import antivirus, context, file_scans, lanes
 from atesta_worker.app import build_app
 from atesta_worker.logs import configure_logging
 from atesta_worker.scans import config_from_env, configure_scans
@@ -33,6 +33,7 @@ def main() -> None:
     # No key: no webhook is queued or sent.
     configure_webhooks(WebhookKeys.from_env(), os.environ.get("ATESTA_WEB_BASE_URL", ""))
     file_scans.configure(file_scans.config_from_env(os.environ))  # none: the poll does nothing
+    antivirus.configure(antivirus.config_from_env(os.environ))  # none where GuardDuty scans
     with httpx.Client() as client:
         configure_chat(chat_config_from_env(client))  # no key: nothing goes to Slack or Teams
         lanes.run(build_app(url, sslmode), scans)

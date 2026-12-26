@@ -5,44 +5,16 @@ from collections.abc import Collection
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.models import Control, Framework, Mapping, Requirement
-from atesta_api.modules.compliance.scoring import active_frameworks
+from atesta_api.modules.compliance.models import Control
+from atesta_api.modules.compliance.scoring import control_shown
 
 
 def visible_controls(session: Session, keys: Collection[str]) -> set[str]:
     """Which of these controls a framework that a customer may see reaches, in one pass."""
-    current = set(
-        session.scalars(
-            select(Control.key).where(Control.key.in_(keys), Control.retired_at.is_(None))
-        )
+    shown = select(Control.key).where(
+        Control.key.in_(keys), Control.retired_at.is_(None), control_shown()
     )
-    if not current:
-        return set()
-    visible = [f.key for f in active_frameworks(session)]
-    mapped = session.scalars(
-        select(Mapping.control_key)
-        .distinct()
-        .join(
-            Requirement,
-            (Requirement.framework_key == Mapping.framework_key)
-            & (Requirement.code == Mapping.requirement_code),
-        )
-        .where(
-            Mapping.control_key.in_(current),
-            Mapping.framework_key.in_(visible),
-            Mapping.retired_at.is_(None),
-            Requirement.retired_at.is_(None),
-        )
-    )
-    found = set(mapped)
-    if found == current:
-        return found
-    prepared = session.scalars(
-        select(Framework.attributes["preparation_controls"]).where(
-            Framework.key.in_(visible), Framework.attributes.has_key("preparation_controls")
-        )
-    )
-    return found | {key for listed in prepared for key in listed if key in current}
+    return set(session.scalars(shown))
 
 
 def control_is_visible(session: Session, key: str) -> bool:
