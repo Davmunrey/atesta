@@ -1,4 +1,5 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
+import { settled } from "@atesta/ui/e2e-polish";
 
 // What arrives after the page is drawn never moves what a person is about to press (#700).
 
@@ -161,4 +162,29 @@ test("the page is drawn with its typeface, which would move the text below, or w
   await page.goto("/app", { waitUntil: "commit" });
   await expect(create).toBeVisible({ timeout: 15_000 });
   never();
+});
+
+test("the way to the next task stays where it is while the rest of the page hears that this one is done", async ({ page }) => {
+  const org = await organization(page);
+  const owner_user_id = (await (await page.request.get("/api/v1/me")).json()).id;
+  for (const title of ["First task", "Second task"])
+    expect((await page.request.post(`/api/v1/orgs/${org}/tasks`, { headers: { Origin: "https://localhost:3000" }, data: { title, detail: "", owner_user_id, due_on: null } })).ok()).toBe(true);
+  await page.goto(`/app/org?org=${org}`);
+  await expect(page.locator(".page-content")).toHaveAttribute("data-phase", "shown");
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: /First task/ }).click();
+  const panel = page.getByRole("dialog");
+  await panel.getByRole("button", { name: "Finish" }).click();
+  await panel.getByLabel("What was done, or why it was dropped").fill("Done");
+  const release = await hold(page, /\/task-proposals$/);
+  await panel.locator("button[type=submit]").click();
+  const next = panel.getByRole("link", { name: "Next task" });
+  await expect(next).toBeVisible();
+  await settled(page);
+  await pressWhile(page, next, async () => {
+    const answered = page.waitForResponse(/\/task-proposals$/);
+    release();
+    await answered;
+    await page.waitForTimeout(300);
+  });
+  await expect(panel).toContainText("Second task");
 });

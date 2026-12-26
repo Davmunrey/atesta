@@ -124,6 +124,10 @@ export function TrackedItem({ item: action, change, origin, orgId, canEdit, role
     return found ? found.display_name ?? found.email : members.isSuccess ? t("formerMember") : t("assigned"); // auditors see no names
   };
   const open = action.status === "open";
+  // Its state has changed and the rest of the page is still being read again: the form goes at once, or what the
+  // panel offers next would move up from under the person about to press it. Only hidden: somebody else may have
+  // made the change and this one be refused, and then the note is still there.
+  const changed = change.isPending && (editing === "reopen" ? open : editing !== null && !open);
   const overdue = open && action.due_on !== null && action.due_on < isoToday();
   const button = (kind: Exclude<Editing, null>) => <button type="button" className="dashboard-button" aria-label={`${t(`do.${kind}`)}: ${action.title}`}
     onClick={() => { change.reset(); setEditing(kind); }}>{t(`do.${kind}`)}</button>;
@@ -136,13 +140,13 @@ export function TrackedItem({ item: action, change, origin, orgId, canEdit, role
       {origin ? <> · {origin}</> : null}</p>
     {action.detail ? <p className="action-text text-sm">{action.detail}</p> : null}
     {action.history[0]?.note ? <p className="action-text text-sm">{action.history[0].note}</p> : null}
-    {editing ? <ChangeAction kind={editing} action={action} change={change} orgId={orgId} userId={userId} planned={planned} canDrop={canEdit} close={() => setEditing(null)} />
-      : <div className="form-actions">
-        {open && (canEdit || canAssess(role, action.owner_user_id, userId)) ? button("close") : null}
-        {open && canEdit ? button("plan") : null}
-        {open && planned && !canEdit && isContributor(role) && action.owner_user_id === userId ? button("hand_on") : null}
-        {!open && canEdit ? button("reopen") : null}
-      </div>}
+    {editing ? <div hidden={changed}><ChangeAction key={editing} kind={editing} action={action} change={change} orgId={orgId} userId={userId} planned={planned} canDrop={canEdit} close={() => setEditing(null)} /></div> : null}
+    {editing && !changed ? null : <div className="form-actions">
+      {open && (canEdit || canAssess(role, action.owner_user_id, userId)) ? button("close") : null}
+      {open && canEdit ? button("plan") : null}
+      {open && planned && !canEdit && isContributor(role) && action.owner_user_id === userId ? button("hand_on") : null}
+      {!open && canEdit ? button("reopen") : null}
+    </div>}
     {action.history.length > 1 ? <details className="action-history"><summary>{t("history", { count: action.history.length })}</summary>
       <ol className="update-list">{action.history.map((h) => <li key={`${h.recorded_at}:${h.status}`}>
         <span className="text-sm text-muted tabular-nums">{format.dateTime(new Date(h.recorded_at), { dateStyle: "medium", timeStyle: "short" })}</span>
