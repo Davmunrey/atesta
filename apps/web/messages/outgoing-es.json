@@ -285,7 +285,8 @@
       "fail": "Fallo observado",
       "pass": "Comprobación superada",
       "manual": "Revisión manual",
-      "not_evaluated": "No evaluada"
+      "not_evaluated": "No evaluada",
+      "nothing_to_check": "Nada que comprobar"
     },
     "review": {
       "title": "Revisión humana",

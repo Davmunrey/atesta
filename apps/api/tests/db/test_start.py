@@ -12,6 +12,7 @@ from .conftest import auth
 from .test_members import org_with
 from .test_overview import overview_catalog as overview_catalog
 from .test_requirement_register import pack as pack
+from .test_routines_b import _incident
 
 
 def _option(key: str) -> dict[str, str]:
@@ -112,16 +113,20 @@ def test_an_answer_that_is_not_offered_is_refused(
     assert answer(client, org, subs["owner"], question, *options).status_code == status
 
 
+# A second framework, to leave out.
+LEFT = (
+    "INSERT INTO frameworks (key, name, version, jurisdiction, source, license_notes,"
+    " status, catalog_version) VALUES ('fw_left', 'L', '1', 'EU', 's', 't', 'released',"
+    " 'r1') ON CONFLICT DO NOTHING; INSERT INTO requirements (framework_key, code,"
+    " title_es, source) VALUES ('fw_left', 'L-1', 't', 's') ON CONFLICT DO NOTHING"
+)
+
+
 def test_choosing_follows_exactly_those_and_dates_one(
     client: TestClient, superuser: Engine, pack: str
 ) -> None:
-    with superuser.begin() as conn:  # a second framework, to leave out
-        conn.exec_driver_sql(
-            "INSERT INTO frameworks (key, name, version, jurisdiction, source, license_notes,"
-            " status, catalog_version) VALUES ('fw_left', 'L', '1', 'EU', 's', 't', 'released',"
-            " 'r1') ON CONFLICT DO NOTHING; INSERT INTO requirements (framework_key, code,"
-            " title_es, source) VALUES ('fw_left', 'L-1', 't', 's') ON CONFLICT DO NOTHING"
-        )
+    with superuser.begin() as conn:
+        conn.exec_driver_sql(LEFT)
     org, subs = org_with(client, superuser, ana="member")
     owner, url = auth(subs["owner"]), f"/api/v1/orgs/{org}/start/frameworks"
     body = {"followed": [pack], "audit_on": "2027-06-01", "audit_framework": pack}
@@ -132,19 +137,6 @@ def test_choosing_follows_exactly_those_and_dates_one(
     readiness = client.get(f"/api/v1/orgs/{org}/readiness", headers=owner).json()
     assert {e["key"]: e["audit_on"] for e in readiness if e["followed"]} == {pack: "2027-06-01"}
     assert len(readiness) > 1
-
-    # Once something is chosen, a framework without a choice of its own is followed, so that
-    # answering the questions again keeps it ticked.
-    with superuser.begin() as conn:
-        conn.exec_driver_sql(
-            "INSERT INTO frameworks (key, name, version, jurisdiction, source, license_notes,"
-            " status, catalog_version) VALUES ('fw_new', 'N', '1', 'EU', 's', 't', 'released',"
-            " 'r1') ON CONFLICT DO NOTHING"
-        )
-    start = client.get(f"/api/v1/orgs/{org}/start", headers=owner).json()
-    assert set(start["following"]) == {pack, "fw_new"}
-    with superuser.begin() as conn:
-        conn.exec_driver_sql("DELETE FROM frameworks WHERE key = 'fw_new'")
 
     def events() -> int:
         with superuser.connect() as conn:
@@ -162,6 +154,89 @@ def test_choosing_follows_exactly_those_and_dates_one(
     ):
         assert client.post(url, json=wrong, headers=owner).status_code == status
     assert events() == before
+
+
+def _jobs(superuser: Engine, org: str) -> int:
+    query = (
+        "SELECT count(*) FROM procrastinate_jobs WHERE task_name = 'atesta:notify_clock'"
+        " AND args->>'organization_id' = :o"
+    )
+    with superuser.connect() as conn:
+        return int(conn.scalar(text(query), {"o": org}) or 0)
+
+
+def test_a_pack_that_arrives_after_the_choice_waits_to_be_chosen(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    """#840: whoever chose keeps its choice; whoever never chose keeps the default."""
+    chosen, chosen_subs = org_with(client, superuser)
+    unticked, unticked_subs = org_with(client, superuser)
+    dated, dated_subs = org_with(client, superuser)
+    untouched, untouched_subs = org_with(client, superuser)
+    orgs = {
+        chosen: auth(chosen_subs["owner"]),
+        unticked: auth(unticked_subs["owner"]),
+        dated: auth(dated_subs["owner"]),
+        untouched: auth(untouched_subs["owner"]),
+    }
+
+    def goal(org: str, key: str, **body: Any) -> None:
+        url = f"/api/v1/orgs/{org}/frameworks/{key}/goal"
+        assert client.post(url, json=body, headers=orgs[org]).status_code == 201
+
+    def followed(org: str) -> set[str]:
+        found = client.get(f"/api/v1/orgs/{org}/readiness", headers=orgs[org]).json()
+        return {e["key"] for e in found if e["followed"]}
+
+    with superuser.begin() as conn:
+        conn.exec_driver_sql(LEFT)
+    # A date is not a choice.
+    goal(chosen, pack, followed=True, audit_on="2027-06-01")
+    body = {"followed": sorted(followed(chosen))}
+    url = f"/api/v1/orgs/{chosen}/start/frameworks"
+    assert client.post(url, json=body, headers=orgs[chosen]).status_code == 201
+    goal(chosen, pack, followed=True, audit_on="2027-07-01")
+    goal(dated, pack, followed=True, audit_on="2027-06-01")
+    goal(unticked, pack, followed=False)
+    before = {org: followed(org) for org in orgs}
+
+    with superuser.begin() as conn:
+        conn.exec_driver_sql(
+            "INSERT INTO frameworks (key, name, version, jurisdiction, source, license_notes,"
+            " status, catalog_version) VALUES ('fw_later', 'N', '1', 'EU', 's', 't', 'released',"
+            " 'r1'); INSERT INTO requirements (framework_key, code, title_es, source)"
+            " VALUES ('fw_later', 'N-1', 't', 's')"
+        )
+    try:
+        assert followed(chosen) == before[chosen]
+        assert followed(unticked) == before[unticked]  # the others it had stay followed
+        assert followed(dated) == before[dated] | {"fw_later"}
+        assert followed(untouched) == before[untouched] | {"fw_later"}
+        start = client.get(f"/api/v1/orgs/{chosen}/start", headers=orgs[chosen]).json()
+        assert set(start["following"]) == before[chosen]
+
+        # Choosing about another framework says nothing about the one that arrived.
+        goal(unticked, "fw_left", followed=False)
+        assert followed(unticked) == before[unticked] - {"fw_left"}
+        goal(chosen, "fw_later", followed=False, audit_on="2027-08-01")  # still not a choice
+        assert followed(chosen) == before[chosen]
+        goal(chosen, "fw_later", followed=True)
+        assert followed(chosen) == before[chosen] | {"fw_later"}
+
+        # Choosing it with others in one step tells what fell due in the open incidents.
+        _incident(client, unticked, unticked_subs["owner"], 30, significant=True)
+        jobs = _jobs(superuser, unticked)
+        url = f"/api/v1/orgs/{unticked}/start/frameworks"
+        only = {"followed": ["fw_later"]}
+        assert client.post(url, json=only, headers=orgs[unticked]).status_code == 201
+        assert followed(unticked) == {"fw_later"}
+        assert _jobs(superuser, unticked) == jobs + 1
+    finally:
+        with superuser.begin() as conn:
+            conn.exec_driver_sql(
+                "DELETE FROM requirements WHERE framework_key = 'fw_later';"
+                " DELETE FROM frameworks WHERE key = 'fw_later'"
+            )
 
 
 def test_an_organization_with_records_is_not_new(client: TestClient, superuser: Engine) -> None:

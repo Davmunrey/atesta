@@ -9,10 +9,12 @@ from typing import Any
 
 import pytest
 from atesta_api.modules.compliance.api import active_control_checks
+from atesta_api.modules.compliance.detail import _observation
 from atesta_api.modules.compliance.routines import due_items
 from atesta_api.modules.connections.api import create_connection, disconnect_connection
 from atesta_api.modules.evidence.api import ScanOutputFile, register_scan_output
 from atesta_api.modules.identity.api import ContextReason, enter_org_context
+from atesta_api.modules.scanning import ingest
 from atesta_api.modules.scanning import regressions as scan_regressions
 from atesta_api.modules.scanning.api import (
     FixtureRunner,
@@ -20,6 +22,7 @@ from atesta_api.modules.scanning.api import (
     ScanJob,
     current_check_results,
     ingest_scan,
+    latest_check_dates,
     latest_check_results,
     output_prefix,
     rescore_reviews,
@@ -150,6 +153,7 @@ def ingested(
     scan_id: uuid.UUID | None = None,
     listed: list[str] | None = None,
     excluded: dict[str, str] | None = None,
+    empty: object = None,
 ) -> uuid.UUID:
     """An ingested scan; at is its ingested_at, since one test transaction has one now()."""
     scan_id = scan_id or uuid.uuid4()
@@ -158,7 +162,11 @@ def ingested(
         FixtureRunner(store, FIXTURES).run(ScanJob(ORG_A, scan_id, 1, provider))
     else:
         store.write(prefix + "prowler.ocsf.json", ocsf)
-        store.write(prefix + "manifest.json", build_manifest({"prowler.ocsf.json": ocsf}))
+        files = {"prowler.ocsf.json": ocsf}
+        if empty is not None:
+            files["empty.json"] = json.dumps(empty).encode()
+            store.write(prefix + "empty.json", files["empty.json"])
+        store.write(prefix + "manifest.json", build_manifest(files))
     session.execute(
         SCAN,
         {"id": scan_id, "org": ORG_A, "conn": connection, "provider": provider, "prefix": prefix},
@@ -173,7 +181,8 @@ def ingested(
     )
     assert status in ("succeeded", "partial")
     session.execute(
-        text("UPDATE scans SET ingested_at = :at WHERE id = :id"), {"at": at, "id": scan_id}
+        text("UPDATE scans SET ingested_at = :at, finished_at = :at WHERE id = :id"),
+        {"at": at, "id": scan_id},
     )
     return scan_id
 
@@ -559,6 +568,48 @@ def test_a_scan_that_could_not_look_neither_hides_nor_ends_it(
     assert (regressions(tx), worsened(tx)) == ([("scan.mfa", None)], ["t"])
     ingested(tx, store, "m365", m365, T0 + timedelta(days=4), mfa("MANUAL"))
     assert regressions(tx) == [("scan.mfa", "manual")]
+
+
+def test_a_check_with_nothing_left_to_look_at_ends_it_and_hides_no_other_result(
+    tx: Session, store: LocalScanStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#810: what failed was deleted, and the list is now empty."""
+    monkeypatch.setattr(ingest, "ATESTA", P)  # only a definition's run says what was empty
+    m365, other = _connection(tx, "m365"), _connection(tx, "m365")
+    ingested(tx, store, "m365", m365, T0)
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=1), mfa("FAIL"))
+    assert regressions(tx) == [("scan.mfa", None)]
+    gone = ["entra_admin_users_mfa_enabled"]
+    later = T0 + timedelta(days=2)
+    scan = ingested(tx, store, "m365", m365, later, mfa("none"), empty=gone)
+    assert (regressions(tx), worsened(tx)) == ([("scan.mfa", "manual")], [])
+    snapshot_scores(tx, scan)
+    assert snapshot(tx, scan)["requirements"]["S-1"] == "manual"  # never a pass on its own
+    seen = [s for _, check, s in latest_check_results(tx, scan) if check in gone]
+    assert (seen, _observation(seen)) == (["nothing_to_check"], "nothing_to_check")
+    assert latest_check_dates(tx, scan)[P, gone[0]] == later
+    # Another connection that passes is no longer hidden by the empty one.
+    scan = ingested(tx, store, "m365", other, T0 + timedelta(days=3))
+    snapshot_scores(tx, scan)
+    assert snapshot(tx, scan)["requirements"]["S-1"] == "pass"
+    # Its date is the one of the scan that saw it pass, not of the one that had nothing to look at.
+    assert latest_check_dates(tx, scan)[P, gone[0]] == T0 + timedelta(days=3)
+
+
+@pytest.mark.parametrize("failed_before", [False, True])
+def test_a_failure_after_an_empty_list_is_raised(
+    tx: Session, store: LocalScanStore, monkeypatch: pytest.MonkeyPatch, failed_before: bool
+) -> None:
+    monkeypatch.setattr(ingest, "ATESTA", P)
+    m365 = _connection(tx, "m365")
+    gone = ["entra_admin_users_mfa_enabled"]
+    ingested(tx, store, "m365", m365, T0)
+    if failed_before:
+        ingested(tx, store, "m365", m365, T0 + timedelta(days=1), mfa("FAIL"))
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=2), mfa("none"), empty=gone)
+    assert worsened(tx) == []
+    ingested(tx, store, "m365", m365, T0 + timedelta(days=3), mfa("FAIL"))
+    assert worsened(tx) == ["t"]
 
 
 def test_a_disconnected_connection_ends_what_it_raised(tx: Session, store: LocalScanStore) -> None:

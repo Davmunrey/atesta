@@ -406,7 +406,7 @@ def close_access_review(
         )
         .values(closed_at=now, closed_by=member.user_id)
     )
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
     record_attestation(
         session,
         organization_id=org,
@@ -422,7 +422,7 @@ def close_access_review(
             keep=summary.keep,
             revoke=summary.revoke,
             date=local_day(now).isoformat(),
-            email=email,
+            who=who,
         ),
     )
     record(
@@ -473,7 +473,7 @@ def record_access_removals(
         metadata={"outcome": body.outcome, "accounts": len(body.entry_ids)},
     )
     if not after.removals_pending and _removed(before) != _removed(after):
-        email, lang = signer(session, org, member.user_id)
+        who, lang = signer(session, org, member.user_id)
         record_attestation(
             session,
             organization_id=org,
@@ -489,7 +489,7 @@ def record_access_removals(
                 removed=after.removed,
                 kept=after.kept_after_all,
                 date=max(e.removal.done_on for e in after.entries if e.removal).isoformat(),
-                email=email,
+                who=who,
             ),
         )
     return after

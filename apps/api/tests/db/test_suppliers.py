@@ -235,6 +235,37 @@ def test_a_review_leaves_evidence_and_an_older_one_does_not_replace_it(
     assert not any("Nube" in d or "correo" in d for d in details)
 
 
+def test_the_evidence_names_who_recorded_it_as_the_dossier_does(
+    client: TestClient, superuser: Engine
+) -> None:
+    """#851: by name and role, in the language of what the organization sends out."""
+    org, subs = org_with(client, superuser, ana="admin")
+    supplier = add(client, org, subs["owner"])["id"]
+    named = {"display_name": "Ana {Ruiz}"}
+    assert client.patch("/api/v1/me", json=named, headers=auth(subs["ana"])).status_code == 200
+    spanish = {"locale": "es"}
+    for sub in (subs["owner"], subs["ana"]):
+        assert post(client, org, sub, f"{supplier}/reviews", review()).status_code == 201
+    url = f"/api/v1/orgs/{org}/locale"
+    assert client.put(url, json=spanish, headers=auth(subs["owner"])).status_code == 200
+    for sub in (subs["owner"], subs["ana"]):
+        assert post(client, org, sub, f"{supplier}/reviews", review()).status_code == 201
+    with superuser.begin() as conn:
+        found = conn.scalars(
+            text("SELECT statement FROM evidence_statements WHERE organization_id = :o"),
+            {"o": org},
+        ).all()
+    assert "@" not in "".join(found)
+    assert len(found) == 4
+    for words in (
+        "; recorded by someone who gave no name (owner).",
+        "; recorded by Ana {Ruiz} (admin).",
+        "; registrado por alguien que no puso su nombre (propietario).",
+        "; registrado por Ana {Ruiz} (administrador).",
+    ):
+        assert sum(words in statement for statement in found) == 1, words
+
+
 def test_what_falls_due(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session]
 ) -> None:

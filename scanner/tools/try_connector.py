@@ -24,7 +24,7 @@ from atesta_core.connectors.definition import Definition, check_credential, chec
 from atesta_core.ocsf import OcsfError, parse_findings
 from atesta_scanner.definitions import read_definitions
 from atesta_scanner.exits import ExitCode
-from atesta_scanner.run import CONNECTOR_FILE, VERIFICATION_FILE
+from atesta_scanner.run import CONNECTOR_FILE, EMPTY_FILE, VERIFICATION_FILE
 
 CATALOG = Path(__file__).resolve().parents[2] / "catalog" / "connectors"
 TIMEOUT_SECONDS = 1800
@@ -87,11 +87,13 @@ def _show(definition: Definition, out: Path, code: int) -> bool:
     except OcsfError as error:
         print(f"output: {error}")
         return False
+    listed = out / EMPTY_FILE
+    empty = json.loads(listed.read_text()) if listed.exists() else []
     counts = Counter((finding.check_id, finding.status) for finding in findings)
     for check in definition.check_ids:
         found = {status: n for (name, status), n in counts.items() if name == check}
         told = ", ".join(f"{found[s]} {word}" for s, word in WORDS.items() if s in found)
-        print(f"{check}: {told or 'no result'}")
+        print(f"{check}: {told or ('nothing to check' if check in empty else 'no result')}")
     return bool(result["verdict"] == "ok")
 
 

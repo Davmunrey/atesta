@@ -68,9 +68,12 @@ tofu apply identity.plan
 
 ## 5. Images
 
-Six images, in a private registry inside the EU or in GitHub's. From a clean checkout of `main`:
+Six images, in a private registry inside the EU or in GitHub's. From a clean checkout of `main`.
+For production the first line has to pass: it checks the legal identity and the data on the public site. While
+it fails, build for staging only.
 
 ```bash
+pnpm --dir apps/web check-legal && pnpm --dir apps/web check-landing
 pnpm --dir apps/web build && pnpm --dir apps/operator-web build
 docker build -f apps/Dockerfile.web -t <registry>/web:<commit> .
 for target in api worker operator; do docker build -f apps/Dockerfile --target $target -t <registry>/$target:<commit> .; done

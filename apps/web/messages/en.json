@@ -1027,7 +1027,8 @@
       "fail": "Observed failure",
       "pass": "Check passed",
       "manual": "Manual review",
-      "not_evaluated": "Not evaluated"
+      "not_evaluated": "Not evaluated",
+      "nothing_to_check": "Nothing to check"
     },
     "meaning": {
       "fail": "The recorded assessment contains at least one failed control. Inspect the configuration that produced the result.",

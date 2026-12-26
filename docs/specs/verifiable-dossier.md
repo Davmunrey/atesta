@@ -18,7 +18,8 @@ line on the way. They ask for access, for screenshots, or take it on trust.
   - **applicability:** the counts and the statement of applicability, for a reader who should not see
     incidents, risks or suppliers. The copy says that it is an extract.
 - [x] **Only what the page shows.** The file is built from a closed list of fields. It names whoever assessed,
-  reviewed or added a piece, as the page does (issue #812). No user id, no
+  reviewed or added a piece, as the page does (issue #812). The evidence that Grulla writes itself names people the
+  same way, by name and role and never by email (issue #851); what was recorded before stays as it was. No user id, no
   internal note, no link or contact that the page leaves out. A test compares the list with what the page reads.
 - [x] **Signed in a published standard:** JSON Web Signature (RFC 7515), ES256. The public keys are at
   `GET /api/v1/dossier-copy-keys`, so any JOSE library checks a copy without Atesta's page.

@@ -16,10 +16,10 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.deps import Member, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
-from atesta_api.modules.identity.org_profile import outgoing_language
+from atesta_api.modules.identity.org_profile import authors, outgoing_language
 from atesta_api.platform.audit import AuditEvent
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Language
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/orgs/{org_id}/activity")  # mounted under /v1 by routes.py
 LATEST = 50
@@ -91,9 +91,15 @@ def signer(
     session: Session, organization_id: uuid.UUID, user_id: uuid.UUID
 ) -> tuple[str, Language]:
     """Who a record is written in the name of, and the language of what the organization shows
-    outside: an auditor reads the record in its dossier (english-only spec)."""
-    email = session.scalars(select(User.email).where(User.id == user_id)).one()
-    return email, outgoing_language(session, organization_id)
+    outside: an auditor reads the record in its dossier (english-only spec). By name and role, as
+    the dossier names everyone, and never by email."""
+    lang = outgoing_language(session, organization_id)
+    person = authors(session, organization_id, [user_id])[user_id]
+    if person.role is None:
+        raise LookupError("whoever records something is a member")
+    role = words(lang, f"people.{person.role.value}")
+    text = words(lang, "people.named" if person.name else "people.unnamed")
+    return text.format(name=person.name, role=role), lang
 
 
 def current_emails(session: Session, user_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, str]:

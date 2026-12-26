@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 from atesta_api.modules.identity.api import ContextReason, enter_org_context
+from atesta_api.modules.scanning import ingest as ingest_module
 from atesta_api.modules.scanning.api import (
     SNAPSHOT_TASK,
     FixtureRunner,
@@ -300,6 +301,25 @@ def test_a_check_with_two_resources_is_one_result(tx: Session, store: LocalScanS
         tx, "scan_check_results", scan_id
     )
     assert scan_row(tx, scan_id)["evaluated_checks"] == 5
+
+
+@pytest.mark.parametrize(
+    "empty", [b"{", b"{}", b"[1]", b'["entra_admin_users_mfa_enabled"]', b'["unknown"]']
+)
+def test_a_list_of_empty_checks_that_does_not_fit_rejects_the_scan(
+    tx: Session, store: LocalScanStore, monkeypatch: pytest.MonkeyPatch, empty: bytes
+) -> None:
+    monkeypatch.setattr(ingest_module, "ATESTA", "prowler")
+    output = (FIXTURES / "m365" / "scan.ocsf.json").read_bytes()
+    scan = written(tx, store, {"prowler.ocsf.json": output, "empty.json": empty})
+    assert ingest(tx, store, scan) == "failed"
+    assert_rejected(tx, store, scan, "scanning.output_invalid")
+
+
+def test_prowlers_output_never_says_what_was_empty(tx: Session, store: LocalScanStore) -> None:
+    output = (FIXTURES / "m365" / "scan.ocsf.json").read_bytes()
+    scan = written(tx, store, {"prowler.ocsf.json": output, "empty.json": b'["unknown"]'})
+    assert ingest(tx, store, scan) in ("succeeded", "partial")
 
 
 def test_a_manifest_without_the_ocsf_output_rejects_the_scan(

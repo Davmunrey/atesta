@@ -13226,7 +13226,7 @@ export interface components {
             unit: string;
         };
         /** @enum {string} */
-        Observation: "pass" | "fail" | "manual" | "not_evaluated";
+        Observation: "pass" | "fail" | "manual" | "not_evaluated" | "nothing_to_check";
         /** Offer */
         Offer: {
             /** Access Expires On */

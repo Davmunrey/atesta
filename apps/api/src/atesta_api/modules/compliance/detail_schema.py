@@ -17,7 +17,7 @@ from atesta_api.modules.compliance.overview import SnapshotSummary
 from atesta_api.modules.compliance.reviews import ReviewOut
 
 type RecordedStatus = Literal["pass", "fail", "manual", "not_applicable"]
-type Observation = Literal["pass", "fail", "manual", "not_evaluated"]
+type Observation = Literal["pass", "fail", "manual", "not_evaluated", "nothing_to_check"]
 
 
 class CheckReference(BaseModel):

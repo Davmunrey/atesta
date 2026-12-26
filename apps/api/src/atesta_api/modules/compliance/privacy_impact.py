@@ -250,7 +250,7 @@ def decide_impact(
         ImpactDecision(organization_id=org, recorded_by=member.user_id, **body.model_dump())
     )
     session.flush()
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
 
     def say(key: str, **values: object) -> str:
         return words(lang, f"privacy.{key}").format(**values)
@@ -269,7 +269,7 @@ def decide_impact(
                     name=row.version.name,
                     outcome=say(f"impact_outcome.{body.outcome}"),
                     date=body.decided_on.isoformat(),
-                    email=email,
+                    who=who,
                 ),
                 say("impact_risks", total=len(remaining), high=remaining.count("high")),
                 say("reasons", text=body.reasoning),

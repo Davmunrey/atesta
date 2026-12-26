@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import datetime
 from typing import Annotated, cast
 
-from atesta_core.controls import control_status
+from atesta_core.controls import NOTHING_TO_CHECK, control_status
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
@@ -57,6 +57,8 @@ _RECORDED = {"pass", "fail", "manual", "not_applicable"}
 def _observation(values: list[str]) -> Observation | None:
     if not values:
         return None
+    if set(values) == {NOTHING_TO_CHECK}:
+        return "nothing_to_check"
     value = control_status(values)
     return cast(Observation, value.value if value else "not_evaluated")
 

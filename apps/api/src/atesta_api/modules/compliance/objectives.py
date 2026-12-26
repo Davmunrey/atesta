@@ -514,7 +514,7 @@ def record_measurement(
     return _out(session, org, objective_id)
 
 
-def _statement(lang: Language, row: ObjectiveSummary, body: ObjectiveCloseIn, email: str) -> str:
+def _statement(lang: Language, row: ObjectiveSummary, body: ObjectiveCloseIn, who: str) -> str:
     def say(key: str, **values: object) -> str:
         return words(lang, f"objectives.{key}").format(**values)
 
@@ -523,7 +523,7 @@ def _statement(lang: Language, row: ObjectiveSummary, body: ObjectiveCloseIn, em
         return shown.replace(".", ",") if lang == "es" else shown
 
     parts = [
-        say(f"closed.{body.outcome}", title=row.title, date=local_today().isoformat(), email=email),
+        say(f"closed.{body.outcome}", title=row.title, date=local_today().isoformat(), who=who),
         say(
             f"target.{row.direction}",
             indicator=row.indicator,
@@ -551,7 +551,7 @@ def close_objective(
     plan = {k: getattr(row.plan, k) for k in _PLAN}
     _add_version(session, member, objective_id, plan, body.outcome, body.note)
     if body.outcome != "dropped":
-        email, lang = signer(session, member.organization_id, member.user_id)
+        who, lang = signer(session, member.organization_id, member.user_id)
         summary = _summary(row)
         record_attestation(
             session,
@@ -559,7 +559,7 @@ def close_objective(
             author=member.user_id,
             control_key=GOVERNANCE_CONTROL,
             title=words(lang, "objectives.title").format(title=summary.title),
-            statement=_statement(lang, summary, body, email),
+            statement=_statement(lang, summary, body, who),
         )
     _record(session, member, objective_id, "closed", outcome=body.outcome)
     return _out(session, org, objective_id)

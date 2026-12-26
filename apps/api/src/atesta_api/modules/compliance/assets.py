@@ -314,13 +314,13 @@ def review_inventory(
     )
     session.add(review)
     session.flush()
-    email, lang = author(session, member)
+    who, lang = author(session, member)
     statement = words(lang, "assets.reviewed").format(
         reviewer=body.reviewer_name,
         date=body.reviewed_on.isoformat(),
         in_use=len(assets),
         unowned=unowned,
-        email=email,
+        who=who,
     )
     record_attestation(
         session,

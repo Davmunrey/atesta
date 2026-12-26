@@ -716,7 +716,7 @@ def withdraw_document(
     return _out(session, member.organization_id, supplier_id)
 
 
-def _statement(lang: Language, summary: SupplierSummary, body: SupplierReviewIn, email: str) -> str:
+def _statement(lang: Language, summary: SupplierSummary, body: SupplierReviewIn, who: str) -> str:
     def say(key: str, **values: object) -> str:
         return words(lang, f"suppliers.{key}").format(**values)
 
@@ -728,7 +728,7 @@ def _statement(lang: Language, summary: SupplierSummary, body: SupplierReviewIn,
             criticality=say(f"criticality.{summary.criticality}"),
             outcome=say(f"outcome.{body.outcome}"),
             date=body.reviewed_on.isoformat(),
-            email=email,
+            who=who,
         ),
         say("impact", text=body.impact),
     ]
@@ -758,8 +758,8 @@ def record_review(
     )
     session.add(review)
     session.flush()
-    email, lang = author(session, member)
-    statement = _statement(lang, _summary(row, local_today()), body, email)
+    who, lang = author(session, member)
+    statement = _statement(lang, _summary(row, local_today()), body, who)
     record_attestation(
         session,
         organization_id=org,

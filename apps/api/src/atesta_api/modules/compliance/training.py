@@ -620,7 +620,7 @@ def close_campaign(
     )
     session.refresh(campaign)
     detail = _detail(session, member, campaign)
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
     record_attestation(
         session,
         organization_id=org,
@@ -631,7 +631,7 @@ def close_campaign(
             title=campaign.title,
             count=detail.acknowledged,
             date=local_day(now).isoformat(),
-            email=email,
+            who=who,
         )
         + _closing_words(session, campaign, detail, lang),
         reference_url=campaign.material_url,

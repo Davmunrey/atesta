@@ -835,7 +835,7 @@ def _closing_statement(
     incident: Incident,
     state: IncidentOut,
     at: datetime,
-    email: str,
+    who: str,
     breach: IncidentBreach | None,
     named: Mapping[str, SituationOut],
 ) -> str:
@@ -844,7 +844,7 @@ def _closing_statement(
             title=incident.title,
             aware=incident.aware_at.isoformat(timespec="minutes"),
             date=at.isoformat(timespec="minutes"),
-            email=email,
+            who=who,
         )
     ]
     for update in state.updates:
@@ -950,7 +950,7 @@ def add_incident_update(
     after = _out(incident, updates, defs, breach, dropped)
     if body.kind == "closed":
         named = {s.ref: s for s in situations(session)}
-        email, lang = signer(session, org, author)
+        who, lang = signer(session, org, author)
         record_attestation(
             session,
             organization_id=org,
@@ -958,7 +958,7 @@ def add_incident_update(
             control_key=INCIDENT_CONTROL,
             title=words(lang, "routines.incident_title").format(title=incident.title),
             statement=_closing_statement(
-                lang, incident, after, update.recorded_at, email, breach, named
+                lang, incident, after, update.recorded_at, who, breach, named
             ),
         )
     record(

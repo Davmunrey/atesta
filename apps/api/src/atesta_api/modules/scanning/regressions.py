@@ -9,7 +9,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
-from atesta_core.controls import CheckKey, control_results
+from atesta_core.controls import NOTHING_TO_CHECK, CheckKey, control_results
 from atesta_core.coverage import EXCLUSION_REASONS
 from atesta_core.scoring import Status
 from sqlalchemy import func, select
@@ -68,27 +68,34 @@ def _conclusive(session: Session, org: uuid.UUID) -> Results:
         )
     )
     found: Results = {(c, engine, check): status for c, engine, check, status in rows}
-    unseen = {k for k, status in found.items() if status == UNSEEN}
-    if unseen:
-        earlier = session.execute(
-            select(*key, result.status)
-            .join(Scan, Scan.id == result.scan_id)
-            .where(
-                Scan.organization_id == org,
-                Scan.ingested_at.is_not(None),
-                Scan.connection_id.in_({c for c, _, _ in unseen}),
-                result.check_id.in_({check for _, _, check in unseen}),
-                result.status != UNSEEN,
-            )
-            .ext(distinct_on(*key))
-            .order_by(*key, Scan.ingested_at.desc(), Scan.id.desc())
+    return found | _earlier(session, org, found, UNSEEN)
+
+
+def _earlier(session: Session, org: uuid.UUID, found: Results, *skipped: str) -> Results:
+    """For the checks that now say one of `skipped`, the last thing they said that is not."""
+    unseen = {k for k, status in found.items() if status in skipped}
+    if not unseen:
+        return {}
+    result = ScanCheckResult
+    key = (Scan.connection_id, result.engine, result.check_id)
+    rows = session.execute(
+        select(*key, result.status)
+        .join(Scan, Scan.id == result.scan_id)
+        .where(
+            Scan.organization_id == org,
+            Scan.ingested_at.is_not(None),
+            Scan.connection_id.in_({c for c, _, _ in unseen}),
+            result.check_id.in_({check for _, _, check in unseen}),
+            result.status.not_in(skipped),
         )
-        found |= {
-            (c, engine, check): status
-            for c, engine, check, status in earlier
-            if (c, engine, check) in unseen
-        }
-    return found
+        .ext(distinct_on(*key))
+        .order_by(*key, Scan.ingested_at.desc(), Scan.id.desc())
+    )
+    return {
+        (c, engine, check): status
+        for c, engine, check, status in rows
+        if (c, engine, check) in unseen
+    }
 
 
 def _controls(checks: Mapping[str, Iterable[CheckKey]], results: Results) -> dict[str, Status]:
@@ -106,6 +113,10 @@ class Comparison:
         session.execute(select(func.pg_advisory_xact_lock(key)))
         self.checks = active_control_checks(session)
         self.before = _conclusive(session, self.org)
+        # An empty list held nothing wrong: what a check that had a result finds after it is new.
+        emptied = {k: s for k, s in self.before.items() if s == NOTHING_TO_CHECK}
+        had = _earlier(session, self.org, emptied, UNSEEN, NOTHING_TO_CHECK)
+        self.before |= dict.fromkeys(had, "pass")
 
     def finish(self) -> None:
         after = _conclusive(self.session, self.org)
@@ -177,7 +188,10 @@ class Comparison:
 
     def _close(self, now: Mapping[str, Status], after: Results) -> None:
         ended = ended_connection_ids(self.session, self.org)
-        measured = {(engine, check) for _, engine, check in after}
+        # A check with nothing left to look at measures nothing: what it found is gone.
+        measured = {
+            (engine, check) for (_, engine, check), s in after.items() if s != NOTHING_TO_CHECK
+        }
         rows = self.session.execute(
             select(ControlRegression, Scan.connection_id)
             .join(Scan, Scan.id == ControlRegression.scan_id)

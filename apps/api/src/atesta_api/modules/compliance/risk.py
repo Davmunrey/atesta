@@ -826,7 +826,7 @@ def accept_residual_risk(
     analysis.approved_by = member.user_id
     analysis.approved_at = datetime.now(UTC)
     session.flush()
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
     method = methods()[analysis.method]
     levels = ", ".join(
         f"{(term.en if lang == 'en' else term.es).lower()} {before.residual[term.key]}"
@@ -848,7 +848,7 @@ def accept_residual_risk(
             approver=body.approver_name,
             date=body.accepted_on.isoformat(),
             review=body.review_on.isoformat(),
-            email=email,
+            who=who,
         ),
     )
     _audit(session, member, analysis_id, "accepted", threats=before.threats)

@@ -113,3 +113,26 @@ def test_silent_services_are_expected_services_with_no_finding_at_all() -> None:
     # silent only through its non-excluded check; defenderxdr is fully excluded, so not expected.
     assert silent_services(results) == ["sharepoint", "teams"]
     assert silent_services(coverage(M365, LISTED, EXCLUDED)) == []
+
+
+def test_a_check_said_to_be_empty_is_not_a_pass_and_not_a_failed_read() -> None:
+    check = "exchange_transport_rules_whitelist_disabled"
+    results = coverage(M365, LISTED, EXCLUDED, [check])
+    assert result(check, "nothing_to_check") in results
+    assert len(results) == len(LISTED)
+    # The service answered, so it is not silent.
+    [only] = coverage([], ["dns_zones_signed"], {}, ["dns_zones_signed"])
+    assert (only.evaluated, silent_services([only])) == (True, [])
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        "entra_admin_users_mfa_enabled",  # it has findings
+        "teams_external_users_cannot_start_conversations",  # excluded
+        "unknown_check",
+    ],
+)
+def test_an_empty_check_that_does_not_fit_rejects_the_output(wrong: str) -> None:
+    with pytest.raises(UnexpectedCheckError):
+        coverage(M365, LISTED, EXCLUDED, [wrong])

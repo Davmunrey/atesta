@@ -567,7 +567,7 @@ def confirm_processing_register(
         raise _error(409, "compliance.privacy_register_empty")
     session.add(PrivacyReview(organization_id=org, recorded_by=member.user_id, **body.model_dump()))
     session.flush()
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
 
     def say(key: str, **values: object) -> str:
         return words(lang, f"privacy.{key}").format(**values)
@@ -576,7 +576,7 @@ def confirm_processing_register(
         say(
             "confirmed",
             date=body.reviewed_on.isoformat(),
-            email=email,
+            who=who,
             activities=len(current),
             incomplete=sum(bool(r.missing) for r in current),
         )

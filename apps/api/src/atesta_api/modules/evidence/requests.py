@@ -298,7 +298,7 @@ def accept_evidence_answer(request_id: uuid.UUID, member: Contributor, session: 
         raise _error(409, "evidence.request_unanswered")
     if not control_is_visible(session, row.control_key):  # recorded, it would show nowhere
         raise _error(404, "evidence.control_not_found")
-    email, lang = signer(session, org, member.user_id)
+    who, lang = signer(session, org, member.user_id)
     evidence_id = record_attestation(
         session,
         organization_id=org,
@@ -309,7 +309,7 @@ def accept_evidence_answer(request_id: uuid.UUID, member: Contributor, session: 
             name=answer.full_name,
             email=answer.email,
             date=local_day(answer.answered_at).isoformat(),
-            by=email,
+            by=who,
             answer=answer.statement,
         ),
         reference_url=answer.reference_url,

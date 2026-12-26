@@ -9,6 +9,7 @@ codes, never values from it (rule 2).
 """
 
 import hashlib
+import json
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
@@ -24,11 +25,11 @@ from atesta_api.modules.compliance.api import active_control_checks
 from atesta_api.modules.connections.api import scan_target
 from atesta_api.modules.evidence.api import ScanOutputFile, register_scan_output
 from atesta_api.modules.notifications.api import queue_event
-from atesta_api.modules.scanning.engines import excluded_checks, listed_checks, output_file
+from atesta_api.modules.scanning.engines import ATESTA, excluded_checks, listed_checks, output_file
 from atesta_api.modules.scanning.error_codes import OUTPUT_INVALID, TENANT_MISMATCH
 from atesta_api.modules.scanning.models import Finding, Scan, ScanCheckResult
 from atesta_api.modules.scanning.regressions import Comparison
-from atesta_api.modules.scanning.runners import MANIFEST_FILE, ScanStore
+from atesta_api.modules.scanning.runners import EMPTY_FILE, MANIFEST_FILE, ScanStore
 from atesta_api.platform.audit import record
 from atesta_api.platform.queue import defer
 
@@ -42,8 +43,9 @@ class ScanNotFoundError(LookupError):
 
 def _read_output(
     scan: Scan, store: ScanStore, max_bytes: int
-) -> tuple[list[ScanOutputFile], list[OcsfFinding]]:
-    """The verified manifest and OCSF file, and the findings parsed from that file."""
+) -> tuple[list[ScanOutputFile], list[OcsfFinding], list[str]]:
+    """The verified manifest and output files, the findings, and the checks with nothing to look
+    at. Only a connector definition's run says the last: Prowler's output does not (#810)."""
     prefix = scan.output_prefix
     if prefix is None:
         raise ManifestError("collected scan has no output prefix")
@@ -55,13 +57,27 @@ def _read_output(
     if ocsf not in files:
         raise ManifestError("manifest does not list the OCSF output")
     kept = [(MANIFEST_FILE, manifest), (ocsf, files[ocsf])]
+    empty: list[str] = []
+    if scan.engine == ATESTA and EMPTY_FILE in files:  # a cloud's run has none
+        kept.append((EMPTY_FILE, files[EMPTY_FILE]))
+        empty = _check_ids(files[EMPTY_FILE])
     outputs = [
         ScanOutputFile(
             prefix + name, hashlib.sha256(data).hexdigest(), len(data), "application/json"
         )
         for name, data in kept
     ]
-    return outputs, parse_findings(files[ocsf])
+    return outputs, parse_findings(files[ocsf]), empty
+
+
+def _check_ids(data: bytes) -> list[str]:
+    try:
+        ids = json.loads(data)
+    except (ValueError, RecursionError):
+        raise ManifestError("the list of empty checks is not JSON") from None
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        raise ManifestError("the list of empty checks is malformed")
+    return ids
 
 
 def _register_evidence(
@@ -129,9 +145,9 @@ def ingest_scan(
     if scan.status != "collected":  # ingested_at is set with the terminal status, never alone
         return scan.status
     try:
-        outputs, findings = _read_output(scan, store, max_bytes)
+        outputs, findings, empty = _read_output(scan, store, max_bytes)
         pin_tenant(findings, scan.provider, tenant)
-        results = coverage(findings, listed, excluded)
+        results = coverage(findings, listed, excluded, empty)
     except TenantMismatchError:
         return _reject(session, scan, TENANT_MISMATCH)
     except (FileNotFoundError, ManifestError, OcsfError, UnexpectedCheckError):

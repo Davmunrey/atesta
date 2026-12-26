@@ -13,7 +13,7 @@ latest scan, so recorded history is never rewritten.
 import uuid
 from datetime import datetime
 
-from atesta_core.controls import control_results
+from atesta_core.controls import NOTHING_TO_CHECK, control_results
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
@@ -103,15 +103,18 @@ def current_check_results(
 
 def latest_check_dates(session: Session, scan_id: uuid.UUID) -> dict[tuple[str, str], datetime]:
     """When each of those results was observed, by (engine, check_id): with several connections,
-    the oldest one, because the check says no more than that."""
+    the oldest one, because the check says no more than that. One with nothing to look at saw
+    nothing, so its date counts only when no other connection has a result."""
     scan = _ingested(session, scan_id)
     if scan is None:
         return {}
+    oldest = func.min(func.coalesce(Scan.finished_at, Scan.ingested_at))
+    looked = ScanCheckResult.status != NOTHING_TO_CHECK
     rows = session.execute(
         select(
             ScanCheckResult.engine,
             ScanCheckResult.check_id,
-            func.min(func.coalesce(Scan.finished_at, Scan.ingested_at)),
+            func.coalesce(oldest.filter(looked), oldest),
         )
         .join(
             Scan,

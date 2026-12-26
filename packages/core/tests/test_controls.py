@@ -20,6 +20,11 @@ P = "prowler"
         (["pass", "not_evaluated"], None),
         (["manual", "not_evaluated"], None),
         ([], None),
+        # An empty list, read whole, is out of scope: it neither passes nor hides the rest (#810).
+        (["pass", "nothing_to_check"], Status.PASS),
+        (["fail", "nothing_to_check"], Status.FAIL),
+        (["not_evaluated", "nothing_to_check"], None),
+        (["nothing_to_check"], None),
     ],
 )
 def test_control_status(statuses: list[str], expected: Status | None) -> None:

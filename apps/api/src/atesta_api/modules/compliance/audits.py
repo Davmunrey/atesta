@@ -788,9 +788,7 @@ def check_finding(
     return _out(session, org, audit_id)
 
 
-def _statement(
-    lang: Language, summary: InternalAuditSummary, body: AuditReportIn, email: str
-) -> str:
+def _statement(lang: Language, summary: InternalAuditSummary, body: AuditReportIn, who: str) -> str:
     def say(key: str, **values: object) -> str:
         return words(lang, f"internal_audits.{key}").format(**values)
 
@@ -800,7 +798,7 @@ def _statement(
                 "concluded",
                 title=summary.title,
                 date=body.finished_on.isoformat(),
-                email=email,
+                who=who,
             ),
             say("scope", text=summary.scope),
             say("criteria", text=summary.criteria),
@@ -820,14 +818,14 @@ def _attest(
     session: Session, member: Member, summary: InternalAuditSummary, body: AuditReportIn
 ) -> None:
     """Only an internal audit is evidence: an external one is not what the control asks for."""
-    email, lang = signer(session, member.organization_id, member.user_id)
+    who, lang = signer(session, member.organization_id, member.user_id)
     record_attestation(
         session,
         organization_id=member.organization_id,
         author=member.user_id,
         control_key=AUDIT_CONTROL,
         title=words(lang, "internal_audits.title").format(title=summary.title),
-        statement=_statement(lang, summary, body, email),
+        statement=_statement(lang, summary, body, who),
         reference_url=body.report_url,
     )
 
