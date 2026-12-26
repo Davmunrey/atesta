@@ -29,6 +29,7 @@ it("asks for the exact name before requesting closure", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Close the organization" }));
   const panel = within(screen.getByRole("dialog", { name: "Close and erase" }));
   expect(panel.getByText(/Closing the organization erases its data and files 30 days later/)).toBeTruthy();
+  expect(panel.getByText(/Encrypted copies of the database .* within 8 weeks/)).toBeTruthy(); // #877
   const close = panel.getByRole("button", { name: "Close the organization" }) as HTMLButtonElement;
   const input = screen.getByLabelText("Type “Synthetic Team” to confirm");
   fireEvent.change(input, { target: { value: "synthetic team" } });

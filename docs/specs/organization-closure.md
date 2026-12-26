@@ -60,7 +60,8 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 - Raw scan outputs in the export: their results are in the database, which the JSON holds.
 - Keeping data that a law requires, or blocking it while liabilities may arise (LOPDGDD art. 33.3 and 33.4): a legal review decides if any applies before the first customer.
 - Queue jobs: they hold ids only and expire on their own.
-- Backups: they age out under the retention policy, which the DPA states.
+- Editing the backups: the last copy made before an erasure is gone within 8 weeks. The page that closes the organization and the
+  certificate say so (#877), and a test compares them with the configuration (`infra/tests/test_ovh_servers.py`).
 - Self-service erasure without an operator.
 
 ## Test plan

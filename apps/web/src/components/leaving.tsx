@@ -90,6 +90,7 @@ export function LeaveAtesta({ org }: { org: Membership }) {
     </div></SidePanel> : null}
     {asking === "close" && !closing ? <SidePanel title={t("closeTitle")} onClose={() => setAsking(null)}><div className="grid gap-4">
       <p>{t("closeHelp")}</p>
+      <p>{t("closeCopies")}</p>
       <p>{t("closeMail")}</p>
       <form className="grid justify-items-start gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(typed, { onSuccess: () => { setAsking(null); setTyped(""); } }); }}>
         <span className="flex flex-col gap-1">

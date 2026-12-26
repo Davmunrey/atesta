@@ -1813,6 +1813,7 @@
       "dates": "A pause does not change your plan, the date your trial ends or a closure under way."
     },
     "closeWhat": "You take your data and we erase it 30 days later. Until then you can cancel.",
+    "closeCopies": "Encrypted copies of the database made before the erasure cannot be edited. The last ones are gone within 8 weeks of it, and until then they are used only to recover the service.",
     "closeMail": "Owners get an email now, another a week before and another the day before. At the end, a certificate of erasure.",
     "languageTitle": "Language of documents",
     "languageHelp": "What your employees, auditors and clients read: dossiers, policies, training, the email that assigns work, and answers to questionnaires. You can choose the other language for a single document. What is already recorded does not change. Grulla itself is in English.",

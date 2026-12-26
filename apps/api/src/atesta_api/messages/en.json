@@ -393,11 +393,11 @@
       "org": "Organization: {org}",
       "requested": "Closure requested: {requested}",
       "erased": "Deleted: {erased}",
-      "confirmed": "Confirmed that nothing is left: {confirmed}",
+      "confirmed": "Confirmed that nothing is left in the service: {confirmed}",
       "rows": "Records deleted: {rows}",
       "files": "Files deleted, with every version: {files}",
       "receipt": "Receipt number: {receipt}",
-      "backups": "Backups are not edited: they expire within the period stated in the contract.",
+      "backups": "Encrypted copies of the database made before the deletion cannot be edited. The last ones are gone within 8 weeks of it, and until then they are used only to recover the service. If one had to be used, this data would be deleted again. We also keep the receipt, a log of what our team did and, for a year at most, server logs with IP addresses. None of them holds your records or files.",
       "keep": "Keep this email: it is what you can show if anyone asks about this data.",
       "why": "You receive this email because you were an owner of {org} in Grulla. We kept your address only to send it. If you have questions, write to {email} with the receipt number."
     },
