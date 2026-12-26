@@ -44,7 +44,8 @@ node .claude/skills/verify/flows.mts
 
 1. A measure is assessed in the page, survives a reload, and reaches the dossier and the CSV.
 2. A record made in its page reaches what falls due, the report and the dossier, and settles when done.
-3. A copy of the dossier is checked by someone with no account, and a changed one is caught.
+3. A copy of the dossier, alone or in one ZIP with its documents, is checked by someone with no account, and a
+   changed one is caught.
 4. Evidence asked for by link is answered without an account, and counts only once a person accepts it.
 5. A signed-in member of another organization reads nothing of this one.
 6. A write sent from another origin is refused and stores nothing.

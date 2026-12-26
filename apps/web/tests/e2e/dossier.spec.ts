@@ -12,7 +12,7 @@ test("the auditor dossier reads well on a phone and a laptop", async ({ page }) 
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización del dossier");
   const org = new URL(page.url()).searchParams.get("org")!;
-  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/dossier", (route) => route.fulfill({ json: dossier }));
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/dossier?*", (route) => route.fulfill({ json: dossier }));
   await page.goto(`/app/dossier?org=${org}&framework=synthetic_alpha`);
   await expect(page.getByRole("heading", { name: "Management summary" })).toBeVisible();
   await expect(page.getByText("1 policy not approved")).toBeVisible();

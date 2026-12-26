@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { type Dossier, useDossier } from "@/lib/api/dossier";
+import { type Dossier, type Months, PERIODS, useDossier } from "@/lib/api/dossier";
 import { type EvidenceGroup, doubts, evidenceGroups, hasRow, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { AskQuestion } from "./audit-questions";
@@ -34,7 +34,8 @@ const measureId = (code: string) => `dossier-measure-${code}`;
 export function DossierView({ org, frameworkKey }: { org: Membership; frameworkKey: string }) {
   const t = useTranslations("dossier");
   const brand = useBrand(org.organization_id); // the cover carries it, so printing waits for it
-  const query = useDossier(org.organization_id, frameworkKey);
+  const [months, setMonths] = useState<Months>(12);
+  const query = useDossier(org.organization_id, frameworkKey, months);
   const o = useTranslations("outgoing");
   const [chosen, setChosen] = useState<OutgoingLanguage | null>(null);
   const language = chosen ?? org.organization_locale ?? "en";
@@ -51,16 +52,26 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
       <PageHeader crumbs={[...crumbs, { label: d.framework_name, href: orgFramework(org.organization_id, frameworkKey) }, { label: t("title") }]}
         title={t("title")} help={t("intro")}
         actions={<><LanguageSelect label={o("document")} value={language} onChange={setChosen} />
-          <button type="button" className="button-primary" onClick={() => window.print()} disabled={brand.isPending}>{t("print")}</button>
-          <InLanguage language={language}><DownloadDossier d={d} org={org} /></InLanguage>
-          <VerifiableCopies org={org} language={language} frameworkKey={frameworkKey} frameworkName={d.framework_name} /></>} />
+          <PeriodSelect value={months} onChange={setMonths} />
+          <button type="button" className="button-primary" onClick={() => window.print()} disabled={brand.isPending || query.isPlaceholderData}>{t("print")}</button>
+          <InLanguage language={language}><DownloadDossier d={d} org={org} waiting={query.isPlaceholderData} /></InLanguage>
+          <VerifiableCopies org={org} language={language} frameworkKey={frameworkKey} frameworkName={d.framework_name} months={months} /></>} />
     </div>} />;
 }
 
+/** How far back the readings of the automated controls go (auditor-package spec). */
+function PeriodSelect({ value, onChange }: { value: Months; onChange: (months: Months) => void }) {
+  const t = useTranslations("dossier");
+  const id = useId();
+  return <span className="document-language"><label htmlFor={id}>{t("periodChoice")}</label>
+    <select id={id} className="field" value={value} onChange={(e) => onChange(PERIODS.find((m) => String(m) === e.target.value) ?? 12)}>
+      {PERIODS.map((m) => <option key={m} value={m}>{t("lastMonths", { months: m })}</option>)}</select></span>;
+}
+
 /** The file is written in the document's language, and its button stays in Grulla's. */
-function DownloadDossier({ d, org }: { d: Dossier; org: Membership }) {
+function DownloadDossier({ d, org, waiting }: { d: Dossier; org: Membership; waiting: boolean }) {
   const describe = useDossierDocument();
-  return <InLanguage language="en"><DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} /></InLanguage>;
+  return <InLanguage language="en"><DownloadDocument orgId={org.organization_id} waiting={waiting} describe={() => describe(d, org.organization_name)} /></InLanguage>;
 }
 
 /** The part of a dossier that a verifiable copy of the statement of applicability holds. */
@@ -81,7 +92,7 @@ export function DossierDocument({ d, language, organization, prepared, ask, tool
         <Cover d={d} organization={organization} prepared={prepared} />
         {isWhole(d) ? <Summary d={d} /> : <Counts d={d} />}
         <Applicability d={d} linked={new Set(groups.flatMap((g) => g.requirements.map((r) => r.code)))} />
-        {isWhole(d) ? <><Evidence groups={groups} ask={ask} /><Samples d={d} /><Routines d={d} /></> : null}
+        {isWhole(d) ? <><Evidence groups={groups} period={d.period} ask={ask} /><Samples d={d} /><Routines d={d} /></> : null}
         <Closing d={d} fingerprint={fingerprint} />
       </div>
     </div></InLanguage>
@@ -104,11 +115,13 @@ function Index({ groups, sections }: { groups: EvidenceGroup[]; sections: readon
 function Cover({ d, organization, prepared }: { d: Dossier | DossierExtract; organization: string; prepared: ReactNode }) {
   const t = useTranslations("dossier");
   const format = useFormatter();
+  const text = useDossierText();
   return <section className="dossier-section dossier-cover" aria-labelledby="dossier-cover">
     <h2 id="dossier-cover" className="page-title">{d.framework_name}</h2>
     <dl className="dossier-facts">
       <div><dt>{t("organization")}</dt><dd>{organization}</dd></div>
       <div><dt>{t("generated")}</dt><dd>{format.dateTime(new Date(d.generated_at), { dateStyle: "long", timeStyle: "short" })}</dd></div>
+      {isWhole(d) && d.period ? <div><dt>{t("period")}</dt><dd>{t("periodDates", { since: text.day(d.period.since, "long"), until: text.day(d.generated_at, "long") })}</dd></div> : null}
     </dl>
     {prepared}
     {isWhole(d) ? null : <p className="notice">{t("extract")}</p>}
@@ -138,8 +151,10 @@ function Summary({ d }: { d: Dossier }) {
   const pending = text.pending(routines);
   const overlap = text.overlap(d.summary);
   const support = text.support(d);
+  const period = text.period(d);
   return <Counts d={d}>
     {support ? <p>{support}</p> : null}
+    {period ? <p>{period}</p> : null}
     <h3>{t("review")}</h3>
     {review ? <p>{t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") })}<span className="block">{review.conclusions}</span>{overlap ? <span className="block">{overlap}</span> : null}</p>
       : <p className="text-muted">{t("noReview")}</p>}
@@ -184,7 +199,7 @@ export function MeasureLink({ code, label }: { code: string; label?: string }) {
 }
 
 /** One closed row per measure, and first the ones an auditor asks about: implemented with no evidence, or against their own review. */
-function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: string) => ReactNode }) {
+function Evidence({ groups, period, ask }: { groups: EvidenceGroup[]; period: Dossier["period"]; ask?: (code: string) => ReactNode }) {
   const t = useTranslations("dossier");
   const section = useRef<HTMLElement>(null);
   const shown = usePageShown();
@@ -205,12 +220,12 @@ function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: strin
     {groups.length > 0 ? <button type="button" className="dashboard-button dossier-open-all" aria-expanded={all} onClick={toggle}>{t(all ? "closeAll" : "openAll")}</button> : null}
     {groups.map((g) => <section key={g.id} className="dossier-group" aria-labelledby={g.id}>
       <h3 id={g.id}><span lang={g.lang}>{g.title}</span>{g.title === g.prefix ? null : <> <span className="requirement-code">{g.prefix}</span></>}</h3>
-      <div>{g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} action={ask?.(r.code)} />)}</div>
+      <div>{g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} period={period} action={ask?.(r.code)} />)}</div>
     </section>)}
   </section>;
 }
 
-function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode }) {
+function RequirementEvidence({ r, period, action }: { r: Requirement; period: Dossier["period"]; action?: ReactNode }) {
   const text = useDossierText();
   const translated = useLocale() !== "es" && r.title_en;
   const row = useRef<HTMLDetailsElement>(null);
@@ -221,7 +236,7 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
       <span className="dossier-pieces">{text.pieces(r)}</span><Icon name="chevron" size={16} /></summary>
     {assessed ? <p className="text-sm">{assessed}</p> : null}
     {r.expected_evidence ? <ExpectedEvidence evidence={r.expected_evidence} variant="print" /> : null}
-    {r.controls.map((c) => <ControlRecord key={c.key} c={c} />)}
+    {r.controls.map((c) => <ControlRecord key={c.key} c={c} period={period} />)}
     {action ? <InLanguage language="en"><div lang="en">{action}</div></InLanguage> : null}
   </details>;
 }
