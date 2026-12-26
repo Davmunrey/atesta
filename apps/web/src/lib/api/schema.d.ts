@@ -12300,6 +12300,7 @@ export interface components {
         };
         /** LawChangeOut */
         LawChangeOut: {
+            act_language: components["schemas"]["TitleLanguage"];
             /** Act Title */
             act_title: string;
             /** Act Url */
@@ -12327,6 +12328,7 @@ export interface components {
             reviews: components["schemas"]["LawChangeReviewOut"][];
             /** Title */
             title: string;
+            title_language: components["schemas"]["TitleLanguage"];
             /** Url */
             url: string;
         };
@@ -14585,7 +14587,7 @@ export interface components {
             microsoft: boolean;
         };
         /** @enum {string} */
-        ProvisionChange: "amended" | "added" | "repealed";
+        ProvisionChange: "amended" | "added" | "repealed" | "corrected";
         /** ProvisionOut */
         ProvisionOut: {
             change: components["schemas"]["ProvisionChange"];
@@ -17792,6 +17794,8 @@ export interface components {
             /** Threat */
             threat: string;
         };
+        /** @enum {string} */
+        TitleLanguage: "es" | "en";
         /** TokenIn */
         TokenIn: {
             /** Expires In Days */
@@ -18240,6 +18244,7 @@ export interface components {
             frameworks: string[];
             /** Title */
             title: string;
+            title_language: components["schemas"]["TitleLanguage"];
             /** Url */
             url: string;
         };

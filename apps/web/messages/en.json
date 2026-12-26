@@ -6709,9 +6709,9 @@
     "intro": "Which laws behind your frameworks have changed, in which provisions, and which of your measures may be affected.",
     "loading": "Loading…",
     "pending": "Changes to review",
-    "pendingHelp": "Read the text in the BOE, Spain’s official gazette, and record what your organization has decided.",
+    "pendingHelp": "Read the official text, which each title links to, and record what your organization has decided.",
     "watched": "Laws Grulla watches",
-    "watchedHelp": "Grulla checks the BOE, Spain’s official gazette, and a person reviews each change before you are told. Changes from before Grulla started watching come from a copy of the BOE’s data and have not been compared with it yet. The date shows how far each law has been compared.",
+    "watchedHelp": "Grulla checks the BOE, Spain’s official gazette, for Spanish laws and the EU Publications Office for EU ones, and a person reviews each change before you are told. Changes to Spanish laws from before Grulla started watching come from a copy of the BOE’s data and have not been compared with it yet. The date shows how far each law has been compared.",
     "noActs": "None of your frameworks relies on a law that Grulla watches.",
     "act": "Law",
     "frameworks": "Frameworks",
@@ -6723,10 +6723,12 @@
     "inForce": "In force from {date}",
     "amends": "Amends:",
     "provisions": "Provisions that change",
+    "provisionCount": "{count, plural, one {# provision changes} other {# provisions change}}",
     "kinds": {
       "amended": "amended",
       "added": "added",
-      "repealed": "repealed"
+      "repealed": "repealed",
+      "corrected": "corrected"
     },
     "noneAffected": "It affects none of the measures in Grulla.",
     "affected": "{count, plural, one {# measure may be affected} other {# measures may be affected}} · {framework}",
@@ -6747,7 +6749,7 @@
     "actionIn": "Corrective action in {framework}",
     "panelHelp": "The laws behind your frameworks and what has changed in them.",
     "see": "See regulatory changes",
-    "unknownAffected": "Grulla cannot tell which measures it affects. Check it in the BOE.",
+    "unknownAffected": "Grulla cannot tell which measures it affects. Check it in the official text.",
     "elsewhereAffected": "It affects measures of a framework you do not follow or your plan does not include.",
     "provisionInForce": "from {date}",
     "limits": "Grulla reports the change: it does not interpret it, changes no assessment and does not replace legal advice."

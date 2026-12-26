@@ -1,6 +1,7 @@
 name: law-watch
 
-# Asks the BOE each Monday whether an act behind a framework was amended (law-watch spec, #602).
+# Asks the BOE and the EU Publications Office each Monday whether an act behind a framework was
+# amended or corrected (law-watch spec, #602 and #873).
 # It fails when there is a draft to review or an answer it cannot read: the failed run is the
 # notice to the owner. It is not a required check, never runs on a pull request and writes nothing.
 on:

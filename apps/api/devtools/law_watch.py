@@ -1,14 +1,16 @@
-"""Amendments the BOE has published since each watched act was last checked (law-watch spec).
+"""Amendments published since each watched act was last checked (law-watch spec).
 
     uv run python -m apps.api.devtools.law_watch
 
-Asks the BOE open data API for the blocks of every act in catalog/law_watch.yaml with a version
-published after its `checked_through`, or up to LATE before it, because the BOE consolidates a text
-days or weeks after publishing the amendment. Prints a draft record for each amending act, or for
-the provisions a recorded one lacks. Exit code:
-0 when there is nothing new, 1 when there are drafts, 2 when an answer could not be read, so a
-failure is never taken for "nothing changed". A person checks each draft against the BOE, fills
-in the title, narrows the requirements and only then adds it to the file.
+Asks the BOE open data API for the blocks of every Spanish act in catalog/law_watch.yaml with a
+version published after its `checked_through`, or up to LATE before it, because the BOE
+consolidates a text days or weeks after publishing the amendment. Prints a draft record for each
+amending act, or for the provisions a recorded one lacks. Exit code: 0 when there is nothing new,
+1 when there are drafts, 2 when an answer could not be read, so a failure is never taken for
+"nothing changed". A person checks each draft against the official source, fills in the title,
+narrows the requirements and only then adds it to the file.
+
+EU acts are asked about at the EU Publications Office: `law_watch_eu.py` says how.
 
 API: https://www.boe.es/datosabiertos/documentos/APIconsolidada.pdf
 """
@@ -23,7 +25,15 @@ from typing import Any
 
 import httpx
 import yaml
-from atesta_api.modules.compliance.law_catalog import FILE, LawChange, WatchedAct, read_law_watch
+from atesta_api.modules.compliance.law_catalog import (
+    FILE,
+    LawChange,
+    WatchedAct,
+    is_eu,
+    read_law_watch,
+)
+
+from . import law_watch_eu
 
 API = "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/"
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
@@ -164,13 +174,25 @@ def read_packs(catalog: Path) -> list[Pack]:
     return packs
 
 
-def main(get: Get = fetch) -> int:
+def main(get: Get = fetch, ask: law_watch_eu.Ask = law_watch_eu.ask) -> int:
     watch = read_law_watch(CATALOG / FILE)
     packs = read_packs(CATALOG)
     recorded = {(c.act, c.amended_by): c for c in watch.changes}
     new: list[dict[str, Any]] = []
     failed = False
+    european = [a for a in watch.acts if is_eu(a.id)]
+    if european:
+        try:
+            found = law_watch_eu.drafts(watch, european, ask, today=date.today())
+        except (law_watch_eu.IncompleteAnswerError, httpx.HTTPError) as error:
+            print(f"FAILED EU acts: {error}", file=sys.stderr)
+            failed = True
+        else:
+            print(f"EU acts: {len(found)} new", file=sys.stderr)
+            new += found
     for act in watch.acts:
+        if is_eu(act.id):
+            continue
         try:
             found = drafts(act, packs, get, today=date.today())
         except (UnreadableAnswerError, httpx.HTTPError) as error:

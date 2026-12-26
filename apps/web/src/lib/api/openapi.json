@@ -16618,6 +16618,9 @@
       },
       "LawChangeOut": {
         "properties": {
+          "act_language": {
+            "$ref": "#/components/schemas/TitleLanguage"
+          },
           "act_title": {
             "title": "Act Title",
             "type": "string"
@@ -16680,6 +16683,9 @@
             "title": "Title",
             "type": "string"
           },
+          "title_language": {
+            "$ref": "#/components/schemas/TitleLanguage"
+          },
           "url": {
             "title": "Url",
             "type": "string"
@@ -16688,8 +16694,10 @@
         "required": [
           "id",
           "act_title",
+          "act_language",
           "act_url",
           "title",
+          "title_language",
           "url",
           "published_on",
           "in_force_on",
@@ -23316,7 +23324,8 @@
         "enum": [
           "amended",
           "added",
-          "repealed"
+          "repealed",
+          "corrected"
         ],
         "type": "string"
       },
@@ -32294,6 +32303,13 @@
         "title": "ThreatRef",
         "type": "object"
       },
+      "TitleLanguage": {
+        "enum": [
+          "es",
+          "en"
+        ],
+        "type": "string"
+      },
       "TokenIn": {
         "properties": {
           "expires_in_days": {
@@ -33554,6 +33570,9 @@
             "title": "Title",
             "type": "string"
           },
+          "title_language": {
+            "$ref": "#/components/schemas/TitleLanguage"
+          },
           "url": {
             "title": "Url",
             "type": "string"
@@ -33561,6 +33580,7 @@
         },
         "required": [
           "title",
+          "title_language",
           "url",
           "frameworks",
           "checked_through"

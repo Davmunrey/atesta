@@ -12,7 +12,7 @@ catalog/
   plans.yaml                What each plan opens
   start.yaml                The questions of the guided start and what each answer proposes
   risk_methods/             The risk analysis method (MAGERIT) as content
-  law_watch.yaml            Spanish acts Grulla watches and their recorded amendments (facts only)
+  law_watch.yaml            Spanish and EU acts Grulla watches and their recorded amendments (facts only)
   by_hand/                  Services without a connector: what to upload by hand from each (manual-evidence-guides spec)
   controls/                 Common Grulla controls, one YAML per control
   frameworks/<pack>/
