@@ -118,6 +118,8 @@ when it names its reviewer.
 | ISO/IEC 42001:2023 | `2023.draft1` | 70 identifiers with Grulla guides, no ISO text | 134 (0) | Check against a licensed copy; qualified review |
 | ISO/IEC 27001:2022 | `2022-amd1-2024.draft3` | 123 identifiers with Grulla guides, no ISO text | 232 (0) | Check against a licensed copy; qualified review |
 | SOC 2 | `2017-tsc-2022.draft3` | 61 identifiers with Grulla guides, no AICPA text | 145 (0) | Check against an authorized copy; qualified review |
+| Cyber Essentials v3.3 | `3.3.draft1` | 30, English, with Grulla guides | 77 (0) | Qualified review |
+| VDA ISA 2027 (TISAX) | `2027.draft1` | 77 control questions, English, with Grulla guides | 158 (0) | Legal review of the licence's terms; qualified review |
 
 - **Common controls:** 60 in `catalog/controls/`: 26 documentary (`manual: true`) and 34 technical,
   34 of them with a pinned scanner check or a connector's. Controls are shared across packs (ADR-011).

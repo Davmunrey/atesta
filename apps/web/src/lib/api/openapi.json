@@ -6914,6 +6914,10 @@
             "title": "Framework Version",
             "type": "string"
           },
+          "license_notes": {
+            "title": "License Notes",
+            "type": "string"
+          },
           "section": {
             "anyOf": [
               {
@@ -6945,6 +6949,7 @@
           "source",
           "section",
           "source_sha256",
+          "license_notes",
           "catalog_version",
           "framework_version",
           "framework_status"
@@ -14358,6 +14363,17 @@
           "key": {
             "title": "Key",
             "type": "string"
+          },
+          "license_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Notes"
           },
           "name": {
             "title": "Name",
@@ -27551,7 +27567,7 @@
       },
       "RequirementContext": {
         "additionalProperties": false,
-        "description": "Official text of one requirement (content model v2), or Grulla's own guide where the\nstandard's text is licensed and cannot be stored (reference-packs spec). Selection tables by\ncategory or dimension are optional; an act also published in English carries its official\nEnglish text.",
+        "description": "Official text of one requirement (content model v2), or Grulla's own guide where the\nstandard's text is licensed and cannot be stored (reference-packs spec). A text published only\nin English stands beside the guide. Selection tables by category or dimension are optional; an\nact also published in English carries its official English text.",
         "properties": {
           "applicability_es": {
             "anyOf": [

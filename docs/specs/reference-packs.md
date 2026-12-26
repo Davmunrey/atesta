@@ -19,7 +19,8 @@ its section, so network security pointed at the guide for updates and changes.
 
 **Two kinds of requirement (#543)**
 - [ ] A requirement has either `official_text_es` with `source_sha256`, or `guidance_es` and
-      `guidance_en`. The schema refuses both together, neither, or a guide in one language.
+      `guidance_en`. The schema refuses both together, neither, or a guide in one language. Since #879 a
+      guide can stand beside `official_text_en` with its hash, for a text published only in English.
 - [ ] A pack whose requirements are guides has `content_state: reference`. The catalog refuses a
       pack that mixes the two kinds, or whose state does not match its kind.
 - [ ] A pack without guides keeps the fingerprint it had before this field existed.

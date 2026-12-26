@@ -1,0 +1,465 @@
+mappings:
+- requirement_id: '1.1'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.1'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.1'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 1.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.2'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.2'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.3'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.3'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.4'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 1.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.4'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 1.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.5'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 1.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.5'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 1.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.6'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 1.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.6'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 1.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.7'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 1.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '1.7'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 1.7.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.1'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 2.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.1'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 2.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.1'
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate: the technical control "Unused accounts in connected applications" observes part
+    of the subject of 2.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.2'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.2'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.3'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 2.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.3'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 2.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.4'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 2.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.4'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 2.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.5'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.5'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.5'
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate: the technical control "External sharing and guests in Microsoft 365" observes
+    part of the subject of 2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.5'
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate: the technical control "External sharing review in Google Drive" observes part
+    of the subject of 2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.6'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 2.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.6'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 2.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '2.6'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 2.6.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.1'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 3.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.1'
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of 3.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.2'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 3.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.2'
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of 3.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.3'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.3'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 3.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.4'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 3.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.4'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 3.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '3.4'
+  control_id: ctl.infrastructure_protection
+  rationale: 'Candidate: the technical control "Protection of cloud servers" observes part of the subject
+    of 3.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.1'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.2'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.2'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.3'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.3'
+  control_id: ctl.directory_governance
+  rationale: 'Candidate: the technical control "Directory governance in Microsoft Entra" observes part
+    of the subject of 4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.3'
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate: the technical control "Unused accounts in connected applications" observes part
+    of the subject of 4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.user_authentication
+  rationale: 'Candidate: the technical control "User authentication: MFA and secure methods" observes
+    part of the subject of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.admin_mfa
+  rationale: 'Candidate: the technical control "Administrator MFA in Microsoft Entra" observes part of
+    the subject of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.workspace_mfa
+  rationale: 'Candidate: the technical control "Two-step verification in Google Workspace" observes part
+    of the subject of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.conditional_access_coverage
+  rationale: 'Candidate: the technical control "Conditional Access coverage in Microsoft Entra" observes
+    part of the subject of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.legacy_authentication
+  rationale: 'Candidate: the technical control "Legacy authentication blocking in Microsoft Entra" observes
+    part of the subject of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.app_mfa
+  rationale: 'Candidate: the technical control "Second factor in connected applications" observes part
+    of the subject of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.5'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 4.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.5'
+  control_id: ctl.privileged_accounts
+  rationale: 'Candidate: the technical control "Privileged accounts in Microsoft 365 and Google Workspace"
+    observes part of the subject of 4.5. A qualified reviewer must check it against the source text and
+    the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.5'
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate: the technical control "Administrator accounts in connected applications" observes
+    part of the subject of 4.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.6'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 4.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.6'
+  control_id: ctl.privileged_accounts
+  rationale: 'Candidate: the technical control "Privileged accounts in Microsoft 365 and Google Workspace"
+    observes part of the subject of 4.6. A qualified reviewer must check it against the source text and
+    the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.7'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 4.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.7'
+  control_id: ctl.password_and_recovery
+  rationale: 'Candidate: the technical control "Passwords, lockout and account recovery" observes part
+    of the subject of 4.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.7'
+  control_id: ctl.sign_in_controls
+  rationale: 'Candidate: the technical control "Sign-in risk and session duration" observes part of the
+    subject of 4.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.8'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 4.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.8'
+  control_id: ctl.password_and_recovery
+  rationale: 'Candidate: the technical control "Passwords, lockout and account recovery" observes part
+    of the subject of 4.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.9'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 4.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.9'
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of 4.9.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.10'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 4.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '4.10'
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of 4.10.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.1'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.1'
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of 5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.1'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 5.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.1'
+  control_id: ctl.infrastructure_protection
+  rationale: 'Candidate: the technical control "Protection of cloud servers" observes part of the subject
+    of 5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of 5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 5.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.3'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.3'
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of 5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null
+- requirement_id: '5.3'
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of 5.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  reviewed_by: null

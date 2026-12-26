@@ -1,0 +1,73 @@
+source: 'NCSC, Cyber Essentials: Requirements for IT Infrastructure v3.3, April 2026'
+entries:
+- units:
+  - A
+  - B
+  status: excluded
+  reason_es: 'Presentación y definiciones: no son exigencias.'
+  reason_en: 'Introduction and definitions: they are not requirements.'
+- units:
+  - C
+  status: excluded
+  reason_es: Las copias de seguridad se recomiendan, pero el propio documento dice que no son una exigencia.
+  reason_en: Backups are recommended, but the document itself says they are not a requirement.
+- units:
+  - D
+  status: excluded
+  reason_es: El alcance se decide antes de empezar y se resume en el alcance de este marco.
+  reason_en: The scope is decided before you start and is summarized in the scope of this framework.
+- units:
+  - E.1
+  status: covered
+  requirements:
+  - '1.1'
+  - '1.2'
+  - '1.3'
+  - '1.4'
+  - '1.5'
+  - '1.6'
+  - '1.7'
+- units:
+  - E.2
+  status: covered
+  requirements:
+  - '2.1'
+  - '2.2'
+  - '2.3'
+  - '2.4'
+  - '2.5'
+  - '2.6'
+- units:
+  - E.3
+  status: covered
+  requirements:
+  - '3.1'
+  - '3.2'
+  - '3.3'
+  - '3.4'
+- units:
+  - E.4
+  status: covered
+  requirements:
+  - '4.1'
+  - '4.2'
+  - '4.3'
+  - '4.4'
+  - '4.5'
+  - '4.6'
+  - '4.7'
+  - '4.8'
+  - '4.9'
+  - '4.10'
+- units:
+  - E.5
+  status: covered
+  requirements:
+  - '5.1'
+  - '5.2'
+  - '5.3'
+- units:
+  - F
+  status: excluded
+  reason_es: 'Orientación sobre arquitecturas de confianza cero: no añade exigencias.'
+  reason_en: 'Guidance on zero trust architectures: it adds no requirements.'

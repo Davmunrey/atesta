@@ -35,7 +35,7 @@ variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-gru
   option are written in `infra/` and have never been applied, and no real customer tenant has been scanned.
 - **Every framework pack is a draft:** ENS, NIS2 and its Implementing Regulation, GDPR, LOPDGDD,
   DORA and seven of its technical standards, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0, ISO/IEC 27001,
-  27017, 27018, 27701 and 42001, and SOC 2. Few mappings have a
+  27017, 27018, 27701 and 42001, SOC 2, Cyber Essentials and VDA ISA 2027 (TISAX). Few mappings have a
   qualified review, so scoring is off.
 - **AI never decides.** Checks and people do (ADR-005). Drafts by AI are built and off: no provider is configured (ADR-010).
 - **In English.** What an organization sends out can also be in Spanish.

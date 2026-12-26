@@ -1,6 +1,6 @@
 # Spec: European frameworks
 
-- Issue: #819.
+- Issues: #819, and #879 for the second wave.
 - Builds on: `content-model-v2.md`, `reference-packs.md`, ADR-011, rules 9 and 10
 - Status: built, every pack a draft. The owner asked for it on 2026-12-25; that request replaces the
   "3+ customers asking" rule of `catalog/README.md` for these packs.
@@ -25,6 +25,22 @@ GDPR pack stopped at Articles 32 to 34.
 | `iso27017_2026` | Cloud security, identifiers and Grulla's guides | 37 |
 | `iso27018_2025` | Personal data in the public cloud, identifiers and Grulla's guides | 25 |
 
+### Second wave (#879)
+
+| Pack | Content | Requirements |
+| --- | --- | --- |
+| `uk_cyber_essentials` | Cyber Essentials v3.3, the five technical controls, official text in English beside Grulla's guides | 30 |
+| `vda_isa_2027` | The catalogue TISAX assessments use from 1 January 2027, official text in English beside Grulla's guides | 77 |
+
+The licence of each source decided the wave (read on 2026-12-26):
+
+| Source | Terms | Decision |
+| --- | --- | --- |
+| Cyber Essentials | Open Government Licence v3.0 | In, with its text |
+| VDA ISA | CC BY-ND 4.0 with special terms | In, quoted unchanged |
+| C5 of the BSI | [Non-commercial use only](https://www.bsi.bund.de/EN/Service/Nutzungsbedingungen/nutzungsbedingungen_node.html); any other needs its consent | Out until the BSI consents |
+| CIS Controls, CSA Cloud Controls Matrix, ISO 9001 | Not read | Out |
+
 ## Acceptance criteria
 
 **Content**
@@ -45,6 +61,12 @@ GDPR pack stopped at Articles 32 to 34.
   Act. Whoever says a customer asked for one of the ISO standards or the NIST framework is shown it.
 - [x] Each proposal names the official source, and none says that a law applies.
 
+**Text published only in English (#879)**
+- [x] A requirement can carry Grulla's guide in both languages beside the official English text and its hash. The page
+  shows both, each one labelled, and the measure API returns both.
+- [x] The licence of a text is on its pack, on the page of the framework and in the measure API, with its attribution.
+- [x] No logo is used and nothing suggests an endorsement.
+
 **No code for a framework**
 - [x] The packs need no table, migration or code path in the product (rule 9). Only the reader of official texts, a
   development tool, learns the markup of consolidated acts.
@@ -55,8 +77,8 @@ GDPR pack stopped at Articles 32 to 34.
 - The reporting time limits of the Cyber Resilience Act (Article 14) and the AI Act (Article 73) in the incident register:
   `incident-situations.md`.
 - Classifying a product or an AI system: a person decides, with the official text at hand.
-- TISAX, CIS Controls, C5, the CSA Cloud Controls Matrix, Cyber Essentials and ISO 9001: each serves one sector or
-  country, or has its own licence. They come on demand.
+- CIS Controls, C5, the CSA Cloud Controls Matrix and ISO 9001: each has its own licence. They come on demand.
+- The maturity level that a TISAX assessment asks for, and the questionnaire of the Cyber Essentials bodies.
 - A page for each new framework on the public site.
 
 ## Risks

@@ -70,6 +70,7 @@ class FrameworkDetail(BaseModel):
     version: str
     status: str
     source: str
+    license_notes: str | None = None  # whose text it is and on what terms it is shown
     catalog_version: str | None
     catalog_matches_snapshot: bool
     snapshot: SnapshotSummary | None

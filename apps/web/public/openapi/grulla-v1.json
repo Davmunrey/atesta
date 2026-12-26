@@ -800,6 +800,10 @@
             "title": "Framework Version",
             "type": "string"
           },
+          "license_notes": {
+            "title": "License Notes",
+            "type": "string"
+          },
           "section": {
             "anyOf": [
               {
@@ -831,6 +835,7 @@
           "source",
           "section",
           "source_sha256",
+          "license_notes",
           "catalog_version",
           "framework_version",
           "framework_status"

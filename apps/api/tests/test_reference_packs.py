@@ -2,7 +2,7 @@
 guides. The identifier sets were checked in the sources each pack's SOURCES.md names."""
 
 import pytest
-from atesta_api.modules.compliance.catalog_schema import Pack
+from atesta_api.modules.compliance.catalog_schema import Pack, RequirementContext
 from test_source_coverage import catalog, pack
 
 CLAUSES = [
@@ -131,3 +131,90 @@ def test_the_dora_rts_maps_what_the_scanner_observes() -> None:
     assert "ctl.privileged_accounts" in _controls(found, "t2c2.art21")
     assert "ctl.m365_audit_logging" in _controls(found, "t2c1.art12")
     assert "ctl.supplier_cloud_review" in _controls(found, "t2c1.art10")
+
+
+ESSENTIALS = [
+    f"{t}.{n}" for t, last in ((1, 7), (2, 6), (3, 4), (4, 10), (5, 3)) for n in range(1, last + 1)
+]
+AUTOMOTIVE_PER_GROUP = {
+    **{"1.1": 1, "1.2": 3, "1.3": 4, "1.4": 1, "1.5": 2, "1.6": 3, "2.1": 4, "3.1": 4},
+    **{"4.1": 3, "4.2": 1, "5.1": 2, "5.2": 9, "5.3": 4, "6.1": 3, "7.1": 2, "8.1": 13, "8.2": 7},
+    **{"9.1": 1, "9.2": 1, "9.3": 1, "9.4": 1, "9.5": 3, "9.6": 2, "9.7": 2, "9.8": 1},
+}
+# The catalogue withdrew 3.1.2 and kept its number.
+AUTOMOTIVE = [f"{g}.{n}" for g, last in AUTOMOTIVE_PER_GROUP.items() for n in range(1, last + 1)]
+AUTOMOTIVE.remove("3.1.2")
+
+
+@pytest.mark.parametrize(
+    ("key", "ids", "count"),
+    [("uk_cyber_essentials", ESSENTIALS, 30), ("vda_isa_2027", AUTOMOTIVE, 77)],
+)
+def test_a_pack_published_only_in_english_carries_its_text_beside_the_guide(
+    key: str, ids: list[str], count: int
+) -> None:
+    found = pack(key)
+    manual = {c.id for c in catalog().controls.values() if c.manual}
+    assert len(ids) == count
+    assert [r.id for r in found.requirements] == ids
+    assert found.metadata.attributes.content_state == "reference"
+    assert found.metadata.attributes.assessment_enabled is False
+    # The console groups by the code without its last number: a group with no heading shows bare.
+    headed = {g.prefix for g in found.metadata.attributes.groups_es}
+    assert {i.rpartition(".")[0] for i in ids} == headed
+    assert all(m.reviewed_by is None for m in found.mappings)
+    for r in found.requirements:
+        assert r.attributes.official_text_en and r.attributes.source_sha256
+        assert r.attributes.official_text_es is None
+        assert "\n\nEvidencia: " in (r.attributes.guidance_es or "")
+        assert "\n\nEvidence: " in (r.attributes.guidance_en or "")
+        assert _controls(found, r.id) & manual, r.id
+
+
+def test_each_pack_with_a_licensed_text_names_its_licence_and_claims_no_endorsement() -> None:
+    essentials = pack("uk_cyber_essentials").metadata.license_notes
+    assert "Open Government Licence v3.0" in essentials and "does not endorse" in essentials
+    automotive = pack("vda_isa_2027").metadata.license_notes
+    assert "CC BY-ND 4.0" in automotive and "not approved by the licensor" in automotive
+
+
+def test_the_english_text_is_the_publishers_own() -> None:
+    essentials = {
+        r.id: r.attributes.official_text_en or "" for r in pack("uk_cyber_essentials").requirements
+    }
+    assert "within 14 days* of release" in essentials["3.4"]
+    assert "authentication to cloud services must always use MFA" in essentials["4.4"]
+    automotive = {
+        r.id: r.attributes.official_text_en or "" for r in pack("vda_isa_2027").requirements
+    }
+    assert automotive["1.1.1"].startswith(
+        "To what extent are information security policies available?"
+    )
+    assert (
+        "Requirements (must)\n+ A policy" not in automotive["1.1.1"]
+    )  # the first point is another
+    assert (
+        "+ A policy exists, and is approved by the organization’s management."
+        in automotive["1.1.1"]
+    )
+    assert not any("intentional invisible text" in t for t in automotive.values())
+
+
+BASE = {"section": "1", "guidance_es": "Guía", "guidance_en": "Guide"}
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"official_text_en": "Text"},  # no hash of what was copied
+        {"source_sha256": "a" * 64},  # a hash of nothing
+        {"official_text_es": "Texto", "official_text_en": "Text", "source_sha256": "a" * 64},
+    ],
+)
+def test_a_guide_stands_only_beside_a_hashed_english_text(extra: dict[str, str]) -> None:
+    RequirementContext.model_validate(BASE)
+    RequirementContext.model_validate(
+        {**BASE, "official_text_en": "Text", "source_sha256": "a" * 64}
+    )
+    with pytest.raises(ValueError):
+        RequirementContext.model_validate({**BASE, **extra})

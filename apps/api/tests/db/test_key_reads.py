@@ -260,6 +260,7 @@ def test_a_measure_carries_its_official_text_and_citation(
         "source": "https://www.boe.es/example#m1",
         "section": "3.1",
         "source_sha256": hashlib.sha256(OFFICIAL.encode()).hexdigest(),
+        "license_notes": "test",
         "catalog_version": "v2",
         "framework_version": "current",
         "framework_status": "released",

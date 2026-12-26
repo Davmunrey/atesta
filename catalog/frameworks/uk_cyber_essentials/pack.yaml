@@ -1,0 +1,79 @@
+id: uk_cyber_essentials
+name: Cyber Essentials
+version: 3.3.draft1
+jurisdiction: United Kingdom; voluntary
+source: https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+license_notes: 'Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+  Source: National Cyber Security Centre, Cyber Essentials: Requirements for IT Infrastructure v3.3, April
+  2026, Crown copyright. Titles, codes and guides are written by Grulla. The NCSC does not endorse Grulla.'
+status: draft
+attributes:
+  content_state: reference
+  assessment_enabled: false
+  summary_es: Las 30 exigencias de los cinco controles técnicos del esquema británico Cyber Essentials,
+    con su texto oficial en inglés y una guía de Grulla con las evidencias que conviene reunir. Mapeos
+    candidatos pendientes de revisión cualificada.
+  summary_en: The 30 requirements of the five technical controls of the British Cyber Essentials scheme,
+    with their official text and a guide by Grulla with the evidence worth gathering. Candidate mappings
+    await qualified review.
+  scope_es: Decide si certificas toda la empresa o una parte separada por cortafuegos. Entran los equipos
+    de los usuarios, los personales con acceso a datos de la empresa y todos los servicios en la nube.
+  scope_en: Decide whether you certify the whole company or a part kept apart by a firewall. User devices
+    are in scope, and so are personal devices with access to company data and every cloud service.
+  applicability_es: 'El esquema tiene dos niveles con las mismas exigencias: en el básico respondes a
+    un cuestionario que revisa una entidad; en Plus, además, la entidad hace pruebas técnicas.'
+  applicability_en: 'The scheme has two levels with the same requirements: in the basic one you answer
+    a questionnaire that a body reviews; in Plus the body also runs technical tests.'
+  limitations_es: 'El documento no numera sus exigencias: los códigos son de Grulla y el primer número
+    es el del control técnico. Los mapeos y las guías de Grulla están pendientes de revisión cualificada.
+    Solo una entidad autorizada emite el certificado.'
+  limitations_en: 'The document does not number its requirements: the codes are Grulla''s and the first
+    number is that of the technical control. Grulla''s guides and mappings await qualified review. Only
+    an authorized body issues the certificate.'
+  preparation_controls:
+  - ctl.security_architecture
+  - ctl.secure_configuration
+  - ctl.device_management
+  - ctl.authentication_review
+  - ctl.change_vulnerability_review
+  - ctl.access_review
+  - ctl.app_inactive_accounts
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.asset_inventory
+  - ctl.infrastructure_protection
+  - ctl.directory_governance
+  - ctl.user_authentication
+  - ctl.admin_mfa
+  - ctl.workspace_mfa
+  - ctl.conditional_access_coverage
+  - ctl.legacy_authentication
+  - ctl.app_mfa
+  - ctl.privileged_accounts
+  - ctl.app_admin_accounts
+  - ctl.password_and_recovery
+  - ctl.sign_in_controls
+  - ctl.people_awareness
+  - ctl.incident_response
+  - ctl.threat_monitoring
+  - ctl.secure_procurement
+  source_refs:
+  - https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf
+  - https://www.ncsc.gov.uk/cyberessentials/overview
+  verified_on: '2026-12-26'
+  groups_es:
+  - prefix: '1'
+    title: 1 · Cortafuegos
+    title_en: 1 · Firewalls
+  - prefix: '2'
+    title: 2 · Configuración segura
+    title_en: 2 · Secure configuration
+  - prefix: '3'
+    title: 3 · Actualizaciones de seguridad
+    title_en: 3 · Security update management
+  - prefix: '4'
+    title: 4 · Acceso de usuarios
+    title_en: 4 · User access control
+  - prefix: '5'
+    title: 5 · Protección contra malware
+    title_en: 5 · Malware protection

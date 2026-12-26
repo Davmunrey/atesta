@@ -1143,7 +1143,7 @@
       "template": "Preparation template",
       "partial": "Normative content under review",
       "complete": "Content prepared, publication pending",
-      "reference": "Identifiers of the standard with Grulla guides"
+      "reference": "References with Grulla guides"
     },
     "navigate": "Preparation contents",
     "requirementsCount": "{count, plural, one {# available requirement} other {# available requirements}}",
@@ -1165,6 +1165,8 @@
     "candidateChecks": "Candidate checks, no observation",
     "officialTextOwn": "Read the full official text",
     "ownGuide": "Grulla guide",
+    "ownGuideBeside": "Title and guide written by Grulla. The official text is below, in the words of its publisher.",
+    "license": "Licence of the text",
     "ownGuideNote": "Title and guide written by Grulla. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
@@ -1737,7 +1739,7 @@
       "dd": "Repealing provision"
     },
     "summaryReference": "{covered, plural, one {# part with Grulla guides} other {# parts with Grulla guides}} and {excluded, plural, one {# excluded with its reason} other {# excluded with their reasons}}.",
-    "helpReference": "Every part of the standard appears here: either with a Grulla guide for each reference, or with the reason it has none. The text of the standard is not stored.",
+    "helpReference": "Every part of the standard appears here: either with a Grulla guide for each reference, or with the reason it has none.",
     "coveredReference": "{count, plural, one {# reference with a guide} other {# references with a guide}}"
   },
   "transposition": {

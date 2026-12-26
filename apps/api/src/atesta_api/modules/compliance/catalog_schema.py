@@ -149,9 +149,9 @@ class ScopeGuide(Content):
 
 class RequirementContext(Content):
     """Official text of one requirement (content model v2), or Grulla's own guide where the
-    standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
-    category or dimension are optional; an act also published in English carries its official
-    English text."""
+    standard's text is licensed and cannot be stored (reference-packs spec). A text published only
+    in English stands beside the guide. Selection tables by category or dimension are optional; an
+    act also published in English carries its official English text."""
 
     official_text_es: Text | None = None
     official_text_en: Text | None = None
@@ -175,8 +175,10 @@ class RequirementContext(Content):
         official = (self.official_text_es, self.source_sha256)
         guide = (self.guidance_es, self.guidance_en)
         if any(guide):
-            if not all(guide) or any(official) or self.official_text_en:
-                raise ValueError("a guide comes in ES and EN, and never beside official text")
+            if not all(guide) or self.official_text_es:
+                raise ValueError("a guide comes in ES and EN, and never beside official Spanish")
+            if bool(self.official_text_en) != bool(self.source_sha256):
+                raise ValueError("an official English text beside a guide comes with its hash")
         elif not all(official):
             raise ValueError("a requirement has its official text and hash, or a guide")
         return self

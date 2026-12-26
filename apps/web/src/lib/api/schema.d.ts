@@ -8928,6 +8928,8 @@ export interface components {
             framework_status: string;
             /** Framework Version */
             framework_version: string;
+            /** License Notes */
+            license_notes: string;
             /** Section */
             section: string | null;
             /** Source */
@@ -11529,6 +11531,8 @@ export interface components {
             form?: components["schemas"]["FormTitle"] | null;
             /** Key */
             key: string;
+            /** License Notes */
+            license_notes?: string | null;
             /** Name */
             name: string;
             /** Preparation Controls */
@@ -16162,9 +16166,9 @@ export interface components {
         /**
          * RequirementContext
          * @description Official text of one requirement (content model v2), or Grulla's own guide where the
-         *     standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
-         *     category or dimension are optional; an act also published in English carries its official
-         *     English text.
+         *     standard's text is licensed and cannot be stored (reference-packs spec). A text published only
+         *     in English stands beside the guide. Selection tables by category or dimension are optional; an
+         *     act also published in English carries its official English text.
          */
         RequirementContext: {
             /** Applicability Es */

@@ -1,0 +1,171 @@
+id: vda_isa_2027
+name: VDA ISA 2027 (TISAX)
+version: 2027.draft1
+jurisdiction: international; automotive industry
+source: https://portal.enx.com/isa2027-en.xlsx
+license_notes: 'VDA ISA catalogue, ISA2027: © 2026 ENX Association; the Data Protection part, © Verband
+  der Automobilindustrie e. V. (VDA). Licensed under CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/)
+  with the special terms of its section 9. Questions, objectives and requirements are quoted unchanged;
+  the examples, the maturity levels and the references are not included. Titles, guides, codes of the
+  groups and mappings are written by Grulla and are not approved by the licensor. TISAX is a registered
+  trademark of the ENX Association, which has no relationship with Grulla.'
+status: draft
+attributes:
+  content_state: reference
+  assessment_enabled: false
+  summary_es: 'Las 77 preguntas de control del catálogo que usan las evaluaciones TISAX pedidas desde
+    el 1 de enero de 2027: seguridad de la información, protección de prototipos y protección de datos.
+    Cada una lleva su texto oficial en inglés y una guía de Grulla. Mapeos candidatos pendientes de revisión
+    cualificada.'
+  summary_en: 'The 77 control questions of the catalogue that TISAX assessments ordered from 1 January
+    2027 use: information security, prototype protection and data protection. Each one has its official
+    text and a guide by Grulla. Candidate mappings await qualified review.'
+  scope_es: Tu cliente te dice qué objetivos de evaluación pide. Los capítulos 1 a 7 valen para todos;
+    el 8, si trabajas con prototipos, y el 9, si tratas datos personales por encargo.
+  scope_en: Your customer tells you which assessment objectives it asks for. Chapters 1 to 7 serve all
+    of them; chapter 8, if you work with prototypes, and chapter 9, if you process personal data for others.
+  applicability_es: Cada pregunta distingue lo obligatorio, lo recomendable y lo que se añade cuando la
+    necesidad de protección es alta o muy alta. Marca como no aplicable el capítulo que tu cliente no
+    pida y escribe el motivo.
+  applicability_en: Each question tells apart what is mandatory, what is recommended and what is added
+    when the protection need is high or very high. Mark as not applicable a chapter your customer does
+    not ask for and write down why.
+  limitations_es: Grulla no calcula el nivel de madurez de 0 a 5 que pide el catálogo ni registra a la
+    empresa en la plataforma de ENX. Las evaluaciones pedidas antes de 2027 usan la versión anterior.
+    Los mapeos y las guías de Grulla están pendientes de revisión cualificada. Solo una entidad autorizada
+    emite el resultado de la evaluación.
+  limitations_en: Grulla does not work out the maturity level from 0 to 5 that the catalogue asks for,
+    nor does it register the company on the ENX platform. Assessments ordered before 2027 use the previous
+    version. Grulla's guides and mappings await qualified review. Only an authorized body issues the assessment
+    result.
+  preparation_controls:
+  - ctl.security_governance
+  - ctl.internal_audit_review
+  - ctl.people_awareness
+  - ctl.risk_analysis
+  - ctl.asset_inventory
+  - ctl.information_handling
+  - ctl.media_handling
+  - ctl.supplier_cloud_review
+  - ctl.app_governance
+  - ctl.secure_procurement
+  - ctl.secure_configuration
+  - ctl.device_management
+  - ctl.incident_response
+  - ctl.workspace_security_alerts
+  - ctl.continuity_restore
+  - ctl.awareness_training
+  - ctl.network_access
+  - ctl.physical_security
+  - ctl.access_review
+  - ctl.authentication_review
+  - ctl.user_authentication
+  - ctl.admin_mfa
+  - ctl.workspace_mfa
+  - ctl.legacy_authentication
+  - ctl.conditional_access_coverage
+  - ctl.app_mfa
+  - ctl.directory_governance
+  - ctl.password_and_recovery
+  - ctl.app_inactive_accounts
+  - ctl.privileged_accounts
+  - ctl.app_admin_accounts
+  - ctl.cryptography_review
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.app_encryption_in_transit
+  - ctl.change_vulnerability_review
+  - ctl.security_architecture
+  - ctl.threat_monitoring
+  - ctl.email_protection
+  - ctl.m365_mail_threat_policies
+  - ctl.infrastructure_protection
+  - ctl.activity_logging_review
+  - ctl.m365_audit_logging
+  - ctl.mailbox_audit_bypass
+  - ctl.app_activity_logging
+  - ctl.code_protection
+  - ctl.security_testing
+  - ctl.capacity_resilience
+  - ctl.infrastructure_backup
+  - ctl.privacy_management
+  source_refs:
+  - https://portal.enx.com/isa2027-en.xlsx
+  - https://portal.enx.com/en-US/TISAX/
+  verified_on: '2026-12-26'
+  groups_es:
+  - prefix: '1.1'
+    title: 1.1 · Reglas de seguridad
+    title_en: 1.1 · Security rules
+  - prefix: '1.2'
+    title: 1.2 · Organización y responsables
+    title_en: 1.2 · Organization and people in charge
+  - prefix: '1.3'
+    title: 1.3 · Información, servicios y programas
+    title_en: 1.3 · Information, services and software
+  - prefix: '1.4'
+    title: 1.4 · Riesgos
+    title_en: 1.4 · Risks
+  - prefix: '1.5'
+    title: 1.5 · Revisiones
+    title_en: 1.5 · Reviews
+  - prefix: '1.6'
+    title: 1.6 · Incidentes y crisis
+    title_en: 1.6 · Incidents and crises
+  - prefix: '2.1'
+    title: 2.1 · Personas
+    title_en: 2.1 · People
+  - prefix: '3.1'
+    title: 3.1 · Edificios y equipos
+    title_en: 3.1 · Buildings and equipment
+  - prefix: '4.1'
+    title: 4.1 · Identidades y cuentas
+    title_en: 4.1 · Identities and accounts
+  - prefix: '4.2'
+    title: 4.2 · Permisos
+    title_en: 4.2 · Access rights
+  - prefix: '5.1'
+    title: 5.1 · Cifrado y envíos
+    title_en: 5.1 · Encryption and transfers
+  - prefix: '5.2'
+    title: 5.2 · Operación de los sistemas
+    title_en: 5.2 · Running the systems
+  - prefix: '5.3'
+    title: 5.3 · Compra, desarrollo y servicios
+    title_en: 5.3 · Purchases, development and services
+  - prefix: '6.1'
+    title: 6.1 · Proveedores
+    title_en: 6.1 · Suppliers
+  - prefix: '7.1'
+    title: 7.1 · Leyes y contratos
+    title_en: 7.1 · Laws and contracts
+  - prefix: '8.1'
+    title: '8.1 · Prototipos: organización'
+    title_en: '8.1 · Prototypes: organization'
+  - prefix: '8.2'
+    title: '8.2 · Prototipos: edificios y zonas'
+    title_en: '8.2 · Prototypes: buildings and areas'
+  - prefix: '9.1'
+    title: '9.1 · Datos personales: política'
+    title_en: '9.1 · Personal data: policy'
+  - prefix: '9.2'
+    title: '9.2 · Datos personales: responsables'
+    title_en: '9.2 · Personal data: people in charge'
+  - prefix: '9.3'
+    title: '9.3 · Datos personales: registro'
+    title_en: '9.3 · Personal data: record'
+  - prefix: '9.4'
+    title: '9.4 · Datos personales: impacto'
+    title_en: '9.4 · Personal data: impact'
+  - prefix: '9.5'
+    title: '9.5 · Datos personales: envíos a otros'
+    title_en: '9.5 · Personal data: sending to others'
+  - prefix: '9.6'
+    title: '9.6 · Datos personales: solicitudes y brechas'
+    title_en: '9.6 · Personal data: requests and breaches'
+  - prefix: '9.7'
+    title: '9.7 · Datos personales: plantilla'
+    title_en: '9.7 · Personal data: staff'
+  - prefix: '9.8'
+    title: '9.8 · Datos personales: instrucciones'
+    title_en: '9.8 · Personal data: instructions'

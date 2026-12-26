@@ -5,12 +5,12 @@ import { join } from "node:path";
 import { cleanup, screen } from "@testing-library/react";
 import { createTranslator } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RequirementGuidance, SourceCoverage } from "@/components/catalog-preparation";
+import { CatalogPreparation, RequirementGuidance, SourceCoverage } from "@/components/catalog-preparation";
 import { FrameworkDetailView } from "@/components/framework-detail";
 import { LOCALE } from "@atesta/ui/i18n/locale";
 import { percent } from "@atesta/ui/format";
 import en from "../../messages/en.json";
-import { framework } from "../fixtures/framework";
+import { framework, preparationFramework } from "../fixtures/framework";
 import { renderWithProviders, stubApi } from "./render";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -106,6 +106,21 @@ describe("official text (content model v2)", () => {
     expect(screen.getByText("Evidence: minutes.")).toBeTruthy();
     expect(screen.getByText(/not the text of the standard/)).toBeTruthy();
     expect(container.querySelector("blockquote, details")).toBeNull();
+  });
+
+  it("shows a text published only in English beside the guide, each one labelled", () => {
+    stubApi({});
+    renderWithProviders(<RequirementGuidance guidance={{ section: "1", guidance_es: "Guía propia.", guidance_en: "Own guide.", official_text_en: "The publisher's words.", source_sha256: "b".repeat(64) }} />);
+    expect(screen.getByRole("heading", { name: "Grulla guide" })).toBeTruthy();
+    expect(screen.getByText("The publisher's words.").closest("blockquote")!.getAttribute("lang")).toBe("en");
+    expect(screen.getByText(/The official text is below/)).toBeTruthy();
+    expect(screen.queryByText(/not the text of the standard/)).toBeNull();
+  });
+
+  it("says whose text it is and on what terms", () => {
+    stubApi({});
+    renderWithProviders(<CatalogPreparation context={preparationFramework.catalog_context!} requirements={1} controls={0} license="Synthetic licence." />);
+    expect(screen.getByText("Synthetic licence.")).toBeTruthy();
   });
 
   it("lists every unit of the source, imported or excluded with its reason", () => {

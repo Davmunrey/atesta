@@ -15,6 +15,15 @@
 | vercel-labs/agent-skills react-best-practices (subset) | MIT | Agent skill vendored in `.claude/skills/`, not shipped (ADR-013). |
 | Source Serif 4, Figtree, IBM Plex Mono | OFL-1.1 | Unmodified Latin WOFF2 fonts, self-hosted. Fontsource packages; versions, copyright, licenses and checksums in `packages/ui/src/styles/fonts/`. |
 
+## Texts of framework packs
+
+Some packs in `catalog/frameworks/` quote a text that has its own licence. Each `SOURCES.md` has the capture and the limits.
+
+| Pack | Text and owner | Terms |
+| --- | --- | --- |
+| `uk_cyber_essentials` | NCSC, Cyber Essentials: Requirements for IT Infrastructure v3.3, Crown copyright | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| `vda_isa_2027` | VDA ISA catalogue, ISA2027, © 2026 ENX Association; Data Protection part, © VDA | [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/) with the special terms of its section 9; quoted unchanged |
+
 ## Logos of connected services
 
 Each logo in `apps/web/public/connector-logos/` is its owner's trademark, outside this repository's
