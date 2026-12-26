@@ -1,0 +1,34 @@
+key: pagerduty
+name: PagerDuty
+category: monitoring
+read_on: 2026-12-26
+documents:
+  - id: users
+    title: Users and their roles
+    control: ctl.access_review
+    every_months: 3
+    needs: The Account Owner, an Admin or a Manager
+    documentation: https://docs.pagerduty.com/incident-management/analytics/user-onboarding-report
+    steps:
+      - In PagerDuty, open Analytics, then User Onboarding.
+      - Use Edit Columns to show at least Role, Email and Last Sign In.
+      - Select Export CSV.
+  - id: single_sign_on
+    title: Sign-in only through single sign-on
+    control: ctl.authentication_review
+    every_months: 6
+    needs: The Account Owner, on the Professional, Business or Enterprise plan
+    documentation: https://docs.pagerduty.com/account-admin/sso
+    steps:
+      - In PagerDuty, open Settings, then Single Sign-On.
+      - Take a screenshot that shows Allow username/password login not selected.
+  - id: audit_trail
+    title: Changes in the audit trail
+    control: ctl.activity_logging_review
+    every_months: 6
+    needs: The Business or Enterprise plan
+    documentation: https://docs.pagerduty.com/incident-management/analytics/audit-trail
+    steps:
+      - In PagerDuty, open People, then Users, and choose an administrator.
+      - Select View Audit Trail Reporting.
+      - Choose Past Month and take a screenshot of the records.

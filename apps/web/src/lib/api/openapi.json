@@ -4752,6 +4752,26 @@
         "title": "BroughtRow",
         "type": "object"
       },
+      "ByHand": {
+        "properties": {
+          "file_uploads": {
+            "$ref": "#/components/schemas/FileUploads"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/GuideService"
+            },
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "required": [
+          "file_uploads",
+          "services"
+        ],
+        "title": "ByHand",
+        "type": "object"
+      },
       "CampaignDetail": {
         "properties": {
           "acknowledged": {
@@ -10821,6 +10841,7 @@
               "supplier_evaluation",
               "evidence_answer",
               "evidence_unanswered",
+              "evidence_renewal",
               "supplier_followup",
               "client_questionnaire",
               "employee_report"
@@ -13796,6 +13817,75 @@
         "title": "GroupTitle",
         "type": "object"
       },
+      "GuideDocument": {
+        "properties": {
+          "control_key": {
+            "title": "Control Key",
+            "type": "string"
+          },
+          "control_title": {
+            "title": "Control Title",
+            "type": "string"
+          },
+          "documentation": {
+            "title": "Documentation",
+            "type": "string"
+          },
+          "every_months": {
+            "title": "Every Months",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastUpload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "control_key",
+          "control_title",
+          "every_months",
+          "steps",
+          "documentation",
+          "needs",
+          "last"
+        ],
+        "title": "GuideDocument",
+        "type": "object"
+      },
       "GuideExample": {
         "additionalProperties": false,
         "properties": {
@@ -13966,6 +14056,43 @@
           "page"
         ],
         "title": "GuideReference",
+        "type": "object"
+      },
+      "GuideService": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/GuideDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "read_on": {
+            "format": "date",
+            "title": "Read On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "category",
+          "read_on",
+          "documents"
+        ],
+        "title": "GuideService",
         "type": "object"
       },
       "GuideStepOut": {
@@ -16042,6 +16169,37 @@
           "en"
         ],
         "type": "string"
+      },
+      "LastUpload": {
+        "properties": {
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "renew_on": {
+            "format": "date",
+            "title": "Renew On",
+            "type": "string"
+          },
+          "uploaded_on": {
+            "format": "date",
+            "title": "Uploaded On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "uploaded_on",
+          "renew_on",
+          "overdue"
+        ],
+        "title": "LastUpload",
+        "type": "object"
       },
       "LastVerification": {
         "description": "What the last verification found missing or extra, and what it cannot read.",
@@ -39809,6 +39967,10 @@
                     "format": "binary",
                     "type": "string"
                   },
+                  "guide": {
+                    "maxLength": 80,
+                    "type": "string"
+                  },
                   "submission_id": {
                     "format": "uuid",
                     "type": "string"
@@ -40332,6 +40494,115 @@
         "summary": "Report Is Incident",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/evidence-by-hand": {
+      "get": {
+        "description": "Services Grulla does not connect to: what to upload from each, and what was uploaded.",
+        "operationId": "list_services_api_v1_orgs__org_id__evidence_by_hand_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ByHand"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Services",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/evidence-by-hand/{service_key}/{document_id}": {
+      "delete": {
+        "description": "The organization no longer uploads it: nothing falls due. The evidence stays.",
+        "operationId": "stop_renewing_api_v1_orgs__org_id__evidence_by_hand__service_key___document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_key",
+            "required": true,
+            "schema": {
+              "title": "Service Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Renewing",
+        "tags": [
+          "evidence"
         ]
       }
     },

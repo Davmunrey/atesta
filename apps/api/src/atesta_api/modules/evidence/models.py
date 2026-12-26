@@ -10,6 +10,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKeyConstraint,
+    Index,
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
@@ -237,5 +238,37 @@ class EvidenceRequestAnswer(TenantMixin, Base):
     statement: Mapped[str] = mapped_column(Text)
     reference_url: Mapped[str | None] = mapped_column(Text)
     answered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class EvidenceRenewal(TenantMixin, Base):
+    """When to upload again what was uploaded by hand with a guide (manual-evidence-guides spec).
+    Append-only: one row per upload, and one without evidence says that the
+    organization stopped uploading it."""
+
+    __tablename__ = "evidence_renewals"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "evidence_id"],
+            ["evidence.organization_id", "evidence.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("num_nulls(evidence_id, renew_on) IN (0, 2)", name="renewed_or_stopped"),
+        CheckConstraint("service ~ '^[a-z][a-z0-9]{1,31}$'", name="service_format"),
+        CheckConstraint("document ~ '^[a-z][a-z0-9_]{0,39}$'", name="document_format"),
+        Index(
+            "ix_evidence_renewals_latest", "organization_id", "service", "document", "recorded_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    service: Mapped[str] = mapped_column(Text)  # a file of catalog/by_hand
+    document: Mapped[str] = mapped_column(Text)
+    evidence_id: Mapped[uuid.UUID | None]
+    renew_on: Mapped[date | None] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -1,0 +1,30 @@
+key: vercel
+name: Vercel
+category: cloud
+read_on: 2026-12-26
+documents:
+  - id: members
+    title: Team members, their roles and their second factor
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://vercel.com/docs/rbac/managing-team-members
+    steps:
+      - In Vercel, select your team and open Settings, then Members.
+      - Take a screenshot of the whole list, with each person's role and two-factor status.
+  - id: two_factor
+    title: Two-factor authentication enforced
+    control: ctl.authentication_review
+    every_months: 6
+    needs: A team owner
+    documentation: https://vercel.com/docs/two-factor-enforcement
+    steps:
+      - In Vercel, select your team and open Settings, then Security & Privacy.
+      - Take a screenshot that shows Two-Factor Authentication Enforcement as Enabled.
+  - id: activity
+    title: Activity in the team
+    control: ctl.activity_logging_review
+    every_months: 6
+    documentation: https://vercel.com/docs/activity-log
+    steps:
+      - In Vercel, select your team and open Activity.
+      - Take a screenshot of the latest events.

@@ -54,7 +54,7 @@ export const STATE_SEVERITY = {
   conclusionSufficient: "done", conclusionInsufficient: "missing",
   recordsLate: "overdue", recordsAct: "missing", recordsClear: "done", recordsEmpty: "pending",
   // Evidence file malware scan (evidence-malware-scanning spec).
-  fileScanPending: "pending", fileClean: "done", fileBlocked: "overdue", fileNotScanned: "missing",
+  fileScanPending: "pending", fileClean: "done", fileBlocked: "overdue", fileNotScanned: "missing", evidenceRenewalLate: "overdue",
   fileDevUnscanned: "pending",
   connectionActive: "done", connectionWaiting: "pending", connectionIncomplete: "missing",
   connectionOverPrivileged: "overdue", connectionRevoked: "overdue",

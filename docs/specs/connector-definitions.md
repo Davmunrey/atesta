@@ -253,7 +253,8 @@ check without an answer leaves it without a result.
 
 ## Candidates left out
 
-Read on 2026-12-25. Each may come back when its reason no longer holds.
+Read on 2026-12-25. Each may come back when its reason no longer holds. Meanwhile each has a guide to
+upload its evidence by hand ([manual-evidence-guides](manual-evidence-guides.md)), which is not a connector.
 
 | Product | Why |
 |---|---|

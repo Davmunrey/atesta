@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated, BinaryIO, cast
 
+from atesta_core.by_hand import Document, Service
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
@@ -26,6 +27,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from atesta_api.modules.compliance.api import control_is_visible
 from atesta_api.modules.evidence.api import storage_key_for
+from atesta_api.modules.evidence.by_hand import find_document, record_renewal
 from atesta_api.modules.evidence.malware import (
     NOT_SCANNED,
     PENDING,
@@ -189,6 +191,7 @@ def _record_upload(
     evidence_id: uuid.UUID,
     title: str,
     upload: UploadFile,
+    guide: tuple[Service, Document] | None,
 ) -> tuple[EvidenceOut, bool]:
     """Store the file, then its record. Returns the evidence and whether it is new."""
     name, kind = _safe_name(upload.filename or "")
@@ -238,6 +241,10 @@ def _record_upload(
     session.add(
         EvidenceControl(organization_id=org, evidence_id=evidence_id, control_key=control_key)
     )
+    followed = {"guide": f"{guide[0].key}.{guide[1].id}"} if guide else {}
+    if guide:
+        session.flush()
+        record_renewal(session, org, member.user_id, guide, evidence_id)
     record(
         session,
         organization_id=org,
@@ -245,10 +252,26 @@ def _record_upload(
         target_type="evidence",
         target_id=str(evidence_id),
         actor_user_id=member.user_id,
-        metadata={"control_key": control_key, "media_type": kind.media_type, "size_bytes": size},
+        metadata={
+            "control_key": control_key,
+            "media_type": kind.media_type,
+            "size_bytes": size,
+            **followed,
+        },
     )
     session.refresh(row)
     return _output(row, scan_of(session, row)), True
+
+
+def _guide(value: object, control_key: str) -> tuple[Service, Document] | None:
+    """The guide the file follows (manual-evidence-guides spec), which must be of this control."""
+    if value is None:
+        return None
+    service, _, document = value.partition(".") if isinstance(value, str) else ("", "", "")
+    found = find_document(service, document)
+    if found is None or found[1].control != control_key:
+        raise _invalid("guide")
+    return found
 
 
 def _visible(session: Session, control_key: str) -> None:
@@ -267,6 +290,7 @@ _UPLOAD_BODY = {
                     "submission_id": {"type": "string", "format": "uuid"},
                     "title": {"type": "string", "minLength": 1, "maxLength": 200},
                     "file": {"type": "string", "format": "binary"},
+                    "guide": {"type": "string", "maxLength": 80},
                 },
             }
         }
@@ -301,7 +325,7 @@ async def upload_file(
         raise _invalid("body")
     async with without_connection(request):
         try:
-            form = await request.form(max_files=1, max_fields=2)
+            form = await request.form(max_files=1, max_fields=3)
         except StarletteHTTPException as refused:
             if refused.status_code in REFUSED:
                 raise
@@ -319,8 +343,17 @@ async def upload_file(
             raise _invalid("title")
         if not isinstance(upload, UploadFile):
             raise _invalid("file")
+        guide = _guide(form.get("guide"), control_key)
         result, created = await run_in_threadpool(
-            _record_upload, session, store, member, control_key, evidence_id, title.strip(), upload
+            _record_upload,
+            session,
+            store,
+            member,
+            control_key,
+            evidence_id,
+            title.strip(),
+            upload,
+            guide,
         )
     finally:
         await form.close()  # removes the spooled upload

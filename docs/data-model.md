@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0083`.
+Tables as of migration `0084`.
 
 ## Kinds of table
 
@@ -92,6 +92,8 @@ the evidence store under the organization's prefix; the row keeps their SHA-256.
 `evidence_requests` holds what was asked through a link (its token only as its SHA-256) and
 `evidence_request_answers` what came back. An answer is not evidence until a member accepts it, which
 writes an ordinary statement.
+
+`evidence_renewals` (append-only) says when to upload again what followed a guide of `catalog/by_hand`.
 
 ### connections and scanning
 

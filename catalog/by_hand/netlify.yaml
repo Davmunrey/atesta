@@ -1,0 +1,31 @@
+key: netlify
+name: Netlify
+category: cloud
+read_on: 2026-12-26
+documents:
+  - id: members
+    title: Team members and their roles
+    control: ctl.access_review
+    every_months: 3
+    documentation: https://docs.netlify.com/manage/accounts-and-billing/team-management/manage-team-members/
+    steps:
+      - In Netlify, open Team settings, then Members.
+      - Take a screenshot of the whole list, with each person's role.
+  - id: two_factor
+    title: Two-factor authentication enforced
+    control: ctl.authentication_review
+    every_months: 6
+    needs: A Team Owner, on the Pro plan or higher
+    documentation: https://docs.netlify.com/manage/security/secure-netlify-access/enforce-2fa/
+    steps:
+      - In Netlify, open Team settings, Access, then Two-factor authentication.
+      - Take a screenshot that shows the policy set to Enforced.
+  - id: audit_log
+    title: Activity in the audit log
+    control: ctl.activity_logging_review
+    every_months: 6
+    needs: The Pro or Enterprise plan
+    documentation: https://docs.netlify.com/manage/accounts-and-billing/team-management/team-audit-log
+    steps:
+      - In Netlify, open Team settings, then Audit log.
+      - Take a screenshot of the latest events.

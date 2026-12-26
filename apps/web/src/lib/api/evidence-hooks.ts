@@ -3,6 +3,7 @@ import type { components } from "./schema";
 import { api } from "./client";
 import { ApiError, unwrap, errorCode } from "@atesta/ui/api-error";
 import { useMutation } from "./use-mutation";
+import { renewalKeys } from "./by-hand";
 
 export const EVIDENCE_PAGE_SIZE = 20;
 const path = "/api/v1/orgs/{org_id}/controls/{control_key}/evidence";
@@ -32,25 +33,26 @@ export function useRecordEvidence(orgId: string, controlKey: string) {
   });
 }
 
-type FileUpload = { submissionId: string; title: string; file: File };
+type FileUpload = { submissionId: string; title: string; file: File; guide?: string };
 
 /** Multipart to the API on this origin: the browser never writes to the store (evidence-file-uploads spec). */
 export function useUploadEvidenceFile(orgId: string, controlKey: string) {
   const client = useQueryClient();
   return useMutation({
     retry: false,
-    mutationFn: ({ submissionId, title, file }: FileUpload) => unwrap(api.POST(`${path}/files`, {
+    mutationFn: ({ submissionId, title, file, guide }: FileUpload) => unwrap(api.POST(`${path}/files`, {
       params: { path: { org_id: orgId, control_key: controlKey } },
-      body: { submission_id: submissionId, title, file: file as unknown as string },
+      body: { submission_id: submissionId, title, file: file as unknown as string, ...(guide ? { guide } : {}) },
       bodySerializer: () => {
         const form = new FormData();
         form.set("submission_id", submissionId);
         form.set("title", title);
+        if (guide) form.set("guide", guide);
         form.set("file", file, file.name);
         return form;
       },
     })),
-    onSuccess: () => evidenceAdded(client, orgId, controlKey),
+    onSuccess: (_, { guide }) => Promise.all([evidenceAdded(client, orgId, controlKey), ...(guide ? renewalKeys(orgId) : []).map((queryKey) => client.invalidateQueries({ queryKey }))]),
   });
 }
 
