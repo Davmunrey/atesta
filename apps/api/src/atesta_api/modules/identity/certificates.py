@@ -10,9 +10,10 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, exists, insert, select, update
 
 from atesta_api.modules.identity.models import (
+    EMPTIED,
     NOT_ROWS,
     ErasureCertificate,
     ErasureReceipt,
@@ -34,7 +35,7 @@ class Certificate:
     recipients: tuple[str, ...]
     closure_requested_at: datetime
     erased_at: datetime
-    confirmed_at: datetime  # a later run found nothing left
+    confirmed_at: datetime  # the run that sends it: neither files nor accounts are left
     rows: int
     files: int
 
@@ -58,7 +59,12 @@ def keep_certificate(conn: Connection, request_id: uuid.UUID, org_id: uuid.UUID)
 
 
 def pending_certificates(conn: Connection) -> list[Certificate]:
-    """Those of finished erasures, oldest first."""
+    """Those of finished erasures, oldest first. One waits while an account that its erasure
+    marked is still there, because it says that nothing is left (#880)."""
+    account_left = exists().where(
+        User.deletion_requested_at == ErasureReceipt.erased_at,
+        ~User.cognito_sub.startswith(EMPTIED, autoescape=True),
+    )
     rows = conn.execute(
         select(
             ErasureCertificate.request_id,
@@ -67,12 +73,11 @@ def pending_certificates(conn: Connection) -> list[Certificate]:
             ErasureCertificate.recipients,
             ErasureReceipt.closure_requested_at,
             ErasureReceipt.erased_at,
-            ErasureRequest.executed_at,
             ErasureReceipt.row_counts,
         )
         .join(ErasureRequest, ErasureRequest.id == ErasureCertificate.request_id)
         .join(ErasureReceipt, ErasureReceipt.id == ErasureRequest.receipt_id)
-        .where(ErasureRequest.executed_at.is_not(None))
+        .where(ErasureRequest.executed_at.is_not(None), ~account_left)
         .order_by(ErasureRequest.executed_at, ErasureRequest.id)
     ).all()
     return [
@@ -83,12 +88,11 @@ def pending_certificates(conn: Connection) -> list[Certificate]:
             recipients=tuple(recipients),
             closure_requested_at=closed,
             erased_at=erased,
-            confirmed_at=confirmed,
+            confirmed_at=datetime.now(UTC),
             rows=sum(int(n) for table, n in counts.items() if table not in NOT_ROWS),
             files=int(counts.get("files_erased") or 0),
         )
-        for request, receipt, name, recipients, closed, erased, confirmed, counts in rows
-        if confirmed is not None
+        for request, receipt, name, recipients, closed, erased, counts in rows
     ]
 
 

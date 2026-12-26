@@ -44,6 +44,8 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 - [ ] **Isolation:** another organization's rows are untouched.
 - [ ] **Files (issue 690):** after the rows, it deletes every stored version under the organization's prefix, scan outputs included, and lifts their one-year lock (owner, 2026-12-25). Only the erasure task may do that (hosted-environment spec). While a version is left, the run counts as failed, which raises the alarm, and the next run tries again. One organization that fails never holds back the next.
 - [ ] **Confirmed a day later:** the request is executed when a run at least 24 hours after the rows were erased still finds nothing. A scan or an upload under way can write a file after the rows are gone, and 24 hours is the longest scan the worker accepts. Without an evidence store the command erases nothing.
+- [x] **Accounts before the certificate (#880):** the certificate waits while an account that the erasure marked is still to be deleted.
+  The owners' addresses still go after 30 days, and one organization never holds back another.
 - [ ] **Files in the receipt:** `row_counts` also holds `files_erased` and `files_left` (null when the store did not answer), and the portal shows them apart from the rows.
 - [ ] **Receipt:** a row in `erasure_receipts` with organization id, requested at, erased at, the operator's note and row counts per table, and no names or content.
 - [ ] **Receipt table:** the app role has no privilege on it (ADR-012 amendment 3).

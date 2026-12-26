@@ -228,6 +228,8 @@ class ApiTokenUsage(TenantMixin, Base):
     scope: Mapped[str | None] = mapped_column(Text)
 
 
+EMPTIED = "deleted:"  # the subject of a user row that an organization's records still name
+
 # Operator tables (ADR-012 amendments 3 and 8): no RLS, no privilege for atesta_app, no foreign
 # key to organizations, so they outlive an erased organization.
 STAFF_ROLES = "role IN ('admin', 'billing', 'support')"

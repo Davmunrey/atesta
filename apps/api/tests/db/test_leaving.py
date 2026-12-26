@@ -9,6 +9,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 import pytest
+from atesta_api.modules.identity import accounts
 from atesta_api.modules.identity.api import CLOSURE_TASK
 from atesta_api.modules.notifications.api import (
     MailSendError,
@@ -17,6 +18,8 @@ from atesta_api.modules.notifications.api import (
     email_closure,
     remind_closure,
 )
+from atesta_api.modules.notifications.texts import day as written_day
+from atesta_core.dates import local_day
 from fastapi.testclient import TestClient
 from sqlalchemy import URL, Connection, Engine, text
 from sqlalchemy.exc import ProgrammingError
@@ -222,6 +225,100 @@ def test_each_owner_gets_a_certificate_and_their_address_is_forgotten(
     assert not any(address in output for address in owners)  # rule 2
     assert _run(monkeypatch, database, "--pending", "--execute") == 0  # and only once
     assert len([m for m in _mails(tmp_path / "mail") if m["To"] in owners]) == 2
+
+
+def test_a_certificate_waits_until_the_accounts_of_the_organization_are_deleted(
+    client: TestClient,
+    superuser: Engine,
+    database: URL,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """It says that nothing is left in the service (#880)."""
+    org, subs = org_with(client, superuser, second="owner")
+    owners = {_address(superuser, client, subs[k]) for k in ("owner", "second")}
+    # Its only person also belongs elsewhere, so this one leaves no account to delete.
+    other, others = org_with(client, superuser)
+    client.post("/api/v1/orgs", json={"name": "Kept"}, headers=auth(others["owner"]))
+
+    refused = {subs["second"]}
+
+    class SignIn:
+        def delete(self, subject: str) -> None:
+            if subject in refused:
+                raise ConnectionError
+
+    monkeypatch.setattr("atesta_api.ops.erase.sign_in_accounts_from_env", SignIn)
+    waits, free = (_request(superuser, uuid.UUID(o)) for o in (org, other))
+    for closed in (org, other):
+        _request_closure(superuser, closed, days_ago=31)
+    for request in (waits, free):
+        assert _run(monkeypatch, database, "--request", str(request), "--execute") in (0, 1)
+    with superuser.begin() as conn:  # a day later
+        conn.execute(
+            text(
+                "UPDATE users SET deletion_requested_at = deletion_requested_at"
+                " - interval '25 hours' WHERE cognito_sub = :s"
+            ),
+            {"s": subs["second"]},
+        )
+        conn.execute(
+            text(
+                "UPDATE erasure_receipts SET erased_at = erased_at - interval '25 hours'"
+                " WHERE organization_id IN (:o, :p)"
+            ),
+            {"o": org, "p": other},
+        )
+    monkeypatch.setenv("ATESTA_MAIL_DIR", str(tmp_path / "mail"))
+    monkeypatch.setenv("ATESTA_MAIL_FROM", "avisos@example.com")
+    assert _run(monkeypatch, database, "--pending", "--execute") == 1
+    assert _waiting(superuser, free) is None  # one organization never holds back another
+    assert set(_waiting(superuser, waits) or []) == owners
+    assert not [m for m in _mails(tmp_path / "mail") if m["To"] in owners]
+    with superuser.begin() as conn:  # the files were confirmed gone long before the account
+        files_gone = conn.scalar(
+            text(
+                "UPDATE erasure_requests SET executed_at = now() - interval '9 days' WHERE id = :r"
+                " RETURNING executed_at"
+            ),
+            {"r": waits},
+        )
+    refused.clear()
+    assert _run(monkeypatch, database, "--pending", "--execute") == 0
+    assert _waiting(superuser, waits) is None
+    sent = [m for m in _mails(tmp_path / "mail") if m["To"] in owners]
+    assert {m["To"] for m in sent} == owners
+    assert (
+        written_day(local_day(files_gone)) not in sent[0].get_content()
+    )  # nor certified
+
+
+def test_an_account_that_cannot_be_deleted_keeps_no_address_past_its_time(
+    client: TestClient,
+    superuser: Engine,
+    database: URL,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Down:
+        def delete(self, subject: str) -> None:
+            raise ConnectionError
+
+    org, _ = org_with(client, superuser)
+    _request_closure(superuser, org, days_ago=31)
+    request = _request(superuser, uuid.UUID(org))
+    monkeypatch.setattr("atesta_api.ops.erase.sign_in_accounts_from_env", Down)
+    assert _run(monkeypatch, database, "--request", str(request), "--execute") == 1
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE erasure_requests SET executed_at = now() - interval '31 days' WHERE id = :r"
+            ),
+            {"r": request},
+        )
+    assert _run(monkeypatch, database, "--pending", "--execute") == 1
+    assert _waiting(superuser, request) is None
+    monkeypatch.setattr("atesta_api.ops.erase.sign_in_accounts_from_env", accounts.NoAccounts)
+    assert _run(monkeypatch, database, "--pending", "--execute") == 0  # and leaves none behind
 
 
 def test_a_certificate_waits_while_mail_is_down_and_its_addresses_expire(
