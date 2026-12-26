@@ -40,6 +40,22 @@ def test_migrations_run_and_succeed_before_the_services_change() -> None:
     assert "exitCode" in migrate  # a failed migration stops the deploy
 
 
+def test_production_stops_while_the_public_release_gates_fail() -> None:
+    """#788 (landing-legal spec): legal identity and landing data. Dev can deploy drafts."""
+    gate = next(s for s in JOB["steps"] if s.get("name") == "Public release gates")
+    assert gate["if"] == "inputs.environment == 'prod'"
+    assert "continue-on-error" not in gate
+    assert gate["working-directory"] == "apps/web"
+    assert gate["run"].split("\n")[:2] == ["pnpm check-legal", "pnpm check-landing"]
+    # Nothing has changed in the service yet.
+    assert STEPS.index("Public release gates") < STEPS.index("Run migrations")
+    # The OVHcloud images are built by hand from the runbook, behind the same gates.
+    runbook = (ROOT / "docs" / "runbooks" / "deploy-ovh.md").read_text()
+    build = runbook.index("pnpm --dir apps/web build")
+    for name in ("check-legal", "check-landing"):
+        assert 0 < runbook.index(f"pnpm --dir apps/web {name}") < build
+
+
 def test_ends_with_a_smoke_check_of_headers_and_the_api() -> None:
     smoke = next(s["run"] for s in JOB["steps"] if s.get("name") == "Smoke")
     assert "content-security-policy" in smoke and "strict-transport-security" in smoke

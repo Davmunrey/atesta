@@ -96,6 +96,13 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+      # Legal identity and landing data (landing-legal spec). Dev can deploy drafts.
+      - name: Public release gates
+        if: inputs.environment == 'prod'
+        working-directory: apps/web
+        run: |
+          pnpm check-legal
+          pnpm check-landing
       # The operator portal (ADR-017): its own static export and CSP, from the same workspace.
       - name: Build the operator portal
         working-directory: apps/operator-web
