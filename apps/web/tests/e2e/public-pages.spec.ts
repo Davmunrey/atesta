@@ -13,7 +13,7 @@ const PAGES = ["/", "/product", "/ens", "/frameworks", "/frameworks/iso-27001", 
 test.describe.configure({ mode: "parallel" });
 for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 1280, 1440]) {
   test(`every public page shares one frame and is polished at ${width} px, ${colorScheme}`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000); // up to 2 minutes in Firefox on a slow CI runner (#867)
     const csp: string[] = [];
     page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
     await page.emulateMedia({ colorScheme });
