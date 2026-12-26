@@ -120,6 +120,10 @@ def test_the_launcher_runner_runs_in_production_and_names_no_credential(
     assert isinstance(config.store, S3ScanStore)
     assert config.store._client.meta.endpoint_url == "https://s3.gra.io.cloud.ovh.net"
     assert config.m365_credential_ref is None
+    assert config.runner._keys is None  # no connector can be connected until its bucket is named
+    named = config_from_env({**LAUNCHER, "ATESTA_CREDENTIAL_BUCKET": "keys"})
+    assert named is not None and isinstance(named.runner, LauncherRunner)
+    assert isinstance(named.runner._keys, S3ScanStore) and named.runner._keys._bucket == "keys"
 
 
 @pytest.mark.parametrize(

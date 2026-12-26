@@ -138,6 +138,7 @@ it.each([
 it.each([
   ["scanning.tenant_mismatch", /belongs to another account/],
   ["scanning.account_already_connected", /already connected through another/],
+  ["scanning.key_unavailable", /could not use the key it keeps/],
   ["scanning.engine_failed", /did not answer as expected/],
 ] as const)("says why a verification that ended in %s left it waiting", async (error_code, text) => {
   stubApi({ [`GET ${base}/connections`]: [200, [conn({})]], [`GET ${base}/scans`]: [200, { items: [{ error_code }], total: 1, limit: 1, offset: 0 }] });

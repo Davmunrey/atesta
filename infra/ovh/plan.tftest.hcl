@@ -100,3 +100,23 @@ run "every_file_is_copied_to_another_region_and_erased_from_both" {
     error_message = "Only the erasure task touches the copy."
   }
 }
+
+run "a_connectors_key_is_read_by_the_worker_only_and_nothing_keeps_a_deleted_one" {
+  command = plan
+  assert {
+    condition = (ovh_cloud_storage_object_bucket.connector_keys.versioning == null
+    && ovh_cloud_storage_object_bucket.connector_keys.object_lock == null)
+    error_message = "A version or a lock would keep a key that was deleted."
+  }
+  assert {
+    condition = jsonencode({ for name, user in local.s3_users : name => sort(flatten([
+      for s in user : s.Action if s.Effect == "Allow" && contains(s.Resource, "${local.keys}/*")
+      ])) }) == jsonencode({
+      api     = ["s3:DeleteObject", "s3:PutObject"]
+      worker  = ["s3:GetObject", "s3:ListBucket"]
+      erasure = ["s3:DeleteObject"]
+      backup  = []
+    })
+    error_message = "The API writes and deletes, the worker carries what it cannot open, the erasure deletes."
+  }
+}

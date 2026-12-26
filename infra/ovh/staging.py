@@ -201,6 +201,15 @@ def files(
     }
 
 
+def connectors(buckets: Any, public: str) -> dict[str, object]:
+    """What turns on the connectors that need a key, on both servers. The key is made on `jobs`."""
+    return {
+        "ATESTA_CREDENTIAL_STORE": "sealed",
+        "ATESTA_CREDENTIAL_BUCKET": buckets["connector_keys"]["name"],
+        "ATESTA_CREDENTIAL_PUBLIC_KEY": public,
+    }
+
+
 def package() -> bytes:
     pack = ["tar", "-cz", "--exclude=__pycache__", "-C", str(INFRA / "files"), "."]
     for folder, name in SHIPPED:
@@ -243,6 +252,9 @@ def up(app_images: Path, jobs_images: Path) -> None:
             empty += ' || blkid "$d" >/dev/null || echo "$d"; done)'
             device = f"DATABASE_DEVICE={empty} " if role == "app" else ""
             server.run(f"cd /root/atesta && {device}./setup.sh {role} >&2")
+        public = servers["jobs"].run("cat /etc/atesta/connector-keys/public").decode().strip()
+        for server in servers.values():
+            server.write("connectors.env", connectors(made["buckets"], public))
         scanner = Path(os.environ["ATESTA_STAGING"], "m365-scanner.json")
         if scanner.exists():
             credential = "/etc/atesta/scan-credentials/m365-scanner.json"

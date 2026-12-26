@@ -31,11 +31,12 @@ _ALLOWED = {  # (required, optional) keys beyond _KEYS
     ),
 }
 # A reference the wrapper reads in AWS (issue 444), never a secret: a Secrets Manager ARN in
-# eu-south-2, the name of a file on the scan server (eu-hosting spec: the launcher reads it), or a
-# local file name (the local runner reads its own store and ignores it).
+# eu-south-2, a file or a sealed key that the launcher reads (eu-hosting spec), or a local file name
+# (the local runner reads its own store and ignores it).
 _REF = re.compile(
     r"aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]{1,512}"
     r"|(?:file|local):[a-z0-9][a-z0-9-]{0,62}"
+    r"|sealed:connector/[0-9a-f-]{36}/[0-9a-f-]{36}"
 )
 
 

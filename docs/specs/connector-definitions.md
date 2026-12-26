@@ -153,6 +153,17 @@ organization reads only `…/connector/<organization>/`. The connection keeps th
 database check ties the reference to the connection's own organization and id. In development, the
 store is a folder outside the repository with files of mode 0600.
 
+On our own servers (eu-hosting spec, #832) nobody offers a store that one process writes and another
+reads, so the key is sealed. The API holds a public key and encrypts for the scan launcher, which holds
+the private one: X25519, HKDF-SHA256 and ChaCha20-Poly1305, a new key pair for each message. The
+organization, the connection and the application are bound to the ciphertext, so it opens for those three
+or not at all. It is kept in a bucket without versions or lock, where the API may write and delete and
+may not read. The worker carries it to the launcher and cannot open it.
+
+A scan whose key cannot be read, because it was deleted or was sealed for another private key, ends in
+`scanning.key_unavailable`, which tells the person to replace the key. A verification ends there at once instead of being tried again,
+because the key cannot be replaced while it runs.
+
 Disconnecting deletes the credential first; if the store does not answer, nothing changes and the
 person is told. Closing an organization deletes every credential it has left with its data.
 
@@ -218,6 +229,8 @@ check without an answer leaves it without a result.
 - Azure: Microsoft documents `wids`, the claim that names directory roles, without saying that an
   application's token always carries it. Grulla refuses any role it finds there; that every role
   appears is a candidate until a real account shows it (`directory_roles_not_readable`).
+- Azure: a key vault may give the application permissions through its own access policies, which are not
+  in the list of assignments. The connection says so (`vault_policies_not_readable`).
 - A cloud's checks with no result stay not evaluated and the results page does not name them as
   silent: a service the customer does not use has none either. They never count as a pass.
 - A control has no result while one of its checks has none, so connecting an account with nothing to
@@ -225,7 +238,7 @@ check without an answer leaves it without a result.
   It never hides a failure (#810).
 - Google Cloud: a single resource may give the account something its project does not. The
   connection says so (`resource_roles_not_readable`). A token lasts an hour, so a project that
-  takes longer to read ends in error. That Google accepts the 26 permissions in one question is a
+  takes longer to read ends in error. That Google accepts the 33 permissions in one question is a
   candidate; if it refuses them, the verification ends as `incomplete`.
 - Okta: whether a Read-Only Administrator may read its own app's grants and roles is a candidate;
   without them the verification ends as `incomplete`. The app must have DPoP unticked.

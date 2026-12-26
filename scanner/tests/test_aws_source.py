@@ -143,6 +143,13 @@ def test_the_job_accepts_the_name_of_a_file_on_the_scan_server_but_no_path() -> 
             load_job(json.dumps({**data, "credential_ref": path}).encode())
 
 
+def test_the_job_accepts_the_reference_of_a_sealed_key() -> None:
+    sealed = f"sealed:connector/{ORG}/{ORG}"
+    assert load_job(json.dumps({**JOB, "credential_ref": sealed}).encode()).credential_ref == sealed
+    with pytest.raises(JobError):
+        load_job(json.dumps({**JOB, "credential_ref": "sealed:evidence/file"}).encode())
+
+
 def test_the_job_names_its_credential_refs_as_refs_only() -> None:
     job = load_job(json.dumps(JOB).encode())
     assert job.credential_ref == f"aws-sm:{ARN}" and job.verifier_credential_ref is None

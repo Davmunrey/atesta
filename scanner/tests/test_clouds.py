@@ -791,3 +791,32 @@ def test_prowler_does_not_start_unless_the_credential_is_right(
 def test_a_failed_prowler_keeps_its_scrubbed_log(tmp_path: Path) -> None:
     assert _run(tmp_path, [], code=1) is ExitCode.PROWLER_FAILED
     assert SECRET not in (tmp_path / "output" / "prowler.log").read_text()
+
+
+@pytest.mark.parametrize("token", ["no-dots", "a.b.c", "a.!!!.c", "a.eyJ4Ijo.c"])
+def test_an_azure_token_of_another_shape_is_asked_for_again(token: str) -> None:
+    result = _azure(
+        override=lambda r: (
+            httpx.Response(200, json={"access_token": token})
+            if r.url.host == "login.microsoftonline.com"
+            else None
+        )
+    )
+    assert result["verdict"] == "transient"
+
+
+@pytest.mark.parametrize("body", [b"<html>maintenance</html>", b'["a"]', b"[null]"])
+def test_a_page_instead_of_a_list_is_asked_for_again(pem: str, body: bytes) -> None:
+    def okta(request: httpx.Request) -> httpx.Response | None:
+        return httpx.Response(200, content=body) if request.url.path.endswith("/roles") else None
+
+    assert _okta(pem, override=okta)["verdict"] == "transient"
+
+    def github(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/app":
+            return httpx.Response(200, json={"permissions": dict(READS)})
+        return httpx.Response(200, content=body)
+
+    client = httpx.Client(transport=httpx.MockTransport(github))
+    result = verify_github(GITHUB, {**ACCOUNTS["github"], "private_key": pem}, client)
+    assert result["verdict"] == "transient"

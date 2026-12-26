@@ -16,9 +16,9 @@ Read in the code on 2026-12-25.
 | S3 with Object Lock and KMS | `evidence/store.py`, `scanning/aws.py` | S3-compatible storage with Object Lock and encryption at rest | Buckets and users written; `platform/object_storage.py` takes the endpoint and its keys from `ATESTA_S3_*`, apart from the keys for AWS |
 | GuardDuty, EventBridge and SQS | `evidence/malware.py`, `file_scans.py` | ClamAV on `jobs` (`atesta_worker/antivirus.py`, `infra/ovh/files/jobs/clamd.conf`) | Built, tested with the real clamd; ADR-006 amendment 2 |
 | `RunTask` with a role per organization | `scanning/aws.py` | Scan launcher on `jobs` (`infra/scan-launcher`) | Built, tested with a stand-in `docker` |
-| Secrets Manager | `scanner/atesta_scanner/aws.py`, `connections/models.py` | Files readable by the launcher only | Built for Microsoft 365 and Google: `file:<name>` references, migration 0076. The keys of other applications have no place here yet, so the console does not offer them (#832) |
+| Secrets Manager | `scanner/atesta_scanner/aws.py`, `connections/models.py` | Files readable by the launcher only | Built for Microsoft 365 and Google: `file:<name>` references, migration 0076. The keys of other applications are sealed by the API for the launcher and kept in a bucket (#832; connector-definitions spec, "The credential"): `sealed:` references, migration 0083. Without `connectors.env` the console does not offer them |
 | CloudFront and the load balancer | `infra/modules/web` | Caddy, with the same headers and paths (`infra/ovh/web`) | Built, tested with the real server |
-| Egress proxy | `infra/egress` | The same Envoy image, with the hosts of Microsoft 365 and Google Workspace only (`consented.yaml`) | Built |
+| Egress proxy | `infra/egress` | The same Envoy image, with the hosts of Microsoft 365 and Google Workspace only (`consented.yaml`). A connector's scan has one of its own, with that application's hosts only (`connectors/<key>.yaml`) | Built |
 | CloudWatch | `infra/modules/ecs` | `infra/ovh/files/both/watch.py` on each server, and alarms on silence (`infra/ovh/identity`) | Built; sending never tried |
 | Cognito, SES | `identity/cognito.py`, `notifications/mail.py` | Stay, in an EU region (`infra/ovh/identity`) | Written; one key per process, for its calls and from its server only |
 
@@ -62,6 +62,19 @@ Read in the code on 2026-12-25.
   no direct way out, nor to the database, the server or its metadata address; the proxy refuses a host
   that is not on its list and lets Microsoft Graph through.
 - [x] A Google connection names its own organization's two files, and the database refuses any other.
+
+**The keys of connected applications (#832)**
+- [x] The API writes and deletes a key and cannot read it. The worker carries it sealed. Only the launcher
+  opens it, for the organization, connection and application it was sealed for, with a private key that
+  is made on `jobs` and never leaves it.
+- [x] Replacing, disconnecting and erasing leave no copy: the bucket has no versions and no lock.
+- [x] A connector's scan has a network and a proxy of its own, which knows that application's hosts and no
+  other. Both go when the scan ends, also after a timeout or a restart of the launcher. The proxy uses
+  15 MB, and starting and removing both takes about a second and a half.
+- [x] Off until `connectors.env` is on both servers.
+- [x] Run on 2026-12-25 with real containers: the scanner, given a made-up key, was refused by the vendor
+  itself; from the same place, the hosts of other applications answered 403 and nothing else was in reach.
+- [ ] Proved on a real project: the four storage users' policies on that bucket, tried call by call.
 
 **Files that customers upload**
 - [x] With `ATESTA_EVIDENCE_SCANNER=clamd`, an upload queues one job, ids only, in its own transaction.

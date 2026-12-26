@@ -51,7 +51,7 @@ CLOUDS = ("aws", "azure", "gcp", "github", "okta")
 EXCHANGED = {"gcp": "access_token"}
 CLOUD_LIMITS = (
     *("resource_policies_not_readable", "directory_roles_not_readable"),
-    "resource_roles_not_readable",
+    *("resource_roles_not_readable", "vault_policies_not_readable"),
 )
 
 

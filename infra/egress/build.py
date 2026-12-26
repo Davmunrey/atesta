@@ -8,6 +8,8 @@ a new definition cannot ship without its hosts, and a host no definition names c
 
 `consented.yaml` is the same proxy with the hosts of Microsoft 365 and Google Workspace only. An
 installation where no other product can be connected runs that one (infra/ovh/files/jobs).
+`connectors/<key>.yaml` has the hosts of one definition only: there, each connector's scan gets a
+proxy of its own (infra/scan-launcher).
 
 A host written in full gets a virtual host and a fixed cluster of its own. A family (`*` stands for
 one label: the customer's own subdomain, an AWS region, a bucket) cannot be listed, so it gets a
@@ -153,11 +155,16 @@ CLUSTER = """\
 """
 
 
+def by_connector(definitions: Path = DEFINITIONS) -> dict[str, list[str]]:
+    """The hosts and families of hosts that each connector's scan connects to."""
+    files = [(p.stem, yaml.safe_load(p.read_text())) for p in sorted(definitions.glob("*.yaml"))]
+    return {key: sorted(set(one.hosts)) for key, one in index_definitions(files).items()}
+
+
 def allowed(definitions: Path = DEFINITIONS) -> list[str]:
     """Every host and family of hosts a scan connects to."""
-    files = [(p.stem, yaml.safe_load(p.read_text())) for p in sorted(definitions.glob("*.yaml"))]
-    shipped = index_definitions(files).values()
-    return sorted({*CONSENTED, *(host for one in shipped for host in one.hosts)})
+    shipped = by_connector(definitions).values()
+    return sorted({*CONSENTED, *(host for hosts in shipped for host in hosts)})
 
 
 def family_pattern(family: str) -> str:
@@ -194,6 +201,11 @@ def envoy(hosts: list[str]) -> str:
 
 def main() -> None:
     hosts = allowed()
+    for old in (HERE / "connectors").glob("*.yaml"):
+        old.unlink()
+    (HERE / "connectors").mkdir(exist_ok=True)
+    for key, own in by_connector().items():
+        (HERE / "connectors" / f"{key}.yaml").write_text(envoy(own))
     (HERE / "envoy.yaml").write_text(envoy(hosts))
     (HERE / "consented.yaml").write_text(envoy(sorted(CONSENTED)))
     (HERE / "dns.json").write_text(json.dumps(dns_names(hosts), indent=2) + "\n")

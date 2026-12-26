@@ -1,4 +1,4 @@
-# Evidence and backups. OVHcloud regions have no bucket policy, so each process gets its own user
+# Evidence, connectors' keys and backups. OVHcloud regions have no bucket policy, so each process gets its own user
 # with its own policy: an explicit allow for what it does, and an explicit deny of what it must
 # never do (OVHcloud, "Object Storage - Identity and access management").
 #
@@ -47,6 +47,19 @@ resource "ovh_cloud_storage_object_bucket_replication" "evidence" {
   }]
 }
 
+# The connectors' keys, sealed by the API for the scan launcher (connector-definitions spec). No versions
+# and no lock, unlike the others: a key that is replaced or deleted is gone. No copy either, because
+# a customer can always make another key.
+resource "ovh_cloud_storage_object_bucket" "connector_keys" {
+  service_name = var.project_id
+  region       = var.storage_region
+  name         = "${local.name}-connector-keys"
+  encryption   = { algorithm = "AES256" }
+  lifecycle {
+    prevent_destroy = local.prod
+  }
+}
+
 # Point-in-time copies of the database, encrypted by the backup tool before they leave the server.
 # Whoever takes the server cannot delete the last 35 days.
 resource "ovh_cloud_storage_object_bucket" "backups" {
@@ -79,6 +92,7 @@ resource "ovh_cloud_storage_object_bucket_lifecycle" "backups" {
 locals {
   evidence = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.evidence.name}"
   copy     = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.evidence_copy.name}"
+  keys     = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.connector_keys.name}"
   backups  = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.backups.name}"
   unlock   = ["s3:BypassGovernanceRetention", "s3:PutObjectRetention", "s3:PutObjectLegalHold", "s3:PutBucketObjectLockConfiguration"]
 
@@ -87,16 +101,23 @@ locals {
     api = [
       { Sid = "Files", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${local.evidence}/*"] },
       { Sid = "Never", Effect = "Deny", Action = concat(local.unlock, ["s3:DeleteObject", "s3:ListBucket"]), Resource = [local.evidence, "${local.evidence}/*"] },
+      { Sid = "Keys", Effect = "Allow", Action = ["s3:PutObject", "s3:DeleteObject"], Resource = ["${local.keys}/*"] },
+      { Sid = "NeverReadKeys", Effect = "Deny", Action = ["s3:GetObject", "s3:ListBucket"], Resource = [local.keys, "${local.keys}/*"] },
     ]
     worker = [
       { Sid = "Files", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${local.evidence}/*"] },
       { Sid = "List", Effect = "Allow", Action = ["s3:ListBucket"], Resource = [local.evidence] },
       { Sid = "Never", Effect = "Deny", Action = concat(local.unlock, ["s3:DeleteObject"]), Resource = [local.evidence, "${local.evidence}/*"] },
+      # Sealed: only the launcher opens them. The list tells a key that is gone from a refusal.
+      { Sid = "SealedKeys", Effect = "Allow", Action = ["s3:GetObject", "s3:ListBucket"], Resource = [local.keys, "${local.keys}/*"] },
+      { Sid = "NeverChangeKeys", Effect = "Deny", Action = ["s3:PutObject", "s3:DeleteObject"], Resource = ["${local.keys}/*"] },
     ]
     erasure = [
       { Sid = "List", Effect = "Allow", Action = ["s3:ListBucket", "s3:ListBucketVersions"], Resource = [local.evidence, local.copy] },
       { Sid = "Erase", Effect = "Allow", Action = ["s3:DeleteObject", "s3:BypassGovernanceRetention"], Resource = ["${local.evidence}/*", "${local.copy}/*"] },
       { Sid = "Never", Effect = "Deny", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${local.evidence}/*", "${local.copy}/*"] },
+      { Sid = "EraseKeys", Effect = "Allow", Action = ["s3:DeleteObject"], Resource = ["${local.keys}/*"] },
+      { Sid = "NeverReadKeys", Effect = "Deny", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${local.keys}/*"] },
     ]
     backup = [
       { Sid = "Copies", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = ["${local.backups}/*"] },

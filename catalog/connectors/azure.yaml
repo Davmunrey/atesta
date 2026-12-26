@@ -29,7 +29,7 @@ scan:
     - management.azure.com
     - "*.vault.azure.net"
   required: [Reader, Security Reader]
-  limits: [directory_roles_not_readable]
+  limits: [directory_roles_not_readable, vault_policies_not_readable]
 reads:
   - control: ctl.app_admin_accounts
     title: The subscription has two or three owners and no custom role with full access

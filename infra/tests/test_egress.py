@@ -51,8 +51,22 @@ def test_the_files_are_what_the_definitions_ask_for() -> None:
     assert (ROOT / "infra/egress/envoy.yaml").read_text() == build.envoy(HOSTS), remedy
     short = (ROOT / "infra/egress/consented.yaml").read_text()
     assert short == build.envoy(sorted(build.CONSENTED)), remedy
+    folder = ROOT / "infra/egress/connectors"
+    own = {path.stem: path.read_text() for path in folder.iterdir()}
+    assert own == {key: build.envoy(hosts) for key, hosts in build.by_connector().items()}, remedy
     names = json.loads((ROOT / "infra/egress/dns.json").read_text())
     assert names == build.dns_names(HOSTS), remedy
+
+
+def test_the_proxy_of_one_connector_knows_its_hosts_only() -> None:
+    config = yaml.safe_load((ROOT / "infra/egress/connectors/github.yaml").read_text())
+    clusters = {c["name"] for c in config["static_resources"]["clusters"]}
+    assert clusters == {"family", "api_github_com"}
+    [listener] = config["static_resources"]["listeners"]
+    manager = listener["filter_chains"][0]["filters"][0]["typed_config"]
+    *named, rest = manager["route_config"]["virtual_hosts"]
+    assert [host["domains"] for host in named] == [["api.github.com:443"]]
+    assert all(route.get("direct_response") == {"status": 403} for route in rest["routes"])
 
 
 def test_one_connect_listener_and_no_admin_interface() -> None:

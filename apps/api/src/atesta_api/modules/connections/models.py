@@ -39,7 +39,8 @@ _GUID = "'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'"
 # `local:` is the same on a developer's machine and is refused in production.
 _REF = (
     "'^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+"
-    "|(file|local):[a-z0-9][a-z0-9-]{0,62})$'"
+    "|(file|local):[a-z0-9][a-z0-9-]{0,62}"
+    "|sealed:connector/[0-9a-f-]{36}/[0-9a-f-]{36})$'"
 )
 
 
@@ -101,7 +102,8 @@ CONNECTION_CHECKS = {
         f"{_CONSENTED} OR credential_ref IS NULL OR credential_ref ~ ("
         "'^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:atesta/[a-z0-9-]+/"
         "connector/' || organization_id::text || '/' || id::text || '-[A-Za-z0-9]{6}"
-        "|local:connector-' || id::text || ')$')"
+        "|local:connector-' || id::text"
+        " || '|sealed:connector/' || organization_id::text || '/' || id::text || ')$')"
     ),
     "connector_no_consent": (
         f"{_CONSENTED} OR num_nonnulls(verifier_credential_ref, ms_tenant_id, consented_by_oid,"

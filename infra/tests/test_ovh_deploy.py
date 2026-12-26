@@ -94,6 +94,17 @@ def test_a_version_that_does_not_answer_goes_back_by_itself(server: Server) -> N
     assert server.current() == images(GOOD)
 
 
+def test_the_launcher_gets_both_of_its_images(server: Server) -> None:
+    new = server.root / "new.env"
+    both = "".join(f"ATESTA_{n}_IMAGE=r/x@sha256:{GOOD}\n" for n in ("EGRESS", "SCAN"))
+    new.write_text(both + f"ATESTA_WORKER_IMAGE=r/x@sha256:{GOOD}\n")
+    server.stand_in("systemctl", f'#!/bin/sh\necho systemctl "$@" >>{server.log}\n')
+    done = server.run("deploy.sh", str(new))
+    assert done.returncode == 0, done.stderr
+    assert (server.etc / "launcher.env").read_text() == both
+    assert server.log.read_text().endswith("systemctl restart atesta-launcher\n")
+
+
 def test_an_image_without_its_digest_is_refused(server: Server) -> None:
     new = server.root / "new.env"
     new.write_text("ATESTA_API_IMAGE=registry.example/x:latest\n")

@@ -37,6 +37,7 @@ from atesta_api.modules.scanning.error_codes import (
     BLOCKED_CODES,
     CONNECTION_NOT_ACTIVE,
     ENGINE_FAILED,
+    KEY_UNAVAILABLE,
     ORGANIZATION_PAUSED,
     ORGANIZATION_SUSPENDED,
     TENANT_MISMATCH,
@@ -51,6 +52,7 @@ from atesta_api.modules.scanning.lifecycle import (
 )
 from atesta_api.modules.scanning.models import Scan
 from atesta_api.modules.scanning.runners import (
+    CREDENTIAL_UNAVAILABLE,
     JOB_FILE,
     OutputExistsError,
     ScanJob,
@@ -381,6 +383,10 @@ def finish_attempt(
             code = BLOCKED_CODES[report.verdict]
         return Outcome("blocked", False, _end(session, scan, "blocked", code))
     error_code = TRANSIENT_ERRORS.get(exit_code, ENGINE_FAILED)
+    if exit_code == CREDENTIAL_UNAVAILABLE and scan.engine == ATESTA:
+        error_code = KEY_UNAVAILABLE
+        # Someone is waiting, and cannot replace the key while the connection is being verified.
+        final = final or scan.trigger == "activation"
     if final:
         return Outcome("failed", False, _end(session, scan, "failed", error_code))
     scan.error_code = error_code

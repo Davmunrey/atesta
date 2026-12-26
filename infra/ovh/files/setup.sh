@@ -157,7 +157,7 @@ jobs() {
   # The numbers are in jobs/compose.yaml.
   getent group atesta-scan >/dev/null || groupadd --gid 10010 atesta-scan
   getent group atesta-antivirus >/dev/null || groupadd --gid 10011 atesta-antivirus
-  apt-get install -y -q clamav-daemon clamav-freshclam
+  apt-get install -y -q clamav-daemon clamav-freshclam python3-cryptography
   usermod -a -G atesta-antivirus clamav
   put 644 root:root jobs/tmpfiles.conf /etc/tmpfiles.d/atesta.conf
   systemd-tmpfiles --create /etc/tmpfiles.d/atesta.conf
@@ -166,6 +166,12 @@ jobs() {
   ! command -v apparmor_parser >/dev/null || apparmor_parser -r /etc/apparmor.d/usr.sbin.clamd || true
   install -d -m 700 /etc/atesta/scan-credentials
   put 644 root:root launcher.py /opt/atesta/launcher.py
+  # The key that opens the connectors' keys never leaves this server. Its public half goes to `app`.
+  install -d -m 700 /etc/atesta/connector-keys
+  if [ ! -f /etc/atesta/connector-keys/public ]; then
+    python3 -I /opt/atesta/launcher.py --new-key /etc/atesta/connector-keys >/etc/atesta/connector-keys/public.new
+    mv /etc/atesta/connector-keys/public.new /etc/atesta/connector-keys/public
+  fi
   for unit in jobs/*.service jobs/*.timer jobs/*.mount; do put 644 root:root "$unit" "/etc/systemd/system/$(basename "$unit")"; done
   systemctl daemon-reload
   # Debian's own unit would listen on another socket, open to every user (atesta-clamd.service).

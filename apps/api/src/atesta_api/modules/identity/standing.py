@@ -11,6 +11,8 @@ API-key check call it after entering the organization's context, so no route can
 - **Trial ended without a plan:** the organization is read-only. Every write answers 403
   `billing.trial_ended`; owners can still close or ask for 7 more days (#720), and anyone keeps
   their notification choices and can write to Atesta.
+While read-only, by either rule, an administrator can still disconnect a service, which deletes
+its key.
 """
 
 import re
@@ -52,6 +54,7 @@ WRITES_WHEN_READ_ONLY = frozenset(  # what each person is told, and where
         ("PUT", f"{ORG}/notifications/preferences"),
         ("PUT", ORG + DESTINATION),
         ("DELETE", ORG + DESTINATION),
+        ("DELETE", f"{ORG}/connections/{{connection_id}}"),  # taking back a key is never refused
         *SUPPORT_WRITES,
     }
 )
@@ -59,6 +62,7 @@ _ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 _NAMED = (  # the ids these paths may carry, in the only place each may appear
     (re.compile(rf"^({re.escape(ORG)}/chat)/{_ID}$"), r"\1/{destination_id}"),
     (re.compile(rf"^({re.escape(ORG)}/support)/{_ID}/"), r"\1/{thread_id}/"),
+    (re.compile(rf"^({re.escape(ORG)}/connections)/{_ID}$"), r"\1/{connection_id}"),
 )
 WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 

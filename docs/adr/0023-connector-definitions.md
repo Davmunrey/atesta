@@ -38,9 +38,12 @@ application, and the owner provisions Google's by hand.
 - In AWS, the API's role gains create, put and delete on one prefix, each organization gains one
   scan role, and the egress proxy admits each vendor's host. The code is written (#743)
   and the owner applies it.
+- On our own servers (ADR-022) the store is a bucket that holds keys sealed for the scan launcher
+  (#832). The API seals with a public key and cannot open; the private one is on the scan server only.
 - Quality depends on the definitions. Each states its sources and whether it has met a real account.
 - Some vendors give each customer a host of its own (`*.auth0.com`, `*.vault.azure.net`,
   `*.s3.amazonaws.com`), so the shared egress proxy admits the family and not one customer's
   address. The scanner only builds the address stored with the connection. The proxy does not
   repeat that check: it holds no list of connections. Accepted for now; a proxy that takes the
-  one address of each scan is the way to narrow it.
+  one address of each scan is the way to narrow it. On our own servers each scan has a proxy with the
+  hosts of its own application only, still by family.

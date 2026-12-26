@@ -116,11 +116,36 @@ All in `/etc/atesta`, owned by root, mode 600. `setup.sh` writes the ones marked
 | `worker.env` | `jobs` | The `worker` storage key; the `worker` AWS key |
 | `watch.env` | both | `ATESTA_ALERT_TOPIC`, `AWS_DEFAULT_REGION` and the `watch` AWS key |
 | `database-*.env`, `db-ca.pem` | `app` | Written by `setup.sh` |
+| `connectors.env`, optional | both | `ATESTA_CREDENTIAL_STORE=sealed`; `ATESTA_CREDENTIAL_BUCKET`, the `connector_keys` of the `buckets` output; `ATESTA_CREDENTIAL_PUBLIC_KEY`. Without it only Microsoft 365 and Google can be connected (below) |
+| `connector-keys/` | `jobs` | Written by `setup.sh`: the private key that opens the customers' keys, and `public` |
 | `images.env`, `launcher.env` | | Written by `deploy.sh` |
 | `scan-credentials/m365-scanner.json` | `jobs` | The Microsoft 365 scanner's certificate, as in `docs/runbooks/deploy.md` |
 
 A key of our own is `head -c 32 /dev/urandom | base64`. The keys come from `tofu output -json s3_keys`
 in `infra/ovh` and `tofu output -json keys` in `infra/ovh/identity`.
+
+### The keys of connected applications
+
+`setup.sh jobs` makes a private key in `/etc/atesta/connector-keys`. It never leaves `jobs` and has no
+copy. To let customers connect the applications that need a key, write `connectors.env`, the same on both
+servers, with the text of `/etc/atesta/connector-keys/public` as `ATESTA_CREDENTIAL_PUBLIC_KEY`, and run
+`deploy.sh` with the same images. **Once customers have connected something, never take the file away:**
+nothing could delete their keys, so disconnecting and erasing would stop until it is back.
+
+**Before that file exists in production**, and none of it has been done yet:
+
+1. Try the four storage users on that bucket call by call, the refusals included.
+2. From inside the network of a connector's scan, another application's host, the server, the database's
+   address and the metadata address are all out of reach.
+3. Replace one key and delete another, and see that the bucket kept no version of either.
+
+- **If the private key is lost**, with `jobs` or by mistake, nobody can open what customers gave. No
+  evidence is lost. The scans of those connections end saying that the key could not be used, and each
+  customer changes it in the console. Make a new one as below, and tell them.
+- **To change it**: delete `public` on `jobs`, run `setup.sh jobs` again, put the new text in
+  `connectors.env` on both servers and `deploy.sh`. The private keys before it stay and go on opening
+  what was sealed for them. If one was seen by somebody, delete its `.key` file too, and ask every
+  customer to make a new key at the vendor and withdraw the old one: whoever saw it may have theirs.
 
 ### The copies of the database
 
@@ -203,6 +228,11 @@ time to anyone. At most 5 minutes of work are lost.
    section 4. If it cannot be read, ask the owners of every organization with an approved request. Then
    repeat what was erased (below).
 8. Start the worker and the timer.
+9. The keys of connected applications are not in the copies. A connection that was disconnected after
+   the chosen moment comes back without its key: its scans end saying so, and the customer replaces the
+   key or disconnects it again. One connected after the moment is in no list any more, but its
+   key is still in the bucket: compare the names under `connector/` with `credential_ref` in `connections`,
+   and delete the ones that no row names.
 
 Rehearse it every quarter on a server that is deleted afterwards, against a copy of the backups.
 

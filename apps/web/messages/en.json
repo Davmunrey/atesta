@@ -699,6 +699,7 @@
       "daily_limit": "You have used today's 6 manual scans for this connection. Scheduled scans keep running. You can scan again after midnight, Madrid time.",
       "connection_not_active": "This connection is not active yet. Finish its setup and verify it before scanning.",
       "engine_failed": "The scan could not finish. Run it again later.",
+      "key_unavailable": "Grulla could not use the key it keeps for this connection, so nothing was read. Try the scan again. If it fails again, change the key.",
       "not_found": "We could not find that scan, or you do not have access.",
       "output_invalid": "The scan's output was not valid and was discarded. No data from this attempt was kept.",
       "tenant_mismatch": "The scan's output belonged to another tenant and was discarded. Check which tenant the connection points to.",
@@ -4648,7 +4649,8 @@
       "account_not_readable": "The service does not say which account the key belongs to. Grulla uses the one you typed.",
       "directory_roles_not_readable": "Grulla refuses an application with Entra administrator roles when Microsoft names them. When it does not, Grulla cannot see them: do not give it any.",
       "resource_policies_not_readable": "AWS lets a resource, such as a bucket or a role, give this user permissions of its own. Grulla checks the user's permissions, not each resource's. Do not give it any that way.",
-      "resource_roles_not_readable": "Google Cloud lets a single resource, such as a bucket or a server, give this account permissions of its own. Grulla checks the project, not each resource. Do not give it any that way."
+      "resource_roles_not_readable": "Google Cloud lets a single resource, such as a bucket or a server, give this account permissions of its own. Grulla checks the project, not each resource. Do not give it any that way.",
+      "vault_policies_not_readable": "An Azure key vault can give this application permissions through access policies of its own. Grulla checks the subscriptions' roles, not each vault. Do not add it to any."
     },
     "keyMissing": "Missing from the key",
     "keyExtra": "Extra in the key",
@@ -4658,6 +4660,7 @@
     "keyAccountConnected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
     "trademarks": "Logos are trademarks of their owners and do not mean that they endorse Grulla. MongoDB® is a registered trademark of MongoDB, Inc.",
     "keyNoAnswer": "The service did not answer as expected. Verify it again.",
+    "keyUnavailable": "Grulla could not use the key it keeps for this connection. Verify it again. If it fails again, change the key.",
     "confirmDisconnectKey": "Disconnect {name}? Grulla stops reading it and deletes the key. Revoke it in {service} too.",
     "categories": {
       "cloud": "Cloud",

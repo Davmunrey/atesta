@@ -46,11 +46,11 @@ fi
 if services "$NEW" && answers "$NEW"; then
   [ ! -f "$CURRENT" ] || cp -p "$CURRENT" "$CURRENT.before"
   install -m 600 "$NEW" "$CURRENT"
-  # The launcher reads its image from its own file, so a scan never starts from an old one.
+  # The launcher reads its images from its own file, so a scan never starts from an old one.
   scan=$(sed -n 's/^ATESTA_SCAN_IMAGE=//p' "$NEW")
   if [ -n "$scan" ]; then
     docker pull -q "$scan" >/dev/null
-    echo "ATESTA_SCAN_IMAGE=$scan" | install -m 600 /dev/stdin /etc/atesta/launcher.env
+    grep -E '^ATESTA_(SCAN|EGRESS)_IMAGE=' "$NEW" | install -m 600 /dev/stdin /etc/atesta/launcher.env
     systemctl restart atesta-launcher
   fi
   echo "in service"

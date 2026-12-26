@@ -16,10 +16,14 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
-from atesta_api.modules.scanning.runners import JOB_FILE, ScanJob, output_prefix
+from atesta_api.modules.scanning.runners import (
+    CREDENTIAL_UNAVAILABLE,
+    JOB_FILE,
+    ScanJob,
+    output_prefix,
+)
 from atesta_api.platform.devenv import require_dev
 
-CREDENTIAL_UNAVAILABLE = 11  # scanner/atesta_scanner/exits.py
 TIMEOUT = 21  # added by the runner (spec, wrapper exit codes)
 _LOCAL_REF = re.compile(r"local:([a-z0-9][a-z0-9-]{0,62})")
 _HARDENING = (
