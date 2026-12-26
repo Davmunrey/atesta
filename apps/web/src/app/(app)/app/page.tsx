@@ -7,7 +7,7 @@ import { CreateOrgForm } from "@/components/create-org-form";
 import { MyInvitation } from "@/components/invite-offer";
 import { useMyInvitations } from "@/lib/api/hooks";
 import { Loading, PageHeader } from "@atesta/ui/page-frame";
-import { brandable } from "@/lib/org";
+import { administered } from "@/lib/org";
 import { Portfolio } from "@/components/portfolio";
 
 /** First login without memberships lands on the create form; otherwise, the portfolio. */
@@ -25,6 +25,7 @@ export default function AppHome() {
       <p><Link href="/app/new" className="underline">{t("invite.ownInstead")}</Link></p></div>;
   }
   return <>{offers.length ? <div className="panel-grid mb-6">{offers}</div> : null}<Portfolio memberships={memberships} signIn={me.sign_in}
-    actions={<>{brandable(memberships, me.sign_in).length > 1 ? <Link href="/app/brand" className="dashboard-button action-link">{t("consultancyBrand.title")}</Link> : null}
+    actions={<>{administered(memberships, me.sign_in).length > 1 ? <><Link href="/app/client-tokens" className="dashboard-button action-link">{t("clientTokens.title")}</Link>
+      <Link href="/app/brand" className="dashboard-button action-link">{t("consultancyBrand.title")}</Link></> : null}
       <Link href="/app/new" className="dashboard-button action-link">{t("home.createAnother")}</Link></>} /></>;
 }

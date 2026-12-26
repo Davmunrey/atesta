@@ -5,6 +5,7 @@ import { expectOk, unwrap } from "@atesta/ui/api-error";
 import { useMutation } from "./use-mutation";
 
 export type ApiToken = components["schemas"]["TokenOut"];
+export type CreatedToken = components["schemas"]["CreatedToken"];
 export type Scope = components["schemas"]["TokenIn"]["scopes"][number];
 
 /** Scopes grouped as the create form shows them (api-keys-v2 spec); reads never imply writes. */
@@ -27,6 +28,15 @@ export function useCreateApiToken(orgId: string) {
     mutationFn: (body: components["schemas"]["TokenIn"]) => unwrap(api.POST("/api/v1/orgs/{org_id}/api-tokens", { ...org(orgId), body })),
     onSettled: () => client.invalidateQueries({ queryKey: ["api-tokens", orgId] }),
   });
+}
+
+/** One token in one of several clients, each in its own tenant context (api-integrators spec, part D). */
+export function useCreateClientToken() {
+  const client = useQueryClient();
+  return async (orgId: string, body: components["schemas"]["TokenIn"]) => {
+    try { return await unwrap(api.POST("/api/v1/orgs/{org_id}/api-tokens", { ...org(orgId), body })); }
+    finally { void client.invalidateQueries({ queryKey: ["api-tokens", orgId] }); }
+  };
 }
 
 /** The AI agents Atesta approved for sign-in (mcp-oauth spec); empty while that is off. */

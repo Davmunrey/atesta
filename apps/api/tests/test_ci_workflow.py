@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -623,3 +624,44 @@ def test_a_test_that_changes_a_server_role_runs_alone(tmp_path: Path) -> None:
     assert [n for t in sorted(root.glob("apps/*/tests")) for n in unmarked_role_changes(t)] == []
     (tmp_path / "test_planted.py").write_text('SQL = "ALTER ROLE atesta_app BYPASSRLS"\n')
     assert unmarked_role_changes(tmp_path) == ["test_planted.py"]
+
+
+def test_a_test_that_changes_a_server_role_is_refused_beside_other_workers() -> None:
+    """The marker alone is easy to forget: `pytest -n 4` without the filter broke other tests at
+    random, far from the cause (#769)."""
+    root = WORKFLOWS.parents[1]
+    marked = [p for p in root.glob("apps/*/tests/**/*.py") if "mark.cluster_roles" in p.read_text()]
+    suite = root / "apps/api/tests"  # the guard is in its conftest
+    guarded = [p for p in marked if p != Path(__file__)]
+    assert guarded and all(p.is_relative_to(suite) for p in guarded)
+    run = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", str(guarded[0])]
+    env = {**os.environ, "PYTEST_XDIST_WORKER": "gw0", "PYTEST_XDIST_WORKER_COUNT": "2"}
+    result = subprocess.run(run, cwd=root, env=env, capture_output=True, text=True)  # noqa: S603
+    assert result.returncode == 1, result.stdout
+    assert '-m "not cluster_roles"' in result.stdout and "1 error" in result.stdout
+
+
+def test_a_failed_browser_test_leaves_what_its_page_showed_in_the_log(tmp_path: Path) -> None:
+    """A failure seen once in CI is explained only by what the run left behind (#652, #644)."""
+    kept = []
+    for name in ("ci.yml", "browsers.yml"):
+        for job, spec in yaml.safe_load((WORKFLOWS / name).read_text())["jobs"].items():
+            steps = spec["steps"]
+            if any("playwright test" in s.get("run", "") for s in steps):
+                shown = [s for s in steps if "error-context.md" in s.get("run", "")]
+                assert [s["if"] for s in shown] == ["failure()"], f"{name}: {job}"
+                kept.append(shown[0]["run"])
+    assert len(kept) == 4 and len(set(kept)) == 1
+    (tmp_path / "apps/web").mkdir(parents=True)
+    page = tmp_path / "apps/operator-web/test-results/a-test/error-context.md"
+
+    def log() -> str:
+        script = ["bash", "-eo", "pipefail", "-c", kept[0]]
+        return subprocess.run(  # noqa: S603
+            script, cwd=tmp_path, check=True, capture_output=True, text=True
+        ).stdout
+
+    assert log() == ""  # a job that failed before its browser tests
+    page.parent.mkdir(parents=True)
+    page.write_text('- heading "Create your organization"\n')
+    assert 'heading "Create your organization"' in log() and "a-test" in log()

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { type PolicyText, useSavePolicyText, useSingleMutate } from "@/lib/api/routines";
 import { fillGaps } from "@/lib/policy-text";
+import { useKeepWriting } from "@/lib/keep-writing";
 import { ApiError } from "@atesta/ui/api-error";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { PolicyChanges, PolicyDocument } from "./policy-document";
@@ -11,22 +12,6 @@ import { PolicyChanges, PolicyDocument } from "./policy-document";
 type Target = { orgId: string; policyId: string };
 
 const isStale = (error: unknown) => error instanceof ApiError && error.code === "compliance.policy_text_stale";
-
-/** Asks before unsaved writing is lost: closing the tab, or following a link inside the app. */
-function useKeepWriting(dirty: boolean, question: string) {
-  useEffect(() => {
-    if (!dirty) return;
-    const unload = (e: BeforeUnloadEvent) => e.preventDefault();
-    const click = (e: MouseEvent) => {
-      const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
-      if (!link || link.getAttribute("target") === "_blank" || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (!window.confirm(question)) { e.preventDefault(); e.stopPropagation(); }
-    };
-    window.addEventListener("beforeunload", unload);
-    document.addEventListener("click", click, true);
-    return () => { window.removeEventListener("beforeunload", unload); document.removeEventListener("click", click, true); };
-  }, [dirty, question]);
-}
 
 /** What only the customer knows, asked once each and placed everywhere in the text. */
 export function GapForm({ orgId, policyId, text }: Target & { text: PolicyText }) {

@@ -8,6 +8,7 @@ import { type Brand, type BrandIn, type Write, useBrand, useBrandWrites } from "
 import { FOR_FRAME } from "@/lib/late-answers";
 import { toLogo } from "@/lib/logo";
 import type { Membership } from "@/lib/org";
+import { ClientPicker, NotDone, type Result } from "./client-picker";
 
 /** The logo on its white plate, so a dark one reads on any theme. The name beside it says the same. */
 function Logo({ logo }: { logo: string }) {
@@ -108,8 +109,6 @@ function BrandEditor({ org, brand, title }: { org: Membership; brand: Brand | nu
   </Panel>;
 }
 
-type Result = { org: Membership; error: Error | null };
-
 /** From the portfolio: one brand for the clients that the person picks, one request for each. */
 export function BrandForClients({ clients }: { clients: Membership[] }) {
   const t = useTranslations("consultancyBrand");
@@ -135,20 +134,14 @@ export function BrandForClients({ clients }: { clients: Membership[] }) {
     setPicked(done.filter((r) => r.error).map((r) => r.org.organization_id)); // only what failed is left to try again
     setBusy(false);
   };
-  const all = picked.length === clients.length;
   return <Panel title={t("clientsTitle")} help={t("clientsHelp")}>
     <form className="register-form" onSubmit={(e) => void submit(e)}>
       <BrandFields value={value} onChange={(change) => setTyped((now) => change(now ?? editable(first.data)))} onWorking={setWorking} />
-      <fieldset disabled={busy}><legend>{t("clients")}</legend>
-        <p><button type="button" className="dashboard-button" onClick={() => setPicked(all ? [] : clients.map((c) => c.organization_id))}>{all ? t("pickNone") : t("pickAll")}</button></p>
-        <ul className="framework-choice">{clients.map((c) => <li key={c.organization_id}><label>
-          <input type="checkbox" checked={picked.includes(c.organization_id)} onChange={() => setPicked((now) => now.includes(c.organization_id) ? now.filter((x) => x !== c.organization_id) : [...now, c.organization_id])} />
-          <span>{c.organization_name}</span></label></li>)}</ul></fieldset>
+      <ClientPicker clients={clients} picked={picked} onPick={setPicked} disabled={busy} />
       <p className="text-sm text-muted">{t("replaces")}</p>
       <div className="form-actions"><button type="submit" className="button-primary" disabled={busy || working || picked.length === 0}>{t("apply", { count: picked.length })}</button></div>
     </form>
     <p role="status">{busy ? t("saving", { done: results.length }) : saved.length > 0 ? t("saved", { count: saved.length }) : null}</p>
-    {!busy && failed.length > 0 ? <div role="alert"><p>{t("failed", { count: failed.length })}</p>
-      <ul className="dossier-list">{failed.map((r) => <li key={r.org.organization_id}>{r.org.organization_name}: <ErrorMessage error={r.error!} /></li>)}</ul></div> : null}
+    {!busy && failed.length > 0 ? <NotDone label={t("failed", { count: failed.length })} failed={failed} /> : null}
   </Panel>;
 }

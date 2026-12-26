@@ -14,8 +14,8 @@ export function selectOrg(memberships: Membership[], requested: string | null): 
 export const shutOut = (org: Membership | null, signIn: string | undefined): boolean =>
   Boolean(org?.company_sign_in_only) && signIn === "email";
 
-/** The organizations whose brand this person may set (consultancy-brand spec). */
-export const brandable = (memberships: Membership[], signIn?: string): Membership[] =>
+/** The organizations this person administers: whose brand (consultancy-brand spec) and tokens (api-integrators spec) they may set. */
+export const administered = (memberships: Membership[], signIn?: string): Membership[] =>
   memberships.filter((m) => (m.role === "owner" || m.role === "admin") && !m.suspended && !shutOut(m, signIn));
 
 /** Opens the guided start's questions on the home (guided-start spec). */

@@ -67,6 +67,10 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           E2E_ALL: "1"
         run: pnpm exec playwright test --trace off --project="$BROWSER"
+      - name: Show in the log what the page held when a browser test failed
+        if: failure()
+        working-directory: .
+        run: find apps/*/ -path '*/test-results/*' -name error-context.md -not -path '*/node_modules/*' -print -exec cat {} \;
       - name: Keep what the page showed when a browser test failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
