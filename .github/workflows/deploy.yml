@@ -147,6 +147,11 @@ jobs:
             --query 'tasks[0].containers[0].exitCode' --output text)
           echo "migration exitCode=$code"
           test "$code" = "0"
+      # Off only while dev sleeps (runbook 7c); the last step uses the list.
+      - name: Alarms that were off
+        run: |
+          aws cloudwatch describe-alarms --alarm-name-prefix "atesta-$DEPLOY_ENV-" \
+            --query 'MetricAlarms[?!ActionsEnabled].AlarmName' --output json > alarms-off.json
       - name: Apply
         run: $TOFU apply -input=false -auto-approve
       - name: Upload web
@@ -171,6 +176,12 @@ jobs:
             --cache-control "no-cache"
           aws cloudfront create-invalidation --distribution-id "$(jq -er .admin_distribution deploy.json)" \
             --paths "/*" > /dev/null
+      # The apply does not wait for the containers, and a dev that wakes has no old ones to answer.
+      - name: Services are up
+        if: steps.settings.outputs.awake == 'true'
+        run: |
+          aws ecs wait services-stable --cluster "$(jq -er .cluster deploy.json)" \
+            --services "atesta-$DEPLOY_ENV-api" "atesta-$DEPLOY_ENV-operator"
       - name: Smoke
         if: steps.settings.outputs.awake == 'true'
         run: |
@@ -194,3 +205,12 @@ jobs:
           status=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/api/v1/staff")
           test "$status" = "404" || { echo "console /api/v1/staff returned $status, expected 404"; exit 1; }
           echo "smoke ok: headers present, API answers 401 without a session, security.txt served, portal routed apart"
+      # An alarm emails when its state changes. One that went off in silence while dev slept would
+      # stay as it is and never speak, so it starts again from OK.
+      - name: Rearm the alarms
+        if: steps.settings.outputs.awake == 'true'
+        run: |
+          jq -r '.[]' alarms-off.json | while read -r alarm; do
+            aws cloudwatch set-alarm-state --alarm-name "$alarm" --state-value OK \
+              --state-reason "The environment woke up"
+          done

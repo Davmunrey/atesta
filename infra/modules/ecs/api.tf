@@ -161,6 +161,35 @@ resource "aws_lb_listener" "https" {
   }
 }
 
+# The check from outside (modules/uptime) asks this route a hundred times or more every 5 minutes. It
+# has a target group of its own so those answers do not hide slow ones in the p95 of the customers'
+# (api_alarm.tf). Priority after the operator's rule, whose header decides first (operator.tf).
+resource "aws_lb_target_group" "status" {
+  name        = "${var.name}-status"
+  port        = 8000
+  protocol    = "HTTP"
+  target_type = "ip"
+  vpc_id      = var.vpc_id
+  health_check {
+    path    = "/health"
+    matcher = "200"
+  }
+}
+
+resource "aws_lb_listener_rule" "status" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 20
+  condition {
+    path_pattern {
+      values = ["/api/v1/status"]
+    }
+  }
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.status.arn
+  }
+}
+
 resource "aws_ecs_service" "api" {
   name            = "${var.name}-api"
   cluster         = aws_ecs_cluster.this.id
@@ -177,11 +206,16 @@ resource "aws_ecs_service" "api" {
     container_name   = "api"
     container_port   = 8000
   }
+  load_balancer {
+    target_group_arn = aws_lb_target_group.status.arn
+    container_name   = "api"
+    container_port   = 8000
+  }
   deployment_circuit_breaker {
     enable   = true
     rollback = true
   }
-  depends_on = [aws_lb_listener.https]
+  depends_on = [aws_lb_listener.https, aws_lb_listener_rule.status]
 }
 
 output "alb_dns_name" {

@@ -1,9 +1,11 @@
 # The customer API answered five or more 5xx in 5 minutes, or has no healthy task (issue 773). Five,
 # not one as for the operator portal: a 503 while Cognito or Microsoft is unreachable is an answer
-# the API gives on purpose, and one of them is no incident.
+# the API gives on purpose, and one of them is no incident. The load balancer's own 5xx (a dropped
+# connection, a timeout) count too: the API never sees those. They have no target group, so the
+# operator service's are among them.
 resource "aws_cloudwatch_metric_alarm" "api" {
   alarm_name          = "${var.name}-api"
-  alarm_description   = "The customer API answered five or more 5xx in 5 minutes, or no API task is healthy."
+  alarm_description   = "Five or more 5xx in 5 minutes from the customer API or its load balancer, or no API task is healthy."
   comparison_operator = "GreaterThanThreshold"
   threshold           = 0
   evaluation_periods  = 1
@@ -12,7 +14,7 @@ resource "aws_cloudwatch_metric_alarm" "api" {
   actions_enabled     = var.awake
   metric_query {
     id          = "problem"
-    expression  = "IF(FILL(errors, 0) >= 5 OR FILL(healthy, 0) < 1, 1, 0)"
+    expression  = "IF(FILL(errors, 0) + FILL(unanswered, 0) >= 5 OR FILL(healthy, 0) < 1, 1, 0)"
     label       = "API 5xx or no healthy task"
     return_data = true
   }
@@ -24,6 +26,16 @@ resource "aws_cloudwatch_metric_alarm" "api" {
       period      = 300
       stat        = "Sum"
       dimensions  = { TargetGroup = aws_lb_target_group.api.arn_suffix, LoadBalancer = aws_lb.api.arn_suffix }
+    }
+  }
+  metric_query {
+    id = "unanswered"
+    metric {
+      namespace   = "AWS/ApplicationELB"
+      metric_name = "HTTPCode_ELB_5XX_Count"
+      period      = 300
+      stat        = "Sum"
+      dimensions  = { LoadBalancer = aws_lb.api.arn_suffix }
     }
   }
   metric_query {
@@ -69,6 +81,7 @@ locals {
     ["Requests and failures of the API", [
       ["AWS/ApplicationELB", "RequestCount", local.api_dimensions, "Sum"],
       ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", local.api_dimensions, "Sum"],
+      ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", ["LoadBalancer", aws_lb.api.arn_suffix], "Sum"],
     ]],
     ["Database CPU (%) and connections", [
       ["AWS/RDS", "CPUUtilization", ["DBInstanceIdentifier", var.name], "Average"],

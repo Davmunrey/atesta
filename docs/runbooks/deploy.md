@@ -370,7 +370,13 @@ environment's `TFVARS_JSON` and run the deploy workflow. That stops every contai
 NAT gateway and the interface endpoints. The database, its backups, the evidence, the keys and the
 load balancer stay. Asleep, the workflow skips the migrations and the smoke check; the deploy that
 wakes dev runs both. The erasure schedule stops too, so never leave dev asleep with an approved
-erasure waiting. To wake it, remove `awake` and deploy again.
+erasure waiting. Do not leave it asleep over 14 days with files just uploaded: their malware scan
+results wait in a queue that long, and a file whose result is lost can never be opened. To wake it,
+remove `awake` and deploy again.
+
+That deploy waits for the containers and starts the alarms again from OK, so what is still wrong
+sends its email. Expect one from `atesta-dev-erasure-runner`: it had not run for a day. It ends when
+the erasure task runs, within 6 hours; if it does not, follow section 8b.
 
 The NAT gateway gets a new public address each time. If a provider was told dev's address, tell it
 again. Prod has no such setting, and the workflow refuses it there.

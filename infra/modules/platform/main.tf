@@ -96,8 +96,10 @@ resource "aws_sqs_queue" "file_scans" {
   name                       = "${var.name}-file-scans"
   kms_master_key_id          = module.kms.queues_key_arn
   visibility_timeout_seconds = 300
-  message_retention_seconds  = 345600
-  redrive_policy             = jsonencode({ deadLetterTargetArn = aws_sqs_queue.file_scans_dead.arn, maxReceiveCount = 10 })
+  # 14 days, the most SQS keeps: a result that expires leaves its file unreadable for good, and the
+  # worker may be stopped for days (dev asleep, runbook 7c).
+  message_retention_seconds = 1209600
+  redrive_policy            = jsonencode({ deadLetterTargetArn = aws_sqs_queue.file_scans_dead.arn, maxReceiveCount = 10 })
 }
 
 resource "aws_cloudwatch_event_rule" "file_scans" {

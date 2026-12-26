@@ -1625,8 +1625,14 @@ def test_customer_api_5xx_or_no_healthy_task_alarms() -> None:
     assert alarm["alarm_actions"] == ["${var.alert_topic_arn}"]
     assert alarm["treat_missing_data"] == "breaching"  # a load balancer that reports nothing
     problem, *rest = alarm["metric_query"]
-    assert problem["expression"] == "IF(FILL(errors, 0) >= 5 OR FILL(healthy, 0) < 1, 1, 0)"
+    assert problem["expression"] == (
+        "IF(FILL(errors, 0) + FILL(unanswered, 0) >= 5 OR FILL(healthy, 0) < 1, 1, 0)"
+    )
     metrics = {q["id"]: q["metric"][0] for q in rest}
+    # What the load balancer answers by itself (a timeout) has no target group.
+    unanswered = metrics.pop("unanswered")
+    assert unanswered["metric_name"] == "HTTPCode_ELB_5XX_Count"
+    assert unanswered["dimensions"] == {"LoadBalancer": "${aws_lb.api.arn_suffix}"}
     assert metrics["errors"]["metric_name"] == "HTTPCode_Target_5XX_Count"
     assert metrics["healthy"]["metric_name"] == "HealthyHostCount"
     for metric in metrics.values():
@@ -1652,6 +1658,17 @@ def test_only_the_check_from_outside_lives_in_virginia_and_it_asks_a_public_rout
     assert alarm["metric_name"] == "HealthCheckStatus"
     assert alarm["treat_missing_data"] == "breaching"
     assert alarm["alarm_actions"] == alarm["ok_actions"] == ["${aws_sns_topic.uptime.arn}"]
+
+
+def test_the_check_from_outside_stays_out_of_the_customers_answer_times() -> None:
+    rule = EDGE["aws_lb_listener_rule.status"]
+    check = resources("modules/uptime/main.tf")["aws_route53_health_check.service"]
+    assert rule["condition"][0]["path_pattern"][0]["values"] == [check["resource_path"]]
+    assert rule["action"][0]["target_group_arn"] == "${aws_lb_target_group.status.arn}"
+    # The operator's header decides first.
+    assert rule["priority"] > OPERATOR["aws_lb_listener_rule.operator"]["priority"]
+    groups = [b["target_group_arn"] for b in EDGE["aws_ecs_service.api"]["load_balancer"]]
+    assert groups == ["${aws_lb_target_group.api.arn}", "${aws_lb_target_group.status.arn}"]
 
 
 def test_slow_answers_alarm_at_the_limit_of_nfr_07() -> None:
@@ -1948,6 +1965,17 @@ def test_only_dev_sleeps_and_asleep_it_runs_no_task() -> None:
     assert all(alarm["actions_enabled"] == "${var.awake}" for alarm in alarms.values())
 
 
+def test_a_scan_result_waits_as_long_as_sqs_allows() -> None:
+    assert PLATFORM["aws_sqs_queue.file_scans"]["message_retention_seconds"] == 1209600
+
+
+def test_the_deploy_that_wakes_dev_waits_for_it_and_rearms_its_alarms() -> None:
+    (job,) = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"].values()
+    names = [s.get("name") for s in job["steps"]]
+    order = ["Alarms that were off", "Apply", "Services are up", "Smoke", "Rearm the alarms"]
+    assert [n for n in names if n in order] == order
+
+
 def test_flow_logs_cost_less_and_lose_neither_traffic_key_nor_retention() -> None:
     group = NETWORK["aws_cloudwatch_log_group.flow"]
     assert group["log_group_class"] == "INFREQUENT_ACCESS"
@@ -1971,7 +1999,12 @@ def test_the_worker_has_the_memory_an_ingest_needs() -> None:
 def test_a_deploy_that_puts_dev_to_sleep_skips_only_what_needs_it_awake() -> None:
     (job,) = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"].values()
     awake = "steps.settings.outputs.awake == 'true'"
-    assert [s["name"] for s in job["steps"] if s.get("if") == awake] == ["Run migrations", "Smoke"]
+    assert [s["name"] for s in job["steps"] if s.get("if") == awake] == [
+        "Run migrations",
+        "Services are up",
+        "Smoke",
+        "Rearm the alarms",
+    ]
 
 
 @pytest.mark.parametrize(

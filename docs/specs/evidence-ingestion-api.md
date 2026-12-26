@@ -54,7 +54,8 @@ the tool record it directly, with its own timestamp and reference.
   - sends an `external_id` that makes retries safe;
   - uses the Atesta address of the page that shows it;
   - writes the statement in the reader's language.
-- [ ] **Tests:** the templates are checked by unit tests, by `bash -n` and a YAML parser, and by running the bash template against a local API.
+- [ ] **Tests:** the templates are checked by unit tests, by `bash -n` and a YAML parser, and by running the bash template against a local API. The PowerShell
+  template ran on Windows Server 2025 on 2026-12-26, by hand and as a scheduled task, in PowerShell 5.1 and 7.6 (#213).
 
 ## Out of scope
 

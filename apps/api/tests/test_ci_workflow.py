@@ -543,7 +543,7 @@ def test_only_a_download_that_hangs_gets_a_second_try(
         "timeout": 'echo "try $*"; c=$(head -1 "$RUNNER_TEMP/codes"); '
         'sed -i 1d "$RUNNER_TEMP/codes"; exit "$c"',
         "sudo": "exit 1",
-        "sleep": "exit 0",
+        "pgrep": "exit 1",
     }
     for name, body in fakes.items():
         (tmp_path / name).write_text(f"#!/bin/bash\n{body}\n")
