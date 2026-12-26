@@ -196,6 +196,32 @@ def test_a_key_connects_verifies_and_reaches_the_results(
     assert page["items"][0]["provider_name"] == "LaunchDarkly"
 
 
+def test_an_empty_list_reaches_the_results_as_nothing_to_check(
+    client: TestClient, superuser: Engine, app_engine: Engine, keys: Path, tmp_path: Path
+) -> None:
+    """#810: read whole and empty, which is neither a pass nor a list that could not be read."""
+    org, subs = org_with(client, superuser, adm="admin")
+    connection = connect(client, org, subs["adm"]).json()["id"]
+    scan = verify(client, org, subs["adm"], connection)
+    assert attempt(app_engine, org, scan, tmp_path / "scans", keys, members=[]) == "succeeded"
+    with superuser.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT status, reason FROM scan_check_results WHERE scan_id = :s AND check_id=:c"
+            ),
+            {"s": scan, "c": "launchdarkly_members_active"},
+        ).all()
+        files = conn.scalars(
+            text("SELECT storage_key FROM evidence WHERE source_id = :s"), {"s": scan}
+        ).all()
+    assert [tuple(row) for row in rows] == [("nothing_to_check", None)]
+    assert any(key.endswith("/empty.json") for key in files)
+    [shown_scan] = client.get(f"/api/v1/orgs/{org}/scans", headers=auth(subs["adm"])).json()[
+        "items"
+    ]
+    assert shown_scan["evaluated_checks"] == shown_scan["expected_checks"] == 2
+
+
 def test_a_cloud_connects_with_a_key_of_several_lines_and_reaches_the_results(
     client: TestClient, superuser: Engine, app_engine: Engine, keys: Path, tmp_path: Path
 ) -> None:

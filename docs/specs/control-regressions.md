@@ -16,7 +16,8 @@ covers a connection or a scan that breaks, never a result that gets worse.
 **What counts**
 - [x] A common control got worse when the last conclusive result of its checks was a pass and this
   scan makes it a fail. A check that a partial scan did not evaluate keeps its last conclusive
-  result, so pass, not evaluated, fail still counts. A check that the scan excludes or no longer
+  result, so pass, not evaluated, fail still counts. An empty list held nothing wrong: it ends what the check had raised, and a failure
+  after it counts (#810). A check that the scan excludes or no longer
   lists says nothing.
 - [x] Nothing is raised by the first scan of a connection, by the first result of a check that is
   new to the scanner, by a control that was already failing or never had a result, or by a control

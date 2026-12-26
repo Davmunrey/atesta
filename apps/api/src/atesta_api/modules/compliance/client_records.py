@@ -225,7 +225,7 @@ def _topic(
             scans += [
                 (key, framework.scanned_on if c.observed_status == "pass" else None)
                 for c in controls
-                if c.checks and c.observed_status != "not_evaluated"
+                if c.checks and c.observed_status not in ("not_evaluated", "nothing_to_check")
             ]
     cited = _assessed_somewhere(measures)
     told = {m.framework_key for m in cited}

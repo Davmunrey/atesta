@@ -4,7 +4,8 @@ A check is in scope when some connection reported a result for it: every scan st
 per check of its provider, so this is "a check of a provider with a connection". A control gets:
 
 - `fail` if any in-scope check fails, on any connection;
-- no result if any in-scope check was not evaluated, or none is in scope (never `pass`);
+- no result if any in-scope check was not evaluated, or none is in scope (never `pass`). A check
+  that read its whole list and found it empty has nothing to say: it is out of scope (#810);
 - `manual` if any in-scope check is manual;
 - `pass` if every in-scope check passes.
 
@@ -18,13 +19,15 @@ from atesta_core.scoring import ControlResult, Status
 
 type CheckKey = tuple[str, str]  # (engine, check_id)
 
-_CHECK_STATUSES = frozenset({"pass", "fail", "manual", "not_evaluated"})
+NOTHING_TO_CHECK = "nothing_to_check"
+_CHECK_STATUSES = frozenset({"pass", "fail", "manual", "not_evaluated", NOTHING_TO_CHECK})
 
 
 def control_status(statuses: Iterable[str]) -> Status | None:
     seen = set(statuses)
     if not seen <= _CHECK_STATUSES:
         raise ValueError("unknown check status")
+    seen.discard(NOTHING_TO_CHECK)
     if "fail" in seen:
         return Status.FAIL
     if not seen or "not_evaluated" in seen:

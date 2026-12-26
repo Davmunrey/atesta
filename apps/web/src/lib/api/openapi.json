@@ -19634,7 +19634,8 @@
           "pass",
           "fail",
           "manual",
-          "not_evaluated"
+          "not_evaluated",
+          "nothing_to_check"
         ],
         "type": "string"
       },

@@ -281,6 +281,16 @@ it("says who assessed, reviewed and added each piece, and when each check was ma
   for (const line of lines) expect(file).toContain(line);
 });
 
+it("says that a connected system had nothing to check, which is not a pass (issue 810)", async () => {
+  const [first] = dossier.requirements;
+  const empty = { ...first!.controls[0]!, observed_status: "nothing_to_check", observed_at: "2026-11-21T08:00:00Z" };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...first!, controls: [empty] }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidence by requirement" });
+  expect(evidence.textContent).toContain("Nothing to check, in the scan of 21 Nov 2026");
+  expect(evidence.textContent).not.toContain("Check passed");
+});
+
 it("says when one person assessed, reviewed and proved a measure, and recorded the review of it all (issue 813)", async () => {
   const [first] = dossier.requirements;
   stubApi({ [`GET ${url}`]: [200, { ...dossier, summary: { ...dossier.summary, review_overlap: { assessed: 10, by_reviewer: 7 } }, requirements: [{ ...first!, one_person: true }, { ...first!, code: "op.acc.7", one_person: false }] }] });

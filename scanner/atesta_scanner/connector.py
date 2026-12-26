@@ -154,8 +154,11 @@ def _finding(check: Check, seen: Observation, service: str, tenant: str) -> dict
     }
 
 
-def findings(definition: Definition, rest: Rest, tenant: str, now: datetime) -> bytes:
-    rows, found = _Rows(definition, rest), []
+def findings(
+    definition: Definition, rest: Rest, tenant: str, now: datetime
+) -> tuple[bytes, list[str]]:
+    """The findings, and the checks that read their whole list and had nothing to look at."""
+    rows, found, empty = _Rows(definition, rest), [], []
     for check in definition.checks:
         read: Sequence[object] | None = rows.of(check.request)
         if read is None:
@@ -164,5 +167,8 @@ def findings(definition: Definition, rest: Rest, tenant: str, now: datetime) -> 
             observations = evaluate(check, read, tenant, now)
         except UnansweredError:
             continue  # not evaluated, never a pass
+        # Only an empty list: rows that a check leaves out may be what the key cannot see.
+        if not read and not observations:
+            empty.append(check.id)
         found += [_finding(check, seen, definition.key, tenant) for seen in observations]
-    return json.dumps(found, separators=(",", ":")).encode()
+    return json.dumps(found, separators=(",", ":")).encode(), empty

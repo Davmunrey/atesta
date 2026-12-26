@@ -26,6 +26,8 @@ Format and engine (#740):
 - [x] The credential travels in headers only, and never appears in a log, an error or an output.
 - [x] A credential that holds more than the file allows is `over_privileged` and reads nothing.
 - [x] A field the vendor did not send leaves the check not evaluated, never passed.
+- [x] A list that was read whole and holds nothing says "Nothing to check": it is not a pass, and it does not take away
+  the result that other connections give the control (#810).
 - [x] Every definition names its sources. `scanner/tools/check_definitions.py` compares it with the
       vendor's published description.
 
@@ -233,9 +235,13 @@ check without an answer leaves it without a result.
   in the list of assignments. The connection says so (`vault_policies_not_readable`).
 - A cloud's checks with no result stay not evaluated and the results page does not name them as
   silent: a service the customer does not use has none either. They never count as a pass.
-- A control has no result while one of its checks has none, so connecting an account with nothing to
-  check, or a cloud with a service nobody uses, can take away the result other connections gave it.
-  It never hides a failure (#810).
+- A control has no result while one of its checks has none, so connecting a cloud with a service nobody
+  uses can take away the result other connections gave it. It never hides a failure. Prowler says the same
+  of a service that is empty and of one it could not read, so telling them apart waits for a run against
+  a real account (#810).
+- "Nothing to check" is said only of an empty list. When a list has rows and the check leaves them all out, the
+  check stays not evaluated: some vendors mark that way what the key cannot see. A vendor that answers an
+  empty list instead of refusing the key reads as nothing to check, which is why it never counts as a pass.
 - Google Cloud: a single resource may give the account something its project does not. The
   connection says so (`resource_roles_not_readable`). A token lasts an hour, so a project that
   takes longer to read ends in error. That Google accepts the 33 permissions in one question is a

@@ -46,7 +46,7 @@ SCAN_CHECKS = {
 }
 RESULT_CHECKS = {
     "engine": "engine IN ('prowler', 'atesta')",
-    "status": "status IN ('pass', 'fail', 'manual', 'not_evaluated')",
+    "status": "status IN ('pass', 'fail', 'manual', 'not_evaluated', 'nothing_to_check')",
     "reason": "reason IN ('no_findings', 'excluded', 'not_granted')",
     # A check that was not evaluated says why; one that was never pretends otherwise (ADR-005).
     "reason_iff_not_evaluated": "(status = 'not_evaluated') = (reason IS NOT NULL)",

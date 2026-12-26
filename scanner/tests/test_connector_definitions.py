@@ -14,7 +14,13 @@ from atesta_scanner import run as run_module
 from atesta_scanner.definitions import read_definitions
 from atesta_scanner.exits import ExitCode
 from atesta_scanner.job import Job, JobError, load_job
-from atesta_scanner.run import CONNECTOR_FILE, VERIFICATION_FILE, DirectorySink, run_connector
+from atesta_scanner.run import (
+    CONNECTOR_FILE,
+    EMPTY_FILE,
+    VERIFICATION_FILE,
+    DirectorySink,
+    run_connector,
+)
 from connector_answers import ACCOUNTS, ANSWERS, HEADERS, NOW, as_sent
 
 SHIPPED = read_definitions(Path(__file__).resolve().parents[2] / "catalog" / "connectors")
@@ -82,6 +88,11 @@ def statuses(out: Path) -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
     for finding in parse_findings((out / CONNECTOR_FILE).read_bytes()):
         found.setdefault(finding.check_id, set()).add(finding.status)
+    return found
+
+
+def empty(out: Path) -> list[str]:
+    found: list[str] = json.loads((out / EMPTY_FILE).read_bytes())
     return found
 
 
@@ -247,6 +258,21 @@ def test_what_backblaze_hides_from_the_key_is_left_out(tmp_path: Path) -> None:
     answers["/b2api/v4/b2_list_buckets"]["buckets"][0]["defaultServerSideEncryption"] = hidden
     execute("backblaze", tmp_path, vendor(answers, []))
     assert "backblaze_buckets_encrypted" not in statuses(tmp_path)
+    assert empty(tmp_path) == []  # there is a bucket, and the key cannot see how it is
+
+
+def test_an_empty_list_read_whole_is_told_apart_from_one_that_was_denied(tmp_path: Path) -> None:
+    """#810: an account with no servers."""
+    servers = [c.id for c in DEFINITIONS["hetzner"].checks if c.request == "servers"]
+    answers = ANSWERS["hetzner"](True)
+    path = next(p for p in answers if p.endswith("/servers"))
+    none = {**answers, path: {"servers": []}}
+    code, _ = execute("hetzner", tmp_path / "none", vendor(none, []))
+    assert code is ExitCode.DONE
+    assert empty(tmp_path / "none") == servers
+    assert not set(servers) & statuses(tmp_path / "none").keys()
+    execute("hetzner", tmp_path / "some", vendor(answers, []))
+    assert empty(tmp_path / "some") == []
 
 
 def test_what_the_vendor_denies_is_not_evaluated_never_a_pass(tmp_path: Path) -> None:
@@ -255,6 +281,7 @@ def test_what_the_vendor_denies_is_not_evaluated_never_a_pass(tmp_path: Path) ->
     code, _ = execute("meraki", tmp_path, vendor(answers, []))
     assert code is ExitCode.DONE
     assert "meraki_admins_two_factor_enabled" not in statuses(tmp_path)
+    assert empty(tmp_path) == []
     assert statuses(tmp_path)["meraki_two_factor_required"] == {"pass"}
 
 

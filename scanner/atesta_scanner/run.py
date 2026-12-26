@@ -233,6 +233,7 @@ def run_scan(
 
 
 CONNECTOR_FILE = "atesta.ocsf.json"  # the findings of a connector definition's run
+EMPTY_FILE = "empty.json"  # the checks that read their whole list and found it empty (#810)
 
 
 def run_connector(
@@ -267,11 +268,13 @@ def run_connector(
             return ExitCode.DONE
         try:
             now = datetime.now(UTC)
-            output = connector.findings(definition, rest, result["tenant_id"], now)
+            output, empty = connector.findings(definition, rest, result["tenant_id"], now)
         except (RestTransientError, RestRevokedError):
             return ExitCode.PROWLER_FAILED
-    sink.write(CONNECTOR_FILE, output)
-    sink.write(MANIFEST_FILE, build_manifest({CONNECTOR_FILE: output}))
+    files = {CONNECTOR_FILE: output, EMPTY_FILE: json.dumps(empty).encode()}
+    for name, data in files.items():
+        sink.write(name, data)
+    sink.write(MANIFEST_FILE, build_manifest(files))
     return ExitCode.DONE
 
 

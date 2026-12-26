@@ -261,7 +261,7 @@ allowlist.
 |---|---|---|
 | `connections` | connections | id, organization_id, provider (`m365`/`google_workspace`), status, display_name, external_tenant_id `text NULL` (M365 tenant GUID or Google customer id, set by the first successful verification, then immutable), ms_tenant_id NULL and consented_by_oid NULL (from the M365 sign-in and consent callbacks), allowlist_version NULL, primary_domain NULL, google_subject_email NULL, google_client_id NULL, credential_ref NULL, google_verifier_client_id NULL, verifier_credential_ref NULL, google_unique_id NULL and google_verifier_unique_id NULL (the service accounts' IAM `uniqueId`s, numeric; issue 398), verifying_since NULL (set when verification starts), granted `jsonb NOT NULL DEFAULT '{}'` (the last verification report: `granted` permission, scope and role ids, `missing`, `extra` and `limits`; shown on the connection detail), verified_at NULL, revoked_at NULL, created_by, created_at, updated_at; UNIQUE (organization_id, id); partial UNIQUE (organization_id, provider, external_tenant_id) WHERE revoked_at IS NULL |
 | `scans` | scanning | id, organization_id, connection_id (no FK: connections module), provider, trigger (`schedule`/`user`/`activation`), status, attempts, engine (`prowler`), engine_version, image_digest NULL, output_prefix NULL, manifest_sha256 NULL, error_code NULL, expected_checks, evaluated_checks, requested_by NULL, queued_at, started_at NULL, finished_at NULL, ingested_at NULL; UNIQUE (organization_id, id); partial UNIQUE (organization_id, connection_id) WHERE status IN ('queued', 'running') |
-| `scan_check_results` | scanning | organization_id, scan_id, engine, check_id, status (`pass`/`fail`/`manual`/`not_evaluated`), reason NULL (`no_findings`/`excluded`/`not_granted`), pass_count, fail_count, manual_count; PK (organization_id, scan_id, engine, check_id); FK (organization_id, scan_id) |
+| `scan_check_results` | scanning | organization_id, scan_id, engine, check_id, status (`pass`/`fail`/`manual`/`not_evaluated`/`nothing_to_check`), reason NULL (`no_findings`/`excluded`/`not_granted`), pass_count, fail_count, manual_count; PK (organization_id, scan_id, engine, check_id); FK (organization_id, scan_id) |
 | `findings` | scanning | id, organization_id, scan_id, engine, check_id, status (`pass`/`fail`/`manual`), muted, severity, service, resource_type, resource_uid, resource_name, region, message, created_at; UNIQUE (organization_id, id); FK (organization_id, scan_id); index (organization_id, scan_id, check_id) |
 
 - Statuses: connections `pending_provisioning`, `pending_setup`, `verifying`, `incomplete`,
@@ -969,7 +969,10 @@ version, minus excluded checks (reason `excluded` or `not_granted`).
 
 - Every expected check with at least one finding: `fail` if any unmuted FAIL, else `pass` if any
   PASS, else `manual`.
-- Every expected check with none: `not_evaluated`, reason `no_findings`. Prowler emits nothing,
+- A connector definition's run also writes `empty.json`, the checks that read their whole list and found it empty:
+  `nothing_to_check`. It counts as evaluated, and is never a pass. A check there that is not expected, or that has
+  findings, rejects the scan. Prowler's output has no such list (#810).
+- Every other expected check with none: `not_evaluated`, reason `no_findings`. Prowler emits nothing,
   and no error finding, when a PowerShell connect times out (10 s commands, 15 s connects) or a
   Google Policy API page fails (no retries, 1 QPS); both look exactly like this.
 - A whole Prowler service with zero findings on an attempt that is not the last raises
@@ -987,7 +990,8 @@ version, minus excluded checks (reason `excluded` or `not_granted`).
   (`scanning.api.latest_check_results`). One connection's scan never erases another's results.
 - Control status: `fail` if any in-scope check is `fail`; `pass` if every in-scope check is
   `pass`; `manual` if none fails and at least one is `manual`; no result otherwise (any
-  `not_evaluated` check keeps the control unassessed, ADR-005). Controls with `manual: true` have
+  `not_evaluated` check keeps the control unassessed, ADR-005). A `nothing_to_check` result is out of
+  scope: with others the control goes by them, alone it has no result (#810). Controls with `manual: true` have
   no checks and no result here.
 - `snapshot_scores` runs at REPEATABLE READ and calls `compliance.api.snapshot_framework` for each
   key from `compliance.api.scoreable_framework_keys`, with `applicability = {}` and

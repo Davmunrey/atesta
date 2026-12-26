@@ -2,15 +2,17 @@
 
 Every listed check gets exactly one result. A check with findings is `fail` if any unmuted
 finding fails, else `pass` if any passes, else `manual`. A check with no finding is
-`not_evaluated` (`no_findings`), never `pass`. Excluded checks are not expected: they are
+`not_evaluated` (`no_findings`), never `pass`, unless the run says that it read the whole list and
+the list was empty: `nothing_to_check` (#810). Excluded checks are not expected: they are
 `not_evaluated` with their reason, and a finding for one rejects the scan like any check the
 image should not run. Counts include muted findings; only the status ignores a muted FAIL.
 """
 
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from atesta_core.controls import NOTHING_TO_CHECK
 from atesta_core.ocsf import OcsfFinding
 
 EXCLUSION_REASONS = frozenset({"excluded", "not_granted"})
@@ -64,9 +66,15 @@ def _status(counts: Counter[str], unmuted_fail: bool) -> str:
 
 
 def coverage(
-    findings: Sequence[OcsfFinding], listed: Iterable[str], excluded: Mapping[str, str]
+    findings: Sequence[OcsfFinding],
+    listed: Iterable[str],
+    excluded: Mapping[str, str],
+    empty: Collection[str] = (),
 ) -> list[CheckResult]:
+    """`empty`: the checks that the run says had nothing to look at."""
     expected = _expected(listed, excluded)
+    if not expected.issuperset(empty):
+        raise UnexpectedCheckError("an empty check is not expected")
     counts: dict[str, Counter[str]] = {}
     failing: set[str] = set()
     for index, finding in enumerate(findings):
@@ -75,12 +83,17 @@ def coverage(
         counts.setdefault(finding.check_id, Counter())[finding.status] += 1
         if finding.status == "fail" and not finding.muted:
             failing.add(finding.check_id)
+    if not counts.keys().isdisjoint(empty):
+        raise UnexpectedCheckError("a check with findings is said to be empty")
     results = [
         CheckResult(check_id, "not_evaluated", reason, 0, 0, 0)
         for check_id, reason in excluded.items()
     ]
     for check_id in expected:
         seen = counts.get(check_id)
+        if check_id in empty:
+            results.append(CheckResult(check_id, NOTHING_TO_CHECK, None, 0, 0, 0))
+            continue
         if seen is None:
             results.append(CheckResult(check_id, "not_evaluated", "no_findings", 0, 0, 0))
             continue
