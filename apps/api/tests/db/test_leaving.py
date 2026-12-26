@@ -288,9 +288,7 @@ def test_a_certificate_waits_until_the_accounts_of_the_organization_are_deleted(
     assert _waiting(superuser, waits) is None
     sent = [m for m in _mails(tmp_path / "mail") if m["To"] in owners]
     assert {m["To"] for m in sent} == owners
-    assert (
-        written_day(local_day(files_gone)) not in sent[0].get_content()
-    )  # nor certified
+    assert written_day(local_day(files_gone)) not in sent[0].get_content()  # nor certified
 
 
 def test_an_account_that_cannot_be_deleted_keeps_no_address_past_its_time(
