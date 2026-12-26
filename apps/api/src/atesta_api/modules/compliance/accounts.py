@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal, cast
 
-from atesta_core.accounts import Account, Change, ChangeKind, Known, Listing, Presence, compare
+from atesta_core.accounts import Account, Change, ChangeKind, Known, Listing, compare
 from atesta_core.dates import add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
@@ -24,6 +24,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from atesta_api.modules.compliance.corrective import ActionPlanIn, Parent, add_action
 from atesta_api.modules.compliance.models import AccountChange, AccountReading, SystemAccount
+from atesta_api.modules.compliance.removal_checks import label
 from atesta_api.modules.compliance.routines import (
     ACCESS_CONTROL,
     AccessReviewIn,
@@ -254,56 +255,6 @@ def expire_accounts(session: Session, organization_id: uuid.UUID, *, now: dateti
         .execution_options(synchronize_session=False)
     )
     return cast(CursorResult[Any], gone).rowcount
-
-
-# --- one account, for other records --------------------------------------------------------
-
-
-@dataclass(frozen=True, slots=True)
-class AccountPresence:
-    """What the last whole reading of a system says of one account.
-
-    `absent` only when that reading was whole and the account had been seen before. `unknown` is
-    everything Grulla cannot tell: never read, never seen, or more than one account by that name.
-    """
-
-    state: Presence
-    read_at: datetime | None = None
-    reading_id: uuid.UUID | None = None
-
-
-def account_presence(
-    session: Session, organization_id: uuid.UUID, connection_id: uuid.UUID, account: str
-) -> AccountPresence:
-    """`account` is the email, the system's own id or, if neither is one, the person's name."""
-    last = _last_whole(session, organization_id, connection_id)
-    if last is None:
-        return AccountPresence("unknown")
-    wanted = collapse(account).lower()
-    named: list[ColumnElement[bool]] = [
-        or_(func.lower(SystemAccount.email) == wanted, SystemAccount.external_id == account),
-        func.lower(SystemAccount.name) == wanted,
-    ]
-    for matches in named if wanted else []:
-        found = session.scalars(
-            select(SystemAccount)
-            .where(
-                SystemAccount.organization_id == organization_id,
-                SystemAccount.connection_id == connection_id,
-                matches,
-            )
-            .limit(2)
-        ).all()
-        if len(found) == 1:
-            state: Presence = "seen"
-            if found[0].gone_at is not None:
-                state = "absent"
-            elif found[0].enabled is False:
-                state = "disabled"
-            return AccountPresence(state, last.read_at, last.id)
-        if found:
-            break
-    return AccountPresence("unknown", last.read_at, last.id)
 
 
 # --- what people read ----------------------------------------------------------------------
@@ -860,7 +811,7 @@ class ReadReviewIn(BaseModel):
 
 
 def _entry(row: SystemAccount) -> AccountIn:
-    account = row.email or row.name or row.external_id
+    account = label(row)
     said = [row.name if row.name != account else "", ", ".join(row.roles)]
     if row.enabled is False:
         said.append("Disabled")

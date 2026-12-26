@@ -41,17 +41,14 @@ that stays open after a person leaves. Grulla already reads those systems every 
 - [x] When the last change of a system is confirmed, an evidence statement on `ctl.access_review`
   says how many there were, with no name.
 - [x] Changes to confirm appear once per system among what needs attention.
-- [x] `account_presence` answers, for one account of one connection, seen, disabled, absent or
-  unknown, with the reading it comes from. Absent needs a whole reading and an account that had been
-  seen before.
+- [x] A closed review that started from a reading says which of the accounts to remove are gone, and
+  which are still listed (issue 858, `recorded-routines.md`).
 - [x] Members, administrators and owners read and confirm. An external auditor does not see the
   list of accounts, and no API key reads it.
 
 ## Out of scope
 
 - Granting, disabling or removing access in any system (rule 1). Grulla says what to do and where.
-- The proof that a revoked access was removed: it belongs to access reviews, and reads
-  `account_presence`.
 - When each person signs in.
 - Clouds read by Prowler (AWS, Azure, Google Cloud, GitHub, Okta): its output does not list accounts.
 - Human resources systems.

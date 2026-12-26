@@ -1,6 +1,6 @@
 # Spec: recorded routines
 
-- Issues: #165 (part A), #166 (part B), #815 (removals). Builds on `control-evidence-statements.md`, `rbac.md` and `readiness-cockpit.md`.
+- Issues: #165 (part A), #166 (part B), #815 (removals), #858 (removals read from the system). Builds on `control-evidence-statements.md`, `rbac.md` and `readiness-cockpit.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 - Training: `employee-training.md` extends the "Training acknowledgements" part and, where they differ, replaces it.
 - Policies: `written-policies.md` (#584) extends and, where they differ, replaces the "Policies" part below.
@@ -33,14 +33,36 @@ control, so it shows wherever evidence is read.
 - [x] **What became of the accounts to remove (contributors and admins, #815):** once the review is
   closed, each one takes a record: removed, with the day and how it was checked, or kept after all, with
   the day and the reason; and an optional HTTPS link. One record may cover several accounts, and nobody
-  is chosen beforehand. Records are append-only and the latest counts. Atesta keeps what a person
-  recorded: it does not look at the system and does not say that the account is gone.
+  is chosen beforehand. Records are append-only and the latest counts.
   - **It asks until every one has a record:** a review closed in the last 12 months with an account
     without one is a task in the queue, the plan and the register's summary (`access_removal`, with no
     date, because nobody set one). An older review still takes records and no longer asks.
-  - **Evidence:** the record that leaves none pending writes a statement on `ctl.access_review` with the counts, and a later correction that changes them writes it again.
+  - **What the system says (#858):** when the review started from a reading (`account-reading.md`), each
+    later whole reading is compared with the accounts to remove. Nothing is stored for it: the answer
+    comes from the accounts and their changes, and is erased with them.
+
+    | Reading, later than the decision | Shown | Effect |
+    |---|---|---|
+    | The account is not listed | "Not in the accounts read on" that day | Settled, with or without a record |
+    | Listed, and nothing says that it is disabled | "Still listed" | A record of a removal dated on an earlier day is contradicted, and asked about again |
+    | It was gone, and it or another account by the same name is listed now | "Listed again", with the day it was gone | As if it had never gone: it may be the same access, or a vendor that failed once |
+    | Listed and disabled, or without any of the roles it had | What it is | None: a person records what it means |
+    | Cannot be told: no whole reading since, an account never seen, or two by one name | Nothing | None. It is never read as removed |
+
+    A record that the account stays after all settles it, whatever the reading says. A review whose
+    accounts were typed or pasted is not compared.
+  - **Evidence:** the record that leaves none pending or contradicted writes a statement on `ctl.access_review` with the counts, and a later correction that changes them writes it again.
   - **The dossier** says how many removals are recorded, how many accounts stayed and how many have no
-    record; the audit rehearsal asks only about the last ones.
+    record, how many a reading no longer finds and how many are still listed after a removal was
+    recorded; the audit rehearsal asks about those without a record and about those still listed.
+  - **Limits:** an account is matched by the name that the review gave it: its email or, without one, its
+    name or id. If its email changes it is no longer matched, and if another account that already
+    existed takes that email and leaves, it reads as gone. If an older account with the same name comes
+    back beside the one reviewed, neither can be told apart and nothing is said of it. 24 months after an account was last seen,
+    what the readings said of it is erased, and a removal that nobody recorded shows no record again. A system that lists only active accounts
+    (Zoom) makes a disabled one look gone. When a reading settles the last account, no statement is
+    written, because a statement names the person who recorded it: the review and the dossier say it, and a
+    person can add a record to an account that is gone, which writes it.
 
 **Policies**
 - [ ] **Register (admins):** a title, an HTTPS link to where the document lives, and a review

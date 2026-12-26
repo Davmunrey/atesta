@@ -12,18 +12,27 @@ type Entry = AccessReview["entries"][number];
 const OUTCOMES = ["removed", "kept"] as const;
 type Outcome = (typeof OUTCOMES)[number];
 
-/** What became of one account that the review decided to remove (issue 815). */
-export function Removal({ entry: { account, removal }, onCorrect }: { entry: Entry; onCorrect?: () => void }) {
+/** What became of one account that the review decided to remove: what a later reading of the system says
+ *  (issue 858) and what a person recorded (issue 815). */
+export function Removal({ entry: { account, removal, check, fate }, onRecord }: { entry: Entry; onRecord?: () => void }) {
   const t = useTranslations("routines.access.removals");
   const format = useFormatter();
-  if (!removal) return <Badge state="removalMissing">{t("missing")}</Badge>;
+  const read = check ? format.dateTime(new Date(check.read_at), { dateStyle: "medium" }) : "";
+  const gone = fate === "read" ? <Badge state="removalRecorded">{t("gone", { date: read })}</Badge> : null;
+  const back = check?.gone_at ? <span className="block text-sm text-muted">{t("wasGone", { date: format.dateTime(new Date(check.gone_at), { dateStyle: "medium" }) })}</span> : null;
+  const seen = check && check.state !== "gone" && (fate === "pending" || (fate === "recorded" && check.state !== "listed"))
+    ? <span className="block text-sm text-muted">{t(`seen.${check.state}`, { date: read })}</span> : null;
+  if (!removal) return gone ? <>{gone}{onRecord ? <button type="button" className="action-link block" aria-label={t("addFor", { account })} onClick={onRecord}>{t("add")}</button> : null}</> : <><Badge state="removalMissing">{t("missing")}</Badge>{seen}{back}</>;
   const date = format.dateTime(new Date(`${removal.done_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
+  const said = <span className="block text-sm">{t("saidRemoved", { date })}</span>;
   return <>
-    <Badge state="removalRecorded">{t(`done.${removal.outcome}`, { date })}</Badge>
+    {gone ? <>{gone}{said}</> : fate === "contradicted" ? <><Badge state="removalContradicted">{t(back ? "back" : "contradicted", { date: read })}</Badge>{back}{said}</>
+      : <Badge state="removalRecorded">{t(`done.${removal.outcome}`, { date })}</Badge>}
+    {seen}
     <span className="block text-sm typed-lines">{removal.note}</span>
     <span className="flex flex-wrap items-center gap-x-4">
       {removal.reference_url ? <a href={removal.reference_url} className="text-link underline text-sm" rel="noopener noreferrer" target="_blank">{t("proof")}</a> : null}
-      {onCorrect ? <button type="button" className="action-link" aria-label={t("correctFor", { account })} onClick={onCorrect}>{t("correct")}</button> : null}
+      {onRecord ? <button type="button" className="action-link" aria-label={t("correctFor", { account })} onClick={onRecord}>{t("correct")}</button> : null}
     </span>
   </>;
 }

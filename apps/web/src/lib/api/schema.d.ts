@@ -813,7 +813,7 @@ export interface paths {
         /**
          * Record Access Removals
          * @description What became of accounts to remove, once the review is closed. The latest record counts. With
-         *     none left without one, the evidence is written, and again when a correction changes it.
+         *     none left to settle, the evidence is written, and again when a correction changes it.
          */
         post: operations["record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post"];
         delete?: never;
@@ -6415,6 +6415,11 @@ export interface components {
             /** Entries */
             entries: components["schemas"]["EntryOut"][];
             /**
+             * From Reading
+             * @default false
+             */
+            from_reading: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -6429,10 +6434,20 @@ export interface components {
             /** Pending */
             pending: number;
             /**
+             * Removals Contradicted
+             * @default 0
+             */
+            removals_contradicted: number;
+            /**
              * Removals Pending
              * @default 0
              */
             removals_pending: number;
+            /**
+             * Removals Read
+             * @default 0
+             */
+            removals_read: number;
             /**
              * Removed
              * @default 0
@@ -6459,6 +6474,11 @@ export interface components {
             /** Due On */
             due_on: string | null;
             /**
+             * From Reading
+             * @default false
+             */
+            from_reading: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -6473,10 +6493,20 @@ export interface components {
             /** Pending */
             pending: number;
             /**
+             * Removals Contradicted
+             * @default 0
+             */
+            removals_contradicted: number;
+            /**
              * Removals Pending
              * @default 0
              */
             removals_pending: number;
+            /**
+             * Removals Read
+             * @default 0
+             */
+            removals_read: number;
             /**
              * Removed
              * @default 0
@@ -10417,11 +10447,13 @@ export interface components {
         EntryOut: {
             /** Account */
             account: string;
+            check?: components["schemas"]["RemovalCheck"] | null;
             /** Decided At */
             decided_at: string | null;
             decision: components["schemas"]["Decision"] | null;
             /** Detail */
             detail: string;
+            fate?: components["schemas"]["RemovalFate"] | null;
             /**
              * Id
              * Format: uuid
@@ -15339,7 +15371,7 @@ export interface components {
             requirement_code: string | null;
         };
         /** @enum {string} */
-        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "training_reach" | "training_missing" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
+        RehearsalQuestionKind: "unanswered" | "gap_without_plan" | "no_evidence" | "only_words" | "old_evidence" | "review_says_no" | "review_expired" | "check_fails" | "accounts_to_remove" | "accounts_still_listed" | "training_reach" | "training_missing" | "policy_unapproved" | "policy_review_due" | "supplier_unreviewed" | "supplier_review_due" | "supplier_not_acceptable" | "supplier_no_contract" | "supplier_document_expired" | "continuity_unapproved" | "continuity_untested" | "continuity_test_failed" | "risk_unaccepted" | "risk_review_due" | "incident_notice_late" | "audit_unanswered" | "one_person" | "expected";
         /**
          * RehearsalSummary
          * @description Counts only: never a percentage or a verdict.
@@ -15398,6 +15430,19 @@ export interface components {
         RelatedState: components["schemas"]["Implementation"] | "not_applicable";
         /** @enum {string} */
         Remind: "never" | "weekly" | "monthly";
+        /** RemovalCheck */
+        RemovalCheck: {
+            /** Gone At */
+            gone_at?: string | null;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            state: components["schemas"]["RemovalState"];
+        };
+        /** @enum {string} */
+        RemovalFate: "pending" | "recorded" | "read" | "contradicted" | "kept";
         /**
          * RemovalIn
          * @description One record for one or more accounts: often one person removes several at once.
@@ -15441,6 +15486,8 @@ export interface components {
         };
         /** @enum {string} */
         RemovalOutcome: "removed" | "kept";
+        /** @enum {string} */
+        RemovalState: "gone" | "disabled" | "no_roles" | "listed";
         /** Report */
         Report: {
             actions: components["schemas"]["ActionFacts"] | null;
@@ -16197,6 +16244,11 @@ export interface components {
         };
         /** RoutineState */
         RoutineState: {
+            /**
+             * Access Removals Contradicted
+             * @default 0
+             */
+            access_removals_contradicted: number;
             /**
              * Access Removals Pending
              * @default 0

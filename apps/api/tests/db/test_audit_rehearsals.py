@@ -13,10 +13,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from .conftest import auth
+from .test_account_reading import LUIS, Systems
+from .test_account_reading import systems as systems
 from .test_corrective_actions import uid
 from .test_members import events, org_with
 from .test_overview import overview_catalog as overview_catalog
 from .test_rbac import _add, _future
+from .test_removal_checks import Review
 from .test_requirement_register import assessment
 from .test_routines_b import CLOCKS
 from .test_routines_b import clock_pack as clock_pack
@@ -469,6 +472,18 @@ def test_a_newer_review_does_not_hide_the_accounts_of_the_one_asked_about(org: O
     }
     assert review in asked and len(asked) == 2
     assert second["no_longer_raised"] == []
+
+
+def test_an_account_said_to_be_removed_and_read_again_is_its_own_question(
+    client: TestClient, pack: str, systems: Systems
+) -> None:
+    org = Org(client, systems.org, systems.subs["owner"], pack)
+    org.declare("reg.access")
+    review = Review(systems, LUIS)
+    review.record(LUIS.email)
+    review.read(1, LUIS)
+    [asked] = [q for q in org.rehearse()["questions"] if q["detail"].get("record_id")]
+    assert (asked["kind"], asked["detail"]["count"]) == ("accounts_still_listed", 1)
 
 
 def test_one_person_who_declares_reviews_and_writes_everything(org: Org, superuser: Engine) -> None:

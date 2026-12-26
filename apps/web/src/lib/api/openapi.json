@@ -164,6 +164,11 @@
             "title": "Entries",
             "type": "array"
           },
+          "from_reading": {
+            "default": false,
+            "title": "From Reading",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -182,9 +187,19 @@
             "title": "Pending",
             "type": "integer"
           },
+          "removals_contradicted": {
+            "default": 0,
+            "title": "Removals Contradicted",
+            "type": "integer"
+          },
           "removals_pending": {
             "default": 0,
             "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removals_read": {
+            "default": 0,
+            "title": "Removals Read",
             "type": "integer"
           },
           "removed": {
@@ -256,6 +271,11 @@
             ],
             "title": "Due On"
           },
+          "from_reading": {
+            "default": false,
+            "title": "From Reading",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -274,9 +294,19 @@
             "title": "Pending",
             "type": "integer"
           },
+          "removals_contradicted": {
+            "default": 0,
+            "title": "Removals Contradicted",
+            "type": "integer"
+          },
           "removals_pending": {
             "default": 0,
             "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removals_read": {
+            "default": 0,
+            "title": "Removals Read",
             "type": "integer"
           },
           "removed": {
@@ -11457,6 +11487,16 @@
             "title": "Account",
             "type": "string"
           },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "decided_at": {
             "anyOf": [
               {
@@ -11482,6 +11522,16 @@
           "detail": {
             "title": "Detail",
             "type": "string"
+          },
+          "fate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalFate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "format": "uuid",
@@ -25462,6 +25512,7 @@
           "review_expired",
           "check_fails",
           "accounts_to_remove",
+          "accounts_still_listed",
           "training_reach",
           "training_missing",
           "policy_unapproved",
@@ -25655,6 +25706,46 @@
         ],
         "type": "string"
       },
+      "RemovalCheck": {
+        "properties": {
+          "gone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gone At"
+          },
+          "read_at": {
+            "format": "date-time",
+            "title": "Read At",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RemovalState"
+          }
+        },
+        "required": [
+          "state",
+          "read_at"
+        ],
+        "title": "RemovalCheck",
+        "type": "object"
+      },
+      "RemovalFate": {
+        "enum": [
+          "pending",
+          "recorded",
+          "read",
+          "contradicted",
+          "kept"
+        ],
+        "type": "string"
+      },
       "RemovalIn": {
         "description": "One record for one or more accounts: often one person removes several at once.",
         "properties": {
@@ -25757,6 +25848,15 @@
         "enum": [
           "removed",
           "kept"
+        ],
+        "type": "string"
+      },
+      "RemovalState": {
+        "enum": [
+          "gone",
+          "disabled",
+          "no_roles",
+          "listed"
         ],
         "type": "string"
       },
@@ -27874,6 +27974,11 @@
       },
       "RoutineState": {
         "properties": {
+          "access_removals_contradicted": {
+            "default": 0,
+            "title": "Access Removals Contradicted",
+            "type": "integer"
+          },
           "access_removals_pending": {
             "default": 0,
             "title": "Access Removals Pending",
@@ -35771,7 +35876,7 @@
     },
     "/api/v1/orgs/{org_id}/access-reviews/{review_id}/removals": {
       "post": {
-        "description": "What became of accounts to remove, once the review is closed. The latest record counts. With\nnone left without one, the evidence is written, and again when a correction changes it.",
+        "description": "What became of accounts to remove, once the review is closed. The latest record counts. With\nnone left to settle, the evidence is written, and again when a correction changes it.",
         "operationId": "record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post",
         "parameters": [
           {

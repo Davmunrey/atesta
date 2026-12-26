@@ -1,6 +1,6 @@
 """What became of the accounts that an access review decided to remove (recorded-routines spec,
 issue 815). Atesta removes nothing in the customer's systems (rule 1): it keeps what a person
-recorded, and asks until every account has a record.
+recorded, and asks until every account has a record or is gone from the system (removal_checks.py).
 """
 
 import uuid
@@ -8,11 +8,15 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Select, Subquery, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.models import AccessRemoval, AccessReviewEntry
+from atesta_api.modules.compliance.models import (
+    AccessRemoval,
+    AccessReviewDecision,
+    AccessReviewEntry,
+)
 from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.evidence.api import refuse_credential_link
 from atesta_api.platform.clock import local_today
@@ -65,6 +69,26 @@ class RemovalOut(BaseModel):
     reference_url: str | None
     recorded_by: uuid.UUID
     recorded_at: datetime
+
+
+def latest_decisions(org: uuid.UUID, *entries: ColumnElement[bool]) -> Subquery:
+    """The latest decision of each entry that `entries` selects."""
+    return (
+        select(AccessReviewDecision)
+        .join(AccessReviewEntry, AccessReviewEntry.id == AccessReviewDecision.entry_id)
+        .where(
+            AccessReviewDecision.organization_id == org,
+            AccessReviewEntry.organization_id == org,
+            *entries,
+        )
+        .ext(distinct_on(AccessReviewDecision.entry_id))
+        .order_by(
+            AccessReviewDecision.entry_id,
+            AccessReviewDecision.decided_at.desc(),
+            AccessReviewDecision.id.desc(),
+        )
+        .subquery()
+    )
 
 
 def latest_removals(org: uuid.UUID) -> Select[AccessRemoval]:

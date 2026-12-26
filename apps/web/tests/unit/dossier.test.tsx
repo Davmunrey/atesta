@@ -323,6 +323,16 @@ it("says what became of the accounts to remove (issue 815)", async () => {
   expect(screen.getByText("1 account to remove with no record of what became of it")).toBeTruthy();
 });
 
+it("counts each account to remove once: read, still listed, recorded, kept or neither (issue 858)", async () => {
+  const review = { id: "r1", title: "Q4", system: "Microsoft 365", due_on: null, created_at: "2026-11-01T00:00:00Z", closed_at: "2026-11-10T12:00:00Z", total: 9, keep: 3, revoke: 6, pending: 0, removed: 4, kept_after_all: 1, removals_pending: 1, removals_read: 2, removals_contradicted: 1 };
+  const summary = { ...dossier.summary, routines: { ...dossier.summary.routines, access_removals_contradicted: 1 } };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, summary, routines: { ...dossier.routines, access_reviews: [review] } }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const item = (await screen.findByText("Q4 (Microsoft 365)")).closest("li")!;
+  expect(item.textContent).toContain("2 of 6 no longer in the accounts read from the system · 1 recorded as removed and still listed in a later reading · 1 of 6 removals recorded · 1 kept after all, with its reason · 1 with no record");
+  expect(screen.getByText("1 account recorded as removed that a later reading of the system still lists")).toBeTruthy();
+});
+
 it("says what an external auditor sampled and concluded, on the page and in the files (issue 825)", async () => {
   const sample = { id: "s1", title: "First sample", created_at: "2026-11-20T10:00:00Z", method: "drawn", seed: "s1", population: ["R1", "R2", "R3", "R4"],
     measures: [{ code: "R1", state: "sufficient" }, { code: "R2", state: "insufficient" }, { code: "R3", state: "open" }] };

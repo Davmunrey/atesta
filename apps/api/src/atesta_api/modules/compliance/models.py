@@ -1714,6 +1714,7 @@ REHEARSAL_KINDS = (
     "review_expired",
     "check_fails",
     "accounts_to_remove",
+    "accounts_still_listed",
     "training_reach",
     "training_missing",
     "policy_unapproved",

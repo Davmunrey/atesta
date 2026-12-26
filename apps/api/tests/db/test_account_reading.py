@@ -8,7 +8,6 @@ from typing import Any
 
 import pytest
 from atesta_api.modules.compliance.api import (
-    account_presence,
     expire_accounts,
     record_accounts,
 )
@@ -326,29 +325,6 @@ def test_an_access_review_starts_from_the_last_reading(systems: Systems, superus
             {"o": systems.org, "c": m365},
         )
     assert linked == 2
-
-
-def test_presence_tells_absent_from_disabled_and_from_unknown(systems: Systems) -> None:
-    m365 = systems.connect()
-
-    def presence(account: str) -> tuple[str, datetime | None]:
-        with in_org(systems.factory, systems.org) as session:
-            found = account_presence(session, uuid.UUID(systems.org), m365, account)
-            assert (found.reading_id is None) == (found.read_at is None)
-            return found.state, found.read_at
-
-    assert presence(ANA.email) == ("unknown", None)
-    twin = Account("9", "Eva Sol", "eva2@fixture.example", True)
-    systems.read(m365, ANA, LUIS, EVA, twin)
-    systems.read(m365, ANA, Account("3", "Eva Sol", EVA.email, False), twin)
-    whole = START + timedelta(days=2)
-    systems.read(m365, reason="transient")  # says nothing about anybody
-    assert presence(" ANA@fixture.example ") == ("seen", whole)
-    assert presence(LUIS.email) == ("absent", whole)
-    assert presence("Luis Paz") == ("absent", whole)
-    assert presence("3") == ("disabled", whole)
-    assert presence("Eva Sol") == ("unknown", whole)  # two people by that name
-    assert presence("nobody@fixture.example") == ("unknown", whole)
 
 
 def test_an_account_and_its_changes_are_erased_after_24_months_and_never_sooner(

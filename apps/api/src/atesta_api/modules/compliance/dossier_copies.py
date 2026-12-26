@@ -99,6 +99,8 @@ _ROUTINES = _of(
         "removed",
         "kept_after_all",
         "removals_pending",
+        "removals_read",
+        "removals_contradicted",
     ),
     trainings=_each("id", "title", "acknowledged", "completed", "closed_at"),
     incidents=_each("id", "title", "aware_at", "closed_at"),

@@ -15,7 +15,6 @@ from typing import Any, Literal
 type ChangeKind = Literal[
     "joined", "returned", "left", "disabled", "enabled", "role_gained", "role_lost"
 ]
-type Presence = Literal["seen", "disabled", "absent", "unknown"]
 
 # Why a list is unread: the vendor refused it, failed, answered something else, or had too many;
 # `empty` when it named nobody, and `unsealed` when the file did not open.
