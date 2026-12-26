@@ -523,6 +523,39 @@ def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
     assert "node scripts/check-bundles.ts ../web/out out" in runs("web", "apps/operator-web")
 
 
+@pytest.mark.parametrize(
+    ("codes", "tries", "result"),
+    [
+        ("0", 1, "0"),  # it worked
+        ("1", 1, "1"),  # a failure is not tried again: it fails the job, with its log
+        ("124 0", 2, "0"),  # it hung once (#657)
+        ("124 137", 2, "137"),  # it hung twice
+    ],
+)
+def test_only_a_download_that_hangs_gets_a_second_try(
+    tmp_path: Path, codes: str, tries: int, result: str
+) -> None:
+    steps = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"]["web"]["steps"]
+    (step,) = [s for s in steps if s.get("name") == "Start installing Safari's engine"]
+    # Stands in for the `timeout` that runs the installer: each call ends with the next code.
+    (tmp_path / "codes").write_text(codes.replace(" ", "\n") + "\n")
+    fakes = {
+        "timeout": 'echo "try $*"; c=$(head -1 "$RUNNER_TEMP/codes"); '
+        'sed -i 1d "$RUNNER_TEMP/codes"; exit "$c"',
+        "sudo": "exit 1",
+        "sleep": "exit 0",
+    }
+    for name, body in fakes.items():
+        (tmp_path / name).write_text(f"#!/bin/bash\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp_path)}
+    script = step["run"] + "\nwait\n"
+    subprocess.run(["/bin/bash", "-eo", "pipefail", "-c", script], env=env, check=True)  # noqa: S603
+    log = (tmp_path / "webkit.log").read_text()
+    assert log.count("playwright install --with-deps webkit") == tries
+    assert (tmp_path / "webkit.exit").read_text().strip() == result
+
+
 def scanner_reach() -> dict[str, Any]:
     steps = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"]["scanner"]["steps"]
     return next(s for s in steps if s.get("id") == "reach")

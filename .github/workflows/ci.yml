@@ -153,8 +153,19 @@ jobs:
       # Downloads while the checks below run; "Install Safari's engine" waits for it (#657).
       - name: Start installing Safari's engine
         run: |
-          (code=0; pnpm exec playwright install --with-deps webkit || code=$?; echo "$code" > "$RUNNER_TEMP/webkit.exit") \
-            > "$RUNNER_TEMP/webkit.log" 2>&1 &
+          # The mirror sometimes stops answering, and a second try works (#657): only a hang gets one.
+          (
+            for limit in 300 780; do
+              code=0
+              timeout --kill-after=10 "$limit" pnpm exec playwright install --with-deps webkit || code=$?
+              [ "$code" -ge 124 ] || break
+              echo "No end after $limit seconds (code $code)"
+              sudo pkill -x apt-get || true
+              sleep 2
+              sudo dpkg --configure -a || true
+            done
+            echo "$code" > "$RUNNER_TEMP/webkit.exit"
+          ) > "$RUNNER_TEMP/webkit.log" 2>&1 &
       - name: Types
         run: pnpm typecheck
       - name: Lint
