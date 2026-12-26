@@ -1,7 +1,7 @@
 # Grulla
 
-[![ci](https://github.com/Davmunrey/atesta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Davmunrey/atesta/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Davmunrey/atesta/badge)](https://scorecard.dev/viewer/?uri=github.com/Davmunrey/atesta)
+[![ci](https://github.com/Davmunrey/grulla/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Davmunrey/grulla/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Davmunrey/grulla/badge)](https://scorecard.dev/viewer/?uri=github.com/Davmunrey/grulla)
 
 Continuous audit readiness across compliance frameworks: one record of controls and evidence, mapped
 to every framework an organization prepares for. It starts with ENS (RD 311/2022) and NIS2 for Spanish
@@ -9,7 +9,7 @@ SMEs.
 
 > Readiness tool. Grulla does not issue certificates.
 
-The product was called Atesta until December 2026. The repository, its packages, database roles, environment
+The product was called Atesta until December 2026. Its packages, database roles, environment
 variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-grulla.md)).
 
 ## What it does

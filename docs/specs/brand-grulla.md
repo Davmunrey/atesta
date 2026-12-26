@@ -23,7 +23,7 @@ owner chose the name Grulla, the palette "Carbón, gris y menta" and, when it wa
 ## Out of scope
 
 - The web and mail addresses (`legal-entity.ts`, `site.ts`, `security-txt.ts`, the notifications service): their own change.
-- Names nobody outside reads: the repository, packages, database roles, cookies, environment variables of our own services,
+- Names nobody outside reads: packages, database roles, cookies, environment variables of our own services,
   AWS resources and metrics. Changing them sells nothing and can break keys and data.
 - The stone as a state indicator in the console (held, about to fall, fallen): its own issue.
 - The owner's steps: applying the sign-in page's branding, and creating under the new name the Slack and Teams apps and the

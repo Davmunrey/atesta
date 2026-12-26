@@ -93,7 +93,7 @@ employee-notice templates come first; the build starts when customers ask for it
 ## Later
 
 Turning on drafts by AI (ADR-010, EU-only: built, waiting for the provider's account and the golden set) and the hosted MCP server. Open work is in the
-[issue tracker](https://github.com/Davmunrey/atesta/issues).
+[issue tracker](https://github.com/Davmunrey/grulla/issues).
 
 ## Only a human can do
 

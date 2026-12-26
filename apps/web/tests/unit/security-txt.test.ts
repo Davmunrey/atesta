@@ -10,7 +10,7 @@ describe("security.txt (RFC 9116, issue 416)", () => {
   it("lists the security mailbox first and GitHub private reporting second", () => {
     expect(values("Contact")).toEqual([
       "mailto:security@atesta.cloud",
-      "https://github.com/Davmunrey/atesta/security/advisories/new",
+      "https://github.com/Davmunrey/grulla/security/advisories/new",
     ]);
   });
 
@@ -30,7 +30,7 @@ describe("security.txt (RFC 9116, issue 416)", () => {
       "https://app.atesta.cloud/.well-known/security.txt",
     ]);
     expect(values("Preferred-Languages")).toEqual(["es, en"]);
-    expect(values("Policy")).toEqual(["https://github.com/Davmunrey/atesta/blob/main/SECURITY.md"]);
+    expect(values("Policy")).toEqual(["https://github.com/Davmunrey/grulla/blob/main/SECURITY.md"]);
   });
 
   it("uses LF line endings, comments with # and no unknown field", () => {
@@ -49,7 +49,7 @@ describe("problems: what the build refuses", () => {
     ["no Contact", without("Contact"), "Contact is required"],
     ["no Expires", without("Expires"), "Expires must appear exactly once"],
     ["two Expires", `${text}Expires: 2027-01-01T00:00:00Z\n`, "Expires must appear exactly once"],
-    ["an http link", text.replace("https://github.com/Davmunrey/atesta/blob", "http://github.com/Davmunrey/atesta/blob"), "Policy must be https"],
+    ["an http link", text.replace("https://github.com/Davmunrey/grulla/blob", "http://github.com/Davmunrey/grulla/blob"), "Policy must be https"],
     ["a bare email", text.replace("mailto:security@", "security@"), "Contact must be a mailto:, tel: or https: URI"],
     ["already expired", text.replace(/Expires: .*/, "Expires: 2026-11-23T00:00:00Z"), "Expires is in the past"],
     ["a year or more ahead", text.replace(/Expires: .*/, "Expires: 2027-11-24T10:00:00Z"), "Expires is a year or more ahead"],

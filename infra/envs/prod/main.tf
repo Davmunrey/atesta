@@ -114,7 +114,7 @@ module "staff_cognito" {
 module "github_oidc" {
   source            = "../../modules/github-oidc"
   name              = "atesta-prod"
-  repository        = "Davmunrey/atesta"
+  repository        = "Davmunrey/grulla"
   state_bucket      = var.state_bucket
   apply_environment = "prod"
 }

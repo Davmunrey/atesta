@@ -11,7 +11,7 @@ Do not open a public issue for a vulnerability.
 - **Channels**, in order of preference:
   1. Email `security@atesta.cloud`.
   2. GitHub private vulnerability reporting, "Report a vulnerability" on the
-     [Security tab](https://github.com/Davmunrey/atesta/security/advisories/new). The report is
+     [Security tab](https://github.com/Davmunrey/grulla/security/advisories/new). The report is
      visible only to the owner.
 - **security.txt:** both channels are published at `/.well-known/security.txt` on
   `atesta.cloud` and `app.atesta.cloud` (RFC 9116, `docs/specs/security-txt.md`). Each deploy

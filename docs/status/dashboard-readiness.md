@@ -146,6 +146,6 @@ current guidance is labelled; history is never rebuilt with newer mappings.
 
 ## Where the work is tracked
 
-Open work is in the [issue tracker](https://github.com/Davmunrey/atesta/issues), its order and
+Open work is in the [issue tracker](https://github.com/Davmunrey/grulla/issues), its order and
 gates in [ROADMAP.md](../../ROADMAP.md), and what each release changed in
 [CHANGELOG.md](../../CHANGELOG.md) and `changes/`. This file keeps no list of pull requests.
