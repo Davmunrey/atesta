@@ -108,7 +108,7 @@ when it names its reviewer.
 | DORA ITS (EU) 2025/302, incident report templates | `2025-302.draft2` | 13, Spanish and English | 18 (0) | Qualified review; a report accepted by an authority |
 | DORA RTS (EU) 2025/532, subcontracting | `2025-532.draft1` | 6, Spanish and English | 13 (0) | Qualified review |
 | DORA RTS (EU) 2025/1190, threat-led penetration testing | `2025-1190.draft1` | 18, Spanish and English | 37 (0) | Qualified review |
-| Cyber Resilience Act, Regulation (EU) 2024/2847 | `2024-2847.draft1` | 36, Spanish and English | 72 (0) | Qualified review; implementing acts and harmonised standards |
+| Cyber Resilience Act, Regulation (EU) 2024/2847 | `2024-2847.draft2` | 36, Spanish and English | 72 (0) | Qualified review; implementing acts and harmonised standards |
 | EU AI Act, Regulation (EU) 2024/1689 | `2024-1689.2026-07-27.draft1` | 36, Spanish and English | 78 (0) | Qualified review; guidelines and harmonised standards |
 | NIST CSF 2.0 | `2.0.draft1` | 106 subcategories, Spanish and English | 201 (0) | Qualified review |
 | ISO/IEC 27701:2025 | `2025.draft1` | 108 identifiers with Grulla guides, no ISO text | 203 (0) | Check against a licensed copy; qualified review |

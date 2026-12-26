@@ -172,6 +172,21 @@ def test_the_cyber_resilience_act_keeps_the_official_text() -> None:
     )
 
 
+def test_the_cyber_resilience_act_carries_its_2025_amendment() -> None:
+    """Regulation (EU) 2025/327, Article 104, changes three imported articles (#874)."""
+    requirements = {r.id: r.attributes for r in pack("eu_cra").requirements}
+    for code, paragraph in (("c2.art13", 4), ("c3.art31", 3)):
+        spanish = requirements[code].official_text_es.split("\n\n")
+        english = (requirements[code].official_text_en or "").split("\n\n")
+        changed = [p for p in spanish if p.startswith(f"{paragraph}. ")]
+        assert len(changed) == 1 and "artículo 32, apartado 5 bis" in changed[0], code
+        changed = [p for p in english if p.startswith(f"{paragraph}. ")]
+        assert len(changed) == 1 and "Article 12 and Article 32(5a)" in changed[0], code
+    inserted = requirements["c3.art32"]
+    assert "\n\n5 bis. Los fabricantes de productos" in inserted.official_text_es
+    assert "\n\n5a. Manufacturers of products" in (inserted.official_text_en or "")
+
+
 def test_the_ai_act_is_the_consolidated_text_without_editorial_marks() -> None:
     """Amended by Regulation (EU) 2026/1744 (eu_ai_act SOURCES.md)."""
     act = pack("eu_ai_act")
