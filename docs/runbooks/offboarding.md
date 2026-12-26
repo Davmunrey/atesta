@@ -75,7 +75,8 @@ The same page, or the notice above every page, ends the pause. Staff can neither
 
 9. **Certificate.** The run that finds nothing left emails each person who was an owner: the dates, the rows and files deleted, and
    the receipt id. Their addresses are kept in `erasure_certificates`, which only the erasure command can read, until the email is
-   sent and for 30 days at most.
+   sent and for 30 days at most. It waits while an account that the erasure marked is still to be deleted (#880): `erasure.accounts`
+   then says `failed` above zero.
 
 ## If the runner fails
 
